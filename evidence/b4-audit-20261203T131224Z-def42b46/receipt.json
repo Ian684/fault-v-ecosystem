@@ -1,0 +1,55 @@
+{
+  "run_id": "b4-audit-20261203T131224Z-def42b46",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "boundary": "Pilot raw-log arithmetic audit with external supplied labels; no independent oracle or benchmark promotion",
+  "source_artifact_note": "Observed image hashes came from existing files. Raw logs name images but do not bind their hashes.",
+  "results": [
+    {
+      "model_name_reported": "model_flat_s2.json",
+      "hop": 128,
+      "windows": 16,
+      "agreement_with_supplied_labels": 16,
+      "cold_cycles": 5412885,
+      "steady_median_cycles": 5412468,
+      "total_cycles": 86599652,
+      "images_named_in_raw_log": [
+        "fv2_fw_b1_plain_MODE_DENSE.dmem.hex",
+        "fv2_fw_b1_plain_MODE_DENSE.imem.hex"
+      ],
+      "mode": "fv2_fw_b1_plain_MODE_DENSE",
+      "log_sha256": "be42cfd684395b0c34f8e1748252a54c7e119e5ba1de922e8fc5dfa74b20491e",
+      "summary_sha256": "acf0ffbc60bad7cb5739cf6c4c7de146bc3a4b67587579579b4f4f6240a805f5",
+      "observed_image_sha256": {
+        "fv2_fw_b1_plain_MODE_DENSE.dmem.hex": "33c61c69ad9aa8f86e097ab515e1eb71aca373163182eac28765571419ce9231",
+        "fv2_fw_b1_plain_MODE_DENSE.imem.hex": "1b101806033bd993319d1df2731b63b9ff72d929fdec8aee50effcaaec46c0f2"
+      }
+    },
+    {
+      "model_name_reported": "model_flat_s2.json",
+      "hop": 128,
+      "windows": 16,
+      "agreement_with_supplied_labels": 16,
+      "cold_cycles": 5525834,
+      "steady_median_cycles": 927113,
+      "total_cycles": 19433084,
+      "images_named_in_raw_log": [
+        "fv2_fw_b1_plain_MODE_STREAM.dmem.hex",
+        "fv2_fw_b1_plain_MODE_STREAM.imem.hex"
+      ],
+      "mode": "fv2_fw_b1_plain_MODE_STREAM",
+      "log_sha256": "41eb976b8cf86c4e5e269fa62c8a123fbd8ddbfef31da7302385a9b0c6b43eec",
+      "summary_sha256": "5f703093b7a30e0159512709bfeb38e48e666a8f3d6f56b1c990186bb6fd7b07",
+      "observed_image_sha256": {
+        "fv2_fw_b1_plain_MODE_STREAM.dmem.hex": "33c61c69ad9aa8f86e097ab515e1eb71aca373163182eac28765571419ce9231",
+        "fv2_fw_b1_plain_MODE_STREAM.imem.hex": "d5bab35a9ace14a15c106370d29ba3d3002c544834000a4e2aa32cdf491e98f6"
+      }
+    }
+  ],
+  "files_sha256": {
+    "result_b4_fv2_fw_b1_plain_MODE_DENSE.json": "acf0ffbc60bad7cb5739cf6c4c7de146bc3a4b67587579579b4f4f6240a805f5",
+    "b4_fv2_fw_b1_plain_MODE_DENSE.log": "be42cfd684395b0c34f8e1748252a54c7e119e5ba1de922e8fc5dfa74b20491e",
+    "result_b4_fv2_fw_b1_plain_MODE_STREAM.json": "5f703093b7a30e0159512709bfeb38e48e666a8f3d6f56b1c990186bb6fd7b07",
+    "b4_fv2_fw_b1_plain_MODE_STREAM.log": "41eb976b8cf86c4e5e269fa62c8a123fbd8ddbfef31da7302385a9b0c6b43eec"
+  }
+}

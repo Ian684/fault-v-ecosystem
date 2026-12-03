@@ -10,13 +10,13 @@ def build(root, work, execute, gcc_prefix, profile, *, application=None,
     for source in extra_sources:
         (work / source.name).write_bytes(source.read_bytes())
     mmio = profile["mmio"]
-    constants = {"DMA_BASE": mmio["dma_base"], "UART_DATA": mmio["uart_data"],
+    constants = {"DMA_BASE": mmio["dma_base"], "ACC_BASE": mmio["accelerator_base"], "UART_DATA": mmio["uart_data"],
                  "GPIO_OUT": mmio["gpio_out"],
                  "SCRATCH_BASE": next(row["base"] for row in profile["memory_map"] if row["name"] == "scratch"),
                  "JOB_OVERLAP_STATUS": 4 << mmio["job_status_bits"]["cause_lsb"]}
     constants.update({f"JOB_{name.upper()}": value for name, value in mmio["job_offsets"].items()})
     constants.update({f"JOB_{name.upper()}": value for name, value in mmio["job_control"].items()})
-    constants.update({f"JOB_{name.upper()}": 1 << mmio["job_status_bits"][name] for name in ("done", "error")})
+    constants.update({f"JOB_{name.upper()}": 1 << mmio["job_status_bits"][name] for name in ("busy", "done", "error")})
     header = "#define REG32(address) (*(volatile unsigned *)(address))\n"
     header += "".join(f"#define {name} 0x{value:x}u\n" for name, value in constants.items())
     (work / "mmio.h").write_text(header, encoding="ascii")

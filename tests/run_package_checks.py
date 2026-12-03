@@ -43,13 +43,17 @@ def main():
             records = [json.loads(line) for line in trace_path.read_text().splitlines()]
             if sim["halt"][0] != 9 or sim["output"].get("uart_data") != expected or not replay["replay_verified"]:
                 raise ValueError(f"unexpected trace output for {name}")
+            timing = {"model": "functional", "cycles": None}
+            if sim["timing"] != timing or replay["timing"] != timing:
+                raise ValueError(f"functional simulator returned a cycle estimate for {name}")
             if name == "c-smoke":
                 values = [r["value"] for r in records if r["type"] == "commit" and r["rd"] == 10]
                 if values[-1:] != [54]:
                     raise ValueError("unexpected C return value")
             checked.append({"name":name,"source_elf":source,"source_sha256":sha(elf.read_bytes()),
                             "package_sha256":packed["package_sha256"],"rom_sha256":packed["rom_sha256"],
-                            "trace_sha256":sha(trace_path.read_bytes()),"retirements":sim["retirements"]})
+                            "trace_sha256":sha(trace_path.read_bytes()),"retirements":sim["retirements"],
+                            "timing":timing})
         proc = subprocess.run([sys.executable,"-B","-m","unittest","discover","-s","tests","-v"],
                               cwd=ROOT,capture_output=True,timeout=60)
         (work/"tests.stdout").write_bytes(proc.stdout)

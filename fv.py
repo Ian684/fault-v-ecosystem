@@ -170,7 +170,8 @@ def run_firmware(args):
               "contract_sha256": lock["contract_sha256"], "package_sha256": sha(raw)}
     result = {**header, "type": "halt", "seq": len(commits), "halt": list(halt),
               "output": bus.output, "retirements": len(commits),
-              "dma_transactions": bus.events, "accelerator_transactions": bus.accelerator_events}
+              "dma_transactions": bus.events, "accelerator_transactions": bus.accelerator_events,
+              "timing": {"model": "functional", "cycles": None}}
 
     def records():
         yield header
