@@ -282,3 +282,77 @@ fv_nn_status fv_nn_stream_push(fv_nn_stream *stream, fv_nn_i8 frame, fv_nn_i8 we
     stream->cursor = oldest;
     return FV_NN_OK;
 }
+
+fv_nn_status fv_nn_matmul(fv_nn_i8 input, size_t features, fv_nn_i8 weights,
+                          const int32_t *bias, fv_nn_q8 quant, fv_nn_output_i8 output)
+{
+    if (!valid_view(input) || !valid_view(weights) || !features || !bias || !output.data
+            || (uintptr_t)bias % _Alignof(int32_t) || quant.shift > 31
+            || input.length % features || weights.length % features)
+        return FV_NN_INVALID;
+    size_t filters = weights.length / features;
+    size_t rows = input.length / features;
+    if (filters > SIZE_MAX / sizeof(*bias) || output.length % rows || output.length / rows != filters)
+        return FV_NN_INVALID;
+    if (overlaps(input.data, input.length, output.data, output.length)
+            || overlaps(weights.data, weights.length, output.data, output.length)
+            || overlaps(bias, filters * sizeof(*bias), output.data, output.length))
+        return FV_NN_ALIAS;
+    for (size_t row = 0; row < rows; ++row) {
+        fv_nn_i8 source = {input.data + row * features, features};
+        fv_nn_dense(source, weights, bias, filters, quant, output.data + row * filters);
+    }
+    return FV_NN_OK;
+}
+
+static int valid_i32(fv_nn_i32 input)
+{
+    return input.data && input.length && input.length <= SIZE_MAX / sizeof(*input.data)
+        && (uintptr_t)input.data % _Alignof(int32_t) == 0;
+}
+
+fv_nn_status fv_nn_binary_i32(fv_nn_i32 left, fv_nn_i32 right, fv_nn_binary_op op,
+                             fv_nn_output_i32 output)
+{
+    if (!valid_i32(left) || !valid_i32(right) || left.length != right.length
+            || !valid_i32((fv_nn_i32){output.data, output.length}) || left.length != output.length
+            || (op != FV_NN_ADD && op != FV_NN_SUB))
+        return FV_NN_INVALID;
+    size_t bytes = output.length * sizeof(*output.data);
+    if (overlaps(left.data, bytes, output.data, bytes) || overlaps(right.data, bytes, output.data, bytes))
+        return FV_NN_ALIAS;
+    for (size_t i = 0; i < output.length; ++i) {
+        int64_t a = left.data[i], b = right.data[i];
+        output.data[i] = saturate32(op == FV_NN_ADD ? a + b : a - b);
+    }
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_clamp_i32(fv_nn_i32 input, int32_t lower, int32_t upper, fv_nn_output_i32 output)
+{
+    if (!valid_i32(input) || !valid_i32((fv_nn_i32){output.data, output.length})
+            || input.length != output.length || lower > upper)
+        return FV_NN_INVALID;
+    size_t bytes = input.length * sizeof(*input.data);
+    if (overlaps(input.data, bytes, output.data, bytes))
+        return FV_NN_ALIAS;
+    for (size_t i = 0; i < input.length; ++i) {
+        int32_t value = input.data[i];
+        output.data[i] = value < lower ? lower : (value > upper ? upper : value);
+    }
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_argmax_i32(fv_nn_i32 input, size_t *index)
+{
+    if (!valid_i32(input) || !index || (uintptr_t)index % _Alignof(size_t))
+        return FV_NN_INVALID;
+    if (overlaps(input.data, input.length * sizeof(*input.data), index, sizeof(*index)))
+        return FV_NN_ALIAS;
+    size_t best = 0;
+    for (size_t i = 1; i < input.length; ++i)
+        if (input.data[i] > input.data[best])
+            best = i;
+    *index = best;
+    return FV_NN_OK;
+}

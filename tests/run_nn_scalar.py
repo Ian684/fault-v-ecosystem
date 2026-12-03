@@ -21,6 +21,9 @@ P8, P32, PSIZE = c.POINTER(I8), c.POINTER(I32), c.POINTER(SIZE)
 class View(c.Structure):
     _fields_ = [("data", P8), ("length", SIZE)]
 
+class View32(c.Structure):
+    _fields_ = [("data", P32), ("length", SIZE)]
+
 
 class Quant(c.Structure):
     _fields_ = [("multiplier", I16), ("shift", c.c_uint8), ("zero_point", I8)]
@@ -60,6 +63,10 @@ def bind(library):
         "pool": [View, SIZE, SIZE, c.c_int, View],
         "stream_init": [c.POINTER(Stream), View, SIZE],
         "stream_push": [c.POINTER(Stream), View, View, P32, Quant, View],
+        "matmul": [View, SIZE, View, P32, Quant, View],
+        "binary_i32": [View32, View32, c.c_int, View32],
+        "clamp_i32": [View32, I32, I32, View32],
+        "argmax_i32": [View32, PSIZE],
     }
     functions = {}
     for name, signature in signatures.items():
@@ -171,6 +178,31 @@ def verify(fn):
                 expected.append(quantize(limit(stream_bias[f] + weighted, 32), q))
         check("stream", 0, observed, expected)
 
+        lhs = vector(n, -(2**31), 2**31 - 1)
+        rhs = vector(n, -(2**31), 2**31 - 1)
+        lhs32 = View32((I32 * n)(*lhs), n)
+        rhs32 = View32((I32 * n)(*rhs), n)
+        out32 = View32((I32 * n)(), n)
+        for op, name, sign in ((0, "add_i32", 1), (1, "subtract_i32", -1)):
+            code = fn["binary_i32"](lhs32, rhs32, op, out32)
+            check(name, code, out32.data[:n], [limit(a + sign * b, 32) for a, b in zip(lhs, rhs)])
+        lo, hi = sorted(vector(2, -(2**31), 2**31 - 1))
+        code = fn["clamp_i32"](lhs32, lo, hi, out32)
+        check("clamp_i32", code, out32.data[:n], [max(lo, min(hi, v)) for v in lhs])
+        code = fn["argmax_i32"](lhs32, c.byref(index))
+        check("argmax_i32", code, index.value, lhs.index(max(lhs)))
+        batch = rng.randint(2, 5)
+        features = rng.randint(1, 27)
+        lhs = [vector(features) for _ in range(batch)]
+        weights = [vector(features) for _ in range(filters)]
+        biases = vector(filters, -(2**31), 2**31 - 1)
+        y = views([0] * (filters * batch))
+        code = fn["matmul"](views(sum(lhs, [])), features, views(sum(weights, [])),
+                            (I32 * filters)(*biases), q, y)
+        expected = [quantize(limit(sum(a * b for a, b in zip(row, w)) + b0, 32), q)
+                    for row in lhs for w, b0 in zip(weights, biases)]
+        check("matmul", code, y.data[:y.length], expected)
+
     for val in (-3, -1, 1, 3, -(2 ** 31), 2 ** 31 - 1):
         q = Quant(1, 1, 0)
         code = fn["requantize"](val, q, c.byref(out8))
@@ -189,6 +221,11 @@ def verify(fn):
         ("alias clamp", fn["clamp"](same, 0, 127, same), 2),
         ("alias pool", fn["pool"](same, 1, 1, 0, same), 2),
         ("wrong stream workspace", fn["stream_init"](c.byref(stream), views([0]), 2), 1),
+        ("invalid matmul channels", fn["matmul"](same, 2, same, c.pointer(I32(0)), q, same), 1),
+        ("alias matmul output", fn["matmul"](same, 3, same, c.pointer(I32(0)), q,
+                                            View(same.data, 1)), 2),
+        ("alias i32 binary", fn["binary_i32"](lhs32, rhs32, 0, lhs32), 2),
+        ("inverted i32 clamp", fn["clamp_i32"](lhs32, 1, -1, out32), 1),
     ]
     for name, got, expected in invalid:
         if got != expected:

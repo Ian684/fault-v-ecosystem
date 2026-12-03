@@ -7,6 +7,9 @@ static const int8_t taps[] = {2, -1};
 static const int32_t bias[] = {1, -2};
 static int8_t output[4];
 static int8_t history[2];
+static const int32_t full_range[] = {INT32_MAX, INT32_MIN};
+static const int32_t offsets[] = {1, -1};
+static int32_t wide_output[2];
 
 int main(void)
 {
@@ -39,6 +42,18 @@ int main(void)
                               bias, quant, (fv_nn_output_i8){output, 1}) || output[0] != expected[i])
             return 2;
     }
+    if (fv_nn_matmul(input, 2, (fv_nn_i8){weights, 4}, bias, quant, (fv_nn_output_i8){output, 4})
+            || output[0] != -5 || output[1] != 5 || output[2] != -11 || output[3] != 6)
+        return 2;
+    fv_nn_i32 wide = {full_range, 2};
+    fv_nn_output_i32 destination = {wide_output, 2};
+    if (fv_nn_binary_i32(wide, (fv_nn_i32){offsets, 2}, FV_NN_ADD, destination)
+            || wide_output[0] != INT32_MAX || wide_output[1] != INT32_MIN)
+        return 2;
+    if (fv_nn_clamp_i32(wide, 0, 127, destination)
+            || wide_output[0] != 127 || wide_output[1] != 0
+            || fv_nn_argmax_i32((fv_nn_i32){wide_output, 2}, &index) || index != 0)
+        return 2;
 
     REG32(GPIO_OUT) = 6;
     REG32(UART_DATA) = 'N';

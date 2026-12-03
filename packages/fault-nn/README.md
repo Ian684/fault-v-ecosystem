@@ -4,11 +4,11 @@ Include `fault_nn.h` and build `fault_nn.c` with a C11 compiler. The scalar API 
 
 | Operation | Supported scalar input and output |
 | --- | --- |
-| Dot and dense | Symmetric signed INT8, signed INT32 bias, widen then saturate to INT32. Dense requantizes each row to INT8. |
-| Add, subtract, clamp and ReLU | Contiguous signed INT8. Add and subtract saturate. ReLU uses clamp bounds 0 and 127. |
+| Dot, dense and MatMul | Symmetric signed INT8, signed INT32 bias, widen then saturate to INT32. Dense and fixed-shape batched MatMul requantize to INT8. |
+| Add, subtract, clamp and ReLU | Contiguous signed INT8 or INT32. Add and subtract saturate at the declared width. ReLU uses clamp bounds 0 and the type maximum. |
 | Conv1D | Contiguous time-major INT8, fixed channels and taps, valid or left-causal padding, positive stride and unit dilation. |
 | Max and average pool | Contiguous signed INT8, valid windows and positive stride. Average rounds ties away from zero. |
-| Requantize and argmax | RQNT8 signed multiplier, shift 0–31 and signed output zero point. Argmax returns the first maximum. |
+| Requantize and argmax | RQNT8 signed multiplier, shift 0–31 and signed output zero point. INT8 and INT32 argmax return the first maximum. |
 | Streaming causal Conv1D | One frame per call, stride one, caller provides taps × channels bytes for the ring. Initialize to reset its history. |
 
 Provide a full output buffer of the documented shape. Mutable output must be disjoint from input, weights, bias and state. INT32 objects and index outputs require native alignment. A rejected call leaves output and stream state unchanged. The stream API consumes successive frames without interpreting time stamps. Callers reset it after a discontinuity.

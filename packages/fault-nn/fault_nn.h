@@ -21,6 +21,16 @@ typedef struct {
     size_t length;
 } fv_nn_output_i8;
 
+typedef struct {
+    const int32_t *data;
+    size_t length;
+} fv_nn_i32;
+
+typedef struct {
+    int32_t *data;
+    size_t length;
+} fv_nn_output_i32;
+
 typedef enum {
     FV_NN_ADD,
     FV_NN_SUB,
@@ -56,11 +66,19 @@ fv_nn_status fv_nn_dot(fv_nn_i8 left, fv_nn_i8 right, int32_t bias, int32_t *out
 fv_nn_status fv_nn_dense(fv_nn_i8 input, fv_nn_i8 weights, const int32_t *bias,
                          size_t outputs, fv_nn_q8 quant, int8_t *output);
 
+/* Batched dense. Input and output are row-major with weights stored [filter][feature]. */
+fv_nn_status fv_nn_matmul(fv_nn_i8 input, size_t features, fv_nn_i8 weights,
+                          const int32_t *bias, fv_nn_q8 quant, fv_nn_output_i8 output);
+
 fv_nn_status fv_nn_requantize(int32_t input, fv_nn_q8 quant, int8_t *output);
 fv_nn_status fv_nn_argmax(fv_nn_i8 input, size_t *index);
 
 fv_nn_status fv_nn_binary(fv_nn_i8 left, fv_nn_i8 right, fv_nn_binary_op op, fv_nn_output_i8 output);
 fv_nn_status fv_nn_clamp(fv_nn_i8 input, int8_t lower, int8_t upper, fv_nn_output_i8 output);
+fv_nn_status fv_nn_binary_i32(fv_nn_i32 left, fv_nn_i32 right, fv_nn_binary_op op,
+                             fv_nn_output_i32 output);
+fv_nn_status fv_nn_clamp_i32(fv_nn_i32 input, int32_t lower, int32_t upper, fv_nn_output_i32 output);
+fv_nn_status fv_nn_argmax_i32(fv_nn_i32 input, size_t *index);
 
 /* Time-major input and output. Weights are [output_channel][tap][input_channel].
  * Dilation is fixed at one. Causal padding supplies zero for missing samples. */
