@@ -1,0 +1,410 @@
+{
+  "format": "faultcc-ir/1",
+  "opset": 13,
+  "source_sha256": "bf148fa533b2bfebce451a855e9f50ed016c5cb4e52e2e8ae6f98d05284a4de0",
+  "input": "features",
+  "outputs": [
+    "logits",
+    "class"
+  ],
+  "tensors": {
+    "features": {
+      "dtype": "i8",
+      "shape": [
+        1,
+        16
+      ]
+    },
+    "weights": {
+      "dtype": "i8",
+      "shape": [
+        16,
+        10
+      ],
+      "constant": [
+        50,
+        6,
+        7,
+        -48,
+        40,
+        -42,
+        -65,
+        11,
+        26,
+        0,
+        -3,
+        -29,
+        9,
+        -39,
+        22,
+        -26,
+        -29,
+        6,
+        -31,
+        -38,
+        -6,
+        -25,
+        -9,
+        20,
+        -52,
+        -46,
+        -2,
+        -6,
+        27,
+        19,
+        -17,
+        -65,
+        18,
+        9,
+        17,
+        57,
+        -5,
+        -12,
+        33,
+        -34,
+        -36,
+        53,
+        -32,
+        28,
+        -5,
+        26,
+        -15,
+        -15,
+        -1,
+        58,
+        -18,
+        59,
+        -62,
+        76,
+        -29,
+        8,
+        33,
+        -12,
+        2,
+        54,
+        22,
+        25,
+        -89,
+        50,
+        12,
+        37,
+        28,
+        -48,
+        -80,
+        -29,
+        1,
+        -21,
+        -7,
+        10,
+        -36,
+        22,
+        3,
+        10,
+        -14,
+        -18,
+        -66,
+        -5,
+        27,
+        -45,
+        -34,
+        -101,
+        -18,
+        41,
+        22,
+        -21,
+        -72,
+        -40,
+        70,
+        -49,
+        -21,
+        9,
+        82,
+        60,
+        -36,
+        -16,
+        56,
+        17,
+        -37,
+        -57,
+        38,
+        -25,
+        -88,
+        -18,
+        -23,
+        -4,
+        -19,
+        -44,
+        5,
+        13,
+        -63,
+        -62,
+        -11,
+        9,
+        49,
+        21,
+        -62,
+        -65,
+        36,
+        -86,
+        -97,
+        -5,
+        59,
+        35,
+        -127,
+        -31,
+        53,
+        62,
+        -64,
+        -4,
+        27,
+        -6,
+        -64,
+        -64,
+        -22,
+        39,
+        51,
+        19,
+        -15,
+        -35,
+        51,
+        -12,
+        -75,
+        -1,
+        -6,
+        -7,
+        -14,
+        -28,
+        86,
+        -12,
+        -37,
+        -18,
+        93,
+        85,
+        8,
+        3
+      ]
+    },
+    "bias": {
+      "dtype": "i32",
+      "shape": [
+        10
+      ],
+      "constant": [
+        -25,
+        -12,
+        41,
+        14,
+        -3,
+        25,
+        -30,
+        -57,
+        -4,
+        2
+      ]
+    },
+    "bias_1": {
+      "dtype": "i32",
+      "shape": [
+        10
+      ],
+      "constant": [
+        -25,
+        -12,
+        41,
+        14,
+        -3,
+        25,
+        -30,
+        -57,
+        -4,
+        2
+      ]
+    },
+    "bias_2": {
+      "dtype": "i32",
+      "shape": [
+        10
+      ],
+      "constant": [
+        -25,
+        -12,
+        41,
+        14,
+        -3,
+        25,
+        -30,
+        -57,
+        -4,
+        2
+      ]
+    },
+    "bias_3": {
+      "dtype": "i32",
+      "shape": [
+        10
+      ],
+      "constant": [
+        -25,
+        -10,
+        41,
+        15,
+        -3,
+        28,
+        -30,
+        -55,
+        -1,
+        4
+      ]
+    },
+    "products": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        10
+      ]
+    },
+    "bias_sum_0": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        10
+      ]
+    },
+    "bias_sum_1": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        10
+      ]
+    },
+    "bias_sum_2": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        10
+      ]
+    },
+    "logits": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        10
+      ]
+    },
+    "class": {
+      "dtype": "i64",
+      "shape": [
+        1
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "op": "MatMulInteger",
+      "inputs": [
+        "features",
+        "weights"
+      ],
+      "output": "products",
+      "attributes": {}
+    },
+    {
+      "op": "Add",
+      "inputs": [
+        "products",
+        "bias"
+      ],
+      "output": "bias_sum_0",
+      "attributes": {}
+    },
+    {
+      "op": "Add",
+      "inputs": [
+        "bias_sum_0",
+        "bias_1"
+      ],
+      "output": "bias_sum_1",
+      "attributes": {}
+    },
+    {
+      "op": "Add",
+      "inputs": [
+        "bias_sum_1",
+        "bias_2"
+      ],
+      "output": "bias_sum_2",
+      "attributes": {}
+    },
+    {
+      "op": "Add",
+      "inputs": [
+        "bias_sum_2",
+        "bias_3"
+      ],
+      "output": "logits",
+      "attributes": {}
+    },
+    {
+      "op": "ArgMax",
+      "inputs": [
+        "logits"
+      ],
+      "output": "class",
+      "attributes": {
+        "axis": 1,
+        "keepdims": 0
+      }
+    }
+  ],
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "lowered_c_sha256": "5a6ed66c1bea1fd50a37792f20e899c428b975ebfc5626ed150c27c18f790e52",
+  "lowering": {
+    "temporary_stack_bytes": 80,
+    "output_elements": 11,
+    "dead_nodes_removed": 0,
+    "workspace": {
+      "mode": "reuse",
+      "peak_bytes": 80,
+      "tensors": {
+        "products": {
+          "offset": 0,
+          "bytes": 40,
+          "first_use": 0,
+          "last_use": 1
+        },
+        "bias_sum_0": {
+          "offset": 40,
+          "bytes": 40,
+          "first_use": 1,
+          "last_use": 2
+        },
+        "bias_sum_1": {
+          "offset": 0,
+          "bytes": 40,
+          "first_use": 2,
+          "last_use": 3
+        },
+        "bias_sum_2": {
+          "offset": 40,
+          "bytes": 40,
+          "first_use": 3,
+          "last_use": 4
+        },
+        "logits": {
+          "offset": 0,
+          "bytes": 40,
+          "first_use": 4,
+          "last_use": 6
+        },
+        "class": {
+          "offset": 40,
+          "bytes": 4,
+          "first_use": 5,
+          "last_use": 6
+        }
+      }
+    },
+    "abi": "features:int8[1,N], flat-output:int64[]"
+  }
+}

@@ -1,0 +1,5 @@
+# ADR 0010 — Reuse INT32 workspace by lifetime
+
+Allocate intermediate integer tensors in one aligned workspace. Keep graph outputs live until the output copy, and keep operands valid through the operation that consumes them. Place a tensor at the first compatible free offset and verify every overlapping address interval has a disjoint lifetime. ArgMax uses a bounded INT32 index internally, which is sign-extended to the ONNX output width. Keep sequential placement available for reproduction.
+
+Use reuse as the default for this supported IR. Both placements were checked on three matching graphs with each pair sharing inputs, quantization, target and golden values. The updated placement decreases observed stack-write depth in all three. The two speech cases have identical RTL timing and the Paderborn case saves 65 cycles per input. These results cover the chosen output-layer graphs and generated verification inputs. [Matched comparison](../../evidence/k3-cc-storage-20261203T134602Z-a48afbe9/receipt.json)

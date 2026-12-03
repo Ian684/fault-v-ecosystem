@@ -240,6 +240,7 @@ def main():
     lower_cc.add_argument("model", type=Path)
     lower_cc.add_argument("--target", required=True)
     lower_cc.add_argument("--output", required=True, type=Path)
+    lower_cc.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
     args = parser.parse_args()
     code = 0
     try:
@@ -262,10 +263,11 @@ def main():
             if args.action == "lower":
                 if profile["id"] != "fv1-asic-core":
                     raise ValueError("FaultCC lowering requires the v1 ASIC firmware target")
+                sys.path.insert(0, str(ROOT / "packages/fault-cc"))
                 spec = importlib.util.spec_from_file_location("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
                 lower = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(lower)
-                source, abi = lower.lower(result)
+                source, abi = lower.lower(result, args.storage)
                 encoded = source.encode("ascii")
                 with args.output.open("xb") as stream:
                     stream.write(encoded)

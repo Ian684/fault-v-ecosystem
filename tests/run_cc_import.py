@@ -40,6 +40,24 @@ def classifier(weights, bias, reverse=False):
     return helper.make_model(graph, ir_version=9, opset_imports=[helper.make_opsetid("", 13)])
 
 
+def split_bias(weights, bias):
+    part = bias // 4
+    graph = classifier(weights, part)
+    del graph.graph.node[1:2]
+    previous = "products"
+    for order in range(4):
+        remainder = bias - 3 * part if order == 3 else part
+        name = f"bias_{order}"
+        if order == 0:
+            name = "bias"
+        else:
+            graph.graph.initializer.append(numpy_helper.from_array(remainder, name))
+        target = "logits" if order == 3 else f"bias_sum_{order}"
+        graph.graph.node.insert(order + 1, helper.make_node("Add", [previous, name], [target]))
+        previous = target
+    return graph
+
+
 def negative_fixtures(model):
     for name in ("dynamic", "shape", "operator", "opset", "external", "tie", "overflow"):
         candidate = onnx.ModelProto()
@@ -84,6 +102,7 @@ def main():
     parser.add_argument("--hardware", type=Path, required=True)
     args = parser.parse_args()
     compiler = module_at("fault_cc_import", ROOT / "packages/fault-cc/importer.py")
+    sys.path.insert(0, str(ROOT / "packages/fault-cc"))
     lowering = module_at("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
     rng = random.Random(SEED)
     stamp = datetime.now(timezone.utc).strftime("k3-cc-import-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -129,6 +148,7 @@ def main():
             else:
                 raise ValueError("lowering ignored intermediate array budget")
         domains = {}
+        storage = {}
         for name, pinned in (("speech", SOURCE), ("paderborn", PADERBORN)):
             raw = subprocess.check_output(["git", "-C", str(args.hardware), "show", pinned])
             head = json.loads(raw)["fc2"]
@@ -141,8 +161,22 @@ def main():
             if ir["source_sha256"] != sha(path.read_bytes()) or len(ir["nodes"]) != 3:
                 raise ValueError("FaultCC CLI did not return the imported graph identity")
             domains[name] = {"vectors": count, "export_sha256": sha(raw), "source": pinned}
+            variant = folder / f"{name}_bias_chain.onnx"
+            variant_count = check(split_bias(weights, bias), weights.shape[0], variant, compiler, rng)
+            changed = compiler.import_model(variant)
+            for src in ([0] * len(weights), list(range(len(weights)))):
+                if compiler.evaluate(ir, src) != compiler.evaluate(changed, src):
+                    raise ValueError("split bias does not preserve the reference head")
+            _, seq = lowering.lower(changed, "sequential")
+            _, reuse = lowering.lower(changed, "reuse")
+            if reuse["temporary_stack_bytes"] >= seq["temporary_stack_bytes"]:
+                raise ValueError("workspace reuse did not reduce the live case")
+            storage[name] = {"reference_vectors": variant_count,
+                             "sequential_bytes": seq["temporary_stack_bytes"],
+                             "reuse_bytes": reuse["temporary_stack_bytes"]}
         report.update(exit=0, legal_graphs=24, fixture_vectors=checked, negative_graphs=negatives,
                       real_export_heads=domains, dead_op_elision_verified=True, stack_budget_negative_control=True,
+                      storage_comparison=storage,
                       importer_sha256=sha((ROOT / "packages/fault-cc/importer.py").read_bytes()))
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         report["error"] = str(error)

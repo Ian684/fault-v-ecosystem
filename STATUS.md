@@ -9,9 +9,10 @@
 - FaultNN 已實作可攜式 INT8 算子、固定形狀 MatMul、INT32 向量操作和因果串流 Conv1D。UBSan 下與獨立 Python 整數參考比對 24,007 個案例、498,597 個輸出，結果一致。新版 RV32I 範例在釘選的 ASIC RTL 上通過兩次 UART 啟動。
 - FaultSDK 的 12 個 v1 自訂指令 wrapper 已在釘選的 ASIC RTL 上驗證。DOT、Dense、Conv1D 各量測 3 種 shape。packed 版在 8 種 shape 較快，長度 3 的 DOT 採 scalar。規劃器對缺實測的 shape 回退到 scalar。
 - FaultSDK 的 DMA／DOT4 介面已驗證提交、輪詢、清除、重疊錯誤和忙碌回覆。ASIC RTL 上各引擎在一次輪詢逾時後，繼續執行原作業至完成。
-- FaultCC 已能匯入 ONNX opset 13 的整數分類輸出層、產生型別化 IR 和 C。語音與 Paderborn 的實際凍結權重已產出兩份不同韌體套件，通過 FaultSim 與 ASIC RTL 的 ONNX 參考值比對。完整網路與工作區配置仍在開發。
+- FaultCC 已能匯入 ONNX opset 13 的整數分類輸出層、產生型別化 IR 和 C。語音與 Paderborn 的實際凍結權重已產出兩份不同韌體套件，通過 FaultSim 與 ASIC RTL 的 ONNX 參考值比對。完整網路編譯仍在開發。
+- FaultCC 依張量生命週期重用工作區。三個圖都用相同輸入比較兩種配置，RTL 輸出皆一致。最深堆疊寫入從 336→320、448→320、240→208 bytes。前兩組 RTL 週期相同，第三組每筆少 65 cycles。
 
-80 項必驗目前 **21 項 PASS、15 項 PARTIAL、44 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 已有第一批編譯結果。
+80 項必驗目前 **22 項 PASS、15 項 PARTIAL、43 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 已有第一批編譯結果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

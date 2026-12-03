@@ -43,7 +43,10 @@ int main(void)
 {{
     int64_t values[{count}];
     for (size_t row = 0; row < 2; ++row) {{
-        if (fv_model_run(inputs[row], values, {count}) != FV_NN_OK)
+        REG32(GPIO_OUT) = 1;
+        fv_nn_status status = fv_model_run(inputs[row], values, {count});
+        REG32(GPIO_OUT) = 2;
+        if (status != FV_NN_OK)
             return 2;
         for (size_t i = 0; i < {count}; ++i)
             if (values[i] != expected[row][i])
@@ -64,6 +67,7 @@ def main():
     cli.add_argument("--hardware", type=Path, required=True)
     cli.add_argument("--vivado", type=Path, required=True)
     cli.add_argument("--gcc-prefix", default="riscv64-unknown-elf")
+    cli.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
     args = cli.parse_args()
     model = args.model.resolve()
     profile, lock = load_profile("fv1-asic-core")
@@ -76,7 +80,7 @@ def main():
               "contract_sha256": lock["contract_sha256"], "model_sha256": sha(model.read_bytes())}
     try:
         command = [sys.executable, "-B", str(ROOT / "fv.py"), "cc", "lower", str(model),
-                   "--target", "fv1-asic-core", "--output", str(folder / "lowered.c")]
+                   "--target", "fv1-asic-core", "--storage", args.storage, "--output", str(folder / "lowered.c")]
         ir = json.loads(execute(command, folder, "lower"))
         main_src = folder / "main.c"
         comparisons = make_application(ir, model, main_src)
@@ -106,7 +110,7 @@ def main():
                       stack_write_depth=symbols["__stack_top"] - min(address for address, _ in bus.stack_writes))
         run_rtl(args, application, profile, lock, uart.encode_packet(rom, profile),
                 [{"halt": halt, "output": output, "dma": [], "stack_writes": bus.stack_writes}] * 2,
-                result, uart_clks=16, run_clks=400000)
+                result, uart_clks=16, run_clks=400000, timing_cases=2)
         result["exit"] = 0
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         result["error"] = str(error)

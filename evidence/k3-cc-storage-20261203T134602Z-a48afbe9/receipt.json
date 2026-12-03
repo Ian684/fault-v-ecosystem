@@ -1,0 +1,137 @@
+{
+  "run_id": "k3-cc-storage-20261203T134602Z-a48afbe9",
+  "exit": 0,
+  "scope": "Compiler stack workspace and RTL-observed deepest stack store.",
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "sources": {
+    "speech_head-sequential": {
+      "run_id": "k3-cc-v1-20261203T134511Z-d896b3d0",
+      "sha256": "fef7358c7e8d96379327b6f8d0ab0875c7b0da0f9ffb5742c08f0759f9cb8f69"
+    },
+    "speech_head-reuse": {
+      "run_id": "k3-cc-v1-20261203T134511Z-9217a48b",
+      "sha256": "f8d8fa2c82d05764afb7688e40e2e3edf3145e0fe7c9f0a0da389591d00aeb0b"
+    },
+    "speech_chain-sequential": {
+      "run_id": "k3-cc-v1-20261203T134511Z-339e9a35",
+      "sha256": "a0598a20dc15085d629008b3ebc2148f27d03abae4094f4ca93616e7f66c40d1"
+    },
+    "speech_chain-reuse": {
+      "run_id": "k3-cc-v1-20261203T134511Z-3fff244f",
+      "sha256": "cd0bc40df2de02d695c102f113769535d62c5b127b7d27cd8fa498f8a9fbe985"
+    },
+    "bearing_chain-sequential": {
+      "run_id": "k3-cc-v1-20261203T134511Z-960ae31c",
+      "sha256": "a876a24dd3f72e915568d555dce2b367b152aa878be4e46396c97152c308425e"
+    },
+    "bearing_chain-reuse": {
+      "run_id": "k3-cc-v1-20261203T134511Z-10d66562",
+      "sha256": "b1d84cee461861485a8a11c77083e80bbbe01843fe1b8a008ca85a0c7da5fd8b"
+    }
+  },
+  "pairs": {
+    "speech_head": {
+      "sequential": {
+        "model_sha256": "10eb985c2814b3fd367270ccfc9f88afb0a53bb7ccd819aa62e45cf25b82d99c",
+        "test_sha256": "d2c21b5e40dd5bfbf9cb7cd9b4f2781d0315c5b1ce32d4933deba345e59c2a12",
+        "scalar_checks_per_boot": 22,
+        "planned_temporary_bytes": 84,
+        "observed_stack_write_depth": 336,
+        "elf_sections": {
+          ".data": 320,
+          ".text": 2484
+        },
+        "rtl_cycles_per_vector": [
+          140682,
+          140718
+        ],
+        "functional_retirements": 46595
+      },
+      "reuse": {
+        "model_sha256": "10eb985c2814b3fd367270ccfc9f88afb0a53bb7ccd819aa62e45cf25b82d99c",
+        "test_sha256": "d2c21b5e40dd5bfbf9cb7cd9b4f2781d0315c5b1ce32d4933deba345e59c2a12",
+        "scalar_checks_per_boot": 22,
+        "planned_temporary_bytes": 80,
+        "observed_stack_write_depth": 320,
+        "elf_sections": {
+          ".data": 320,
+          ".text": 2484
+        },
+        "rtl_cycles_per_vector": [
+          140682,
+          140718
+        ],
+        "functional_retirements": 46595
+      }
+    },
+    "speech_chain": {
+      "sequential": {
+        "model_sha256": "bf148fa533b2bfebce451a855e9f50ed016c5cb4e52e2e8ae6f98d05284a4de0",
+        "test_sha256": "d2c21b5e40dd5bfbf9cb7cd9b4f2781d0315c5b1ce32d4933deba345e59c2a12",
+        "scalar_checks_per_boot": 22,
+        "planned_temporary_bytes": 204,
+        "observed_stack_write_depth": 448,
+        "elf_sections": {
+          ".data": 360,
+          ".text": 2764
+        },
+        "rtl_cycles_per_vector": [
+          142602,
+          142638
+        ],
+        "functional_retirements": 47155
+      },
+      "reuse": {
+        "model_sha256": "bf148fa533b2bfebce451a855e9f50ed016c5cb4e52e2e8ae6f98d05284a4de0",
+        "test_sha256": "d2c21b5e40dd5bfbf9cb7cd9b4f2781d0315c5b1ce32d4933deba345e59c2a12",
+        "scalar_checks_per_boot": 22,
+        "planned_temporary_bytes": 80,
+        "observed_stack_write_depth": 320,
+        "elf_sections": {
+          ".data": 360,
+          ".text": 2764
+        },
+        "rtl_cycles_per_vector": [
+          142602,
+          142638
+        ],
+        "functional_retirements": 47155
+      }
+    },
+    "bearing_chain": {
+      "sequential": {
+        "model_sha256": "9fe7bf400e423c9be9fd5e6f318d9d241e8ff141949647d35d19181a6ce5d3da",
+        "test_sha256": "a656e2a2152f453c8b5691be27a189f94e34f3db675e5c3a512de3c620e672e6",
+        "scalar_checks_per_boot": 8,
+        "planned_temporary_bytes": 64,
+        "observed_stack_write_depth": 240,
+        "elf_sections": {
+          ".data": 112,
+          ".text": 1776
+        },
+        "rtl_cycles_per_vector": [
+          32031,
+          32049
+        ],
+        "functional_retirements": 10635
+      },
+      "reuse": {
+        "model_sha256": "9fe7bf400e423c9be9fd5e6f318d9d241e8ff141949647d35d19181a6ce5d3da",
+        "test_sha256": "a656e2a2152f453c8b5691be27a189f94e34f3db675e5c3a512de3c620e672e6",
+        "scalar_checks_per_boot": 8,
+        "planned_temporary_bytes": 24,
+        "observed_stack_write_depth": 208,
+        "elf_sections": {
+          ".data": 112,
+          ".text": 1740
+        },
+        "rtl_cycles_per_vector": [
+          31966,
+          31984
+        ],
+        "functional_retirements": 10617
+      }
+    }
+  }
+}
