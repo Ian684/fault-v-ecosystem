@@ -13,6 +13,6 @@
 
 Claude 已凍結語音主模型和 32 ms hop。Codex 獨立核對 13 份檔案和 train、tune、test 的說話者分組，交集均為零。Paderborn 已檢查 1,280 筆錄音與軸承分組。Claude 現行 loader 的長度限制會拒絕 17 筆，次領域凍結前待處理。CWRU 供 pilot 與工程回歸。GAP pilot 的 B4 原始日誌已核對 608,113 cycles 穩態中位數與 16/16 標籤一致。
 
-語音一次性測試已完成。獨立核對混淆矩陣後，flat INT8 為 65.66%，較 FP32 下降 3.51 個百分點，未達 2 個百分點的上限。GAP QAT INT8 為 64.65%，增加 1.89 個百分點。已依 ADR 0007 啟動限 train/tune 的 flat QAT 探索，保留原凍結與測試資料。
+語音一次性測試已完成。獨立核對混淆矩陣後，flat INT8 為 65.66%，較 FP32 下降 3.51 個百分點，未達 2 個百分點的上限。GAP QAT INT8 為 64.65%，增加 1.89 個百分點。ADR 0007 的 flat QAT 候選已完成六個 epoch，3,703 段 tune 的 INT8 準確率從原版 66.73% 升到 71.43%，候選 FP32 為 70.16%。保留原凍結與正式測試結果。新候選尚待共同審查。
 
 2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 及本機展示仍列入原驗收範圍。K8 實板階段需要 PYNQ-Z2。

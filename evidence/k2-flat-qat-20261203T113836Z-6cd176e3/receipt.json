@@ -1,0 +1,46 @@
+{
+  "run_id": "k2-flat-qat-20261203T113836Z-6cd176e3",
+  "exit": 0,
+  "scope": "Exploratory train/tune QAT only.",
+  "freeze_commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+  "upstream_artifacts_sha256": {
+    "v2/models/cwru_pilot/train.py": "f52fe7c11a52dfd7e54a646b41d74e3f4d376dd6311252fd3e817b1f4f5d8d00",
+    "v2/models/cwru_pilot/data.py": "e2dc408e469a304535f99a843422531a25e6d62ecd00a8d4acc86a48e50da4d7",
+    "v2/models/speech_pilot/data.py": "69b9a67ec59c5538a42c47c635aa958ed5d367c4cc46902cbb2c5cb822037140",
+    "v2/models/speech_pilot/kws10_c/model_flat_s1.json": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+    "v2/models/speech_pilot/kws10_c/model_flat_s1_fp32.pt": "b2dfc3a77273a9e3a53b63fb45487e1786af0d4439a31d206d88509323c9ae66"
+  },
+  "guard_sha256": "d5f1b22d2bd079bae61062396bb1d837c09ae9ddaf87b7d6d09cac74a51187aa",
+  "arguments": [
+    "--out",
+    "E:\\Codex\\fault-v-ecosystem\\evidence\\k2-flat-qat-20261203T113836Z-6cd176e3\\flat_qat_s1.json",
+    "--dataset",
+    "speech",
+    "--classset",
+    "kws10",
+    "--arch",
+    "speech_c",
+    "--head",
+    "flat",
+    "--seed",
+    "1",
+    "--epochs",
+    "0",
+    "--qat-epochs",
+    "6",
+    "--cap-per-class",
+    "2000",
+    "--input-pct",
+    "99.9",
+    "--aug-shift",
+    "0",
+    "--init-from",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\k2-flat-qat-20261203T113836Z-6cd176e3\\v2\\models\\speech_pilot\\kws10_c\\model_flat_s1_fp32.pt"
+  ],
+  "files_sha256": {
+    "flat_qat_s1.json": "fdf83ad0cad5a57841a5409d33f92d3f0be978adbb35e0c05de65e1c960417ac",
+    "flat_qat_s1_fp32.pt": "ed74764e2068eda7ab1fb8b953b1efbe4ea193f930556fb08fbe9655b328dba9",
+    "train.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "train.stdout": "bc51ef12fc9e017debfa2ad6425bd13d854a36c41f2777196c68ff218aaed4a4"
+  }
+}
