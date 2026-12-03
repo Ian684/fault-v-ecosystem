@@ -6,3 +6,5 @@
 - Owner and advisor to confirm same-work eligibility, AI-use disclosure and anonymity implications of the public hardware repository with the organizer. See https://www.mxeduc.org.tw/SiliconAwards/.
 
 - K1 implements the existing ASIC UART contract without requesting a hardware interface change. The shared dataset candidate and missing primary identities are in ../baseline/PRIMARY_DATA.md. B0–B2 have a new simulated baseline receipt; keep physical and historical measurements separate.
+
+- K2 aligns intake with the local hardware-team G1 ADR-0010 direction (speech primary at 16 ms; CWRU cross-load secondary). The joint freeze manifest and CWRU usage evidence are pending. Keep held-out test sealed. See ../baseline/PRIMARY_DATA.md for the source check.

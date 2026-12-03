@@ -1,0 +1,35 @@
+
+example.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	100002b7          	lui	t0,0x10000
+   4:	80ff8337          	lui	t1,0x80ff8
+   8:	f0130313          	addi	t1,t1,-255 # 80ff7f01 <__stack_top+0x70ff3f01>
+   c:	0062a023          	sw	t1,0(t0) # 10000000 <__bss_end>
+  10:	03300313          	li	t1,51
+  14:	006280a3          	sb	t1,1(t0)
+  18:	00229383          	lh	t2,2(t0)
+  1c:	ffff8337          	lui	t1,0xffff8
+  20:	0ff30313          	addi	t1,t1,255 # ffff80ff <__stack_top+0xefff40ff>
+  24:	02639a63          	bne	t2,t1,58 <fail>
+  28:	0002a383          	lw	t2,0(t0)
+  2c:	80ff3337          	lui	t1,0x80ff3
+  30:	30130313          	addi	t1,t1,769 # 80ff3301 <__stack_top+0x70fef301>
+  34:	02639263          	bne	t2,t1,58 <fail>
+  38:	200002b7          	lui	t0,0x20000
+  3c:	10028293          	addi	t0,t0,256 # 20000100 <__stack_top+0xfffc100>
+  40:	04d00313          	li	t1,77
+  44:	0062a023          	sw	t1,0(t0)
+  48:	200002b7          	lui	t0,0x20000
+  4c:	00100313          	li	t1,1
+  50:	0062a023          	sw	t1,0(t0) # 20000000 <__stack_top+0xfffc000>
+  54:	00100073          	ebreak
+
+00000058 <fail>:
+  58:	200002b7          	lui	t0,0x20000
+  5c:	00200313          	li	t1,2
+  60:	0062a023          	sw	t1,0(t0) # 20000000 <__stack_top+0xfffc000>
+  64:	00100073          	ebreak

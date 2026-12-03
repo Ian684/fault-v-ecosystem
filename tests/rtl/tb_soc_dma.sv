@@ -54,6 +54,14 @@ module tb_soc_dma;
       else
         $display("FV_DMA_READ %0d %08h",run_number,dut.u_soc.m_req_addr[1]);
     end
+    if(dut.u_soc.m_req_valid[2] && dut.u_soc.m_req_ready[2]) begin
+      if(dut.u_soc.m_req_write[2])
+        $display("FV_ACC_WRITE %0d %08h %08h",run_number,dut.u_soc.m_req_addr[2],dut.u_soc.m_req_wdata[2]);
+      else
+        $display("FV_ACC_READ %0d %08h",run_number,dut.u_soc.m_req_addr[2]);
+    end
+    if(dut.u_soc.m_rsp_valid[2] && dut.u_soc.m_rsp_ready[2] && dut.u_soc.m_rsp_err[2])
+      $fatal(1,"accelerator memory error");
     if(dut.u_soc.m_rsp_valid[1] && dut.u_soc.m_rsp_ready[1] && dut.u_soc.m_rsp_err[1])
       $fatal(1,"DMA memory error");
     if(dut.u_soc.dmem_req_valid && dut.u_soc.dmem_req_ready &&

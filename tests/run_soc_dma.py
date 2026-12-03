@@ -74,7 +74,7 @@ def compare(output, modeled):
     if records[0] != ["FV_BAD_CRC"] or records[-1] != ["FV_SOC_DONE"]:
         raise ValueError("CRC rejection and terminal marker are out of order")
     if any(len(rec) < 3 or rec[1] not in {str(i) for i in range(len(modeled))} or rec[0] not in
-           {"FV_UART", "FV_DMA_READ", "FV_DMA_WRITE", "FV_STACK", "FV_FINAL"} for rec in records[1:-1]):
+           {"FV_UART", "FV_DMA_READ", "FV_DMA_WRITE", "FV_ACC_READ", "FV_ACC_WRITE", "FV_STACK", "FV_FINAL"} for rec in records[1:-1]):
         raise ValueError("unexpected RTL record")
     observations = []
     for index, expected in enumerate(modeled):
@@ -82,6 +82,8 @@ def compare(output, modeled):
         uart = [int(rec[2], 16) for rec in run if rec[0] == "FV_UART"]
         dma = [[rec[0].removeprefix("FV_DMA_").lower(), *(int(value, 16) for value in rec[2:])]
                for rec in run if rec[0] in {"FV_DMA_READ", "FV_DMA_WRITE"}]
+        accelerator = [[rec[0].removeprefix("FV_ACC_").lower(), *(int(value, 16) for value in rec[2:])]
+                       for rec in run if rec[0] in {"FV_ACC_READ", "FV_ACC_WRITE"}]
         stack = [tuple(int(value, 16) for value in rec[2:]) for rec in run if rec[0] == "FV_STACK"]
         final = [rec for rec in run if rec[0] == "FV_FINAL"]
         stop = expected["halt"]
@@ -89,10 +91,10 @@ def compare(output, modeled):
                  expected["output"]["gpio_out"]]
         if (len(final) != 1 or [int(x, 16) for x in final[0][2:6]] != state
                 or uart != [expected["output"]["uart_data"]] or dma != expected["dma"]
-                or stack != expected["stack_writes"]):
+                or accelerator != expected.get("accelerator", []) or stack != expected["stack_writes"]):
             raise ValueError(f"RTL observables mismatch in run {index}: {run}")
         observations.append({"debug_status": state[0], "halt_pc": state[1], "fault_addr": state[2],
-                             "gpio": state[3], "uart": uart, "dma": dma, "stack_writes": stack,
+                             "gpio": state[3], "uart": uart, "dma": dma, "accelerator": accelerator, "stack_writes": stack,
                              "retirements": int(final[0][6])})
     return observations
 
@@ -129,7 +131,8 @@ def main():
                              if p.is_file() and p.suffix in tracked}
     sources = [Path(__file__).resolve(), ROOT / "tests/rtl/tb_soc_dma.sv", ROOT / "tests/run_rtl.py",
                ROOT / "packages/fault-sdk/build_soc.py", ROOT / "packages/fault-sdk/uart_boot.py",
-               ROOT / "packages/fault-sim/core.py", ROOT / "packages/fault-sim/soc.py"]
+               ROOT / "packages/fault-sim/core.py", ROOT / "packages/fault-sim/soc.py",
+               ROOT / "packages/fault-sim/bus.py", ROOT / "packages/fault-sim/custom.py"]
     result["software_sha256"] = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sources}
     (work / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({key: value for key, value in result.items()

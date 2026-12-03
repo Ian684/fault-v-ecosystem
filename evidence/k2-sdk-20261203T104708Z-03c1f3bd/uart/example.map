@@ -1,0 +1,43 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+
+.text           0x00000000       0x30
+ *(.text.start)
+ .text.start    0x00000000       0x30 /tmp/ccWzqVYY.o
+                0x00000000                _start
+ *(.text.init .text .text.*)
+ .text          0x00000030        0x0 /tmp/ccWzqVYY.o
+                0x00000030                        . = ALIGN (0x4)
+
+.data           0x10000000        0x0
+                0x10000000                        __data_start = .
+ *(.data .data.* .sdata .sdata.* .rodata .rodata.* .srodata .srodata.*)
+ .data          0x10000000        0x0 /tmp/ccWzqVYY.o
+                0x10000000                        . = ALIGN (0x4)
+                0x10000000                        __data_end = .
+
+.bss            0x10000000        0x0
+                0x10000000                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss           0x10000000        0x0 /tmp/ccWzqVYY.o
+                0x10000000                        . = ALIGN (0x4)
+                0x10000000                        __bss_end = .
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), DMEM exceeds static budget)
+LOAD /tmp/ccWzqVYY.o
+OUTPUT(example.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x1a
+ .riscv.attributes
+                0x00000000       0x1a /tmp/ccWzqVYY.o

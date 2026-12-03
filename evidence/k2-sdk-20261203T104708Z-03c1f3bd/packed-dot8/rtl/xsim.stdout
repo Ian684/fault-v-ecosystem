@@ -1,0 +1,19 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/soc_dma/xsim_script.tcl
+# xsim {soc_dma} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+FV_BAD_CRC
+FV_UART 0 38
+FV_FINAL 0 00001205 00000038 00000000 0 14
+FV_UART 1 38
+FV_FINAL 1 00001205 00000038 00000000 0 14
+FV_SOC_DONE
+$finish called at time : 23238800 ns : File "E:/Codex/fault-v-ecosystem/evidence/k2-sdk-20261203T104708Z-03c1f3bd/packed-dot8/rtl/tb_soc_dma.sv" Line 95
+exit
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 18:47:54 2026...

@@ -7,3 +7,7 @@
 | Primary deployed model | Pending shared hardware-team handoff | No approved firmware/model or vector-suite hash yet | PENDING_OWNER_FREEZE |
 
 The preliminary speech check covers speaker overlap between the shipped validation and test lists. Formal acceptance requires the train-side grouping and splits with preprocessing, model hash and expected vector identities. No raw audio, models or external core source trees are added to this monorepo.
+
+## Hardware-team coordination
+
+The local Claude G1 ADR-0010 records Speech Commands kws10 as primary, hop 128 at 8 kHz (16 ms), and CWRU fault9 cross-load as secondary. The proposal restricts speech improvement to train/tune and leaves held-out testing sealed until the named freeze manifest exists. The ecosystem keeps the direction as recorded and waits for the final artifact hashes. CWRU official pages provide downloads and collection metadata. A data-use license was not found on those pages. The owner has been asked for terms or written permission before formal secondary-domain use. [CWRU data source](https://engineering.case.edu/bearingdatacenter/download-data-file)

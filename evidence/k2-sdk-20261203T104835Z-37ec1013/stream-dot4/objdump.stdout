@@ -1,0 +1,58 @@
+
+example.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	10000537          	lui	a0,0x10000
+   4:	010202b7          	lui	t0,0x1020
+   8:	30428293          	addi	t0,t0,772 # 1020304 <fail+0x1020250>
+   c:	00552023          	sw	t0,0(a0) # 10000000 <__bss_end>
+  10:	fff00293          	li	t0,-1
+  14:	00552223          	sw	t0,4(a0)
+  18:	ff0202b7          	lui	t0,0xff020
+  1c:	e0228293          	addi	t0,t0,-510 # ff01fe02 <__stack_top+0xef01be02>
+  20:	00552423          	sw	t0,8(a0)
+  24:	020202b7          	lui	t0,0x2020
+  28:	20228293          	addi	t0,t0,514 # 2020202 <fail+0x202014e>
+  2c:	00552623          	sw	t0,12(a0)
+  30:	100105b7          	lui	a1,0x10010
+  34:	200002b7          	lui	t0,0x20000
+  38:	40028293          	addi	t0,t0,1024 # 20000400 <__stack_top+0xfffc400>
+  3c:	00a2a423          	sw	a0,8(t0)
+  40:	00850313          	addi	t1,a0,8
+  44:	0062a623          	sw	t1,12(t0)
+  48:	00b2a823          	sw	a1,16(t0)
+  4c:	00200313          	li	t1,2
+  50:	0062aa23          	sw	t1,20(t0)
+  54:	00100313          	li	t1,1
+  58:	0062a023          	sw	t1,0(t0)
+  5c:	10000393          	li	t2,256
+  60:	0042a303          	lw	t1,4(t0)
+  64:	00237e13          	andi	t3,t1,2
+  68:	000e1863          	bnez	t3,78 <_start+0x78>
+  6c:	fff38393          	addi	t2,t2,-1
+  70:	fe0398e3          	bnez	t2,60 <_start+0x60>
+  74:	0400006f          	j	b4 <fail>
+  78:	00200e13          	li	t3,2
+  7c:	03c31c63          	bne	t1,t3,b4 <fail>
+  80:	0182a303          	lw	t1,24(t0)
+  84:	03c31863          	bne	t1,t3,b4 <fail>
+  88:	0005a303          	lw	t1,0(a1) # 10010000 <__stack_top+0xc000>
+  8c:	ffb00e13          	li	t3,-5
+  90:	03c31263          	bne	t1,t3,b4 <fail>
+  94:	200002b7          	lui	t0,0x20000
+  98:	10028293          	addi	t0,t0,256 # 20000100 <__stack_top+0xfffc100>
+  9c:	04100313          	li	t1,65
+  a0:	0062a023          	sw	t1,0(t0)
+  a4:	200002b7          	lui	t0,0x20000
+  a8:	00100313          	li	t1,1
+  ac:	0062a023          	sw	t1,0(t0) # 20000000 <__stack_top+0xfffc000>
+  b0:	00100073          	ebreak
+
+000000b4 <fail>:
+  b4:	200002b7          	lui	t0,0x20000
+  b8:	00200313          	li	t1,2
+  bc:	0062a023          	sw	t1,0(t0) # 20000000 <__stack_top+0xfffc000>
+  c0:	00100073          	ebreak

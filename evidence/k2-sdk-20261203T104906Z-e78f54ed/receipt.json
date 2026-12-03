@@ -1,0 +1,60 @@
+{
+  "run_id": "k2-sdk-20261203T104906Z-e78f54ed",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "exit": 0,
+  "results": [
+    {
+      "example": "fence",
+      "exit": 0,
+      "rtl_requested": false,
+      "package_sha256": "76b1dae81d14dcb6d6c3b340e2274317f092895a2b7f6e78ed9511c67f360416",
+      "rom_sha256": "5a87e88a147612aa14d45aab89349025bd92141a508713a37017e585fcf0fc5e",
+      "sim": {
+        "type": "halt",
+        "schema": "fault-v-trace/1",
+        "target": "fv1-asic-core",
+        "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+        "package_sha256": "76b1dae81d14dcb6d6c3b340e2274317f092895a2b7f6e78ed9511c67f360416",
+        "seq": 14,
+        "halt": [
+          9,
+          56,
+          0
+        ],
+        "output": {
+          "uart_data": 70,
+          "program_status": 1
+        },
+        "retirements": 14,
+        "dma_transactions": [],
+        "accelerator_transactions": []
+      }
+    }
+  ],
+  "files_sha256": {
+    "fence/asic.ld": "cac3ee1f651e2dd1a9c5dac143ce7d65e8c432bded48de484294bbc41a9e3e4a",
+    "fence/common.inc": "ab582cf3d7df703b2ba54d81b4478139eed324938f4ab9e6f8316a27de3172a4",
+    "fence/example.elf": "2f7f3fd749099f1c45226a591f401a598e9d7807c8cdcbae9c123bddb7a04bea",
+    "fence/example.fvp": "76b1dae81d14dcb6d6c3b340e2274317f092895a2b7f6e78ed9511c67f360416",
+    "fence/example.jsonl": "cc94cbee69c4de02f2873f8a3533f780ef09b5e1c80615a69e4a1c31d7290643",
+    "fence/example.map": "22aef974a7881f3bb67c68ef6e774cea74539b4e2ab2a78549187d0331ef7d8f",
+    "fence/fail.inc": "fb455a6055652dca479bc63d8212ef9b299a76fb064511fa1405d8c7581895f4",
+    "fence/fence.S": "8ecba5c5ee19ece908dd0c8f25f49ded92fa0a24f0858e63cef6fb008f222a5f",
+    "fence/gcc.json": "d0a005c8f5dc3ac91d520300b3fa529935b98551f6d96fc75ded28265343f717",
+    "fence/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fence/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fence/objdump.json": "d18b1b69f274dc96e7c9eafb7de058c68ad8acf2e624d18e849612df14c15b94",
+    "fence/objdump.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fence/objdump.stdout": "43aa8cfaf715d837aed28b5f6d2cb058bebe039be29f4b4a1fd66297b188db17",
+    "fence/replay.json": "c42a6178c104bb8de3c24f6b6034fa2e537ddef47fc870350dc130edec7055b1",
+    "fence/replay.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fence/replay.stdout": "902dd982e9c8a360a12efadde0a10f063f3d11f054ed932e7b07ded3c6a7d90d",
+    "fence/simulate.json": "3c9a1258b24ea2efd717617702f6b908132a6fdf2f9a7eb9a87d8edcd5eb2712",
+    "fence/simulate.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fence/simulate.stdout": "e9d8b5c59404a6d92a92850034c4bbc80f6b41bcd874a09bc5fc41b42aa03e53",
+    "fence/wslpath.json": "d17652d4d118b43139b017f7111ec962db4b0b364fc1ae7f1c2a1d08c7a97fa0",
+    "fence/wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fence/wslpath.stdout": "9d389a8c09c354ebd6d7f01785beee61a5c1a338506616f3e4a5ecdf70cdb149"
+  }
+}

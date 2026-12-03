@@ -1,0 +1,169 @@
+{
+  "run_id": "k2-sdk-20261203T104835Z-37ec1013",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "exit": 0,
+  "results": [
+    {
+      "example": "stream-dot4",
+      "exit": 0,
+      "rtl_requested": true,
+      "package_sha256": "0ecb5733ffc311550be859deba6353009c10ba67c693ab6003457adafc669b13",
+      "rom_sha256": "6dceb5eac8bd716d80bde35689ebfd12dfbfcb4c1e6dec131dd8948670e45402",
+      "sim": {
+        "type": "halt",
+        "schema": "fault-v-trace/1",
+        "target": "fv1-asic-core",
+        "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+        "package_sha256": "0ecb5733ffc311550be859deba6353009c10ba67c693ab6003457adafc669b13",
+        "seq": 41,
+        "halt": [
+          9,
+          176,
+          0
+        ],
+        "output": {
+          "uart_data": 65,
+          "program_status": 1
+        },
+        "retirements": 41
+      },
+      "rtl_sha256": {
+        "final/design/rtl/a_stream_pkg.sv": "bdbe9b4fff93d1fff2e5f186388c260edb3b5164eeefe5f2396a6688c0fc477b",
+        "final/design/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+        "final/design/rtl/branch_compare.sv": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257",
+        "final/design/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+        "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+        "final/design/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+        "final/design/rtl/fault_v_accelerator.sv": "b8ce5bd8b03636a8cd2b31592b1285679d85ad6c51a0b80db86f7512cad4b635",
+        "final/design/rtl/fault_v_asic_top.sv": "3467f0dbcc9047f1a4142bb8cfd0ca6b3f892a785cab789036a09ad85adf1e27",
+        "final/design/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+        "final/design/rtl/fault_v_dma.sv": "3bc95580b727d35b657eb2773e9db7ef7bf9cfe65591f24c1eeb16a10c23b158",
+        "final/design/rtl/fault_v_dot_pipeline.sv": "3d5d59177b97169d68f50600b2f25bd830ba57dcd8bfbbe366e8a14847a0f6a2",
+        "final/design/rtl/fault_v_io.sv": "1aa4d3388c73e4add74b4adfeeebf2fbe137f6cb97be607daf9dc7bdd09b5f04",
+        "final/design/rtl/fault_v_job_regs.sv": "4f8b60edf6df72b6598b18b88a119587ae46af3ef5b0cd77d9fdb6978a2a6f02",
+        "final/design/rtl/fault_v_loader.sv": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e",
+        "final/design/rtl/fault_v_mem_arbiter.sv": "d24859db62410bd37176ce8b50c57741a0f70c4242ae1bff49e474a467cf0cdb",
+        "final/design/rtl/fault_v_memory.sv": "191a7ee8d702076d0dc0864fd1e376ca03afda798e865315cc7e454aed1acc75",
+        "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+        "final/design/rtl/fault_v_soc.sv": "8eff8e2b16218e55aa2e60bd2e1be1934fffdab636cc88a42b5974241f17cc18",
+        "final/design/rtl/fault_v_uart_rx.sv": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b",
+        "final/design/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+        "final/design/rtl/load_extract.sv": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f",
+        "final/design/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+        "final/design/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+        "final/design/rtl/store_align.sv": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044",
+        "final/design/rtl/uart_tx.sv": "651f51e212d4fa02e391b6a54ae236a152e887197c1246bda3cc216c89ce0d69",
+        "final/design/macros/model.v": "7ac78a401f144ef19c165f82a75d7cba287bd678a69f50dd6afcfbc2ec6335ae"
+      },
+      "rtl_observations": [
+        {
+          "debug_status": 4613,
+          "halt_pc": 176,
+          "fault_addr": 0,
+          "gpio": 0,
+          "uart": [
+            65
+          ],
+          "dma": [],
+          "accelerator": [
+            [
+              "read",
+              268435456
+            ],
+            [
+              "read",
+              268435464
+            ],
+            [
+              "read",
+              268435460
+            ],
+            [
+              "read",
+              268435468
+            ],
+            [
+              "write",
+              268500992,
+              4294967291
+            ]
+          ],
+          "stack_writes": [],
+          "retirements": 46
+        },
+        {
+          "debug_status": 4613,
+          "halt_pc": 176,
+          "fault_addr": 0,
+          "gpio": 0,
+          "uart": [
+            65
+          ],
+          "dma": [],
+          "accelerator": [
+            [
+              "read",
+              268435456
+            ],
+            [
+              "read",
+              268435464
+            ],
+            [
+              "read",
+              268435460
+            ],
+            [
+              "read",
+              268435468
+            ],
+            [
+              "write",
+              268500992,
+              4294967291
+            ]
+          ],
+          "stack_writes": [],
+          "retirements": 46
+        }
+      ]
+    }
+  ],
+  "files_sha256": {
+    "stream-dot4/asic.ld": "cac3ee1f651e2dd1a9c5dac143ce7d65e8c432bded48de484294bbc41a9e3e4a",
+    "stream-dot4/common.inc": "ab582cf3d7df703b2ba54d81b4478139eed324938f4ab9e6f8316a27de3172a4",
+    "stream-dot4/example.elf": "8f4706e9176a008427ad489d84e39a0ca79306e34f52449010619e172fd4eedd",
+    "stream-dot4/example.fvp": "0ecb5733ffc311550be859deba6353009c10ba67c693ab6003457adafc669b13",
+    "stream-dot4/example.jsonl": "c84f913f19dcb5cc15eb320d4eb001d47e6d6a64f5788eb1597dcdc0f254ceea",
+    "stream-dot4/example.map": "f55bc43eec801726bcfc7cd38f7b2457b625c90ca0c49a0e78ce73440e327448",
+    "stream-dot4/fail.inc": "fb455a6055652dca479bc63d8212ef9b299a76fb064511fa1405d8c7581895f4",
+    "stream-dot4/gcc.json": "ffe02f6314f3c31dd926bb49b235e35357bb9ab40373b18a1b1b1a2178ae75a6",
+    "stream-dot4/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/objdump.json": "542ade65aa73010f4799698cac51d7bdb9c8c758e0a5650846d7b21ca02bea34",
+    "stream-dot4/objdump.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/objdump.stdout": "eafac7ed60620c12f362d508ba4a400f8f8fe626afe737127cd129c876a06f8d",
+    "stream-dot4/replay.json": "ae7369f83eeeec0c0dc64197fc470bb03456dcb506feb8231704905548725e2f",
+    "stream-dot4/replay.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/replay.stdout": "b52beab19d147232d2456f075e72275b52144a68709506e3be614373fc330275",
+    "stream-dot4/simulate.json": "3233a251e653576b61f0618959be0e85358cc28a0a86ae9bf8fe0750f7a778ba",
+    "stream-dot4/simulate.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/simulate.stdout": "c49b3c71f1b8bb56716a7329bf1a9197001445f217fb69e0a5fae684cca782b9",
+    "stream-dot4/stream-dot4.S": "d319faa7ae322b343b3db17fa589649b955e52671dcf70f34a9c7c67f02dd760",
+    "stream-dot4/wslpath.json": "b2900492c3f49b40fbcadbeefc421a86ce0d5c8e0b1270ad043a53667fd6e5c7",
+    "stream-dot4/wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/wslpath.stdout": "f876f39d47197cf99987c8291eddf3a70c5924d950683ecacb94480edc555a39",
+    "stream-dot4/rtl/packet.hex": "d29e2b522410801aa67c687e8cc4bd1ec4a3dcb1c9c7eebc5978a0db814d48fb",
+    "stream-dot4/rtl/packet_size.txt": "d0e4e31ae6fee4757afeb2090f3c19d2620fc4b2f5405b3cebc5f466fdbd15e8",
+    "stream-dot4/rtl/xelab.json": "bd3e5128a1cd5d795e37c5b54b59731be971b35691de95bd1b61b202030d9200",
+    "stream-dot4/rtl/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/rtl/xelab.stdout": "63627e02a1d2812bb90c04c579c8f04a4b7cb909f68584547cacc078150c1d32",
+    "stream-dot4/rtl/xsim.json": "28d89a9aa6efc7a35e34d862d223e687918a5d2458ad8356ea01bccc28347b91",
+    "stream-dot4/rtl/xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/rtl/xsim.stdout": "b49d737401f726c1ce727a318eed2f917b73e0393d54238627e703e50cf70f43",
+    "stream-dot4/rtl/xvlog.json": "463e1084ca63cd3ccd0745b36d484c394a13c59ed2e534e9cc80cc6f9d3c0c3c",
+    "stream-dot4/rtl/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stream-dot4/rtl/xvlog.stdout": "f5574a08de99e0c9601b1a2113154d63da13263b8873cf755fb48d4939bc5ba5"
+  }
+}

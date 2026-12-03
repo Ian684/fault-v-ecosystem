@@ -1,74 +1,161 @@
-"""Partial v1 instruction interpreter for the first RTL differential test."""
+"""Functional architectural state and one-instruction stepping for Fault-V v1."""
+from copy import deepcopy
+from dataclasses import dataclass
+from pathlib import Path
+import sys
 
-MASK = (1 << 32) - 1
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bus import BusAccessError
+from custom import MASK, dot4, execute_custom, signed
+
+CUSTOM = ("DOT4", "MUL16", "ADDSAT", "QNT8", "DOT4ACC", "MAC16", "ADD8SAT",
+          "SUB8SAT", "RQNT8", "DOT2SAT", "DOT8", "DOT4SU")
+LOADS = {0: (1, True), 1: (2, True), 2: (4, True), 4: (1, False), 5: (2, False)}
+STORES = {0: 1, 1: 2, 2: 4}
 
 
-def signed(value, bits):
-    return (value & ((1 << bits) - 1)) - ((value >> (bits - 1) & 1) << bits)
+def alu(op, left, right, alternate=False):
+    shift = right & 31
+    if op == 0:
+        return left - right if alternate else left + right
+    if op == 1:
+        return left << shift
+    if op == 2:
+        return int(signed(left, 32) < signed(right, 32))
+    if op == 3:
+        return int(left < right)
+    if op == 4:
+        return left ^ right
+    if op == 5:
+        return (signed(left, 32) if alternate else left) >> shift
+    if op == 6:
+        return left | right
+    return left & right
 
 
-def dot4(a, b):
-    return sum(signed(a >> offset, 8) * signed(b >> offset, 8) for offset in range(0, 32, 8))
+@dataclass(frozen=True)
+class Snapshot:
+    words: tuple
+    base: int
+    pc: int
+    registers: tuple
+    halt: tuple | None
+    bus: object
 
 
-def run(words, bus=None):
-    registers = [0] * 32
-    commits = []
-    pc = 0
-    for _ in range(4096):
-        if pc & 3 or pc >= len(words) * 4:
-            raise ValueError(f"invalid CPU smoke fetch at {pc:08x}")
-        word = words[pc // 4]
-        next_pc = pc + 4
+class Machine:
+    def __init__(self, words, bus=None, base=0):
+        self.words = tuple(words)
+        self.bus = bus
+        self.base = base
+        self.pc = base
+        self.registers = [0] * 32
+        self.halt = None
+
+    def snapshot(self):
+        return Snapshot(self.words, self.base, self.pc, tuple(self.registers), self.halt, deepcopy(self.bus))
+
+    def restore(self, state):
+        if (self.words != state.words or self.base != state.base
+                or len(state.registers) != 32 or state.registers[0] != 0):
+            raise ValueError("snapshot belongs to a different image or has invalid x0")
+        self.pc, self.halt = state.pc, state.halt
+        self.registers = list(state.registers)
+        self.bus = deepcopy(state.bus)
+
+    def stop(self, cause, addr=0):
+        self.halt = (cause, self.pc, addr)
+
+    def step(self):
+        if self.halt is not None:
+            return None
+        pc = self.pc
+        offset = pc - self.base
+        if pc & 3:
+            self.stop(2, pc)
+            return None
+        if offset < 0 or offset >= len(self.words) * 4:
+            self.stop(3, pc)
+            return None
+        word = self.words[offset // 4]
+        next_pc = (pc + 4) & MASK
         rd = (word >> 7) & 31
         rs1 = (word >> 15) & 31
         rs2 = (word >> 20) & 31
         opcode = word & 127
-        funct3 = (word >> 12) & 7
-        funct7 = word >> 25
+        f3 = (word >> 12) & 7
+        f7 = word >> 25
+        left, right = self.registers[rs1], self.registers[rs2]
+        immediate = signed(word >> 20, 12)
+
         if word in (0x73, 0x100073):
-            return commits, (8 if word == 0x73 else 9, pc, 0)
-        if opcode == 0x63 and funct3 in (0, 1, 4, 5, 6, 7):
-            left, right = registers[rs1], registers[rs2]
+            self.stop(8 if word == 0x73 else 9)
+            return None
+        if opcode == 0x63 and f3 in (0, 1, 4, 5, 6, 7):
             tests = {0: left == right, 1: left != right, 4: signed(left, 32) < signed(right, 32),
                      5: signed(left, 32) >= signed(right, 32), 6: left < right, 7: left >= right}
-            if tests[funct3]:
-                offset = ((word >> 31) << 12) | ((word >> 7 & 1) << 11)
-                offset |= ((word >> 25 & 63) << 5) | ((word >> 8 & 15) << 1)
-                next_pc = pc + signed(offset, 13)
+            if tests[f3]:
+                delta = ((word >> 31) << 12) | ((word >> 7 & 1) << 11)
+                delta |= ((word >> 25 & 63) << 5) | ((word >> 8 & 15) << 1)
+                next_pc = (pc + signed(delta, 13)) & MASK
             rd, value = 0, 0
-        elif opcode == 0x03 and funct3 == 2 and bus is not None:
-            value = bus.read((registers[rs1] + signed(word >> 20, 12)) & MASK)
-        elif opcode == 0x23 and funct3 == 2 and bus is not None:
-            offset = (word >> 25 << 5) | rd
-            bus.write((registers[rs1] + signed(offset, 12)) & MASK, registers[rs2])
-            rd, value = 0, 0
+        elif (opcode == 0x03 and f3 in LOADS) or (opcode == 0x23 and f3 in STORES):
+            reading = opcode == 0x03
+            size, extends = LOADS[f3] if reading else (STORES[f3], False)
+            addr = (left + (immediate if reading else signed((f7 << 5) | rd, 12))) & MASK
+            access_cause = 6 if reading else 7
+            if addr % size:
+                self.stop(4 if reading else 5, addr)
+                return None
+            if self.bus is None or (addr >> 12 == 0x20000 and size != 4):
+                self.stop(access_cause, addr)
+                return None
+            try:
+                if reading:
+                    raw = self.bus.read(addr, size)
+                    value = signed(raw, size * 8) if extends else raw
+                else:
+                    self.bus.write(addr, right & ((1 << (size * 8)) - 1), size)
+                    rd, value = 0, 0
+            except BusAccessError:
+                self.stop(access_cause, addr)
+                return None
         elif opcode == 0x6f:
-            offset = ((word >> 31) << 20) | ((word >> 12 & 255) << 12)
-            offset |= ((word >> 20 & 1) << 11) | ((word >> 21 & 1023) << 1)
-            value, next_pc = pc + 4, (pc + signed(offset, 21)) & MASK
-        elif opcode == 0x67 and funct3 == 0:
-            value = pc + 4
-            next_pc = ((registers[rs1] + signed(word >> 20, 12)) & MASK) & ~1
-        elif opcode == 0x37:
-            value = word & 0xfffff000
-        elif opcode == 0x17:
-            value = pc + (word & 0xfffff000)
-        elif opcode == 0x13 and funct3 in (0, 4, 6, 7):
-            left, immediate = registers[rs1], signed(word >> 20, 12)
-            value = {0: left + immediate, 4: left ^ immediate,
-                     6: left | immediate, 7: left & immediate}[funct3]
-        elif opcode == 0x13 and funct3 == 1 and funct7 == 0:
-            value = registers[rs1] << rs2
-        elif opcode == 0x33 and funct3 == 0 and funct7 in (0, 32):
-            value = registers[rs1] + (-1 if funct7 else 1) * registers[rs2]
-        elif opcode == 0x0b and funct3 == 0 and funct7 in (0, 1):
-            value = dot4(registers[rs1], registers[rs2]) + (registers[rd] if funct7 else 0)
+            delta = ((word >> 31) << 20) | ((word >> 12 & 255) << 12)
+            delta |= ((word >> 20 & 1) << 11) | ((word >> 21 & 1023) << 1)
+            value, next_pc = next_pc, (pc + signed(delta, 21)) & MASK
+        elif opcode == 0x67 and f3 == 0:
+            value, next_pc = next_pc, ((left + immediate) & MASK) & ~1
+        elif opcode in (0x17, 0x37):
+            value = (pc if opcode == 0x17 else 0) + (word & 0xfffff000)
+        elif opcode == 0x13 and (f3 not in (1, 5) or f7 == 0 or (f3 == 5 and f7 == 32)):
+            value = alu(f3, left, rs2 if f3 in (1, 5) else immediate & MASK, f3 == 5 and f7 == 32)
+        elif opcode == 0x33 and (f7 == 0 or (f7 == 32 and f3 in (0, 5))):
+            value = alu(f3, left, right, f7 == 32)
+        elif opcode == 0x0b and (f7 == 1 or (f7 == 0 and f3 < 4)):
+            value = execute_custom(CUSTOM[f3 + (4 if f7 else 0)], left, right, self.registers[rd])
+        elif opcode == 0x0f and f3 == 0:
+            rd, value = 0, 0
         else:
-            raise ValueError(f"UNSUPPORTED_OP: {word:08x} at {pc:08x}")
+            self.stop(1)
+            return None
+
+        if next_pc & 3:
+            self.stop(2, next_pc)
+            return None
         value &= MASK
         if rd:
-            registers[rd] = value
-        commits.append((pc, word, rd, value if rd else 0, int(bool(rd))))
-        pc = next_pc & MASK
-    raise ValueError("CPU smoke exceeded instruction budget")
+            self.registers[rd] = value
+        self.pc = next_pc
+        return pc, word, rd, value if rd else 0, int(bool(rd))
+
+
+def run(words, bus=None, *, base=0, max_steps=4096):
+    machine = Machine(words, bus, base)
+    commits = []
+    for _ in range(max_steps):
+        commit = machine.step()
+        if machine.halt is not None:
+            return commits, machine.halt
+        commits.append(commit)
+    raise ValueError("CPU exceeded instruction budget")

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k2-spike-20261203T105153Z-9f09e468",
+    "--",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/spike-build-lf/spike",
+    "--isa=rv32i_zicsr",
+    "--priv=m",
+    "--log-commits",
+    "--log=spike.trace",
+    "--instructions=105000",
+    "-m16",
+    "workload.elf"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.3899999999994179
+}

@@ -1,0 +1,19 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/boot/xsim_script.tcl
+# xsim {boot} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+PASS ASIC BOOT run=0 image_words=2239 checks=137 UART=6
+PASS ASIC BOOT run=1 image_words=2239 checks=137 UART=6
+PASS ASIC BOOT maximum image_words=4096, no tail fill
+ALL ASIC UART BOOT TESTS PASSED; 2 FULL PROGRAM RUNS, SHORT-IMAGE ZERO FILL AND MAXIMUM IMAGE; INVALID SIZE, CRC, TIMEOUT, FRAME ERROR AND RESET
+$finish called at time : 115923581 ns : File "E:/Codex/fault-v-ecosystem/evidence/k2-boot-20261203T105121Z-7ff429a8/rtl/tb_asic_boot.sv" Line 72
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:18 . Memory (MB): peak = 239.816 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 12900 KB (Peak: 12900 KB), Simulation CPU Usage: 17530 ms
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 18:51:49 2026...

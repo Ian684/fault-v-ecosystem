@@ -1,0 +1,47 @@
+{
+  "type": "halt",
+  "schema": "fault-v-trace/1",
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "package_sha256": "0ecb5733ffc311550be859deba6353009c10ba67c693ab6003457adafc669b13",
+  "seq": 41,
+  "halt": [
+    9,
+    176,
+    0
+  ],
+  "output": {
+    "uart_data": 65,
+    "program_status": 1
+  },
+  "retirements": 41,
+  "dma_transactions": [],
+  "accelerator_transactions": [
+    [
+      "read",
+      268435456,
+      16909060
+    ],
+    [
+      "read",
+      268435464,
+      4278320642
+    ],
+    [
+      "read",
+      268435460,
+      4294967295
+    ],
+    [
+      "read",
+      268435468,
+      33686018
+    ],
+    [
+      "write",
+      268500992,
+      4294967291
+    ]
+  ],
+  "replay_verified": true
+}

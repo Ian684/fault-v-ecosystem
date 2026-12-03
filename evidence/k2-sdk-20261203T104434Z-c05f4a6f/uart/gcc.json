@@ -1,0 +1,21 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k2-sdk-20261203T104434Z-c05f4a6f/uart",
+    "--",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-gcc",
+    "-march=rv32i",
+    "-mabi=ilp32",
+    "-mno-relax",
+    "-nostdlib",
+    "-Wl,-T,asic.ld,--no-relax,-Map=example.map",
+    "uart.S",
+    "-o",
+    "example.elf"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.5469999999913853
+}

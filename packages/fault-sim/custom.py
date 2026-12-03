@@ -1,10 +1,14 @@
 """Integer semantics for the twelve Fault-V 1.0 custom instructions."""
 
-from pathlib import Path
-import sys
+MASK = (1 << 32) - 1
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from core import MASK, dot4, signed
+
+def signed(value, bits):
+    return (value & ((1 << bits) - 1)) - ((value >> (bits - 1) & 1) << bits)
+
+
+def dot4(a, b):
+    return sum(signed(a >> offset, 8) * signed(b >> offset, 8) for offset in range(0, 32, 8))
 
 
 def limit(value, bits):

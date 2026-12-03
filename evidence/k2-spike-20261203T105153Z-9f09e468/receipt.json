@@ -1,0 +1,53 @@
+{
+  "run_id": "k2-spike-20261203T105153Z-9f09e468",
+  "spike_commit": "5d6a5a45bbd7f1065737ae48fda93f6a7dbf8381",
+  "softfloat_commit": "afdc157e71f0d97508301ac0965defead49c679b",
+  "seed": 4609586,
+  "exit": 0,
+  "evidence_level": "SIM",
+  "boundary": "Standard RV32I on aligned RAM, compared PC, instruction, register writes and data transactions",
+  "compared_retirements": 104995,
+  "opcodes": {
+    "37": 31,
+    "13": 18391,
+    "23": 7514,
+    "6f": 8155,
+    "33": 30353,
+    "03": 8241,
+    "17": 7118,
+    "67": 7118,
+    "0f": 9551,
+    "63": 8523
+  },
+  "static_words": 1408,
+  "spike_instruction_limit": 105000,
+  "software_sha256": {
+    "tests/run_spike.py": "7fff500afbf09d7c1d93b653c682ec9a78f4aed37a7f5143906ee91679b5d249",
+    "tests/isa_cases.py": "063c876acb849e6cbdf36c9b3c3b455bb98cf1820ad4719d25a5fb73135d910a",
+    "packages/fault-sim/core.py": "8c1d5c192a0a5dc92fddd24bb592d9258a4b324460196c2ace17ec796fd4dc27",
+    "packages/fault-sim/bus.py": "d0ddcc73a5c3fc1472d5e43b9187406320a1223c442d86b613a099316ef83a2a",
+    "packages/fault-sim/custom.py": "46fd643594dc4f6db5db0c80af38893065c4160380995e975e619652e10db681"
+  },
+  "files_sha256": {
+    "gcc.json": "18d3e7c7f7393a3c77c4e5049565c572265f50a2c96c000d6d07d005f61b8261",
+    "gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imem.bin": "05164152dbc92ccbcd4db34825da3be289822baf80edb89b35b9f66d230155f6",
+    "objcopy.json": "6414d5e598a1e8ba5114cecd9ebd98e99a99973a240614cac27009b94f9c6d17",
+    "objcopy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "objcopy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "spike-binary.json": "a412ea5a3f6a8124d5de3968f04faf1dc7289d292e33b11e321cd9170fcddff2",
+    "spike-binary.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "spike-binary.stdout": "a4700026e6ad77ee9dd29ccfef341b6c2879b35afe9734338af6b271aaa1ec16",
+    "spike.json": "e00a1793927e0291bc96c6e470531ac9912cabe7244c1fa1b48bd2f2ab42f001",
+    "spike.ld": "f511c5f6eea6d354d494f2fc14ddedff0502a7e05edf10ea4b305d5d99cbbb6e",
+    "spike.stderr": "7eda7cf3b733d553b9dd6e984b2310f1ac950ef30d4b0b3781c650f97cb50ed0",
+    "spike.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "spike.trace.gz": "b7ac525acc3ab68c430f67b07c9c2ef0249bcb55962eeb257715c4f853fd43ff",
+    "workload.elf": "61fc1e4e4ade7ba19dbb81e1fac408d64276af117125c2f52bde86ca22d92174",
+    "workload.S": "f25b1d3c4daeb711061f0d10e489606c6c4e6ba0a8dd15e402d144e09bc29760",
+    "wslpath.json": "9d568d5b56ac583500dd551fe6c7f4de2aedaf3698f8c7dbb49e9ad86c8ef622",
+    "wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wslpath.stdout": "8e6c85dd9a38c40fd1e694d7116e7983cfa6464c071a8446235b96151d843104"
+  }
+}

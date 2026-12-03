@@ -1,17 +1,12 @@
 # Fault-V Ecosystem 開發狀態
 
-2026-12-03。K0 與 K1 已完成，已開始 K2 的原版基準及驗證工作。整體仍為 `IN_PROGRESS`。工作目錄是 `E:\Codex\fault-v-ecosystem`，指定 GitHub 名稱是 `Ian684/fault-v-ecosystem`。成果、證據與展示素材留在本機。
+2026-12-03。K0、K1 已完成，K2 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
 
-## 目前成果
+- Fault-V 1.0 依 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8` 維護分離的 ASIC UART 與 FPGA 固定 ROM 契約。K1 的 SDK→FaultSim→ASIC SoC RTL 路徑與 B0–B2 回歸已重跑，B4／B5 真 RTL 起跑測試已通過。
+- 194 組 CPU 定向案例在 ASIC／FPGA 凍結 RTL 均通過，比對提交、寫入與終止欄位。釘選的 Spike 標準指令差分比對 104,995 筆有效退休，零差異。
+- 十份不同 SDK 韌體通過模擬及追蹤重播，七個範例有 RTL 執行收據。新 .fvp 驗證、可回復 CPU snapshot、模擬步數界線及 raw trace 保留。原版 UART boot 重跑通過 CRC、timeout、frame error、reset 等案例。
+- ASIC 串流 DOT4 正向案例與 DMA 正負案例已有原始收據。完整 MMIO／DMA ownership 與獨立全 SoC differential 仍依 K2 驗收。
 
-- 兩份發展規範各以 SHA-256 鎖定。Fault-V 1.0 釘選 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`，分別維護 ASIC UART 與 FPGA 固定 ROM 契約。
-- 完成真實 SDK→FaultSim→ASIC SoC RTL 路徑。兩次獨立建置得到相同的 564 bytes 韌體。原版 RTL 拒絕 CRC 錯誤封包，兩次有效 UART 啟動均完成 .data／.bss 初始化、重疊 DMA 拒絕、四個 word 的 DMA 搬移、DOT4／堆疊、UART、GPIO 及 EBREAK 終止檢查。
-- 兩套 v1 CPU 的原始黃金測試重跑通過。K0 另有 12 條自訂指令、11,656 組向量在兩套 RTL 零差異，以及原版 ASIC SoC 744 組新回歸。
-- B0–B2 的原版 FPGA RTL 各跑四個固定輸入，共 12 次，逐一核對 1,836 個 UART 位元組。PicoRV32 與 CV32E40P 已取得釘選原始碼，外部 core 初步驗證及限制見 [K1 報告](docs/acceptance/K1_REPORT.md)。
-- FaultLab 已核對 CWRU 與 Speech Commands v0.02 的本機身份。兩域角色、primary 模型及完整 split freeze 等待共同確認。[資料盤點](docs/baseline/PRIMARY_DATA.md)
+80 項必驗目前 **14 項 PASS、9 項 PARTIAL、57 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 還有一般 SDK/runtime 支援、原創全 SoC 差分、正式共同 benchmark 負載與後續共用資料驗收。
 
-## 驗收與依賴
-
-80 項必驗中，10 項 PASS、9 項 PARTIAL、61 項 NOT_RUN。8 項選配均為 NOT_RUN。K2 優先擴大標準 ISA 差分、完整 MMIO／DMA 案例、SDK 範例與可攜封裝；B3–B5 的正式共同負載及 FPGA 合成依基準條件驗證。
-
-2.0 整合仍需核准的版本契約、凍結資料／模型、匹配映像與實板交接。正式 Release Checker、四個端到端場景、`FINAL_REPORT.md`、本機 FaultStudio、社群展示頁和操作動畫／錄屏仍列入最終交付。
+Claude 本機紀錄已選定 Speech Commands kws10 主領域與 CWRU fault9 次領域。CWRU 使用條款或書面許可待使用者提供，正式 test 等待共同 freeze manifest。2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 及本機展示仍列入原驗收範圍。

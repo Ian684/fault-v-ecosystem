@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+from itertools import zip_longest
 from pathlib import Path
 import re
 import shutil
@@ -136,6 +137,66 @@ def doctor(wsl, vivado):
     return {"host": sys.platform, "python": sys.version, "tools": tools}
 
 
+def run_firmware(args):
+    sys.path.insert(0, str(ROOT/"packages/fault-sdk"))
+    from firmware import MAX_ELF, MAX_PACKAGE, inspect, pack, read_bounded
+
+    profile, lock = load_profile(args.target)
+    if args.command == "firmware":
+        if args.action == "pack":
+            raw = pack(read_bounded(args.elf, MAX_ELF), profile, lock)
+            with args.output.open("xb") as output:
+                output.write(raw)
+        else:
+            raw = read_bounded(args.package, MAX_PACKAGE)
+        manifest, rom = inspect(raw, profile, lock)
+        return {**manifest, "package_sha256": sha(raw), "rom_sha256": sha(rom),
+                "segments": [{k: v for k, v in item.items() if k != "data_hex"}
+                             for item in manifest["segments"]]}, 0
+
+    raw = read_bounded(args.package, MAX_PACKAGE)
+    manifest, rom = inspect(raw, profile, lock)
+    if not 1 <= args.max_steps <= 1_000_000:
+        raise ValueError("max steps must be between 1 and 1,000,000")
+    sys.path.insert(0, str(ROOT/"packages/fault-sim"))
+    from core import run
+    from soc import WordBus
+
+    words = [int.from_bytes(rom[i:i+4], "little") for i in range(0, len(rom), 4)]
+    bus = WordBus(profile)
+    commits, halt = run(words, bus, base=manifest["entry"], max_steps=args.max_steps)
+    header = {"type": "header", "schema": "fault-v-trace/1", "target": args.target,
+              "contract_sha256": lock["contract_sha256"], "package_sha256": sha(raw)}
+    result = {**header, "type": "halt", "seq": len(commits), "halt": list(halt),
+              "output": bus.output, "retirements": len(commits),
+              "dma_transactions": bus.events, "accelerator_transactions": bus.accelerator_events}
+
+    def records():
+        yield header
+        for index, (pc, word, rd, value, written) in enumerate(commits):
+            yield {"type": "commit", "seq": index, "pc": pc, "insn": word,
+                   "rd": rd, "value": value, "write": bool(written)}
+        yield {key: result[key] for key in ("type", "seq", "halt", "output",
+                                           "dma_transactions", "accelerator_transactions")}
+
+    if args.action == "replay":
+        with args.trace.open("rb") as stream:
+            def input_records():
+                while chunk := stream.readline((1 << 20) + 1):
+                    if len(chunk) > (1 << 20):
+                        raise ValueError("oversized trace record")
+                    yield read_json(chunk)
+            for index, (expected, observed) in enumerate(zip_longest(records(), input_records())):
+                if json.dumps(expected, sort_keys=True) != json.dumps(observed, sort_keys=True):
+                    raise ValueError(f"first trace difference at record {index}: {expected} != {observed}")
+        result["replay_verified"] = True
+    elif args.trace:
+        with args.trace.open("x", encoding="ascii", newline="\n") as stream:
+            for record in records():
+                stream.write(json.dumps(record, sort_keys=True) + "\n")
+    return result, int(halt[0] not in (8, 9))
+
+
 def main():
     parser = argparse.ArgumentParser(prog="fv")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -148,9 +209,27 @@ def main():
     inspect.add_argument("--target", required=True)
     verify = contract.add_parser("verify")
     verify.add_argument("--hardware", type=Path)
+    firmware = commands.add_parser("firmware").add_subparsers(dest="action", required=True)
+    pack = firmware.add_parser("pack")
+    pack.add_argument("--target", required=True)
+    pack.add_argument("--elf", required=True, type=Path)
+    pack.add_argument("--output", required=True, type=Path)
+    inspect_firmware = firmware.add_parser("inspect")
+    inspect_firmware.add_argument("package", type=Path)
+    inspect_firmware.add_argument("--target", required=True)
+    sim = commands.add_parser("sim").add_subparsers(dest="action", required=True)
+    for action in ("run", "replay"):
+        command = sim.add_parser(action)
+        command.add_argument("package", type=Path)
+        command.add_argument("--target", required=True)
+        command.add_argument("--max-steps", type=int, default=4096)
+        command.add_argument("--trace", type=Path, required=action == "replay")
     args = parser.parse_args()
+    code = 0
     try:
-        if args.command == "doctor":
+        if args.command in ("firmware", "sim"):
+            result, code = run_firmware(args)
+        elif args.command == "doctor":
             result = doctor(args.wsl, args.vivado)
         elif args.action == "inspect":
             result, _ = load_profile(args.target)
@@ -162,9 +241,10 @@ def main():
                                   "verified_source_files": verify_sources(profile, lock, args.hardware)
                                   if args.hardware else None}
         print(json.dumps(result, indent=2, ensure_ascii=True))
+        return code
     except (ValueError, KeyError, OSError, TypeError, StopIteration, subprocess.SubprocessError) as exc:
         parser.exit(1, f"{exc}\n")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

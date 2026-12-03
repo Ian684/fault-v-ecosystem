@@ -29,3 +29,14 @@ python -B tests/run_external_cores.py --vivado $vivado
 The external doctor reads pinned objects from the local .tooling/cores caches. Consult
 the K1 report for the revisions, scope and evidence. B0–B2 execute the original FPGA
 demo fixtures. The ASIC integration uses the ecosystem-built firmware via UART.
+
+## K2 local firmware and replay
+
+```powershell
+python -B fv.py firmware pack --target fv1-asic-core --elf firmware.elf --output firmware.fvp
+python -B fv.py firmware inspect firmware.fvp --target fv1-asic-core
+python -B fv.py sim run firmware.fvp --target fv1-asic-core --trace run.jsonl
+python -B fv.py sim replay firmware.fvp --target fv1-asic-core --trace run.jsonl
+```
+
+The example runner builds the ISA tour with the pinned GNU compiler and checks its outputs. The directed differential and Spike commands are recorded in the K2 report. Use fresh output names for package and trace writes.
