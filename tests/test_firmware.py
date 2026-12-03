@@ -33,6 +33,22 @@ class FirmwareTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "UNSUPPORTED_TARGET"):
             self.pkg.inspect(self.payload, fpga, lock)
 
+    def test_initialized_constant_section_in_dmem(self):
+        raw = bytearray(self.raw)
+        offset = struct.unpack_from("<I", raw, 32)[0]
+        count, names_index = struct.unpack_from("<HH", raw, 48)
+        header = struct.Struct("<10I")
+        names = header.unpack_from(raw, offset + names_index * header.size)
+        data_start = raw[names[4]:names[4] + names[5]].index(b".data\0")
+        for index in range(count):
+            start = offset + index * header.size
+            if header.unpack_from(raw, start)[0] == data_start:
+                struct.pack_into("<I", raw, start + 8, 2)
+                payload = self.pkg.pack(bytes(raw), self.asic, self.lock)
+                self.assertEqual(json.loads(payload)["segments"], json.loads(self.payload)["segments"])
+                return
+        self.fail("the test ELF has no .data section")
+
     def test_corrupt_elf_table_fields_reject(self):
         text_load = 52 + 32
         alterations = [

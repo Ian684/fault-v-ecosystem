@@ -1,0 +1,39 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/soc_dma/xsim_script.tcl
+# xsim {soc_dma} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+FV_BAD_CRC
+FV_DMA_READ 0 10000000
+FV_DMA_WRITE 0 10010000 01020304
+FV_DMA_READ 0 10000004
+FV_DMA_WRITE 0 10010004 ff01fe02
+FV_DMA_READ 0 10000008
+FV_DMA_WRITE 0 10010008 12345678
+FV_DMA_READ 0 1000000c
+FV_DMA_WRITE 0 1001000c 80000001
+FV_STACK 0 10003ffc 00000003
+FV_UART 0 44
+FV_FINAL 0 00001205 00000038 00000000 5 133
+FV_DMA_READ 1 10000000
+FV_DMA_WRITE 1 10010000 01020304
+FV_DMA_READ 1 10000004
+FV_DMA_WRITE 1 10010004 ff01fe02
+FV_DMA_READ 1 10000008
+FV_DMA_WRITE 1 10010008 12345678
+FV_DMA_READ 1 1000000c
+FV_DMA_WRITE 1 1001000c 80000001
+FV_STACK 1 10003ffc 00000003
+FV_UART 1 44
+FV_FINAL 1 00001205 00000038 00000000 5 133
+FV_SOC_DONE
+$finish called at time : 150369200 ns : File "E:/Codex/fault-v-ecosystem/evidence/k1-soc-20261203T112457Z-87f235de/rtl/tb_soc_dma.sv" Line 102
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:21 . Memory (MB): peak = 239.512 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 11760 KB (Peak: 11760 KB), Simulation CPU Usage: 21046 ms
+INFO: [Common 17-206] Exiting xsim at Thu Dec  3 19:25:40 2026...

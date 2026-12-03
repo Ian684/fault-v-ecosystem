@@ -6,7 +6,10 @@
 - 194 組 CPU 定向案例在 ASIC／FPGA 凍結 RTL 均通過，比對提交、寫入與終止欄位。釘選的 Spike 標準指令差分比對 104,995 筆有效退休，零差異。
 - 十份不同 SDK 韌體通過模擬及追蹤重播，七個範例有 RTL 執行收據。新 .fvp 驗證、可回復 CPU snapshot、模擬步數界線及 raw trace 保留。原版 UART boot 重跑通過 CRC、timeout、frame error、reset 等案例。
 - ASIC 串流 DOT4 正向案例與 DMA 正負案例已有原始收據。完整 MMIO／DMA ownership 與獨立全 SoC differential 仍依 K2 驗收。
+- FaultNN 已實作可攜式 INT8 算子和因果串流 Conv1D。UBSan 下與獨立 Python 整數參考比對 16,507 個案例、285,117 個輸出，結果一致。RV32I 範例在釘選的 ASIC RTL 上通過兩次 UART 啟動，並重跑原 UART/DMA 範例。
 
-80 項必驗目前 **14 項 PASS、9 項 PARTIAL、57 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 還有一般 SDK/runtime 支援、原創全 SoC 差分、正式共同 benchmark 負載與後續共用資料驗收。
+80 項必驗目前 **14 項 PASS、12 項 PARTIAL、54 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 還需完成算子支援矩陣、SDK/runtime 支援、全 SoC 差分和共同 benchmark 驗收。
 
-Claude 本機 ADR-0011 將語音主模型更新為 speech_c／256 samples（32 ms），ADR-0012 改採 Paderborn 為次領域，CWRU 保留作 pilot 與工程回歸。已記錄 owner 對 Paderborn 參賽與展示用途的確認，16 份壓縮檔的 SHA-256 與 1,280 個樣本成員名單已留存。正式凍結 manifest、Paderborn 軸承層級切分及樣本內容驗證仍待。GAP pilot 的 B4 原始日誌已核對 608,113 cycles 穩態中位數與 16/16 標籤一致。2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 及本機展示仍列入原驗收範圍。
+Claude 已凍結語音主模型和 32 ms hop。Codex 獨立核對 13 份檔案和 train、tune、test 的說話者分組，交集均為零。Paderborn 已檢查 1,280 筆錄音與軸承分組。Claude 現行 loader 的長度限制會拒絕 17 筆，次領域凍結前待處理。CWRU 供 pilot 與工程回歸。GAP pilot 的 B4 原始日誌已核對 608,113 cycles 穩態中位數與 16/16 標籤一致。
+
+2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 及本機展示仍列入原驗收範圍。K8 實板階段需要 PYNQ-Z2。

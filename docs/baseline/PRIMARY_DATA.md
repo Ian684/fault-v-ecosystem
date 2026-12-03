@@ -1,16 +1,16 @@
-# K1 shared data intake
+# Shared data intake
 
 | Candidate | Present locally | Recorded identity | Freeze decision |
 | --- | --- | --- | --- |
 | CWRU Bearing Data Center | 40 source recordings with matching original checksums | See the per-file map in evidence/v1-data-20261203T092339Z-e58bc16c/receipt.json | Existing pilot and engineering regression only. Excluded from formal accuracy, performance and generalization claims and redistribution. |
-| Speech Commands v0.02 | Release archive and official validation and test lists | SHA-256 af14739ee7dc311471de98f5f9d2c9191b18aedfe957f4a6ff791c709868ff58; list identities in the same receipt | Primary domain. Final model, preprocessing and train/tune/test identities await the joint freeze. |
-| Paderborn KAt-DataCenter | 16 archives with 1,280 listed MAT members | [Archive and member inventory](../../evidence/k2-paderborn-20261203T111247Z-f16a0e0d/receipt.json) | Secondary selected. Owner confirmed the proposed competition use. Split by bearing before windowing and verify sample contents. |
-| Primary deployed model | Pending shared hardware-team handoff | No approved firmware/model or vector-suite hash yet | PENDING_OWNER_FREEZE |
-
-The preliminary speech check covers speaker overlap between the shipped validation and test lists. Formal acceptance requires the train-side grouping and splits with preprocessing, model hash and expected vector identities. No raw audio, models or external core source trees are added to this monorepo.
+| Speech Commands v0.02 | Release archive and official split lists | [Freeze and split metadata check](../../evidence/k2-speech-freeze-20261203T112720Z-ca0af0e8/receipt.json) | Primary G1 model and workload frozen. Independent artifact and split check completed. |
+| Paderborn KAt-DataCenter | 16 archives and 1,280 MAT recordings | [Archive inventory](../../evidence/k2-paderborn-20261203T111247Z-f16a0e0d/receipt.json), [content audit](../../evidence/k2-paderborn-content-20261203T112718Z-0a701ae7/receipt.json), [split and loader audit](../../evidence/k2-paderborn-split-20261203T112806Z-df1191e5/receipt.json) | Bearing split has no overlap. Resolve the upstream loader guard before the secondary model freeze. |
+| Primary deployed firmware | Pending combined software and hardware handoff | Firmware, vector suite and physical deployment identities remain pending | PENDING_DEPLOYMENT |
 
 ## Hardware-team coordination
 
-ADR-0011 supersedes the early hop from ADR-0010. The speech proposal is speech_c flat at 256 samples (32 ms at 8 kHz). The recorded sweep is 256/512/1024/2048 samples. Keep held-out testing sealed until the shared freeze manifest binds the model, preprocessing, splits and workload.
+Hardware commit `120ffe9a58783030d113740dbda75b5306bb59be` freezes speech_c flat seed 1, GAP QAT seed 2 and a primary hop of 256 samples (32 ms at 8 kHz). The independent check verified 13 artifacts and reconstructed 30,769 train, 3,703 tune and 4,074 test clip names with zero speaker overlap. The check used labels and file names for grouping without opening test audio for inference. The receipt records byte-identical Git objects and text objects whose Windows CRLF representation matched the upstream digest.
 
 ADR-0012 selects K001–K006, KA04/KA15/KA16/KA22/KA30 and KI04/KI14/KI16/KI18/KI21. Keep the operating condition as metadata. Paderborn permits noncommercial academic use and requests citation of Lessmeier et al., PHME 2016, the institution and a KAt-DataCenter link. Report and competition use are tracked in [Paderborn usage review](../coordination/PADERBORN_PERMISSION.md). [Paderborn KAt-DataCenter](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter)
+
+The Paderborn content audit checked finite, nonconstant vibration and both phase-current channels against per-recording timestamps. It found 255,996 to 299,038 samples per recording. The loader at hardware commit `ad1168c` accepts only 250,000 to 270,000 samples and would reject 17 recordings. Keep the split membership intact while the hardware team decides how to handle those files before training and freeze.

@@ -38,7 +38,7 @@ def check_model(payload, symbols, profile):
     return simulated
 
 
-def run_rtl(args, work, profile, lock, packet, modeled, result):
+def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000):
     work = work / "rtl"
     work.mkdir()
     (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
@@ -60,8 +60,18 @@ def run_rtl(args, work, profile, lock, packet, modeled, result):
     def tool(name):
         return str(args.vivado.resolve() / (f"{name}.bat" if sys.platform == "win32" else name))
 
-    execute([tool("xvlog"), "--sv", *libs, *units, "model.v", bench.name], work, "xvlog")
-    execute([tool("xelab"), "tb_soc_dma", "-s", "soc_dma", "--mt", "off"], work, "xelab")
+    top = "tb_soc_dma"
+    wrapper = []
+    if (uart_clks, run_clks) != (217, 25000):
+        top = "configured_soc_bench"
+        wrapper = [f"{top}.sv"]
+        (work / wrapper[0]).write_text(
+            f"module {top};\n"
+            f"  tb_soc_dma #(.CLKS({uart_clks:d}), .RUN_CLKS({run_clks:d})) test();\n"
+            "endmodule\n", encoding="ascii",
+        )
+    execute([tool("xvlog"), "--sv", *libs, *units, "model.v", bench.name, *wrapper], work, "xvlog")
+    execute([tool("xelab"), top, "-s", "soc_dma", "--mt", "off"], work, "xelab")
     output = execute([tool("xsim"), "soc_dma", "-runall"], work, "xsim")
     result["rtl_observations"] = compare(output, modeled)
 

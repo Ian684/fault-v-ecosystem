@@ -48,6 +48,7 @@ def parse_elf(raw):
     names = checked_slice(raw, sections[shstr][4], sections[shstr][5])
 
     allocated = {}
+    read_only_data = False
     symbols = 0
     for name_index, type_, bits, addr, offset, size, link, _, align, elsize in sections:
         end = names.find(b"\0", name_index)
@@ -67,9 +68,12 @@ def parse_elf(raw):
             symbols += 1
         if not bits & 2 or size == 0:
             continue
-        if (name in allocated or name not in SECTIONS or SECTIONS[name][:2] != (type_, bits)
+        constant_data = name == ".data" and (type_, bits) == (1, 2)
+        if (name in allocated or name not in SECTIONS
+                or (not constant_data and SECTIONS[name][:2] != (type_, bits))
                 or align != 4 or (addr | size) & 3):
             raise ValueError(f"unsupported allocated ELF section: {name}")
+        read_only_data |= constant_data
         allocated[name] = (addr, offset, size, data)
     if symbols != 1 or ".text" not in allocated:
         raise ValueError("ELF requires .text and one static symbol table")
@@ -95,6 +99,8 @@ def parse_elf(raw):
             candidates = [".text"]
         elif bits == 6:
             candidates = [key for key in (".data", ".bss") if key in allocated]
+        elif bits == 4 and read_only_data and ".bss" not in allocated:
+            candidates = [".data"]
         else:
             raise ValueError("unsupported ELF segment permissions")
         if not candidates or used.intersection(candidates):

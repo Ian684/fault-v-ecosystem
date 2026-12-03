@@ -21,6 +21,8 @@ SECTIONS {
         . = ALIGN(4);
         __bss_end = .;
     } > DMEM
+    /* This freestanding target has no exception unwinder. */
+    /DISCARD/ : { *(.eh_frame .eh_frame.*) }
     __stack_top = ORIGIN(DMEM) + LENGTH(DMEM);
     ASSERT(__bss_end <= __stack_top - 1024, "DMEM exceeds static budget")
 }

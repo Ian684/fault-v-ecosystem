@@ -1,13 +1,12 @@
 `timescale 1ns/1ps
 
-module tb_soc_dma;
-  localparam integer CLKS=217;
+module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000);
   logic clk=0, reset_n=0, uart_rx=1;
   logic [1:0] gpio_in=0;
   wire uart_tx,running,boot_error;
   wire [3:0] gpio_out;
   wire [31:0] debug_status,fault_pc,fault_addr;
-  fault_v_asic_top dut(.*);
+  fault_v_asic_top #(.UART_CLKS_PER_BIT(CLKS)) dut(.*);
   always #20 clk=~clk;
 
   logic [7:0] packet [0:16393];
@@ -90,7 +89,7 @@ module tb_soc_dma;
       if(run_number==1) reboot();
       rx_count=0; commits=0;
       send_frame(0);
-      repeat (25000) begin
+      repeat (RUN_CLKS) begin
         @(negedge clk);
         if (debug_status[2] && rx_count!=0) break;
       end

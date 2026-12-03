@@ -1,0 +1,151 @@
+{
+  "run_id": "k2-paderborn-split-20261203T112806Z-df1191e5",
+  "exit": 0,
+  "commit": "ad1168c2d1b675ed4d369e8c84cb21fdce62d58a",
+  "split": {
+    "train": [
+      "K001",
+      "K002",
+      "K003",
+      "KA04",
+      "KA15",
+      "KI04",
+      "KI14"
+    ],
+    "tune": [
+      "K004",
+      "KA16",
+      "KI16"
+    ],
+    "test": [
+      "K005",
+      "K006",
+      "KA22",
+      "KA30",
+      "KI18",
+      "KI21"
+    ]
+  },
+  "scope": "Bearing split and input guard compatibility audit. No training or evaluation.",
+  "content_receipt_sha256": "ba0dfa58fe05421daca4115584e36fbc7662eab0c275bd4356f5dbfed96a27ba",
+  "upstream_data_sha256": "5706b3ec45387272543757f8d67d55dec38d5a06939819080988777b5f5924d0",
+  "recordings_by_split": {
+    "train": 560,
+    "tune": 240,
+    "test": 480
+  },
+  "bearings_by_class_and_split": {
+    "train": {
+      "healthy": 3,
+      "outer_race_damage": 2,
+      "inner_race_damage": 2
+    },
+    "tune": {
+      "healthy": 1,
+      "outer_race_damage": 1,
+      "inner_race_damage": 1
+    },
+    "test": {
+      "healthy": 2,
+      "outer_race_damage": 2,
+      "inner_race_damage": 2
+    }
+  },
+  "upstream_length_guard": [
+    250000,
+    270000
+  ],
+  "excluded_by_length_guard": {
+    "train": [
+      {
+        "member": "K002/N15_M01_F10_K002_10.mat",
+        "samples": 291847,
+        "average_hz": 72961.54681087175
+      },
+      {
+        "member": "K002/N15_M07_F10_K002_18.mat",
+        "samples": 278265,
+        "average_hz": 69566.04463237604
+      },
+      {
+        "member": "KA15/N15_M07_F04_KA15_6.mat",
+        "samples": 278139,
+        "average_hz": 69534.50743535705
+      },
+      {
+        "member": "KI14/N15_M07_F04_KI14_3.mat",
+        "samples": 272879,
+        "average_hz": 68219.55106345554
+      },
+      {
+        "member": "KI14/N15_M07_F10_KI14_20.mat",
+        "samples": 274159,
+        "average_hz": 68539.52931597971
+      }
+    ],
+    "tune": [
+      {
+        "member": "KI16/N15_M01_F10_KI16_1.mat",
+        "samples": 278039,
+        "average_hz": 69509.5074326838
+      },
+      {
+        "member": "KI16/N15_M01_F10_KI16_3.mat",
+        "samples": 278077,
+        "average_hz": 69519.02230110366
+      },
+      {
+        "member": "KI16/N15_M01_F10_KI16_4.mat",
+        "samples": 299038,
+        "average_hz": 63999.99348373364
+      },
+      {
+        "member": "KI16/N15_M07_F04_KI16_1.mat",
+        "samples": 289013,
+        "average_hz": 72253.09271267962
+      },
+      {
+        "member": "KI16/N15_M07_F04_KI16_16.mat",
+        "samples": 287568,
+        "average_hz": 71891.8191868294
+      },
+      {
+        "member": "KI16/N15_M07_F10_KI16_9.mat",
+        "samples": 274134,
+        "average_hz": 63999.93027407322
+      }
+    ],
+    "test": [
+      {
+        "member": "KA22/N09_M07_F10_KA22_18.mat",
+        "samples": 277202,
+        "average_hz": 69300.25
+      },
+      {
+        "member": "KA22/N15_M01_F10_KA22_4.mat",
+        "samples": 277358,
+        "average_hz": 69339.27965805188
+      },
+      {
+        "member": "KA22/N15_M07_F10_KA22_18.mat",
+        "samples": 277166,
+        "average_hz": 69291.27222813848
+      },
+      {
+        "member": "KA30/N15_M01_F10_KA30_10.mat",
+        "samples": 274604,
+        "average_hz": 68650.81606859124
+      },
+      {
+        "member": "KI18/N15_M07_F04_KI18_1.mat",
+        "samples": 277460,
+        "average_hz": 69364.81675490756
+      },
+      {
+        "member": "KI21/N09_M07_F10_KI21_17.mat",
+        "samples": 272336,
+        "average_hz": 68083.80824186494
+      }
+    ]
+  }
+}

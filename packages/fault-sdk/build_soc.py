@@ -2,9 +2,13 @@
 import sys
 
 
-def build(root, work, execute, gcc_prefix, profile):
+def build(root, work, execute, gcc_prefix, profile, *, application=None,
+          extra_sources=(), compiler_runtime=False):
     for name in ("main.c", "start.S", "asic.ld"):
-        (work / name).write_bytes((root / "examples" / "soc-dma" / name).read_bytes())
+        source = application if name == "main.c" and application else root / "examples" / "soc-dma" / name
+        (work / name).write_bytes(source.read_bytes())
+    for source in extra_sources:
+        (work / source.name).write_bytes(source.read_bytes())
     mmio = profile["mmio"]
     constants = {"DMA_BASE": mmio["dma_base"], "UART_DATA": mmio["uart_data"],
                  "GPIO_OUT": mmio["gpio_out"],
@@ -26,11 +30,14 @@ def build(root, work, execute, gcc_prefix, profile):
         return execute([*linux, f"{gcc_prefix}-{tool}", *args], work, log)
 
     def link(output, log):
+        extra = [source.name for source in extra_sources if source.suffix == ".c"]
+        sections = ["-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections"] if compiler_runtime else []
+        runtime = ["-lgcc"] if compiler_runtime else []
         call("gcc", ["-march=rv32i", "-mabi=ilp32", "-Os", "-Wall", "-Wextra", "-Werror",
                      "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-nostdlib",
-                     "-nostartfiles", "-msmall-data-limit=0", "-mno-relax",
+                     "-nostartfiles", "-msmall-data-limit=0", "-mno-relax", *sections,
                      f"-Wl,--no-relax,-Map={output}.map", "-T", "asic.ld", "start.S",
-                     "init.S", "main.c", "-o", f"{output}.elf"], log)
+                     "init.S", "main.c", *extra, *runtime, "-o", f"{output}.elf"], log)
 
     def symbols(image):
         return {parts[2]: int(parts[0], 16)

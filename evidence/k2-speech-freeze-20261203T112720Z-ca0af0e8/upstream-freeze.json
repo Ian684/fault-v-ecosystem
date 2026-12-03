@@ -1,0 +1,68 @@
+{
+ "frozen_utc": "2026-12-03T11:22:31.713951+00:00",
+ "git_head": "147c8c09af42cb59b4a327669bf2e4e0baea71ef",
+ "adr": [
+  "ADR-0010",
+  "ADR-0011",
+  "ADR-0012"
+ ],
+ "primary_workload": {
+  "dataset": "Speech Commands v0.02 kws10 (official speaker split; test = testing_list.txt)",
+  "hop_samples": 256,
+  "hop_ms": 32,
+  "hop_sweep": [
+   256,
+   512,
+   1024,
+   2048
+  ],
+  "sample_rate_hz": 8000,
+  "window_samples": 8192,
+  "metric_primary": "L2 latency per window at fixed clock (G2+)",
+  "accuracy_metrics": [
+   "per-clip INT8 accuracy",
+   "macro-F1",
+   "confusion matrix",
+   "speaker-block bootstrap 95% CI (2000 draws, seed 20261203)"
+  ]
+ },
+ "selection_rule": "seed chosen on tune INT8 per-clip accuracy only; all seeds reported",
+ "models": {
+  "kws10_primary_flat": {
+   "model": "models/speech_pilot/kws10_c/model_flat_s1.json",
+   "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+   "fp32": "models/speech_pilot/kws10_c/model_flat_s1_fp32.pt",
+   "fp32_sha256": "b2dfc3a77273a9e3a53b63fb45487e1786af0d4439a31d206d88509323c9ae66",
+   "exporter": "v1-taps-reversed (ADR-0009)",
+   "arch": "speech_c",
+   "head": "flat",
+   "seed": 1,
+   "qat_epochs": 0,
+   "tune_fp32_acc": 0.6834998726844788
+  },
+  "kws10_gap": {
+   "model": "models/speech_pilot/kws10_c_qat/model_gap_s2.json",
+   "model_sha256": "220ec44eaed6c0b9e178aa5111fc71cec620cf56813f2e5d926dbeb3a39a5cf9",
+   "fp32": "models/speech_pilot/kws10_c_qat/model_gap_s2_fp32.pt",
+   "fp32_sha256": "0b5b2a916e52966fd8066a1b5fceaba706fcd601617caae6a0036bfd2e6a3a88",
+   "exporter": "v1-taps-reversed (ADR-0009)",
+   "arch": "speech_c",
+   "head": "gap",
+   "seed": 2,
+   "qat_epochs": 6,
+   "tune_fp32_acc": 0.6427221298217773
+  }
+ },
+ "code": {
+  "models/cwru_pilot/train.py": "368eef3ea5ee2a6a84cf93e1eed0ce29feb165d4b127dd89394076f8a9459dcf",
+  "models/speech_pilot/data.py": "69b9a67ec59c5538a42c47c635aa958ed5d367c4cc46902cbb2c5cb822037140",
+  "runtime/stream_sim.py": "cb8402874e5b74e03061b19b6cdc09c265b6d8960b2304a98ff16c00d2ec1929",
+  "reference/oracle.py": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+  "runtime/c/fv2_ref.c": "fa094edeb5b56ff5eeafc50cb3791f696529ccdadaa6f43a4887f159b7a6e8d7",
+  "runtime/c/fv2_ref.h": "85450704a5b9bcd7a79569b4c6d18ca8d80563ce56d837e9ff72030b22f3b7f5",
+  "spec/numeric_contract.md": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041",
+  "scripts/eval_test_once.py": "b56f2b891e99e4a7d83bfd03ef1141d5c65219851bf867284f768b8e1dca6315",
+  "models/manifests/speech_kws10.json": "c35e37e83d8cac5a97cbf57f163cf979b4322cbaa023c63a2bf2831b3c03202d"
+ },
+ "secondary": "Paderborn (ADR-0012): frozen separately once its models exist; CWRU pilot-only"
+}
