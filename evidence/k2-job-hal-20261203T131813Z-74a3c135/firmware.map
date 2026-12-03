@@ -1,0 +1,73 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccJT55YC.o
+LOAD /tmp/cc2QyYJG.o
+LOAD /tmp/cc3QQicH.o
+
+.text           0x00000000      0x4d4
+ *(.text.start)
+ .text.start    0x00000000       0x3c /tmp/ccJT55YC.o
+                0x00000000                _start
+                0x00000038                halt
+ *(.text.init .text .text.*)
+ .text          0x0000003c        0x0 /tmp/ccJT55YC.o
+ .text          0x0000003c        0x0 /tmp/cc2QyYJG.o
+ .text.init     0x0000003c       0x4c /tmp/cc2QyYJG.o
+                0x0000003c                init_data
+ .text          0x00000088      0x26c /tmp/cc3QQicH.o
+ .text.startup  0x000002f4      0x1e0 /tmp/cc3QQicH.o
+                0x000002f4                main
+                0x000004d4                        . = ALIGN (0x4)
+
+.rela.dyn       0x000004d4        0x0
+ .rela.text.start
+                0x000004d4        0x0 /tmp/ccJT55YC.o
+ .rela.text.init
+                0x000004d4        0x0 /tmp/ccJT55YC.o
+
+.data           0x10000000       0x10
+                0x10000000                        __data_start = .
+ *(.data .data.* .sdata .sdata.* .rodata .rodata.* .srodata .srodata.*)
+ .data          0x10000000        0x0 /tmp/ccJT55YC.o
+ .data          0x10000000        0x0 /tmp/cc2QyYJG.o
+ .data          0x10000000       0x10 /tmp/cc3QQicH.o
+                0x10000010                        . = ALIGN (0x4)
+                0x10000010                        __data_end = .
+
+.bss            0x10000010        0x0
+                0x10000010                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss           0x10000010        0x0 /tmp/ccJT55YC.o
+ .bss           0x10000010        0x0 /tmp/cc2QyYJG.o
+ .bss           0x10000010        0x0 /tmp/cc3QQicH.o
+                0x10000010                        . = ALIGN (0x4)
+                0x10000010                        __bss_end = .
+
+/DISCARD/
+ *(.eh_frame .eh_frame.*)
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), DMEM exceeds static budget)
+OUTPUT(firmware.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x1c
+ .riscv.attributes
+                0x00000000       0x1a /tmp/ccJT55YC.o
+ .riscv.attributes
+                0x0000001a       0x1a /tmp/cc2QyYJG.o
+ .riscv.attributes
+                0x00000034       0x1c /tmp/cc3QQicH.o
+
+.comment        0x00000000       0x22
+ .comment       0x00000000       0x22 /tmp/cc3QQicH.o
+                                 0x23 (size before relaxing)

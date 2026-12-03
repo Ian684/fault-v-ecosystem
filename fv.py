@@ -232,6 +232,14 @@ def main():
     select.add_argument("--operator", choices=("dot", "dense", "conv"), required=True)
     select.add_argument("--shape", nargs="+", type=int, required=True)
     select.add_argument("--evidence", type=Path)
+    cc = commands.add_parser("cc").add_subparsers(dest="action", required=True)
+    inspect_cc = cc.add_parser("inspect")
+    inspect_cc.add_argument("model", type=Path)
+    inspect_cc.add_argument("--target", required=True)
+    lower_cc = cc.add_parser("lower")
+    lower_cc.add_argument("model", type=Path)
+    lower_cc.add_argument("--target", required=True)
+    lower_cc.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     code = 0
     try:
@@ -244,6 +252,24 @@ def main():
             spec.loader.exec_module(planner)
             receipt = read_json(args.evidence.read_bytes()) if args.evidence else None
             result = planner.select(profile, lock, args.operator, args.shape, receipt)
+        elif args.command == "cc":
+            profile, lock = load_profile(args.target)
+            spec = importlib.util.spec_from_file_location("fault_cc_importer", ROOT / "packages/fault-cc/importer.py")
+            compiler = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(compiler)
+            result = {**compiler.import_model(args.model), "target": profile["id"],
+                      "contract_sha256": lock["contract_sha256"]}
+            if args.action == "lower":
+                if profile["id"] != "fv1-asic-core":
+                    raise ValueError("FaultCC lowering requires the v1 ASIC firmware target")
+                spec = importlib.util.spec_from_file_location("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
+                lower = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(lower)
+                source, abi = lower.lower(result)
+                encoded = source.encode("ascii")
+                with args.output.open("xb") as stream:
+                    stream.write(encoded)
+                result.update(lowered_c_sha256=sha(encoded), lowering=abi)
         elif args.command == "doctor":
             result = doctor(args.wsl, args.vivado)
         elif args.action == "inspect":
@@ -257,7 +283,7 @@ def main():
                                   if args.hardware else None}
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return code
-    except (ValueError, KeyError, OSError, TypeError, StopIteration, subprocess.SubprocessError) as exc:
+    except (ValueError, KeyError, OSError, TypeError, StopIteration, ImportError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"{exc}\n")
 
 

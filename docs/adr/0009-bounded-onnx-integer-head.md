@@ -1,0 +1,5 @@
+# ADR 0009 — Start FaultCC with bounded ONNX integer heads
+
+Use the official ONNX parser at version 1.20.1 with an explicit opset 13 allowlist. Start with integer output heads because their MatMulInteger, constant-bias Add and first-index ArgMax have exact target equivalents. Type and bound checks run before C lowering. The importer rejects external initializer data before it calls any ONNX checker. [ONNX MatMulInteger](https://onnx.ai/onnx/operators/onnx__MatMulInteger.html) · [ONNX ArgMax](https://onnx.ai/onnx/operators/onnx__ArgMax.html)
+
+Generated C reuses the verified FaultNN arithmetic and SDK Harvard startup, so host and target consume the same tensor contents. Initializers folded into the output slice remain ordinary SDK data. The IR order is deterministic and lowering removes unused operations. Cap intermediate arrays until a lifetime planner can account for full workspaces, spill and persistent storage. ONNX quantized convolutions need their exact rounding contract to be implemented and independently tested before they enter the supported subset.

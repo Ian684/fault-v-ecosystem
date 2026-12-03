@@ -12,6 +12,7 @@ def build(root, work, execute, gcc_prefix, profile, *, application=None,
     mmio = profile["mmio"]
     constants = {"DMA_BASE": mmio["dma_base"], "ACC_BASE": mmio["accelerator_base"], "UART_DATA": mmio["uart_data"],
                  "GPIO_OUT": mmio["gpio_out"],
+                 "DMEM_BASE": next(row["base"] for row in profile["memory_map"] if row["name"] == "DMEM"),
                  "SCRATCH_BASE": next(row["base"] for row in profile["memory_map"] if row["name"] == "scratch"),
                  "JOB_OVERLAP_STATUS": 4 << mmio["job_status_bits"]["cause_lsb"]}
     constants.update({f"JOB_{name.upper()}": value for name, value in mmio["job_offsets"].items()})

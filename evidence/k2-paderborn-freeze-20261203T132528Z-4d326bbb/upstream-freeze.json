@@ -1,0 +1,66 @@
+{
+ "frozen_utc": "2026-12-03T13:23:16.830418+00:00",
+ "git_head": "f068da47ac4d5234712d991ff3c9c0fd2f333811",
+ "adr": [
+  "ADR-0012",
+  "ADR-0013"
+ ],
+ "secondary_workload": {
+  "dataset": "Paderborn KAt pu3 (bearing split, ADR-0012)",
+  "sample_rate_hz": 16000,
+  "window_samples": 1024,
+  "eval_hop_samples": 512,
+  "hop_sweep": [
+   32,
+   64,
+   128,
+   256
+  ],
+  "accuracy_metrics": [
+   "window INT8 accuracy",
+   "macro-F1",
+   "confusion matrix",
+   "bearing-block bootstrap 95% CI (2000 draws, seed 20261203)"
+  ],
+  "pre_freeze_round": "gain augmentation x[0.5,2] + early stop on tune (one round)"
+ },
+ "selection_rule": "seed chosen on tune INT8 per-clip accuracy only; all seeds reported",
+ "models": {
+  "pu3_flat": {
+   "model": "models/paderborn/pu3_r1/model_flat_s1.json",
+   "model_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+   "fp32": "models/paderborn/pu3_r1/model_flat_s1_fp32.pt",
+   "fp32_sha256": "9bc27647872b8f2db898163846cc890640bfe463cef61d497697f516be4987f8",
+   "exporter": "v1-taps-reversed (ADR-0009)",
+   "arch": null,
+   "head": "flat",
+   "seed": 1,
+   "qat_epochs": 0,
+   "tune_fp32_acc": 0.7374317049980164
+  },
+  "pu3_gap": {
+   "model": "models/paderborn/pu3_r1/model_gap_s3.json",
+   "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+   "fp32": "models/paderborn/pu3_r1/model_gap_s3_fp32.pt",
+   "fp32_sha256": "1ac8bf8b321d6f994a55ee5ba4ecaac81a78981264a63f0e21716bd8d69ac9ec",
+   "exporter": "v1-taps-reversed (ADR-0009)",
+   "arch": null,
+   "head": "gap",
+   "seed": 3,
+   "qat_epochs": 0,
+   "tune_fp32_acc": 0.7765368819236755
+  }
+ },
+ "code": {
+  "models/cwru_pilot/train.py": "18d01da1be949fed9d16205ca8e5216bd03ae27a58b16f7e707df01190e7d9d7",
+  "models/paderborn/data.py": "9230325a13af1bc8c5b26c411d56ed3d547399ef9964c8e1e13596fea89e3bdc",
+  "scripts/pu_eval.py": "ac108d14407ea6059b2d21535ee250b29572e6457c5288067a63e218281ef707",
+  "models/manifests/paderborn_pu3.json": "349a85ef6ba6091e07f21b743f3b78ec5fa8226b4b5e1745877aa415b25a343a",
+  "runtime/stream_sim.py": "cb8402874e5b74e03061b19b6cdc09c265b6d8960b2304a98ff16c00d2ec1929",
+  "reference/oracle.py": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+  "runtime/c/fv2_ref.c": "fa094edeb5b56ff5eeafc50cb3791f696529ccdadaa6f43a4887f159b7a6e8d7",
+  "runtime/c/fv2_ref.h": "85450704a5b9bcd7a79569b4c6d18ca8d80563ce56d837e9ff72030b22f3b7f5",
+  "spec/numeric_contract.md": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041"
+ },
+ "note": "tune estimate optimistic: early stop and seed choice both used tune; tune has one bearing per class"
+}

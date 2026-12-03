@@ -3,6 +3,31 @@
 static volatile uint32_t left[] = {0x01020304, 0xff01fe02};
 static volatile uint32_t right[] = {0xff01fe02, 0x01020304};
 
+#ifdef FV_TEST_LIVE_JOB
+static int check_live_job(fv_job_engine engine)
+{
+    const uint32_t a = DMEM_BASE + 0x400, b = DMEM_BASE + 0x800;
+    const uint32_t destination = SCRATCH_BASE + 0x100;
+    for (uint32_t i = 0; i < 64; ++i) {
+        REG32(a + 4 * i) = 0x01020304;
+        REG32(b + 4 * i) = 0xff01fe02;
+    }
+    fv_job_observation observed;
+    if (fv_job_submit(engine, a, b, destination, 64) != FV_JOB_OK
+            || fv_job_wait(engine, 1, &observed) != FV_JOB_TIMEOUT
+            || !(observed.status & JOB_BUSY)
+            || fv_job_clear(engine) != FV_JOB_BUSY
+            || fv_job_submit(engine, a, b, destination, 64) != FV_JOB_BUSY
+            || fv_job_wait(engine, 512, &observed) != FV_JOB_OK
+            || observed.progress != 64 || observed.fault_address
+            || fv_job_clear(engine) != FV_JOB_OK)
+        return 0;
+    if (engine == FV_JOB_DOT4)
+        return REG32(destination) == 192;
+    return REG32(destination) == 0x01020304 && REG32(destination + 252) == 0x01020304;
+}
+#endif
+
 int main(void)
 {
     uint32_t a = (uint32_t)left, b = (uint32_t)right;
@@ -26,6 +51,10 @@ int main(void)
             || observed.progress != 2 || REG32(SCRATCH_BASE + 16) != 6
             || fv_job_clear(FV_JOB_DOT4))
         return 2;
+#ifdef FV_TEST_LIVE_JOB
+    if (!check_live_job(FV_JOB_DMA) || !check_live_job(FV_JOB_DOT4))
+        return 3;
+#endif
     REG32(GPIO_OUT) = 9;
     REG32(UART_DATA) = 'J';
     return 1;

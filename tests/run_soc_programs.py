@@ -12,12 +12,14 @@ from uuid import uuid4
 from isa_cases import EBREAK, branch, imm, load_value, store
 from run_rtl import ROOT, execute, hardware_blob, load_profile, sha
 from run_sdk_smoke import module_at
+from soc_lifecycle_cases import job_lifecycle_cases
 
 
 SEED = 0xFA01750C
 FAMILIES = ("dma_copy", "dot4", "dma_validation", "dot4_validation",
             "mmio_read", "mmio_fault", "memory_lanes", "memory_fault",
-            "jobs_disjoint", "jobs_conflict")
+            "jobs_disjoint", "jobs_conflict", "memory_edges",
+            "mmio_widths", "job_register_reset", "unmapped_access")
 
 
 class Program:
@@ -26,6 +28,9 @@ class Program:
         self.words = []
         self.checks = {}
         self.cause, self.fault_addr = 9, 0
+        self.abort = 0
+        self.lifecycle_jobs = {}
+        self.job_port = 0
         self.gpio, self.uart = index & 15, 0x30 + index % 64
         self.write(mmio["program_status"], 1)
         self.write(mmio["gpio_out"], 16 | self.gpio)
@@ -170,8 +175,42 @@ def programs(profile, per_family):
                                   (base + mem["DMEM"]["size"], 6),
                                   (scratch + mem["scratch"]["size"], 7))[index % 4]
                 p.fault(address, cause)
-            else:
+            elif family in ("jobs_disjoint", "jobs_conflict"):
                 paired_jobs(p, mmio, a, b, dst, index, family == "jobs_conflict", rng)
+            elif family == "memory_edges":
+                region = mem["scratch" if index & 1 else "DMEM"]
+                low = region["base"]
+                high = low + region["size"] - 4
+                old_low, old_high = rng.getrandbits(32), rng.getrandbits(32)
+                half = rng.getrandbits(16)
+                p.write(low, old_low)
+                p.write(high, old_high)
+                p.write(high + 2, half, 1)
+                p.read(low, old_low)
+                p.read(high, (half << 16) | (old_high & 0xffff))
+                p.read(high + 2, half, 5)
+                p.read(high + 2, (half - 65536 if half & 32768 else half) & 0xffffffff, 1)
+            elif family == "mmio_widths":
+                address = (mmio["gpio_out"], mmio["gpio_in"], mmio["uart_status"],
+                           mmio["accelerator_base"] + 4)[index % 4]
+                kind = (index // 4) % 2
+                reading = index < 8
+                p.cause, p.fault_addr = (6 if reading else 7), address
+                if reading:
+                    p.words.extend([*load_value(1, address), imm(3, 3, kind, 1, 0)])
+                else:
+                    p.write(address, rng.getrandbits(32), kind)
+            elif family == "job_register_reset":
+                job = mmio["accelerator_base" if index & 1 else "dma_base"]
+                registers = tuple(mmio["job_offsets"].values())
+                for off in registers:
+                    p.read(job + off, 0)
+                for off, value in ((8, a), (12, b), (16, dst), (20, 1 + index)):
+                    p.write(job + off, value)
+                    p.read(job + off, value)
+            else:
+                address = (0, 0x3ffc, 0x2000010c, 0x2000020c)[index % 4] + ((index // 8) * 4)
+                p.fault(address, 6 if index % 8 < 4 else 7)
             p.words.append(EBREAK)
             yield p
 
@@ -183,6 +222,15 @@ def model_predictions(vectors, profile):
     expected = []
     for p in vectors:
         bus.reset()
+        if p.abort:
+            machine = core.Machine(p.words, bus)
+            trace = [machine.step() for _ in range(1000)]
+            engine = "dma" if p.abort == 1 else "accelerator"
+            if machine.halt or bus.jobs[engine]["status"] != 1 or bus.events or bus.accelerator_events:
+                raise ValueError(f"{p.name}: functional model did not retain a pending job before reset")
+            expected.append({"COMMIT": trace, "UART": [(p.uart,)], "JOB1": p.lifecycle_jobs.get("JOB1", []),
+                             "JOB2": p.lifecycle_jobs.get("JOB2", []), "ABORT": [(p.abort,)]})
+            continue
         trace, halt = core.run(p.words, bus=bus, max_steps=1024)
         observations = {rd: value for _, _, rd, value, written in trace if written and rd >= 8}
         halt_pc = (len(p.words) - (1 if p.cause == 9 else 2)) * 4
@@ -194,7 +242,11 @@ def model_predictions(vectors, profile):
         for port, events in enumerate((bus.events, bus.accelerator_events), 1):
             jobs[port] = [(int(kind == "write"), address, value if kind == "write" else 0)
                           for kind, address, value in events]
-        expected.append({"COMMIT": trace, "UART": [(p.uart,)], "JOB1": jobs[1], "JOB2": jobs[2],
+        if p.job_port and bus.jobs["dma" if p.job_port == 1 else "accelerator"]["status"] != 1:
+            raise ValueError(f"{p.name}: expected a pending functional job when the CPU faulted")
+        expected.append({"COMMIT": trace, "UART": [(p.uart,)],
+                         "JOB1": p.lifecycle_jobs.get("JOB1", jobs[1]),
+                         "JOB2": p.lifecycle_jobs.get("JOB2", jobs[2]),
                          "FINAL": [(p.cause << 9 | 5, halt_pc, p.fault_addr, p.gpio)]})
     return expected
 
@@ -217,15 +269,23 @@ def compare(raw, vectors, expected):
         previous = case
         if kind == "JOB":
             kind += str(int(values.pop(0), 16))
+        if kind not in results[case]:
+            raise ValueError(f"unexpected RTL observation: {line}")
         results[case][kind].append(tuple(int(value, 16) for value in values))
     if end != [len(vectors)] or "Fatal:" in raw:
         raise ValueError(f"incomplete SoC RTL run: {end}")
     for variant, ref, got in zip(vectors, expected, results):
         for key in ref:
-            for index, (a, b) in enumerate(zip_longest(ref[key], got[key])):
+            expected = ref[key]
+            if variant.abort and key in {"COMMIT", f"JOB{variant.abort}"}:
+                if not 0 < len(got[key]) < len(expected):
+                    raise ValueError(f"{variant.name} did not abort a partially executed {key}")
+                expected = expected[:len(got[key])]
+            for index, (a, b) in enumerate(zip_longest(expected, got[key])):
                 if a != b:
                     raise ValueError(f"{variant.name} {key} #{index}: simulator {a}, RTL {b}")
-    return {key.lower(): sum(len(item[key]) for item in results) for key in results[0]}
+    return {key.lower(): sum(len(item.get(key, ())) for item in results)
+            for key in sorted({key for item in results for key in item})}
 
 
 def main():
@@ -233,13 +293,18 @@ def main():
     cli.add_argument("--hardware", type=Path, required=True)
     cli.add_argument("--vivado", type=Path, required=True)
     cli.add_argument("--per-family", type=int, default=16, choices=(4, 16))
+    cli.add_argument("--lifecycle", action="store_true", help="run ownership, reset and recovery controls")
     args = cli.parse_args()
     profile, lock = load_profile("fv1-asic-core")
-    folder = ROOT / "evidence" / (datetime.now(timezone.utc).strftime("k2-soc-programs-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8])
+    prefix = "k2-soc-lifecycle" if args.lifecycle else "k2-soc-programs"
+    folder = ROOT / "evidence" / (datetime.now(timezone.utc).strftime(f"{prefix}-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8])
     folder.mkdir()
     work = folder / "rtl"
     work.mkdir()
-    vectors = list(programs(profile, args.per_family))
+    vectors = list(job_lifecycle_cases(profile, Program) if args.lifecycle else programs(profile, args.per_family))
+    if args.lifecycle:
+        (work / "lifecycle_mode.txt").write_text("".join(f"{p.abort}\n" for p in vectors),
+                                                 encoding="ascii", newline="\n")
     if len({tuple(item.words) for item in vectors}) != len(vectors):
         raise ValueError("SoC suite reuses an executable sequence")
     uart = module_at("soc_program_uart", ROOT / "packages/fault-sdk/uart_boot.py")
@@ -251,8 +316,11 @@ def main():
         encoding="ascii", newline="\n",
     )
     result = {"run_id": folder.name, "exit": 1, "hardware_commit": profile["hardware_commit"],
-              "contract_sha256": lock["contract_sha256"], "seed": SEED, "uart_clks": 16,
-              "cases_by_family": Counter(p.name.rsplit("-", 1)[0] for p in vectors)}
+              "contract_sha256": lock["contract_sha256"], "uart_clks": 16}
+    if args.lifecycle:
+        result["directed_cases"] = [p.name for p in vectors]
+    else:
+        result.update(seed=SEED, cases_by_family=Counter(p.name.rsplit("-", 1)[0] for p in vectors))
     try:
         expected = model_predictions(vectors, profile)
         (folder / "sim.json").write_text(json.dumps([
@@ -271,10 +339,19 @@ def main():
         top = "tb_soc_programs"
         bench = ROOT / "tests/rtl" / f"{top}.sv"
         (work / bench.name).write_bytes(bench.read_bytes())
+        sources = (Path(__file__).resolve(), bench, ROOT / "tests/soc_lifecycle_cases.py",
+                   ROOT / "packages/fault-sim/soc.py", ROOT / "packages/fault-sim/core.py")
+        result["software_sha256"] = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sources}
         packages = ["fault_v_pkg.sv", "a_stream_pkg.sv"]
         units = sorted(Path(path).name for path in source_ids if Path(path).name not in packages)
         tool = lambda name: str(args.vivado.resolve() / (name + (".bat" if sys.platform == "win32" else "")))
-        execute([tool("xvlog"), "--sv", *packages, *units, bench.name], work, "xvlog")
+        wrapper = []
+        if args.lifecycle:
+            top = "configured_lifecycle"
+            wrapper = [f"{top}.sv"]
+            (work / wrapper[0]).write_text(
+                f"module {top}; tb_soc_programs #(.LIFECYCLE(1)) bench(); endmodule\n", encoding="ascii")
+        execute([tool("xvlog"), "--sv", *packages, *units, bench.name, *wrapper], work, "xvlog")
         execute([tool("xelab"), top, "-s", "soc_programs", "--mt", "off"], work, "xelab")
         result["observations"] = compare(execute([tool("xsim"), "soc_programs", "-runall"], work, "xsim"),
                                          vectors, expected)

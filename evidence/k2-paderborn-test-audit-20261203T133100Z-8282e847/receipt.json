@@ -1,0 +1,33 @@
+{
+  "run_id": "k2-paderborn-test-audit-20261203T133100Z-8282e847",
+  "exit": 0,
+  "result_commit": null,
+  "provisional": true,
+  "scope": "Source-count and bearing-block metric audit. No inference.",
+  "freeze_receipt_sha256": "b7df2671b865b3af0ff7a99fc502ec39d8c2d118e0f968b4d623cd1193799803",
+  "files_sha256": {
+    "pu3_flat.json": "6ac982e07bb10fcca96f83a1a26159307fe813df63e8cacad5974d523dd21bfc"
+  },
+  "bearing_window_counts": {
+    "K005": 9853,
+    "K006": 9849,
+    "KA22": 9877,
+    "KA30": 9851,
+    "KI18": 9855,
+    "KI21": 9851
+  },
+  "results": {
+    "pu3_flat": {
+      "windows": 59136,
+      "int8_correct": 32240,
+      "int8_accuracy": 0.5451839826839827,
+      "int8_macro_f1": 0.5186156976972532,
+      "fp32_accuracy": 0.5451839826839827,
+      "int8_minus_fp32_pp": 0.0,
+      "bearing_ci95": [
+        0.21776349179495855,
+        0.8329584279413647
+      ]
+    }
+  }
+}

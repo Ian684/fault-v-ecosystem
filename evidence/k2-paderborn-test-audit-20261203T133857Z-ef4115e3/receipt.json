@@ -1,0 +1,46 @@
+{
+  "run_id": "k2-paderborn-test-audit-20261203T133857Z-ef4115e3",
+  "exit": 0,
+  "result_commit": "a5a1389176c8ba2402818367bb145bbff8b52a60",
+  "provisional": false,
+  "scope": "Source-count and bearing-block metric audit. No inference.",
+  "freeze_receipt_sha256": "b7df2671b865b3af0ff7a99fc502ec39d8c2d118e0f968b4d623cd1193799803",
+  "files_sha256": {
+    "pu3_flat.json": "9dbcf9de3b564fef342afe6dcc06f53ea4d8f0b5cb8ccb5298b7246b77ba5034",
+    "pu3_gap.json": "67759d736797f2e48395ef23992a592dd71e5a69891877e229eaa6a1706a5524"
+  },
+  "bearing_window_counts": {
+    "K005": 9853,
+    "K006": 9849,
+    "KA22": 9877,
+    "KA30": 9851,
+    "KI18": 9855,
+    "KI21": 9851
+  },
+  "results": {
+    "pu3_flat": {
+      "windows": 59136,
+      "int8_correct": 32240,
+      "int8_accuracy": 0.5451839826839827,
+      "int8_macro_f1": 0.5186156976972532,
+      "fp32_accuracy": 0.5451839826839827,
+      "int8_minus_fp32_pp": 0.0,
+      "bearing_ci95": [
+        0.21776349179495855,
+        0.8329584279413647
+      ]
+    },
+    "pu3_gap": {
+      "windows": 59136,
+      "int8_correct": 27481,
+      "int8_accuracy": 0.4647084686147186,
+      "int8_macro_f1": 0.4601570149562059,
+      "fp32_accuracy": 0.462696158008658,
+      "int8_minus_fp32_pp": 0.2012310606060606,
+      "bearing_ci95": [
+        0.13515022330491272,
+        0.7982379003618899
+      ]
+    }
+  }
+}

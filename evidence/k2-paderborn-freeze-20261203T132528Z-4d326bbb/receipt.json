@@ -1,0 +1,151 @@
+{
+  "run_id": "k2-paderborn-freeze-20261203T132528Z-4d326bbb",
+  "exit": 0,
+  "scope": "Frozen artifact identity and metadata. No inference.",
+  "freeze_commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+  "pre_freeze_commit": "f068da47ac4d5234712d991ff3c9c0fd2f333811",
+  "data_audit_receipt_sha256": "fd0b061693e96bfc300b43760a098f3758fd153d5fa44aac5a73b4a54401e1a6",
+  "files_sha256": {
+    "upstream-freeze.json": "de8e459350a765ea853d5f06d116f9685d36bef64e23d4e0d3ec3ec754a38347"
+  },
+  "verified_committed_files": {
+    "models/cwru_pilot/train.py": {
+      "manifest_sha256": "18d01da1be949fed9d16205ca8e5216bd03ae27a58b16f7e707df01190e7d9d7",
+      "git_sha256": "7ed2fb49db8ff0f63a59f67b763be8d247b5a58f8515ff44c621b113cfc9d07b",
+      "match": "Windows CRLF of committed text"
+    },
+    "models/paderborn/data.py": {
+      "manifest_sha256": "9230325a13af1bc8c5b26c411d56ed3d547399ef9964c8e1e13596fea89e3bdc",
+      "git_sha256": "9230325a13af1bc8c5b26c411d56ed3d547399ef9964c8e1e13596fea89e3bdc",
+      "match": "identical"
+    },
+    "scripts/pu_eval.py": {
+      "manifest_sha256": "ac108d14407ea6059b2d21535ee250b29572e6457c5288067a63e218281ef707",
+      "git_sha256": "ac108d14407ea6059b2d21535ee250b29572e6457c5288067a63e218281ef707",
+      "match": "identical"
+    },
+    "models/manifests/paderborn_pu3.json": {
+      "manifest_sha256": "349a85ef6ba6091e07f21b743f3b78ec5fa8226b4b5e1745877aa415b25a343a",
+      "git_sha256": "d3372fb2740cc37bcd07d57a8033b28c8b4ee2e7a5899e57e83bcf8ae9603445",
+      "match": "Windows CRLF of committed text"
+    },
+    "runtime/stream_sim.py": {
+      "manifest_sha256": "cb8402874e5b74e03061b19b6cdc09c265b6d8960b2304a98ff16c00d2ec1929",
+      "git_sha256": "cb8402874e5b74e03061b19b6cdc09c265b6d8960b2304a98ff16c00d2ec1929",
+      "match": "identical"
+    },
+    "reference/oracle.py": {
+      "manifest_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "git_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "match": "identical"
+    },
+    "runtime/c/fv2_ref.c": {
+      "manifest_sha256": "fa094edeb5b56ff5eeafc50cb3791f696529ccdadaa6f43a4887f159b7a6e8d7",
+      "git_sha256": "fa094edeb5b56ff5eeafc50cb3791f696529ccdadaa6f43a4887f159b7a6e8d7",
+      "match": "identical"
+    },
+    "runtime/c/fv2_ref.h": {
+      "manifest_sha256": "85450704a5b9bcd7a79569b4c6d18ca8d80563ce56d837e9ff72030b22f3b7f5",
+      "git_sha256": "85450704a5b9bcd7a79569b4c6d18ca8d80563ce56d837e9ff72030b22f3b7f5",
+      "match": "identical"
+    },
+    "spec/numeric_contract.md": {
+      "manifest_sha256": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041",
+      "git_sha256": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041",
+      "match": "identical"
+    },
+    "models/paderborn/pu3_r1/model_flat_s1.json": {
+      "manifest_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "git_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "match": "identical"
+    },
+    "models/paderborn/pu3_r1/model_flat_s1_fp32.pt": {
+      "manifest_sha256": "9bc27647872b8f2db898163846cc890640bfe463cef61d497697f516be4987f8",
+      "git_sha256": "9bc27647872b8f2db898163846cc890640bfe463cef61d497697f516be4987f8",
+      "match": "identical"
+    },
+    "models/paderborn/pu3_r1/model_gap_s3.json": {
+      "manifest_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "git_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "match": "identical"
+    },
+    "models/paderborn/pu3_r1/model_gap_s3_fp32.pt": {
+      "manifest_sha256": "1ac8bf8b321d6f994a55ee5ba4ecaac81a78981264a63f0e21716bd8d69ac9ec",
+      "git_sha256": "1ac8bf8b321d6f994a55ee5ba4ecaac81a78981264a63f0e21716bd8d69ac9ec",
+      "match": "identical"
+    }
+  },
+  "split": {
+    "train": [
+      "K001",
+      "K002",
+      "K003",
+      "KA04",
+      "KA15",
+      "KI04",
+      "KI14"
+    ],
+    "tune": [
+      "K004",
+      "KA16",
+      "KI16"
+    ],
+    "test": [
+      "K005",
+      "K006",
+      "KA22",
+      "KA30",
+      "KI18",
+      "KI21"
+    ]
+  },
+  "models": {
+    "pu3_flat": {
+      "head": "flat",
+      "seed": 1,
+      "total_stride": 32,
+      "training_bearings_reported": [
+        "K001",
+        "K002",
+        "K003",
+        "KA04",
+        "KA15",
+        "KI04",
+        "KI14"
+      ]
+    },
+    "pu3_gap": {
+      "head": "gap",
+      "seed": 3,
+      "total_stride": 32,
+      "training_bearings_reported": [
+        "K001",
+        "K002",
+        "K003",
+        "KA04",
+        "KA15",
+        "KI04",
+        "KI14"
+      ]
+    }
+  },
+  "secondary_workload": {
+    "dataset": "Paderborn KAt pu3 (bearing split, ADR-0012)",
+    "sample_rate_hz": 16000,
+    "window_samples": 1024,
+    "eval_hop_samples": 512,
+    "hop_sweep": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "accuracy_metrics": [
+      "window INT8 accuracy",
+      "macro-F1",
+      "confusion matrix",
+      "bearing-block bootstrap 95% CI (2000 draws, seed 20261203)"
+    ],
+    "pre_freeze_round": "gain augmentation x[0.5,2] + early stop on tune (one round)"
+  }
+}

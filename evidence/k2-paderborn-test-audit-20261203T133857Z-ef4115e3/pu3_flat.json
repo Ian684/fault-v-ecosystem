@@ -1,0 +1,51 @@
+{
+ "model": "models/paderborn/pu3_r1/model_flat_s1.json",
+ "windows": 59136,
+ "groups": [
+  "K005",
+  "K006",
+  "KA22",
+  "KA30",
+  "KI18",
+  "KI21"
+ ],
+ "fp32_acc": 0.5451839826839827,
+ "int8_acc": 0.5451839826839827,
+ "int8_minus_fp32_pp": 0.0,
+ "int8_macro_f1": 0.5186156976972532,
+ "confusion_matrix": [
+  [
+   19467,
+   0,
+   235
+  ],
+  [
+   2382,
+   2708,
+   14638
+  ],
+  [
+   53,
+   9588,
+   10065
+  ]
+ ],
+ "per_group_int8_acc": {
+  "K005": 0.9761493961230082,
+  "K006": 1.0,
+  "KA22": 0.27417231953022175,
+  "KA30": 0.0,
+  "KI18": 0.7364789446981228,
+  "KI21": 0.2849456907928129
+ },
+ "int8_acc_ci95_bearing_bootstrap": [
+  0.21776349179495855,
+  0.8329584279413647
+ ],
+ "bootstrap": {
+  "draws": 2000,
+  "seed": 20261203,
+  "unit": "bearing"
+ },
+ "freeze_manifest_sha256": "114854bbd009bd71b996055c94f66fecffcfafb521b8821a8af923d1694aca1f"
+}

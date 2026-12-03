@@ -13,6 +13,7 @@ WATCH = ("v2/STATUS.md", "v2/G01_REPORT.md", "v2/evidence/INDEX.md",
          "v2/models/manifests", "v2/models/speech_pilot/kws10_c",
          "v2/models/paderborn", "v2/scripts/pu_eval.py", "v2/scripts/data_manifest.py",
          "v2/spec", "v2/runtime/fw", "v2/runtime/c", "v2/scripts/int8_check.py",
+         "v2/rtl/feed", "v2/rtl/perf", "v2/verify/perf", "v2/verify/feed", "v2/verify/fw_v1",
          "v2/verify/b4_picorv32", "v2/evidence/g1")
 META_SUFFIX = {".md", ".json", ".yaml", ".yml", ".csv", ".txt", ".log",
                ".py", ".sh", ".c", ".h", ".v", ".sv"}

@@ -16,6 +16,17 @@ from data_intake import sha
 MANIFEST = "models/manifests/freeze_g1.json"
 DATA_MANIFEST = "models/manifests/speech_kws10.json"
 
+def match_git_bytes(path, content, digest):
+    git_digest = hashlib.sha256(content).hexdigest()
+    mode = "identical"
+    if git_digest != digest:
+        is_text = PurePosixPath(path).suffix in {".c", ".h", ".json", ".md", ".py"}
+        if (not is_text or b"\r" in content
+                or hashlib.sha256(content.replace(b"\n", b"\r\n")).hexdigest() != digest):
+            raise ValueError(f"committed {path} differs from the freeze")
+        mode = "Windows CRLF of committed text"
+    return {"manifest_sha256": digest, "git_sha256": git_digest, "match": mode}
+
 
 def verify_split(dataset, expected):
     root = dataset / "extract"
@@ -98,18 +109,7 @@ def main():
             artifacts[path] = digest
     if DATA_MANIFEST not in artifacts:
         raise ValueError("G1 freeze does not pin the speech data manifest")
-    verified = {}
-    for path, digest in artifacts.items():
-        content = blob(path)
-        git_digest = hashlib.sha256(content).hexdigest()
-        mode = "identical"
-        if git_digest != digest:
-            text = PurePosixPath(path).suffix in {".c", ".h", ".json", ".md", ".py"}
-            if (not text or b"\r" in content
-                    or hashlib.sha256(content.replace(b"\n", b"\r\n")).hexdigest() != digest):
-                raise ValueError(f"committed {path} differs from the freeze")
-            mode = "Windows CRLF of committed text"
-        verified[path] = {"manifest_sha256": digest, "git_sha256": git_digest, "match": mode}
+    verified = {path: match_git_bytes(path, blob(path), digest) for path, digest in artifacts.items()}
     split = verify_split(args.dataset, json.loads(blob(DATA_MANIFEST)))
     workload = manifest["primary_workload"]
     if (workload["hop_samples"] * 1000 != workload["sample_rate_hz"] * workload["hop_ms"]

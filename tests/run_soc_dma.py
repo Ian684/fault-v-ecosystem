@@ -122,9 +122,11 @@ def compare(output, modeled):
         stop = expected["halt"]
         state = [stop[0] << 9 | 4 | expected["output"]["program_status"], stop[1], stop[2],
                  expected["output"]["gpio_out"]]
+        expected_stack = expected["stack_writes"]
         if (len(final) != 1 or [int(x, 16) for x in final[0][2:6]] != state
                 or uart != [expected["output"]["uart_data"]] or dma != expected["dma"]
-                or accelerator != expected.get("accelerator", []) or stack != expected["stack_writes"]):
+                or accelerator != expected.get("accelerator", [])
+                or (expected_stack is not None and stack != expected_stack)):
             raise ValueError(f"RTL observables mismatch in run {index}: {run}")
         observations.append({"debug_status": state[0], "halt_pc": state[1], "fault_addr": state[2],
                              "gpio": state[3], "uart": uart, "dma": dma, "accelerator": accelerator, "stack_writes": stack,

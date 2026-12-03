@@ -1,0 +1,156 @@
+"""Verify the bounded ONNX importer against ONNX's independent reference backend."""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import random
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
+import numpy as np
+import onnx
+from onnx import TensorProto, helper, numpy_helper
+from onnx.reference import ReferenceEvaluator
+
+from run_rtl import ROOT, execute, sha
+from run_sdk_smoke import module_at
+
+
+SOURCE = "120ffe9a58783030d113740dbda75b5306bb59be:v2/models/speech_pilot/kws10_c/model_flat_s1.json"
+PADERBORN = "5d4b26121a855261ff5aa2558f02530b460fa3eb:v2/models/paderborn/pu3_r1/model_flat_s1.json"
+SEED = 0xFACC13
+
+
+def classifier(weights, bias, reverse=False):
+    n, m = weights.shape
+    nodes = [
+        helper.make_node("MatMulInteger", ["features", "weights"], ["products"]),
+        helper.make_node("Add", ["bias", "products"] if reverse else ["products", "bias"], ["logits"]),
+        helper.make_node("ArgMax", ["logits"], ["class"], axis=1, keepdims=0),
+    ]
+    graph = helper.make_graph(
+        nodes, "bounded_integer_head",
+        [helper.make_tensor_value_info("features", TensorProto.INT8, [1, n])],
+        [helper.make_tensor_value_info("logits", TensorProto.INT32, [1, m]),
+         helper.make_tensor_value_info("class", TensorProto.INT64, [1])],
+        [numpy_helper.from_array(weights, "weights"), numpy_helper.from_array(bias, "bias")],
+    )
+    return helper.make_model(graph, ir_version=9, opset_imports=[helper.make_opsetid("", 13)])
+
+
+def negative_fixtures(model):
+    for name in ("dynamic", "shape", "operator", "opset", "external", "tie", "overflow"):
+        candidate = onnx.ModelProto()
+        candidate.CopyFrom(model)
+        graph = candidate.graph
+        if name == "dynamic":
+            graph.input[0].type.tensor_type.shape.dim[1].dim_param = "features_dynamic"
+        elif name == "shape":
+            graph.output[0].type.tensor_type.shape.dim[1].dim_value += 1
+        elif name == "operator":
+            graph.node[-1].op_type = "ArgMin"
+        elif name == "opset":
+            candidate.opset_import[0].version = 19
+        elif name == "external":
+            graph.initializer[0].data_location = TensorProto.EXTERNAL
+            helper.set_model_props(candidate, {"fixture": "external_data_rejected"})
+            graph.initializer[0].external_data.add(key="location", value="../absent.bin")
+        elif name == "tie":
+            graph.node[-1].attribute.append(helper.make_attribute("select_last_index", 1))
+        elif name == "overflow":
+            bias = graph.initializer[1]
+            bias.raw_data = np.full(tuple(bias.dims), 2**31 - 1, dtype=np.int32).tobytes()
+        yield name, candidate
+
+
+def check(model, width, path, compiler, rng):
+    path.write_bytes(model.SerializeToString())
+    ir = compiler.import_model(path)
+    reference = ReferenceEvaluator(model)
+    vectors = [[0] * width, [-128] * width, [127] * width]
+    vectors.extend([rng.choices(range(-128, 128), k=width) for _ in range(5)])
+    for vector in vectors:
+        expected = reference.run(None, {"features": np.asarray([vector], dtype=np.int8)})
+        result = compiler.evaluate(ir, vector)
+        if any(result[name] != value.reshape(-1).tolist() for name, value in zip(ir["outputs"], expected)):
+            raise ValueError("FaultCC integer IR output differs from the ONNX reference")
+    return len(vectors)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hardware", type=Path, required=True)
+    args = parser.parse_args()
+    compiler = module_at("fault_cc_import", ROOT / "packages/fault-cc/importer.py")
+    lowering = module_at("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
+    rng = random.Random(SEED)
+    stamp = datetime.now(timezone.utc).strftime("k3-cc-import-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    folder = ROOT / "evidence" / stamp
+    folder.mkdir()
+    report = {"run_id": stamp, "exit": 1, "seed": SEED, "opset": 13, "onnx_version": onnx.__version__,
+              "scope": "Operator IR cross-checks and frozen output-layer weights. Generated test vectors, no accuracy claims."}
+    try:
+        negatives = {}
+        checked = 0
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "matrix.onnx"
+            for width in (2, 4, 9, 16):
+                for outputs in (2, 4, 7):
+                    for reverse in (False, True):
+                        weights = np.array(rng.choices(range(-128, 128), k=width * outputs), dtype=np.int8)
+                        bias = np.array(rng.choices(range(-1000, 1000), k=outputs), dtype=np.int32)
+                        model = classifier(weights.reshape(width, outputs), bias, reverse)
+                        checked += check(model, width, path, compiler, rng)
+                        for name, invalid in negative_fixtures(model):
+                            path.write_bytes(invalid.SerializeToString())
+                            try:
+                                compiler.import_model(path)
+                            except ValueError:
+                                negatives[name] = negatives.get(name, 0) + 1
+                            else:
+                                raise ValueError(f"negative graph unexpectedly accepted: {name}")
+            probe = classifier(np.array([[1, -1], [-2, 2]], dtype=np.int8), np.array([0, 0], dtype=np.int32))
+            path.write_bytes(probe.SerializeToString())
+            original, _ = lowering.lower(compiler.import_model(path))
+            probe.graph.node.append(helper.make_node("Add", ["logits", "bias"], ["unused"]))
+            path.write_bytes(probe.SerializeToString())
+            after, plan = lowering.lower(compiler.import_model(path))
+            if after != original or plan["dead_nodes_removed"] != 1:
+                raise ValueError("dead operation altered emitted C")
+            oversized = classifier(np.ones((2, 72), dtype=np.int8), np.zeros(72, dtype=np.int32))
+            path.write_bytes(oversized.SerializeToString())
+            try:
+                lowering.lower(compiler.import_model(path))
+            except ValueError as error:
+                if "stack budget" not in str(error):
+                    raise
+            else:
+                raise ValueError("lowering ignored intermediate array budget")
+        domains = {}
+        for name, pinned in (("speech", SOURCE), ("paderborn", PADERBORN)):
+            raw = subprocess.check_output(["git", "-C", str(args.hardware), "show", pinned])
+            head = json.loads(raw)["fc2"]
+            weights = np.asarray(head["weight"], dtype=np.int8).T.copy()
+            bias = np.asarray(head["bias"], dtype=np.int32)
+            path = folder / f"{name}_flat_head.onnx"
+            count = check(classifier(weights, bias), weights.shape[0], path, compiler, rng)
+            ir = json.loads(execute([sys.executable, "-B", str(ROOT / "fv.py"), "cc", "inspect", str(path),
+                                     "--target", "fv1-asic-core"], folder, f"inspect-{name}"))
+            if ir["source_sha256"] != sha(path.read_bytes()) or len(ir["nodes"]) != 3:
+                raise ValueError("FaultCC CLI did not return the imported graph identity")
+            domains[name] = {"vectors": count, "export_sha256": sha(raw), "source": pinned}
+        report.update(exit=0, legal_graphs=24, fixture_vectors=checked, negative_graphs=negatives,
+                      real_export_heads=domains, dead_op_elision_verified=True, stack_budget_negative_control=True,
+                      importer_sha256=sha((ROOT / "packages/fault-cc/importer.py").read_bytes()))
+    except (OSError, RuntimeError, ValueError, KeyError) as error:
+        report["error"] = str(error)
+    report["files_sha256"] = {p.name: sha(p.read_bytes()) for p in folder.iterdir() if p.is_file()}
+    (folder / "receipt.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(report, indent=2))
+    return report["exit"]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
