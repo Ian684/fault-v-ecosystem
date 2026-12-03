@@ -1,0 +1,339 @@
+{
+  "host": "win32",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "tools": {
+    "git": {
+      "command": [
+        "C:\\Program Files\\Git\\cmd\\git.EXE",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "git version 2.56.1.windows.1\n",
+      "stderr": ""
+    },
+    "python": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.EXE",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "Python 3.12.10\r\n",
+      "stderr": ""
+    },
+    "riscv64-unknown-elf-gcc": {
+      "command": [
+        "riscv64-unknown-elf-gcc",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "clang": {
+      "command": [
+        "clang",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "spike": {
+      "command": [
+        "spike",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "verilator": {
+      "command": [
+        "verilator",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "iverilog": {
+      "command": [
+        "iverilog",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "yosys": {
+      "command": [
+        "yosys",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "sby": {
+      "command": [
+        "sby",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "z3": {
+      "command": [
+        "z3",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "docker": {
+      "command": [
+        "docker",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "openroad": {
+      "command": [
+        "openroad",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "librelane": {
+      "command": [
+        "librelane",
+        "--version"
+      ],
+      "exit": null,
+      "stdout": "",
+      "stderr": "[WinError 2] \u7cfb\u7d71\u627e\u4e0d\u5230\u6307\u5b9a\u7684\u6a94\u6848\u3002"
+    },
+    "wsl": {
+      "command": [
+        "wsl.exe",
+        "--list",
+        "--verbose"
+      ],
+      "exit": 0,
+      "stdout": "  NAME            STATE           VERSION\r\n* Ubuntu-D        Stopped         2\r\n  Ubuntu-22.04    Stopped         2\r\n",
+      "stderr": ""
+    },
+    "wsl_tools": {
+      "iverilog": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "iverilog"
+        ],
+        "exit": 0,
+        "stdout": "/usr/bin/iverilog\n",
+        "stderr": ""
+      },
+      "vvp": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "vvp"
+        ],
+        "exit": 0,
+        "stdout": "/usr/bin/vvp\n",
+        "stderr": ""
+      },
+      "gcc": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "gcc"
+        ],
+        "exit": 0,
+        "stdout": "/usr/bin/gcc\n",
+        "stderr": ""
+      },
+      "riscv64-unknown-elf-gcc": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "riscv64-unknown-elf-gcc"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "clang": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "clang"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "ld.lld": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "ld.lld"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "spike": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "spike"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "verilator": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "verilator"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "yosys": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "yosys"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sby": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "sby"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "z3": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "z3"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "docker": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "docker"
+        ],
+        "exit": 0,
+        "stdout": "/usr/bin/docker\n",
+        "stderr": ""
+      },
+      "openroad": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "openroad"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "librelane": {
+        "command": [
+          "wsl.exe",
+          "-d",
+          "Ubuntu-D",
+          "--",
+          "which",
+          "librelane"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "wsl_iverilog_version": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "iverilog",
+        "-V"
+      ],
+      "exit": 0,
+      "stdout": "Icarus Verilog version 12.0 (stable) ()\n\nCopyright (c) 2000-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Preprocessor version 12.0 (stable) ()\n\nCopyright (c) 1999-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\nIcarus Verilog Parser/Elaborator version 12.0 (stable) ()\n\nCopyright (c) 1998-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n FLAGS DLL vvp.tgt\nvvp.tgt: Icarus Verilog VVP Code Generator 12.0 (stable) ()\n\nCopyright (c) 2001-2021 Stephen Williams (steve@icarus.com)\n\n  This program is free software; you can redistribute it and/or modify\n  it under the terms of the GNU General Public License as published by\n  the Free Software Foundation; either version 2 of the License, or\n  (at your option) any later version.\n\n  This program is distributed in the hope that it will be useful,\n  but WITHOUT ANY WARRANTY; without even the implied warranty of\n  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n  GNU General Public License for more details.\n\n  You should have received a copy of the GNU General Public License along\n  with this program; if not, write to the Free Software Foundation, Inc.,\n  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.\n\n",
+      "stderr": ""
+    },
+    "vivado": {
+      "command": [
+        "D:\\Xilinx\\Vivado\\2022.2\\bin\\vivado.bat",
+        "-version"
+      ],
+      "exit": 0,
+      "stdout": "Vivado v2022.2 (64-bit)\r\nSW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022\r\nIP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022\r\nTool Version Limit: 2022.10\r\nCopyright 1986-2022 Xilinx, Inc. All Rights Reserved.\r\n",
+      "stderr": ""
+    }
+  }
+}

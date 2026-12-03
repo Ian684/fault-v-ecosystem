@@ -1,0 +1,16 @@
+
+smoke.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00500513          	li	a0,5
+   4:	ffd00593          	li	a1,-3
+   8:	008000ef          	jal	10 <calculate>
+   c:	00100073          	ebreak
+
+00000010 <calculate>:
+  10:	00b5050b          	.insn	4, 0x00b5050b
+  14:	04550513          	addi	a0,a0,69
+  18:	00008067          	ret

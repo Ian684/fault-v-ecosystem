@@ -1,0 +1,29 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k1-sdk-20261203T090307Z-e206cfe6",
+    "--",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-gcc",
+    "-march=rv32i",
+    "-mabi=ilp32",
+    "-Os",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fno-stack-protector",
+    "-nostdlib",
+    "-nostartfiles",
+    "-mno-relax",
+    "-Wl,--no-relax,-Map=smoke.map",
+    "-T",
+    "asic.ld",
+    "start.S",
+    "main.c",
+    "-o",
+    "smoke.elf"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 4.530999999988126
+}

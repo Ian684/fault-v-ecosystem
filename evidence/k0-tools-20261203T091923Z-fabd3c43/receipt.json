@@ -1,0 +1,92 @@
+{
+  "run_id": "k0-tools-20261203T091923Z-fabd3c43",
+  "tools": {
+    "gcc": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-gcc",
+        "--version"
+      ],
+      "exit": 0
+    },
+    "as": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-as",
+        "--version"
+      ],
+      "exit": 0
+    },
+    "ld": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-ld",
+        "--version"
+      ],
+      "exit": 0
+    },
+    "readelf": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-readelf",
+        "--version"
+      ],
+      "exit": 0
+    },
+    "objdump": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-objdump",
+        "--version"
+      ],
+      "exit": 0
+    },
+    "objcopy": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-objcopy",
+        "--version"
+      ],
+      "exit": 0
+    }
+  },
+  "package_sha256": {
+    "binutils-riscv64-unknown-elf_2.42-1ubuntu1+6_amd64.deb": "d42d42efdaa0563155d0e1263675852255b20864cc525db9265247a5dec2ce30",
+    "gcc-riscv64-unknown-elf_13.2.0-11ubuntu1+12_amd64.deb": "47d4670801c391c65513e2002a19280c6bbdba158f5a467ac5100bff813de0e3"
+  },
+  "hardware_status_matches_intake": false,
+  "configured_ecosystem_remotes": "",
+  "files_sha256": {
+    "as.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "as.stdout": "2e9ca4587dd7c8eafd4d55b3c328e148ca5275c2a71ec4be82848df108a19710",
+    "gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gcc.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+    "hardware-status.txt": "d21c44c7fe2b50e9e924c7f29727ad3aee87617b2bef290deaa2ea50ba55493b",
+    "ld.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ld.stdout": "bdce56f2739bfbeaddbd826abb75984723a502e553bf0d827e695d8976f8b4a6",
+    "objcopy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "objcopy.stdout": "b8cf2f7ac27b3112f1372eb4b5209ddf14e745c3f136ee819ab150974637c154",
+    "objdump.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "objdump.stdout": "3b006e5ebacaeefa9e3e0535e19784588ae1b25401239b8239b7cec3c234a45f",
+    "readelf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "readelf.stdout": "5b68852d321679ad4becaf5d97d0e7526fe8074d7441250b66d980b8a8353fd4"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "run_id": "v1-stream-20261203T090554Z-f63c73e7",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "source_archive_sha256": "55ce70b8e7d5a404372bd39f50229052a9353769ca81da696d20886d01a1296e",
+  "command": {
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "E:\\Codex\\fault-v-ecosystem\\evidence\\v1-stream-20261203T090554Z-f63c73e7\\final\\design\\run_regression.ps1",
+      "-VivadoBin",
+      "D:/Xilinx/Vivado/2022.2/bin"
+    ],
+    "exit": 0
+  },
+  "evidence_level": "SIM",
+  "cases_by_mode": {
+    "stream_mode0": {
+      "count": 372,
+      "unique": 372
+    },
+    "stream_mode1": {
+      "count": 372,
+      "unique": 372
+    }
+  },
+  "pass": true,
+  "copied_source_scope": [
+    "final/design/rtl",
+    "final/design/macros/model.v",
+    "final/design/verify/stream_cases.vec",
+    "final/design/verify/tb_asic_streams.sv",
+    "final/design/programs",
+    "final/design/run_regression.ps1"
+  ],
+  "files_sha256": {
+    "final/design/logs/stream_mode0.csv": "6fef479371cd16ef95c0a1b93e335aee168f1a0d1c6a9add2e0edd7f3d6ba4b8",
+    "final/design/logs/stream_mode1.csv": "beb70c4fb2fc0174a8149c953525c61989bb1df6fb9123135e43166d97208a6f",
+    "final/design/logs/tb_asic_streams.log": "cbf4ce01983ce8b645a4698781b2a083dd30f1059d8461875d76a0cd876a678d",
+    "run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.stdout": "df68adcc260d87d24a7c218ad659c935648eb1b678fc439c10c42c6db708f105"
+  }
+}

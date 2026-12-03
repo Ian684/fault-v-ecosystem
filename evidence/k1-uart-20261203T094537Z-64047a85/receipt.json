@@ -1,0 +1,38 @@
+{
+  "run_id": "k1-uart-20261203T094537Z-64047a85",
+  "target": "fv1-asic-core",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "source_sha256": {
+    "final/design/rtl/fault_v_uart_rx.sv": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b",
+    "final/design/rtl/fault_v_loader.sv": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e"
+  },
+  "exit": 0,
+  "firmware_sha256": "d082782356143b2b8d987c591868c56baadefc461d47773dfafaa759c70af971",
+  "packet_sha256": "78bf8553e104b4aee9e7a0039847f63a819800ae3a82e10fb0d93fea935d5cab",
+  "packet_bytes": 38,
+  "build_run_id": "k1-sdk-20261203T090307Z-e206cfe6",
+  "evidence_level": "SIM",
+  "boundary": "UART to IMEM writes",
+  "crc_rejected": true,
+  "imem_words_verified": 4096,
+  "software_sha256": {
+    "packages/fault-sdk/uart_boot.py": "ba5c858007b64eb7903960c0772015a9ee2c0e34cfe4e978c90c6708265bc8bd",
+    "tests/run_uart_boot.py": "2c796888126877245d93b71afa5236dee26d384b449706feee9d57a3ad6b0952",
+    "tests/rtl/tb_uart_boot.sv": "9eb5bbf157521e115cfe41267434e20fcb23a6aa91c52f5c4d476dffa5ee14a3"
+  },
+  "files_sha256": {
+    "expected.hex": "1aa51df2ee13e3e8e36fc3f8066019a367943488af91a5bed5bda1d558bfd0eb",
+    "packet.hex": "251574d39d82eaeb5a376dd80fdd2a4a27a43ae0f3f49487bab368843160754c",
+    "packet_size.txt": "29e17b428089c4ebf22da6a029ca3696aefeaeddd52f2ce0322768baa73d7f66",
+    "xelab.json": "ba5009f5b3e3559e28535533f1b179d2515a29e42eedfadc21123bc65b400aa5",
+    "xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xelab.stdout": "5599fff63731873bf5649daa555ed9fefdc6dd2b1fca1f9dae1619f274e59d46",
+    "xsim.json": "432f5983952ab50f691cd31174c55b81506cb08a5e56cfa7b5f213afae3795fe",
+    "xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xsim.stdout": "c1f99e51e62ed73c35008ac108af419e4e479c005aafb87f320d5958d2853da1",
+    "xvlog.json": "c20543b9d838ad3d5ba43348c61d3df2ea9bd76317fdf239d5a22ecce2c06a7d",
+    "xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xvlog.stdout": "09b82688825fec2dd87053584c19fc771efd614aae606b53ecab4987d32f5de0"
+  }
+}

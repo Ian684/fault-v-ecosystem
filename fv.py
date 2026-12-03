@@ -1,0 +1,170 @@
+"""Fault-V Ecosystem local command line."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+CONTRACTS = ROOT / "contracts"
+TARGETS = {"fv1-asic-core", "fv1-fpga-demo"}
+CAPABILITIES = {"interrupt", "csr", "compressed", "hardware_m", "physical_debug",
+                "arbitrary_board_firmware", "cycle_model"}
+ADDRESS_LIMIT = 1 << 32
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_json(data):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+    return json.loads(data, object_pairs_hook=unique)
+
+
+def load_profile(target, directory=CONTRACTS):
+    if target not in TARGETS:
+        raise ValueError(f"UNSUPPORTED_TARGET: {target}")
+    registry = read_json((directory / "target.lock.json").read_bytes())
+    locks = {entry["id"]: entry for entry in registry["targets"]}
+    if len(registry["targets"]) != len(TARGETS) or set(locks) != TARGETS:
+        raise ValueError("invalid target registry")
+    raw = (directory / f"{target}.json").read_bytes()
+    lock = locks[target]
+    if sha(raw) != lock["contract_sha256"]:
+        raise ValueError(f"ABI_MISMATCH: {target} contract hash")
+    profile = read_json(raw)
+    if (profile["id"] != target or profile["hardware_commit"] != registry["hardware_commit"]
+            or not re.fullmatch("[0-9a-f]{40}", registry["hardware_commit"])):
+        raise ValueError("ABI_MISMATCH: target or commit identity")
+    validate_profile(profile)
+    return profile, lock
+
+
+def validate_profile(profile):
+    if profile["schema_version"] != "1.0.0" or profile["derived"] is not True:
+        raise ValueError("unsupported profile schema")
+    if set(profile["capabilities"]) != CAPABILITIES or any(
+            value is not False for value in profile["capabilities"].values()):
+        raise ValueError("unsupported capability declaration")
+    previous_end = 0
+    names = set()
+    for region in sorted(profile["memory_map"], key=lambda item: item["base"]):
+        base, size, align = (region[key] for key in ("base", "size", "alignment"))
+        if (any(type(n) is not int for n in (base, size, align)) or align != 4
+                or base < previous_end or size <= 0 or base % align or size % align
+                or base + size > ADDRESS_LIMIT or region["name"] in names):
+            raise ValueError(f"invalid or overlapping region: {region}")
+        names.add(region["name"])
+        previous_end = base + size
+    imem = next(region for region in profile["memory_map"] if region["name"] == "IMEM")
+    asic = profile["id"] == "fv1-asic-core"
+    kind = "uart_crc32" if asic else "fixed_rom"
+    if (profile["boot_protocol"]["kind"] != kind or imem["loader_writable"] is not asic
+            or profile["boot_protocol"]["arbitrary_board_firmware"] is not False
+            or (asic and profile["boot_protocol"]["max_words"] * 4 != imem["size"])):
+        raise ValueError("inconsistent boot capability")
+    isa = profile["isa"]
+    if isa["xlen"] != 32 or isa["endianness"] != "little" or isa["reset_pc"] != imem["base"]:
+        raise ValueError("inconsistent ISA")
+    keys = [(op["opcode"], op["funct7"], op["funct3"]) for op in isa["custom"]]
+    encodings = {(11, 0, i) for i in range(4)} | {(11, 1, i) for i in range(8)}
+    if len(keys) != len(encodings) or set(keys) != encodings:
+        raise ValueError("invalid custom encodings")
+    mmio_regions = {r["name"]: r for r in profile["memory_map"] if r["access"] == "mmio"}
+    mmio = profile["mmio"]
+    for key, region in (("dma_base", "dma"), ("accelerator_base", "accelerator"),
+                        ("uart_data", "uart"), ("gpio_out", "gpio"), ("program_status", "status")):
+        if mmio[key] != mmio_regions[region]["base"]:
+            raise ValueError(f"inconsistent MMIO base: {key}")
+    if sorted(mmio["job_offsets"].values()) != list(range(0, 32, 4)):
+        raise ValueError("invalid job register offsets")
+
+
+def verify_sources(profile, lock, hardware):
+    for path, expected in lock["source_sha256"].items():
+        data = hardware_blob(hardware, profile["hardware_commit"], path)
+        if sha(data) != expected:
+            raise ValueError(f"ABI_MISMATCH: source {path}")
+    for topic in profile["source_map"].values():
+        for reference in topic["references"]:
+            path, _, symbol = reference.partition("#")
+            if path not in lock["source_sha256"] or (symbol and symbol.encode() not in
+                    hardware_blob(hardware, profile["hardware_commit"], path)):
+                raise ValueError(f"invalid source reference: {reference}")
+    return len(lock["source_sha256"])
+
+
+def hardware_blob(hardware, commit, path):
+    return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=hardware, timeout=45)
+
+
+def probe(argv, timeout=30):
+    try:
+        proc = subprocess.run(argv, capture_output=True, timeout=timeout, check=False)
+        def decode(raw):
+            return raw.decode("utf-16le" if b"\x00" in raw[:100] else "utf-8", errors="replace")
+        return {"command": argv, "exit": proc.returncode, "stdout": decode(proc.stdout),
+                "stderr": decode(proc.stderr)}
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"command": argv, "exit": None, "stdout": "", "stderr": str(exc)}
+
+
+def doctor(wsl, vivado):
+    tools = {name: probe([shutil.which(name) or name, "--version"]) for name in
+             ("git", "python", "riscv64-unknown-elf-gcc", "clang", "spike", "verilator", "iverilog", "yosys",
+              "sby", "z3", "docker", "openroad", "librelane")}
+    if sys.platform == "win32":
+        tools["wsl"] = probe(["wsl.exe", "--list", "--verbose"])
+        names = ["iverilog", "vvp", "gcc", "riscv64-unknown-elf-gcc", "clang", "ld.lld",
+                 "spike", "verilator", "yosys", "sby", "z3", "docker", "openroad", "librelane"]
+        tools["wsl_tools"] = {name: probe(["wsl.exe", "-d", wsl, "--", "which", name]) for name in names}
+        if tools["wsl_tools"]["iverilog"]["exit"] == 0:
+            tools["wsl_iverilog_version"] = probe(["wsl.exe", "-d", wsl, "--", "iverilog", "-V"])
+    if vivado:
+        launcher = str(Path(vivado) / ("vivado.bat" if sys.platform == "win32" else "vivado"))
+        tools["vivado"] = probe([launcher, "-version"])
+    return {"host": sys.platform, "python": sys.version, "tools": tools}
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="fv")
+    commands = parser.add_subparsers(dest="command", required=True)
+    diagnostics = commands.add_parser("doctor")
+    diagnostics.add_argument("--json", action="store_true")
+    diagnostics.add_argument("--wsl", default="Ubuntu-D")
+    diagnostics.add_argument("--vivado")
+    contract = commands.add_parser("contract").add_subparsers(dest="action", required=True)
+    inspect = contract.add_parser("inspect")
+    inspect.add_argument("--target", required=True)
+    verify = contract.add_parser("verify")
+    verify.add_argument("--hardware", type=Path)
+    args = parser.parse_args()
+    try:
+        if args.command == "doctor":
+            result = doctor(args.wsl, args.vivado)
+        elif args.action == "inspect":
+            result, _ = load_profile(args.target)
+        else:
+            result = {}
+            for target in sorted(TARGETS):
+                profile, lock = load_profile(target)
+                result[target] = {"profile_valid": True, "sha256": lock["contract_sha256"],
+                                  "verified_source_files": verify_sources(profile, lock, args.hardware)
+                                  if args.hardware else None}
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+    except (ValueError, KeyError, OSError, TypeError, StopIteration, subprocess.SubprocessError) as exc:
+        parser.exit(1, f"{exc}\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,36 @@
+{
+  "run_id": "k1-uart-20261203T094214Z-ca8a67fd",
+  "target": "fv1-asic-core",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "source_sha256": {
+    "final/design/rtl/fault_v_uart_rx.sv": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b",
+    "final/design/rtl/fault_v_loader.sv": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e"
+  },
+  "exit": 1,
+  "firmware_sha256": "d082782356143b2b8d987c591868c56baadefc461d47773dfafaa759c70af971",
+  "packet_sha256": "78bf8553e104b4aee9e7a0039847f63a819800ae3a82e10fb0d93fea935d5cab",
+  "packet_bytes": 38,
+  "build_run_id": "k1-sdk-20261203T090307Z-e206cfe6",
+  "evidence_level": "SIM",
+  "boundary": "UART to IMEM writes",
+  "error": "xsim exited 1. See E:\\Codex\\fault-v-ecosystem\\evidence\\k1-uart-20261203T094214Z-ca8a67fd",
+  "software_sha256": {
+    "packages/fault-sdk/uart_boot.py": "ba5c858007b64eb7903960c0772015a9ee2c0e34cfe4e978c90c6708265bc8bd",
+    "tests/run_uart_boot.py": "b4b46a03f9f556e01775f95cb124af11dc77ff2e862566338a8997b20aa4acb6",
+    "tests/rtl/tb_uart_boot.sv": "88f779ca51be9b1ddf348bf5850e2932b5ea2b7f2b56157c1d1a491ea3751a37"
+  },
+  "files_sha256": {
+    "expected.hex": "1aa51df2ee13e3e8e36fc3f8066019a367943488af91a5bed5bda1d558bfd0eb",
+    "packet.hex": "251574d39d82eaeb5a376dd80fdd2a4a27a43ae0f3f49487bab368843160754c",
+    "xelab.json": "275dd2bf73c8453dd97d496a329cfb6d4eca74604decb97a34a1e3760b3244d0",
+    "xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xelab.stdout": "5599fff63731873bf5649daa555ed9fefdc6dd2b1fca1f9dae1619f274e59d46",
+    "xsim.json": "170050bec208af35e4c3aa11f31b058e60da7782f4ef3ae2854ecffccb82a207",
+    "xsim.stderr": "d128b19fdb7bf8c6b21734d90f1c0324fc6a76a9ffe0a9cdffa9955ed3e191f7",
+    "xsim.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xvlog.json": "9738da4214b9951ebe181cba03a52f92c1d50fc84ff698e04640b4b0e7fa7f11",
+    "xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xvlog.stdout": "ea15880d3845dc3db2a267a178f40a0a8d61a70c7b3edf5953cd5e8f78277e40"
+  }
+}

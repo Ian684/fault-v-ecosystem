@@ -1,0 +1,7 @@
+# Changelog
+
+## Unreleased
+
+- Pin Fault-V 1.0 and record separate ASIC and fixed-ROM FPGA hardware contracts.
+- Add the host and RTL verification entry points, acceptance ledger, handoff and append-only run receipts.
+- Compile and compare an initial C example using the RISC-V GNU toolchain, the independent CPU subset and the pinned ASIC CPU RTL.

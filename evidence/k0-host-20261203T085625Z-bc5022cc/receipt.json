@@ -1,0 +1,67 @@
+{
+  "run_id": "k0-host-20261203T085625Z-bc5022cc",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "results": {
+    "doctor": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "fv.py",
+        "doctor",
+        "--json",
+        "--vivado",
+        "D:/Xilinx/Vivado/2022.2/bin"
+      ],
+      "exit": 0
+    },
+    "profiles": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "fv.py",
+        "contract",
+        "verify",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v"
+      ],
+      "exit": 0
+    },
+    "host-tests": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0
+    },
+    "gcc-candidate": {
+      "command": [
+        "wsl.exe",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "apt-cache",
+        "policy",
+        "gcc-riscv64-unknown-elf",
+        "binutils-riscv64-unknown-elf"
+      ],
+      "exit": 0
+    }
+  },
+  "files_sha256": {
+    "baseline.json": "ad4a37ec72ad7810dd4c6d2e679f2b2e9fcc16fc577c93989c7534621738f7a6",
+    "doctor.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "doctor.stdout": "ea633fd21dc188ff7d52789a2e4cf4edab6a3de13e2cbb51c91d735e12e51e1a",
+    "gcc-candidate.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gcc-candidate.stdout": "6778cee4136ca137291dd8f2373b5b95389de9ea02dbc79f15ecac89625e5992",
+    "host-tests.stderr": "bfef2a99a4ce3898d34a59b9dd586372e0c43c3223f803aca4b1712b97972568",
+    "host-tests.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profiles.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profiles.stdout": "f92e8e928419b933a2030740e5bed08897bff82e9833c9c91e3bba9ebfdf6a47"
+  }
+}

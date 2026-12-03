@@ -1,0 +1,88 @@
+{
+  "run_id": "v1-custom-20261203T092031Z-37bb55f1",
+  "seed": 62487,
+  "evidence_level": "SIM",
+  "boundary": "custom execution unit",
+  "software_sha256": {
+    "tests/run_custom.py": "ce6e31cf5e384e50dca4f7f9bd3276482dd37e9ec2535efbeb88fc73d8ee9286",
+    "packages/fault-sim/custom.py": "5c7eb6e99e173cc2d2dd37fc23bdf763628469b143417be8c14a9888ebbb37e5",
+    "tests/rtl/tb_custom.sv": "b401de67efae63714eae875bca5fe75c1da6a531b5ee9da605aed0a10c107307",
+    "packages/fault-sim/core.py": "52d71feada750e521480439d81a78b621d7ca3e5276e8a6a18e6113cd2cff647"
+  },
+  "results": [
+    {
+      "target": "fv1-asic-core",
+      "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+      "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+      "per_op": {
+        "DOT4": 971,
+        "MUL16": 971,
+        "ADDSAT": 971,
+        "QNT8": 971,
+        "DOT4ACC": 971,
+        "MAC16": 971,
+        "ADD8SAT": 971,
+        "SUB8SAT": 971,
+        "RQNT8": 975,
+        "DOT2SAT": 971,
+        "DOT8": 971,
+        "DOT4SU": 971
+      },
+      "vector_sha256": "26042d5a3213eb7d03f4a93d4d748a8c6827d2df080219acf536076a0a0a3ede",
+      "rtl_sha256": {
+        "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+        "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8"
+      },
+      "exit": 0,
+      "comparisons": 11656
+    },
+    {
+      "target": "fv1-fpga-demo",
+      "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+      "contract_sha256": "a54f2e2e2e1285b893b4b815cff931600d482613fc0d30a3a47e577ce4aa1520",
+      "per_op": {
+        "DOT4": 971,
+        "MUL16": 971,
+        "ADDSAT": 971,
+        "QNT8": 971,
+        "DOT4ACC": 971,
+        "MAC16": 971,
+        "ADD8SAT": 971,
+        "SUB8SAT": 971,
+        "RQNT8": 975,
+        "DOT2SAT": 971,
+        "DOT8": 971,
+        "DOT4SU": 971
+      },
+      "vector_sha256": "26042d5a3213eb7d03f4a93d4d748a8c6827d2df080219acf536076a0a0a3ede",
+      "rtl_sha256": {
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/custom_exec.sv": "3f3db3a16e52f54fff68422bd072c7f479623787b573ace16586ca7791e0c06a",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8"
+      },
+      "exit": 0,
+      "comparisons": 11656
+    }
+  ],
+  "logs_sha256": {
+    "fv1-asic-core/vectors.txt": "26042d5a3213eb7d03f4a93d4d748a8c6827d2df080219acf536076a0a0a3ede",
+    "fv1-asic-core/xelab.json": "36f661f7957b46581206c1bcde786e8687ce6283a7b56c2c330f95e1996b411a",
+    "fv1-asic-core/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xelab.stdout": "b9b80f8d11b55aea7f3491e676912076efd3fb82680c17ce42cb1d1517a58fc3",
+    "fv1-asic-core/xsim.json": "ccbaa306a88fe595315ac04c51beafcf887d98a58f3c524564f6830b2a0e67e4",
+    "fv1-asic-core/xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xsim.stdout": "a608aa3f3c6c976710def8297155b6142fce8c47f9730dcf8319b29c3549f898",
+    "fv1-asic-core/xvlog.json": "b62c8137c1c8346ede218c4b16d088d1cb4814ed84a8a71164b60a3b69c26873",
+    "fv1-asic-core/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xvlog.stdout": "0b3b8aad0cb1bf0f12236bfa179558799699077b05e2470d571f4135f7408718",
+    "fv1-fpga-demo/vectors.txt": "26042d5a3213eb7d03f4a93d4d748a8c6827d2df080219acf536076a0a0a3ede",
+    "fv1-fpga-demo/xelab.json": "a707db155ccc3c47d9255f9de9c7d49edf136352e4dac3487b5773c581d1a9d2",
+    "fv1-fpga-demo/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-fpga-demo/xelab.stdout": "b9b80f8d11b55aea7f3491e676912076efd3fb82680c17ce42cb1d1517a58fc3",
+    "fv1-fpga-demo/xsim.json": "ce99016cacef7b02e57298fc86d2ea042333e9081b15469cca6955ee1c5bca36",
+    "fv1-fpga-demo/xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-fpga-demo/xsim.stdout": "4ac2370b55ef7091086475cfcd67930eeb2cf2e5989853ebd1b119e7fab94f5b",
+    "fv1-fpga-demo/xvlog.json": "49f1b946a66226b6ecf4ed343b2c22edb4055f1ef57dda338e551a1ee9af6426",
+    "fv1-fpga-demo/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-fpga-demo/xvlog.stdout": "f713ecd3538b723f53a830b18f4bcedf180a4878903c6c70d9c09a9a64d3545c"
+  }
+}

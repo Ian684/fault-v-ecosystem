@@ -1,0 +1,384 @@
+{
+  "schema_version": "1.0.0",
+  "id": "fv1-asic-core",
+  "derived": true,
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "isa": {
+    "xlen": 32,
+    "endianness": "little",
+    "reset_pc": 0,
+    "base": "RV32I subset",
+    "standard": [
+      "LUI",
+      "AUIPC",
+      "JAL",
+      "JALR",
+      "BEQ",
+      "BNE",
+      "BLT",
+      "BGE",
+      "BLTU",
+      "BGEU",
+      "LB",
+      "LH",
+      "LW",
+      "LBU",
+      "LHU",
+      "SB",
+      "SH",
+      "SW",
+      "ADDI",
+      "SLTI",
+      "SLTIU",
+      "XORI",
+      "ORI",
+      "ANDI",
+      "SLLI",
+      "SRLI",
+      "SRAI",
+      "ADD",
+      "SUB",
+      "SLL",
+      "SLT",
+      "SLTU",
+      "XOR",
+      "SRL",
+      "SRA",
+      "OR",
+      "AND",
+      "FENCE",
+      "ECALL",
+      "EBREAK"
+    ],
+    "halt_causes": {
+      "illegal": 1,
+      "instruction_alignment": 2,
+      "fetch_access": 3,
+      "load_alignment": 4,
+      "store_alignment": 5,
+      "load_access": 6,
+      "store_access": 7,
+      "ecall": 8,
+      "ebreak": 9,
+      "internal": 10
+    },
+    "custom": [
+      {
+        "name": "DOT4",
+        "opcode": 11,
+        "funct7": 0,
+        "funct3": 0,
+        "old_rd": false,
+        "semantics": "4 signed INT8 products, sign extended",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "MUL16",
+        "opcode": 11,
+        "funct7": 0,
+        "funct3": 1,
+        "old_rd": false,
+        "semantics": "low halves signed INT16 product",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "ADDSAT",
+        "opcode": 11,
+        "funct7": 0,
+        "funct3": 2,
+        "old_rd": false,
+        "semantics": "signed INT32 saturating sum",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "QNT8",
+        "opcode": 11,
+        "funct7": 0,
+        "funct3": 3,
+        "old_rd": false,
+        "semantics": "signed arithmetic shift by rs2[4:0], saturate to INT8",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "DOT4ACC",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 0,
+        "old_rd": true,
+        "semantics": "DOT4 plus old rd modulo 2^32",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "MAC16",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 1,
+        "old_rd": true,
+        "semantics": "MUL16 plus old rd modulo 2^32",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "ADD8SAT",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 2,
+        "old_rd": false,
+        "semantics": "4 independent signed INT8 saturating sums",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "SUB8SAT",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 3,
+        "old_rd": false,
+        "semantics": "4 independent signed INT8 saturating differences",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "RQNT8",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 4,
+        "old_rd": false,
+        "semantics": "signed INT32 × signed rs2[15:0], shift rs2[20:16] rounded ties away from zero, add signed rs2[28:21], then saturate to INT8 and sign extend",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "DOT2SAT",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 5,
+        "old_rd": false,
+        "semantics": "2 signed INT16 products, sum saturated to INT32",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "DOT8",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 6,
+        "old_rd": false,
+        "semantics": "8 signed INT4 products in two batches, sign extended",
+        "latency": "UNVALIDATED"
+      },
+      {
+        "name": "DOT4SU",
+        "opcode": 11,
+        "funct7": 1,
+        "funct3": 7,
+        "old_rd": false,
+        "semantics": "4 signed INT8 × unsigned UINT8 products, sign extended",
+        "latency": "UNVALIDATED"
+      }
+    ]
+  },
+  "memory_map": [
+    {
+      "name": "IMEM",
+      "base": 0,
+      "size": 16384,
+      "alignment": 4,
+      "access": "fetch",
+      "physical_bank_bytes": 2048,
+      "reset_init": "loader",
+      "loader_writable": true
+    },
+    {
+      "name": "DMEM",
+      "base": 268435456,
+      "size": 16384,
+      "alignment": 4,
+      "access": "rw",
+      "physical_bank_bytes": 2048,
+      "reset_init": "unspecified",
+      "loader_writable": false
+    },
+    {
+      "name": "scratch",
+      "base": 268500992,
+      "size": 4096,
+      "alignment": 4,
+      "access": "rw",
+      "physical_bank_bytes": 2048,
+      "reset_init": "unspecified",
+      "loader_writable": false
+    },
+    {
+      "name": "status",
+      "base": 536870912,
+      "size": 4,
+      "alignment": 4,
+      "access": "mmio",
+      "physical_bank_bytes": 2048,
+      "reset_init": "register",
+      "loader_writable": false
+    },
+    {
+      "name": "uart",
+      "base": 536871168,
+      "size": 16,
+      "alignment": 4,
+      "access": "mmio",
+      "physical_bank_bytes": 2048,
+      "reset_init": "register",
+      "loader_writable": false
+    },
+    {
+      "name": "gpio",
+      "base": 536871424,
+      "size": 16,
+      "alignment": 4,
+      "access": "mmio",
+      "physical_bank_bytes": 2048,
+      "reset_init": "register",
+      "loader_writable": false
+    },
+    {
+      "name": "dma",
+      "base": 536871680,
+      "size": 32,
+      "alignment": 4,
+      "access": "mmio",
+      "physical_bank_bytes": 2048,
+      "reset_init": "register",
+      "loader_writable": false
+    },
+    {
+      "name": "accelerator",
+      "base": 536871936,
+      "size": 32,
+      "alignment": 4,
+      "access": "mmio",
+      "physical_bank_bytes": 2048,
+      "reset_init": "register",
+      "loader_writable": false
+    }
+  ],
+  "mmio": {
+    "program_status": 536870912,
+    "uart_data": 536871168,
+    "uart_status": 536871172,
+    "gpio_out": 536871424,
+    "gpio_in": 536871428,
+    "dma_base": 536871680,
+    "accelerator_base": 536871936,
+    "job_offsets": {
+      "control": 0,
+      "status": 4,
+      "src_a": 8,
+      "src_b": 12,
+      "dst": 16,
+      "count": 20,
+      "progress": 24,
+      "fault_addr": 28
+    },
+    "job_status_bits": {
+      "busy": 0,
+      "done": 1,
+      "error": 2,
+      "cause_lsb": 8,
+      "cause_width": 8
+    },
+    "job_control": {
+      "start": 1,
+      "clear": 2
+    },
+    "job_write_mask": 15,
+    "writes_while_busy": "bus_error",
+    "interrupt": false
+  },
+  "accelerator_abi": {
+    "operations": [
+      "word_copy",
+      "signed_int8_dot4"
+    ],
+    "count_words_or_groups": [
+      1,
+      1024
+    ],
+    "alignment_bytes": 4,
+    "buffer_regions": [
+      "DMEM",
+      "scratch"
+    ],
+    "state_epoch": null,
+    "cancel": false,
+    "detail_status": "PENDING"
+  },
+  "boot_protocol": {
+    "kind": "uart_crc32",
+    "sync_hex": "46560100",
+    "length_unit": "words",
+    "length_encoding": "u16_le",
+    "payload_encoding": "u32_le",
+    "min_words": 1,
+    "max_words": 4096,
+    "crc": "CRC-32/ISO-HDLC payload only, u32_le",
+    "inter_byte_timeout_cycles": 25000000,
+    "uart_clocks_per_bit": 217,
+    "reset_for_reload": true,
+    "zero_fill_unused_imem": true,
+    "arbitrary_board_firmware": false
+  },
+  "capabilities": {
+    "interrupt": false,
+    "csr": false,
+    "compressed": false,
+    "hardware_m": false,
+    "physical_debug": false,
+    "arbitrary_board_firmware": false,
+    "cycle_model": false
+  },
+  "numeric": {
+    "custom_instructions": "isa.custom",
+    "accumulator_width": 32,
+    "cnn_quantization": "PENDING"
+  },
+  "stream": {
+    "state_reuse": false,
+    "certified_output": false
+  },
+  "source_map": {
+    "isa": {
+      "status": "DERIVED_PENDING_RTL_SCOPE",
+      "references": [
+        "final/design/rtl/decoder.sv#opcode",
+        "final/design/rtl/control_fsm.sv#halt_event",
+        "final/design/rtl/fault_v_cpu.sv#retire_valid",
+        "final/design/rtl/custom_exec.sv#EU_EXEC"
+      ]
+    },
+    "memory_map": {
+      "status": "DERIVED_PENDING_RTL_SCOPE",
+      "references": [
+        "final/design/rtl/fault_v_soc.sv#u_imem",
+        "final/design/rtl/fault_v_memory.sv#WORDS"
+      ]
+    },
+    "mmio": {
+      "status": "DERIVED_PENDING_RTL_SCOPE",
+      "references": [
+        "final/design/rtl/fault_v_soc.sv#io_hit",
+        "final/design/rtl/fault_v_io.sv#UART_DATA",
+        "final/design/rtl/fault_v_job_regs.sv#control_write"
+      ]
+    },
+    "accelerator_abi": {
+      "status": "DERIVED_PENDING_RTL_SCOPE",
+      "references": [
+        "final/design/rtl/fault_v_dma.sv#validation",
+        "final/design/rtl/fault_v_accelerator.sv#validation",
+        "final/design/rtl/a_stream_pkg.sv#valid_region"
+      ]
+    },
+    "boot_protocol": {
+      "status": "DERIVED_PENDING_RTL_SCOPE",
+      "references": [
+        "final/design/rtl/fault_v_asic_top.sv#u_loader",
+        "final/design/rtl/fault_v_loader.sv#LENGTH0",
+        "final/design/rtl/fault_v_uart_rx.sv#CLKS_PER_BIT"
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "fpga_identity_entries": 32,
+  "fpga_identity_mismatches": [],
+  "common_rtl": [
+    "a_stream_pkg.sv",
+    "alu.sv",
+    "branch_compare.sv",
+    "control_fsm.sv",
+    "custom_exec.sv",
+    "decoder.sv",
+    "fault_v_accelerator.sv",
+    "fault_v_cpu.sv",
+    "fault_v_dma.sv",
+    "fault_v_dot_pipeline.sv",
+    "fault_v_io.sv",
+    "fault_v_job_regs.sv",
+    "fault_v_mem_arbiter.sv",
+    "fault_v_memory.sv",
+    "fault_v_pkg.sv",
+    "fault_v_soc.sv",
+    "imm_gen.sv",
+    "load_extract.sv",
+    "pc_reg.sv",
+    "regfile.sv",
+    "store_align.sv",
+    "uart_tx.sv"
+  ],
+  "different_common_rtl": [
+    "a_stream_pkg.sv",
+    "branch_compare.sv",
+    "custom_exec.sv",
+    "fault_v_dma.sv",
+    "fault_v_dot_pipeline.sv",
+    "fault_v_io.sv",
+    "fault_v_job_regs.sv",
+    "fault_v_mem_arbiter.sv",
+    "fault_v_memory.sv",
+    "fault_v_soc.sv",
+    "load_extract.sv",
+    "store_align.sv",
+    "uart_tx.sv"
+  ],
+  "asic_only": [
+    "fault_v_asic_top.sv",
+    "fault_v_loader.sv",
+    "fault_v_uart_rx.sv"
+  ],
+  "fpga_only": []
+}

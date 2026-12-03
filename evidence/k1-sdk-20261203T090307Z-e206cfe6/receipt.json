@@ -1,0 +1,121 @@
+{
+  "run_id": "k1-sdk-20261203T090307Z-e206cfe6",
+  "exit": 0,
+  "expected_a0": 54,
+  "boundary": "CPU instruction commit",
+  "target": "fv1-asic-core",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "firmware_sha256": "9c240635800fc9141cb81e73b2158f0f1d74f5cf8adc8a614cdd461b1cbbbf71",
+  "retirements": 6,
+  "halt": [
+    9,
+    12,
+    0
+  ],
+  "evidence_level": "SIM",
+  "rtl_sha256": {
+    "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+    "final/design/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+    "final/design/rtl/branch_compare.sv": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257",
+    "final/design/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+    "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+    "final/design/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+    "final/design/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+    "final/design/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+    "final/design/rtl/load_extract.sv": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f",
+    "final/design/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+    "final/design/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+    "final/design/rtl/store_align.sv": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044"
+  },
+  "observed_a0": 54,
+  "expected_trace": [
+    [
+      0,
+      5244179,
+      10,
+      5,
+      1
+    ],
+    [
+      4,
+      4291822995,
+      11,
+      4294967293,
+      1
+    ],
+    [
+      8,
+      8388847,
+      1,
+      12,
+      1
+    ],
+    [
+      16,
+      11863307,
+      10,
+      4294967281,
+      1
+    ],
+    [
+      20,
+      72680723,
+      10,
+      54,
+      1
+    ],
+    [
+      24,
+      32871,
+      0,
+      0,
+      0
+    ]
+  ],
+  "files_sha256": {
+    "asic.ld": "6e34f139629a885ce606fc183c2c5b89e35a94759c02a47e32b5b42d19dc9b35",
+    "build.json": "6b0e5203a50ef705c8c811eeaf2e5f65efa2ce305d3d95e4114860d83a000a87",
+    "build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disassembly.json": "ad911cce815fa8d0087accc01cc1dac01c0fdc836394ea26940456b834652e5e",
+    "disassembly.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disassembly.stdout": "e2094a95881168d9c25bdb8c1849201d7a3ea22f4309c00245c256e9e5d91773",
+    "firmware.bin": "d082782356143b2b8d987c591868c56baadefc461d47773dfafaa759c70af971",
+    "gcc-version.json": "12d77b09b9f675a62a9be1bd2b23fcb947e6010f634f299db83b6a7eadfcb528",
+    "gcc-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+    "main.c": "2bda296edfa0f372a666f14bd98c61b05d9e968f96148c3c8361a4a7aadcd17c",
+    "objcopy.json": "bd3e894856568dc6b7334c466fb30e6e2a2a9c1c3240a936fa5130da15a418f5",
+    "objcopy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "objcopy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "readelf.json": "9c6510b9cd29021baf2e37b1fb16a7a74aa07def6037ca32aff5edb74606fa34",
+    "readelf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "readelf.stdout": "6c771297391905a440fa30e74e010160e886697b6431f46b5fddfb56fe877af1",
+    "smoke.elf": "758c2aed74f840b2eab78290e5617fd54b56536f676985f16323663974a4d3c3",
+    "smoke.map": "b182106f27681121396a90bfd4367d1dd3f483db67123adccd64b93ba879f68f",
+    "start.S": "919fd1ffacafe4e2c9dc93d973a48290c5a0b742c0e302d85a50a47beb6f6d54",
+    "wslpath.json": "4ad693a5f14755f5426e703dd77529e27d87597b85cd636b82547bcc2bd77ff4",
+    "wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wslpath.stdout": "68a0677919224ff714421448850de6de4f459aadd49b12fa30f8dbda9eb3a7b6",
+    "fv1-asic-core/smoke.mem": "9c240635800fc9141cb81e73b2158f0f1d74f5cf8adc8a614cdd461b1cbbbf71",
+    "fv1-asic-core/xelab.json": "26fedbfddcc815c88a66e274f025f3545cbabf1fead45cd59959b854b29eb59a",
+    "fv1-asic-core/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xelab.stdout": "ba4384996c2c0fb16d07226c24faae98060aa18b4674187ba4a9189ec0ea4b12",
+    "fv1-asic-core/xsim.json": "7c3f99ce27f86a3878faa6bdb4f35be5b9af87511a7f6136da5b68176db54404",
+    "fv1-asic-core/xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xsim.stdout": "7fc4c1c2ed1e6d2456d0d1bab62262a356206d3f77068a0c7edb7234042a84ee",
+    "fv1-asic-core/xvlog.json": "e35ca5f56d29b2dfaf4af72ef544de8d0894d239b556de0840635d3a8ef5e954",
+    "fv1-asic-core/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xvlog.stdout": "0a0e8eed6839900097a9f5b882eaa005eb401a0092850c75b2fbbd964cf8c364",
+    "fv1-asic-core/xsim.dir/smoke/xsim.mem": "22e1f415dbaa0ef565fe6927d2c50d675f9c6ceb62d130e8ded9bbfbf922e4ac"
+  },
+  "software_sha256": {
+    "packages/fault-sdk/build_smoke.py": "097c1da34a4ec0d0415591a7a162bd057d6817f8520cf2000f7868fc627ab0e5",
+    "packages/fault-sim/core.py": "52d71feada750e521480439d81a78b621d7ca3e5276e8a6a18e6113cd2cff647",
+    "tests/run_sdk_smoke.py": "c43b66171f8e0ed638e5602b0d2ff8cb15b5facd23a74acda2a115e0f6f42360",
+    "tests/run_rtl.py": "244d2fe8325edc5b1ebccff46647ea36cd8eeafc91753ef96e515d7e65ccf4ac",
+    "tests/rtl/tb_cpu_smoke.sv": "618121a34fe0a1eeea7875c072459724ac97a0da33d7c9b1e1fa7d5071b6f839",
+    "fv.py": "1c24e3a7c11a5f8a689d695c787e7fff7bab87095dde66f74debc6e0a411bb1e"
+  }
+}
