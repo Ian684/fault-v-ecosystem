@@ -1,0 +1,49 @@
+{
+  "run_id": "b4-audit-20261203T110356Z-49ff9bcc",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "boundary": "Pilot raw-log arithmetic audit with external supplied labels; no independent oracle or benchmark promotion",
+  "source_artifact_note": "Observed image hashes came from existing files. Raw logs name images but do not bind their hashes.",
+  "results": [
+    {
+      "model_name_reported": "model_gap_s2.json",
+      "hop": 128,
+      "windows": 16,
+      "agreement_with_supplied_labels": 16,
+      "cold_cycles": 5174100,
+      "steady_median_cycles": 608113,
+      "total_cycles": 14295981,
+      "images_named_in_raw_log": [
+        "fv2_fw_b1_plain_MODE_STREAM.dmem.hex",
+        "fv2_fw_b1_plain_MODE_STREAM.imem.hex"
+      ],
+      "mode": "fv2_fw_b1_plain_MODE_STREAM",
+      "log_sha256": "d00c0b92631d2f91fd6ba44c9db7e2e04f48f0f8aaaf62b61e495a1fc829ed18",
+      "summary_sha256": "18999e5e7bfd6f5ad0e4410b221f0462b7acdf98c123b736c04797d4e491b519",
+      "observed_image_sha256": {
+        "fv2_fw_b1_plain_MODE_STREAM.dmem.hex": "963b1f237fb522bd839aabc40f5cd2a914c2b6caa0d32c19fdf0207f571f7a8f",
+        "fv2_fw_b1_plain_MODE_STREAM.imem.hex": "be2f24821197a1d9c930c4a6d1929890ccfb1b36e1b739422e1ada659961a35a"
+      }
+    },
+    {
+      "model_name_reported": "model_gap_s2.json",
+      "hop": 128,
+      "windows": 16,
+      "agreement_with_supplied_labels": 16,
+      "cold_cycles": 12271312,
+      "steady_median_cycles": 1765186,
+      "total_cycles": 38748486,
+      "images_named_in_raw_log": [
+        "fv2_fw_MODE_STREAM.dmem.hex",
+        "fv2_fw_MODE_STREAM.imem.hex"
+      ],
+      "mode": "MODE_STREAM",
+      "log_sha256": "1808855ac6ec052c9c0b4fc41de454f15629a3bc6ec1d4ea9ba4887f188ca072",
+      "summary_sha256": "da390ee8f1aa39b1f52535844ed8b9e8339338f7042ea279948eb48155c35ad2",
+      "observed_image_sha256": {
+        "fv2_fw_MODE_STREAM.dmem.hex": "13ed7e9845388a2b071f771aef12bb89143c86d24c12651d18d2c191d63f5c8f",
+        "fv2_fw_MODE_STREAM.imem.hex": "b18993622c01634edf95ecdd8ddaa55d636caac8f321dc1c62ed25358c5095bc"
+      }
+    }
+  ]
+}

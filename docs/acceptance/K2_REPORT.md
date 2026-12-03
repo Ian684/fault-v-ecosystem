@@ -1,5 +1,7 @@
 # K2 第一輪可重跑驗證
 
+後續資料決策已轉入[共用資料盤點](../baseline/PRIMARY_DATA.md)。下方 CWRU 說明保留為本輪當時的紀錄。
+
 ## RV32I 與 Fault-V 自訂指令
 
 同一套 194 組定向案例在凍結的 ASIC 與 FPGA CPU RTL 分別執行。每套比較 913 筆提交／寫入紀錄及 194 筆終止紀錄。案例涵蓋算術與分支邊界、byte／halfword／word 存取、x0、未對齊、存取錯誤、非法編碼與 12 條自訂指令。FaultSim 模型與 RTL 在所比對欄位均無差異。

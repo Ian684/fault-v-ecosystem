@@ -7,4 +7,6 @@
 
 - K1 implements the existing ASIC UART contract without requesting a hardware interface change. The shared dataset candidate and missing primary identities are in ../baseline/PRIMARY_DATA.md. B0–B2 have a new simulated baseline receipt; keep physical and historical measurements separate.
 
-- K2 aligns intake with the local hardware-team G1 ADR-0010 direction (speech primary at 16 ms; CWRU cross-load secondary). The joint freeze manifest and CWRU usage evidence are pending. Keep held-out test sealed. See ../baseline/PRIMARY_DATA.md for the source check.
+- K2 follows the observations in ADR-0011 and ADR-0012. Speech_c flat uses a 32 ms primary hop in the pre-freeze plan. Paderborn is secondary and CWRU is restricted to the pilot and engineering checks. Keep held-out testing sealed until the shared freeze manifest exists.
+- Run `python -B packages/fault-lab/claude_watch.py --hardware ../Fault_V2_Diamond/fault-v --previous PATH_TO_LAST_RECEIPT` before shared tasks, during long upstream runs and at handoff. The checkpoint hashes working metadata and identifies added, modified and removed files. It makes no changes to the hardware repository or to any target pin.
+- The B4 initial and matched-structure pure C GAP pilot logs were independently checked for cycle arithmetic and the supplied expected labels. See [B4 audit](../baseline/B4_PILOT_AUDIT.md).
