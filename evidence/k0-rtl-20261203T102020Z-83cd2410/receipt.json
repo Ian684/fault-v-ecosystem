@@ -1,0 +1,152 @@
+{
+  "run_id": "k0-rtl-20261203T102020Z-83cd2410",
+  "inputs_sha256": {
+    "packages/fault-sim/core.py": "d7e48244e357e6f26144c79e7e9f44ba21feee59afefa40fad86fb917d7da988",
+    "tests/run_rtl.py": "244d2fe8325edc5b1ebccff46647ea36cd8eeafc91753ef96e515d7e65ccf4ac",
+    "tests/rtl/tb_cpu_smoke.sv": "618121a34fe0a1eeea7875c072459724ac97a0da33d7c9b1e1fa7d5071b6f839",
+    "fv.py": "1c24e3a7c11a5f8a689d695c787e7fff7bab87095dde66f74debc6e0a411bb1e"
+  },
+  "golden": [
+    [
+      0,
+      5243027,
+      1,
+      5,
+      1
+    ],
+    [
+      4,
+      4291821843,
+      2,
+      4294967293,
+      1
+    ],
+    [
+      8,
+      2130355,
+      3,
+      2,
+      1
+    ],
+    [
+      12,
+      1075937843,
+      4,
+      5,
+      1
+    ],
+    [
+      16,
+      2130571,
+      5,
+      4294967281,
+      1
+    ],
+    [
+      20,
+      35685003,
+      5,
+      4294967266,
+      1
+    ],
+    [
+      24,
+      103809043,
+      0,
+      0,
+      0
+    ],
+    [
+      28,
+      787,
+      6,
+      0,
+      1
+    ]
+  ],
+  "expected_halt": [
+    9,
+    32,
+    0
+  ],
+  "results": [
+    {
+      "target": "fv1-asic-core",
+      "exit": 0,
+      "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+      "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+      "firmware_sha256": "023102496fd5dd5f4d29d4033037293a0edd4a2145f6a563cf34c191c57d8f30",
+      "retirements": 8,
+      "halt": [
+        9,
+        32,
+        0
+      ],
+      "boundary": "CPU instruction commit",
+      "evidence_level": "SIM",
+      "rtl_sha256": {
+        "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+        "final/design/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+        "final/design/rtl/branch_compare.sv": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257",
+        "final/design/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+        "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+        "final/design/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+        "final/design/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+        "final/design/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+        "final/design/rtl/load_extract.sv": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f",
+        "final/design/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+        "final/design/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+        "final/design/rtl/store_align.sv": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044"
+      }
+    },
+    {
+      "target": "fv1-fpga-demo",
+      "exit": 0,
+      "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+      "contract_sha256": "a54f2e2e2e1285b893b4b815cff931600d482613fc0d30a3a47e577ce4aa1520",
+      "firmware_sha256": "023102496fd5dd5f4d29d4033037293a0edd4a2145f6a563cf34c191c57d8f30",
+      "retirements": 8,
+      "halt": [
+        9,
+        32,
+        0
+      ],
+      "boundary": "CPU instruction commit",
+      "evidence_level": "SIM",
+      "rtl_sha256": {
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/branch_compare.sv": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/custom_exec.sv": "3f3db3a16e52f54fff68422bd072c7f479623787b573ace16586ca7791e0c06a",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/load_extract.sv": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+        "demo/fault-v-cnn-demo-v1.0/cnn_build/rtl/store_align.sv": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64"
+      }
+    }
+  ],
+  "logs_sha256": {
+    "fv1-asic-core/xelab.json": "9d2c90250225426504ef45bd0c6527e0891f43837e202ad1c5945737e18128e5",
+    "fv1-asic-core/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xelab.stdout": "18fe73a87434839e240a322656d0989b998fea9e6150469bb34c3d4534bdab17",
+    "fv1-asic-core/xsim.json": "f0eedb0c510dffb09ec27304987fdcf89384fc7d3fac89e62c51951c00df1069",
+    "fv1-asic-core/xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xsim.stdout": "5a5ea3ff240769d8da4d9e93c0d473e602879261427cf0f09833a10c2e3856e7",
+    "fv1-asic-core/xvlog.json": "890171405467ed46cf050cdf709abc642671df3bcec07a0cf8b115b45837304e",
+    "fv1-asic-core/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-asic-core/xvlog.stdout": "a91e1c9a27f785488e91e2cd1736b4fc1536ea79cb1dfcaa47c8867e44301dd3",
+    "fv1-fpga-demo/xelab.json": "0877670da6eace3faf1b4cd4a70db907fe19f24fb931b54a3c312ec170feb894",
+    "fv1-fpga-demo/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-fpga-demo/xelab.stdout": "d58cb128099d3537626d27e9d07bfaf2c02d43bdc6a3bac9dca23fd87434cfc1",
+    "fv1-fpga-demo/xsim.json": "5a364f2711f3fa91087295d0c14118ea420acf75af45c768fabba1398d543c93",
+    "fv1-fpga-demo/xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-fpga-demo/xsim.stdout": "fa8047b8b2460bde5b123aa41a98d141bdc3b0b7bd80318d9518ad896a01138b",
+    "fv1-fpga-demo/xvlog.json": "42366d6affffd958f8ff3c8f1407bfe6363bcaf73772875200bc9af4cff1bdfb",
+    "fv1-fpga-demo/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fv1-fpga-demo/xvlog.stdout": "3b8edac3a7ffae08c1ab3c5cb2b8f29443ef04514430192bd98dd752c07a5414"
+  }
+}

@@ -2,8 +2,8 @@
 
 | Module | fv1-asic-core | fv1-fpga-demo | Fault-V 2.0 |
 | --- | --- | --- | --- |
-| FaultSim | SIM_ONLY for the directed CPU smoke | SIM_ONLY for the directed CPU smoke | BLOCKED |
-| FaultSDK | SIM_ONLY for the register-only C smoke | UNSUPPORTED for arbitrary firmware on the existing image | BLOCKED |
+| FaultSim | SIM_ONLY for CPU and the v1 UART/C/DMA slice | SIM_ONLY for the directed CPU smoke | BLOCKED |
+| FaultSDK | SIM_ONLY for the register-only and UART/C/DMA examples | UNSUPPORTED for arbitrary firmware on the existing image | BLOCKED |
 | FaultNN | NOT_RUN | NOT_RUN | BLOCKED |
 | FaultCC | NOT_RUN | NOT_RUN | BLOCKED |
 | FaultOS | NOT_RUN | NOT_RUN | BLOCKED |

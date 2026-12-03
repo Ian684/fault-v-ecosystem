@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k1-soc-20261203T101326Z-48a65894",
+    "--",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".data",
+    "firmware.elf",
+    "final-data.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 1.6720000000059372
+}

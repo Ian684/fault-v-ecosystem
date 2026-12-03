@@ -1,0 +1,141 @@
+"""Compile, run and compare an ASIC UART/C/DMA workload in Python and real SoC RTL."""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sys
+from uuid import uuid4
+
+from run_rtl import ROOT, execute, hardware_blob, load_profile, sha
+from run_sdk_smoke import module_at
+
+
+def check_model(payload, symbols, profile):
+    sim = module_at("fault_sim_core", ROOT / "packages/fault-sim/core.py")
+    model = module_at("fault_sim_soc", ROOT / "packages/fault-sim/soc.py")
+    words = [int.from_bytes(payload[i:i + 4], "little") for i in range(0, len(payload), 4)]
+    bus = model.WordBus(profile)
+    scratch = next(row["base"] for row in profile["memory_map"] if row["name"] == "scratch")
+    expected_payload = [0x01020304, 0xff01fe02, 0x12345678, 0x80000001]
+    expected_dma = []
+    for index, value in enumerate(expected_payload):
+        expected_dma.extend([["read", symbols["source"] + 4 * index],
+                             ["write", scratch + 4 * index, value]])
+    simulated = []
+    for _ in range(2):
+        bus.reset()
+        commits, halt = sim.run(words, bus=bus)
+        observable = [[kind, address] if kind == "read" else [kind, address, data]
+                      for kind, address, data in bus.events]
+        if (halt != (9, symbols["halt"], 0) or observable != expected_dma
+                or bus.output != {"gpio_out": 5, "uart_data": ord("D"), "program_status": 1}
+                or len(bus.stack_writes) != 1 or bus.stack_writes[0][1] != 3):
+            raise ValueError(f"model mismatch: halt={halt}, output={bus.output}, DMA={observable}, stack={bus.stack_writes}")
+        if bus.ram[symbols["source"]] != 0 or bus.ram[symbols["ran"]] != 1:
+            raise ValueError("firmware did not poison its .data and .bss before reset")
+        simulated.append({"retirements": len(commits), "halt": halt, "output": bus.output,
+                          "stack_writes": bus.stack_writes, "dma": observable})
+    return simulated
+
+
+def run_rtl(args, work, profile, lock, packet, modeled, result):
+    work = work / "rtl"
+    work.mkdir()
+    (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
+    (work / "packet_size.txt").write_text(f"{len(packet)}\n", encoding="ascii")
+    rtl_keys = sorted(key for key in lock["source_sha256"] if key.startswith("final/design/rtl/"))
+    model_key = "final/design/macros/model.v"
+    rtl_hashes = {}
+    for key in [*rtl_keys, model_key]:
+        data = hardware_blob(args.hardware, profile["hardware_commit"], key)
+        if key != model_key and sha(data) != lock["source_sha256"][key]:
+            raise ValueError(f"RTL identity mismatch: {key}")
+        rtl_hashes[key] = sha(data)
+        (work / Path(key).name).write_bytes(data)
+    result["rtl_sha256"] = rtl_hashes
+    bench = ROOT / "tests/rtl/tb_soc_dma.sv"
+    (work / bench.name).write_bytes(bench.read_bytes())
+    libs = ["fault_v_pkg.sv", "a_stream_pkg.sv"]
+    units = [Path(key).name for key in rtl_keys if Path(key).name not in libs]
+    def tool(name):
+        return str(args.vivado.resolve() / (f"{name}.bat" if sys.platform == "win32" else name))
+
+    execute([tool("xvlog"), "--sv", *libs, *units, "model.v", bench.name], work, "xvlog")
+    execute([tool("xelab"), "tb_soc_dma", "-s", "soc_dma", "--mt", "off"], work, "xelab")
+    output = execute([tool("xsim"), "soc_dma", "-runall"], work, "xsim")
+    result["rtl_observations"] = compare(output, modeled)
+
+
+def compare(output, modeled):
+    records = [line.split() for line in output.splitlines() if line.startswith("FV_")]
+    if (records.count(["FV_BAD_CRC"]) != 1 or records.count(["FV_SOC_DONE"]) != 1
+            or "Fatal:" in output):
+        raise ValueError("missing CRC rejection or clean RTL completion")
+    if records[0] != ["FV_BAD_CRC"] or records[-1] != ["FV_SOC_DONE"]:
+        raise ValueError("CRC rejection and terminal marker are out of order")
+    if any(len(rec) < 3 or rec[1] not in {str(i) for i in range(len(modeled))} or rec[0] not in
+           {"FV_UART", "FV_DMA_READ", "FV_DMA_WRITE", "FV_STACK", "FV_FINAL"} for rec in records[1:-1]):
+        raise ValueError("unexpected RTL record")
+    observations = []
+    for index, expected in enumerate(modeled):
+        run = [record for record in records if len(record) > 1 and record[1] == str(index)]
+        uart = [int(rec[2], 16) for rec in run if rec[0] == "FV_UART"]
+        dma = [[rec[0].removeprefix("FV_DMA_").lower(), *(int(value, 16) for value in rec[2:])]
+               for rec in run if rec[0] in {"FV_DMA_READ", "FV_DMA_WRITE"}]
+        stack = [tuple(int(value, 16) for value in rec[2:]) for rec in run if rec[0] == "FV_STACK"]
+        final = [rec for rec in run if rec[0] == "FV_FINAL"]
+        stop = expected["halt"]
+        state = [stop[0] << 9 | 4 | expected["output"]["program_status"], stop[1], stop[2],
+                 expected["output"]["gpio_out"]]
+        if (len(final) != 1 or [int(x, 16) for x in final[0][2:6]] != state
+                or uart != [expected["output"]["uart_data"]] or dma != expected["dma"]
+                or stack != expected["stack_writes"]):
+            raise ValueError(f"RTL observables mismatch in run {index}: {run}")
+        observations.append({"debug_status": state[0], "halt_pc": state[1], "fault_addr": state[2],
+                             "gpio": state[3], "uart": uart, "dma": dma, "stack_writes": stack,
+                             "retirements": int(final[0][6])})
+    return observations
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--hardware", required=True, type=Path)
+    parser.add_argument("--vivado", required=True, type=Path)
+    parser.add_argument("--gcc-prefix", required=True)
+    args = parser.parse_args()
+    profile, lock = load_profile("fv1-asic-core")
+    run_id = datetime.now(timezone.utc).strftime("k1-soc-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    work = ROOT / "evidence" / run_id
+    work.mkdir()
+    result = {"run_id": run_id, "target": profile["id"], "hardware_commit": profile["hardware_commit"],
+              "contract_sha256": lock["contract_sha256"], "exit": 1, "evidence_level": "SIM",
+              "boundary": "ASIC UART pins, CPU, functional SRAM, DMA and I/O"}
+    try:
+        sdk = module_at("sdk_soc", ROOT / "packages/fault-sdk/build_soc.py")
+        uart = module_at("sdk_uart", ROOT / "packages/fault-sdk/uart_boot.py")
+        payload, symbols = sdk.build(ROOT, work, execute, args.gcc_prefix, profile)
+        packet = uart.encode_packet(payload, profile)
+        (work / "uart.bin").write_bytes(packet)
+        result.update(firmware_sha256=sha(payload), firmware_bytes=len(payload), packet_sha256=sha(packet))
+        modeled = check_model(payload, symbols, profile)
+        result["model_observations"] = modeled
+        run_rtl(args, work, profile, lock, packet, modeled, result)
+        result.update(exit=0, crc_rejected=True)
+    except (AssertionError, KeyError, OSError, RuntimeError, ValueError) as error:
+        result["error"] = str(error)
+    tracked = (".stdout", ".stderr", ".json", ".elf", ".map", ".bin", ".hex", ".h", ".c", ".S", ".ld", ".txt")
+    result["files_sha256"] = {p.relative_to(work).as_posix(): sha(p.read_bytes())
+                             for p in sorted([*work.glob("*"), *(work / "rtl").glob("*")])
+                             if p.is_file() and p.suffix in tracked}
+    sources = [Path(__file__).resolve(), ROOT / "tests/rtl/tb_soc_dma.sv", ROOT / "tests/run_rtl.py",
+               ROOT / "packages/fault-sdk/build_soc.py", ROOT / "packages/fault-sdk/uart_boot.py",
+               ROOT / "packages/fault-sim/core.py", ROOT / "packages/fault-sim/soc.py"]
+    result["software_sha256"] = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sources}
+    (work / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({key: value for key, value in result.items()
+                      if key not in {"files_sha256", "software_sha256", "rtl_sha256"}}, indent=2))
+    return result["exit"]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

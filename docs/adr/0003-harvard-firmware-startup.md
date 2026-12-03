@@ -1,0 +1,7 @@
+# ADR 0003 — ASIC v1 C startup and differential scope
+
+The serial loader writes the instruction region. CPU loads and stores use the separate data bus. The initial C example could omit writable static data or generate explicit initialization code. This slice generates instructions because it exercises real ELF .data values while keeping the frozen UART protocol and hardware unchanged.
+
+The first link locates .data in DMEM. The builder reads its words, generates initializer stores in .text, then relinks and verifies that all DMEM boundaries and .data bytes match. A changed data image is rejected. Startup sets a 16-byte-aligned stack, clears .bss, invokes C, writes program status, and executes EBREAK. IMEM and DMEM are each 16 KiB. The example reserves the top 1 KiB of DMEM for its stack and keeps scratch separate. No toolchain runtime is linked. The generated stores consume IMEM space, so this is suitable for small word-aligned initializers. Link-dependent initialized data, dynamic allocation and a general firmware packaging format are deferred.
+
+The Python model executes the same payload and has a functional DMA completion boundary. RTL comparison checks the DMA bus transactions, stack write, GPIO, decoded UART byte and halt state. The original hardware controls reset, UART, SRAM, CPU and DMA in the testbench. Instruction counts are recorded independently rather than used as a timing equivalence claim.
