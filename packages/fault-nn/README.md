@@ -15,7 +15,11 @@ Provide a full output buffer of the documented shape. Mutable output must be dis
 
 The host verifier uses a Python integer reference and UBSan. The RV32I integration example runs through FaultSim and Fault-V 1.0 ASIC RTL with the testbench UART divisor set to 16. Its arithmetic uses the RV32I compiler runtime and does not depend on the M extension. The example measures no board or application latency.
 
+On the pinned v1 ASIC, `FAULT_NN_V1_PACKED` enables inline DOT4 and RQNT8 in the same kernel source. Inputs can start at any byte alignment. The implementation packs full groups of four in the kernel, then accumulates remaining lanes in scalar code. The measured report covers three shapes each for dot, dense and Conv1D. The planner uses exact matches and returns scalar with unknown latency for unmeasured shapes or target identities. Selection applies to the compilation unit. The cycle counts describe the benchmark input and marker interval.
+
 ```sh
 python3 -B tests/run_nn_scalar.py
 python -B tests/run_nn_v1.py --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
+python -B tests/run_nn_bench.py --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
+python -B fv.py nn select --target fv1-asic-core --operator dot --shape 16 --evidence evidence/k2-nn-bench-20261203T113416Z-fad63f61/receipt.json
 ```

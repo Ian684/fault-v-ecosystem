@@ -1,0 +1,29 @@
+{
+  "run_id": "k2-speech-test-audit-20261203T113343Z-936f3e6f",
+  "exit": 0,
+  "result_commit": "f068da47ac4d5234712d991ff3c9c0fd2f333811",
+  "freeze_receipt_sha256": "bfc64cf037e19ba5b89258f4ef1eaa5725e7650f12168fae08cba119361e59ea",
+  "source_sha256": {
+    "v2/evidence/g1/test_once/kws10_primary_flat.json": "94773f7469ad531bda0e02bd840c6c3c4d0e3246291c5f3ad669b32c1e5dbac8",
+    "v2/evidence/g1/test_once/kws10_gap.json": "c35d540ed16875402e659766cd5dc5585d1a140832c2cf231b823fdbc27ba0b2"
+  },
+  "scope": "Recomputed INT8 confusion metrics and checked the FP32 denominator. No predictions rerun. Speaker-bootstrap CI was not recomputed.",
+  "results": {
+    "kws10_primary_flat": {
+      "int8_correct": 2675,
+      "int8_acc": 0.6566028473244968,
+      "int8_macro_f1": 0.6560855197777292,
+      "fp32_correct_implied_by_report": 2818,
+      "int8_minus_fp32_pp": -3.51006381934217,
+      "passes_two_pp_drop_limit": false
+    },
+    "kws10_gap": {
+      "int8_correct": 2634,
+      "int8_acc": 0.646539027982327,
+      "int8_macro_f1": 0.6456465104629685,
+      "fp32_correct_implied_by_report": 2557,
+      "int8_minus_fp32_pp": 1.8900343642611683,
+      "passes_two_pp_drop_limit": true
+    }
+  }
+}

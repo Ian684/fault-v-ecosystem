@@ -1,6 +1,7 @@
 """Fault-V Ecosystem local command line."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from itertools import zip_longest
 from pathlib import Path
@@ -224,11 +225,24 @@ def main():
         command.add_argument("--target", required=True)
         command.add_argument("--max-steps", type=int, default=4096)
         command.add_argument("--trace", type=Path, required=action == "replay")
+    nn = commands.add_parser("nn").add_subparsers(dest="action", required=True)
+    select = nn.add_parser("select")
+    select.add_argument("--target", required=True)
+    select.add_argument("--operator", choices=("dot", "dense", "conv"), required=True)
+    select.add_argument("--shape", nargs="+", type=int, required=True)
+    select.add_argument("--evidence", type=Path)
     args = parser.parse_args()
     code = 0
     try:
         if args.command in ("firmware", "sim"):
             result, code = run_firmware(args)
+        elif args.command == "nn":
+            profile, lock = load_profile(args.target)
+            spec = importlib.util.spec_from_file_location("fault_nn_kernel_plan", ROOT / "packages/fault-nn/kernel_plan.py")
+            planner = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(planner)
+            receipt = read_json(args.evidence.read_bytes()) if args.evidence else None
+            result = planner.select(profile, lock, args.operator, args.shape, receipt)
         elif args.command == "doctor":
             result = doctor(args.wsl, args.vivado)
         elif args.action == "inspect":

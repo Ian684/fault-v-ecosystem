@@ -1,0 +1,284 @@
+#include "fault_nn.h"
+
+#ifdef FAULT_NN_V1_PACKED
+#include "fault_v_isa.h"
+
+static uint32_t pack4(const int8_t *lanes)
+{
+    return (uint32_t)(uint8_t)lanes[0] | (uint32_t)(uint8_t)lanes[1] << 8
+         | (uint32_t)(uint8_t)lanes[2] << 16 | (uint32_t)(uint8_t)lanes[3] << 24;
+}
+#endif
+
+static int valid_view(fv_nn_i8 view)
+{
+    return view.data && view.length && view.length <= UINT32_MAX;
+}
+
+/* Subtraction on uintptr_t avoids comparing pointers to unrelated objects. */
+static int overlaps(const void *left, size_t left_size, const void *right, size_t right_size)
+{
+    uintptr_t a = (uintptr_t)left;
+    uintptr_t b = (uintptr_t)right;
+    return a <= b ? b - a < left_size : a - b < right_size;
+}
+
+static int32_t saturate32(int64_t sum)
+{
+    if (sum > INT32_MAX)
+        return INT32_MAX;
+    if (sum < INT32_MIN)
+        return INT32_MIN;
+    return (int32_t)sum;
+}
+
+static int8_t saturate8(int64_t value)
+{
+    if (value > INT8_MAX)
+        return INT8_MAX;
+    if (value < INT8_MIN)
+        return INT8_MIN;
+    return (int8_t)value;
+}
+
+static int64_t products(const int8_t *left, const int8_t *right, size_t length)
+{
+    int64_t sum = 0;
+    size_t i = 0;
+#ifdef FAULT_NN_V1_PACKED
+    for (; length - i >= 4; i += 4)
+        sum += fv_isa_dot4(pack4(left + i), pack4(right + i));
+#endif
+    for (; i < length; ++i)
+        sum += (int32_t)left[i] * right[i];
+    return sum;
+}
+
+static int8_t requantize(int32_t input, fv_nn_q8 quant)
+{
+#ifdef FAULT_NN_V1_PACKED
+    uint32_t parameters = (uint32_t)(uint16_t)quant.multiplier | (uint32_t)quant.shift << 16
+                        | (uint32_t)(uint8_t)quant.zero_point << 21;
+    return (int8_t)fv_isa_rqnt8((uint32_t)input, parameters);
+#else
+    int64_t product = (int64_t)input * quant.multiplier;
+    uint64_t magnitude = (uint64_t)(product < 0 ? -product : product);
+    if (quant.shift)
+        magnitude = (magnitude + (UINT64_C(1) << (quant.shift - 1))) >> quant.shift;
+    int64_t rounded = (product < 0 ? -(int64_t)magnitude : (int64_t)magnitude) + quant.zero_point;
+    return saturate8(rounded);
+#endif
+}
+
+fv_nn_status fv_nn_dot(fv_nn_i8 left, fv_nn_i8 right, int32_t bias, int32_t *output)
+{
+    if (!valid_view(left) || !valid_view(right) || left.length != right.length || !output
+            || (uintptr_t)output % _Alignof(int32_t))
+        return FV_NN_INVALID;
+    if (overlaps(left.data, left.length, output, sizeof(*output))
+            || overlaps(right.data, right.length, output, sizeof(*output)))
+        return FV_NN_ALIAS;
+    *output = saturate32(products(left.data, right.data, left.length) + bias);
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_dense(fv_nn_i8 input, fv_nn_i8 weights, const int32_t *bias,
+                         size_t outputs, fv_nn_q8 quant, int8_t *output)
+{
+    if (!valid_view(input) || !valid_view(weights) || !outputs || !bias || !output
+            || (uintptr_t)bias % _Alignof(int32_t) || quant.shift > 31
+            || outputs > SIZE_MAX / sizeof(*bias)
+            || weights.length % outputs || weights.length / outputs != input.length)
+        return FV_NN_INVALID;
+    if (overlaps(input.data, input.length, output, outputs)
+            || overlaps(weights.data, weights.length, output, outputs)
+            || overlaps(bias, outputs * sizeof(*bias), output, outputs))
+        return FV_NN_ALIAS;
+    for (size_t row = 0; row < outputs; ++row) {
+        int32_t acc = saturate32(products(input.data, weights.data + row * input.length, input.length)
+                                 + bias[row]);
+        output[row] = requantize(acc, quant);
+    }
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_requantize(int32_t input, fv_nn_q8 quant, int8_t *output)
+{
+    if (!output || quant.shift > 31)
+        return FV_NN_INVALID;
+    *output = requantize(input, quant);
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_argmax(fv_nn_i8 input, size_t *index)
+{
+    if (!valid_view(input) || !index || (uintptr_t)index % _Alignof(size_t))
+        return FV_NN_INVALID;
+    if (overlaps(input.data, input.length, index, sizeof(*index)))
+        return FV_NN_ALIAS;
+    size_t best = 0;
+    for (size_t i = 1; i < input.length; ++i)
+        if (input.data[i] > input.data[best])
+            best = i;
+    *index = best;
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_binary(fv_nn_i8 left, fv_nn_i8 right, fv_nn_binary_op op, fv_nn_output_i8 output)
+{
+    if (!valid_view(left) || !valid_view(right) || left.length != right.length
+            || !output.data || output.length != left.length || (op != FV_NN_ADD && op != FV_NN_SUB))
+        return FV_NN_INVALID;
+    if (overlaps(left.data, left.length, output.data, output.length)
+            || overlaps(right.data, right.length, output.data, output.length))
+        return FV_NN_ALIAS;
+    for (size_t i = 0; i < left.length; ++i) {
+        int value = op == FV_NN_ADD ? left.data[i] + right.data[i] : left.data[i] - right.data[i];
+        output.data[i] = saturate8(value);
+    }
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_clamp(fv_nn_i8 input, int8_t lower, int8_t upper, fv_nn_output_i8 output)
+{
+    if (!valid_view(input) || lower > upper || !output.data || output.length != input.length)
+        return FV_NN_INVALID;
+    if (overlaps(input.data, input.length, output.data, output.length))
+        return FV_NN_ALIAS;
+    for (size_t i = 0; i < input.length; ++i) {
+        int8_t value = input.data[i];
+        output.data[i] = value < lower ? lower : (value > upper ? upper : value);
+    }
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_conv1d(fv_nn_i8 input, size_t channels, fv_nn_i8 weights, size_t taps,
+                          const int32_t *bias, size_t filters, size_t stride, fv_nn_padding padding,
+                          fv_nn_q8 quant, fv_nn_output_i8 output)
+{
+    if (!valid_view(input) || !valid_view(weights) || !output.data || !bias
+            || (uintptr_t)bias % _Alignof(int32_t) || !channels || !taps || !filters || !stride
+            || quant.shift > 31 || (padding != FV_NN_VALID && padding != FV_NN_CAUSAL)
+            || input.length % channels || weights.length % filters
+            || filters > SIZE_MAX / sizeof(*bias))
+        return FV_NN_INVALID;
+    size_t filter_size = weights.length / filters;
+    if (filter_size % channels || filter_size / channels != taps)
+        return FV_NN_INVALID;
+    size_t frames = input.length / channels;
+    size_t left_pad = padding == FV_NN_CAUSAL ? taps - 1 : 0;
+    if (frames > SIZE_MAX - left_pad || frames + left_pad < taps)
+        return FV_NN_INVALID;
+    size_t output_frames = 1 + (frames + left_pad - taps) / stride;
+    if (output.length % filters || output.length / filters != output_frames)
+        return FV_NN_INVALID;
+    if (overlaps(input.data, input.length, output.data, output.length)
+            || overlaps(weights.data, weights.length, output.data, output.length)
+            || overlaps(bias, filters * sizeof(*bias), output.data, output.length))
+        return FV_NN_ALIAS;
+    for (size_t frame = 0; frame < output_frames; ++frame) {
+        size_t first = frame * stride;
+        size_t first_tap = first < left_pad ? left_pad - first : 0;
+        for (size_t filter = 0; filter < filters; ++filter) {
+            int64_t acc = bias[filter];
+            for (size_t tap = first_tap; tap < taps; ++tap) {
+                size_t sample = (first + tap - left_pad) * channels;
+                size_t weight = filter * filter_size + tap * channels;
+                acc += products(input.data + sample, weights.data + weight, channels);
+            }
+            output.data[frame * filters + filter] = requantize(saturate32(acc), quant);
+        }
+    }
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_pool(fv_nn_i8 input, size_t window, size_t stride, fv_nn_pool_kind kind,
+                        fv_nn_output_i8 output)
+{
+    if (!valid_view(input) || !window || !stride || window > input.length || !output.data
+            || output.length != 1 + (input.length - window) / stride
+            || (kind != FV_NN_MAX_POOL && kind != FV_NN_AVG_POOL))
+        return FV_NN_INVALID;
+    if (overlaps(input.data, input.length, output.data, output.length))
+        return FV_NN_ALIAS;
+    for (size_t i = 0; i < output.length; ++i) {
+        const int8_t *start = input.data + i * stride;
+        if (kind == FV_NN_MAX_POOL) {
+            int8_t maximum = start[0];
+            for (size_t j = 1; j < window; ++j)
+                if (start[j] > maximum)
+                    maximum = start[j];
+            output.data[i] = maximum;
+        } else {
+            int64_t sum = 0;
+            for (size_t j = 0; j < window; ++j)
+                sum += start[j];
+            int64_t magnitude = sum < 0 ? -sum : sum;
+            int64_t mean = (magnitude + (int64_t)(window / 2)) / (int64_t)window;
+            output.data[i] = (int8_t)(sum < 0 ? -mean : mean);
+        }
+    }
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_stream_init(fv_nn_stream *stream, fv_nn_output_i8 history, size_t channels)
+{
+    if (!stream || (uintptr_t)stream % _Alignof(fv_nn_stream) || !history.data || !history.length
+            || history.length > UINT32_MAX || !channels || history.length % channels)
+        return FV_NN_INVALID;
+    if (overlaps(stream, sizeof(*stream), history.data, history.length))
+        return FV_NN_ALIAS;
+    for (size_t i = 0; i < history.length; ++i)
+        history.data[i] = 0;
+    *stream = (fv_nn_stream){history, channels, 0};
+    return FV_NN_OK;
+}
+
+fv_nn_status fv_nn_stream_push(fv_nn_stream *stream, fv_nn_i8 frame, fv_nn_i8 weights,
+                               const int32_t *bias, fv_nn_q8 quant, fv_nn_output_i8 output)
+{
+    if (!stream || (uintptr_t)stream % _Alignof(fv_nn_stream) || !valid_view(frame)
+            || !valid_view(weights) || !bias || (uintptr_t)bias % _Alignof(int32_t)
+            || !output.data || !output.length || quant.shift > 31
+            || output.length > SIZE_MAX / sizeof(*bias))
+        return FV_NN_INVALID;
+    fv_nn_output_i8 history = stream->history;
+    size_t channels = stream->channels;
+    if (!history.data || !history.length || history.length > UINT32_MAX || !channels
+            || frame.length != channels || history.length % channels
+            || weights.length % output.length || weights.length / output.length != history.length)
+        return FV_NN_INVALID;
+    size_t taps = history.length / channels;
+    size_t cursor = stream->cursor;
+    if (cursor >= taps)
+        return FV_NN_INVALID;
+    size_t bias_size = output.length * sizeof(*bias);
+    if (overlaps(history.data, history.length, frame.data, frame.length)
+            || overlaps(history.data, history.length, weights.data, weights.length)
+            || overlaps(history.data, history.length, bias, bias_size)
+            || overlaps(history.data, history.length, stream, sizeof(*stream))
+            || overlaps(stream, sizeof(*stream), frame.data, frame.length)
+            || overlaps(stream, sizeof(*stream), weights.data, weights.length)
+            || overlaps(stream, sizeof(*stream), bias, bias_size)
+            || overlaps(output.data, output.length, stream, sizeof(*stream))
+            || overlaps(output.data, output.length, history.data, history.length)
+            || overlaps(output.data, output.length, frame.data, frame.length)
+            || overlaps(output.data, output.length, weights.data, weights.length)
+            || overlaps(output.data, output.length, bias, bias_size))
+        return FV_NN_ALIAS;
+    for (size_t channel = 0; channel < channels; ++channel)
+        history.data[cursor * channels + channel] = frame.data[channel];
+    size_t oldest = cursor + 1 == taps ? 0 : cursor + 1;
+    for (size_t filter = 0; filter < output.length; ++filter) {
+        int64_t acc = bias[filter];
+        size_t row = oldest;
+        for (size_t tap = 0; tap < taps; ++tap) {
+            size_t weight = filter * history.length + tap * channels;
+            acc += products(history.data + row * channels, weights.data + weight, channels);
+            row = row + 1 == taps ? 0 : row + 1;
+        }
+        output.data[filter] = requantize(saturate32(acc), quant);
+    }
+    stream->cursor = oldest;
+    return FV_NN_OK;
+}

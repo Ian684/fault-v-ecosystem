@@ -1,0 +1,315 @@
+{
+  "run_id": "handoff-20261203T113052Z-83b099b1",
+  "exit": 0,
+  "purpose": "Observation of shared source state; no freeze adoption",
+  "snapshot": {
+    "head": "f068da47ac4d5234712d991ff3c9c0fd2f333811",
+    "status": [
+      "## research/fault-v2-diamond",
+      " M v2/verify/b4_picorv32/pico_args.txt"
+    ],
+    "watched_paths": [
+      "v2/STATUS.md",
+      "v2/G01_REPORT.md",
+      "v2/evidence/INDEX.md",
+      "v2/docs/acceptance/ACCEPTANCE.csv",
+      "v2/docs/research/ADR",
+      "v2/models/manifests",
+      "v2/models/speech_pilot/kws10_c",
+      "v2/spec",
+      "v2/runtime/fw",
+      "v2/runtime/c",
+      "v2/scripts/int8_check.py",
+      "v2/verify/b4_picorv32",
+      "v2/evidence/g1"
+    ],
+    "files": {
+      "v2/G01_REPORT.md": {
+        "sha256": "012f05ae096d5a17a6552a14e250c0f4626632dce76e02c37029e8dfb006d9ca",
+        "size": 8045
+      },
+      "v2/STATUS.md": {
+        "sha256": "61c4f5e0a4445ea089fc649c1ce55aa87e2d0313b3fd92b2a4eb8848afb4c503",
+        "size": 4271
+      },
+      "v2/docs/acceptance/ACCEPTANCE.csv": {
+        "sha256": "2a0fdceaa5ad296d061baa23113c9777d5b39d376bfc8137f164e169c2862493",
+        "size": 15198
+      },
+      "v2/docs/research/ADR/ADR-0001-research-branch.md": {
+        "sha256": "a0f2a2bd2a17860afce755cefc8c1e53b747f1c6984300eba1fe91c3d9181c6f",
+        "size": 1067
+      },
+      "v2/docs/research/ADR/ADR-0002-g0-pilot-data.md": {
+        "sha256": "e7050264460f4d7ec64026165bc64afeb67da2a5522cd2efe4279ccee9b40e45",
+        "size": 1189
+      },
+      "v2/docs/research/ADR/ADR-0003-certificate-form.md": {
+        "sha256": "58587a0d9c82d8feae9dfcaa505e4fee877186a8970d8df257312105d5580af6",
+        "size": 1552
+      },
+      "v2/docs/research/ADR/ADR-0004-pilot-model-size.md": {
+        "sha256": "c52c76082f73d777b8048e60df5aabae8b2c8ecd5d7d680b28443ad0a809f506",
+        "size": 701
+      },
+      "v2/docs/research/ADR/ADR-0005-certifier-microarchitecture.md": {
+        "sha256": "cb61d94583a7b1359cce851199cbdf06ce1aba478c2df328f7a5cf3e01745461",
+        "size": 720
+      },
+      "v2/docs/research/ADR/ADR-0006-harder-pilot-gap-threat.md": {
+        "sha256": "f3865449b1341f744438c2feb32392fba62b2a7827a91da208530d9cf6cbc329",
+        "size": 3601
+      },
+      "v2/docs/research/ADR/ADR-0007-g0-verdict.md": {
+        "sha256": "17efe998b40e247caed4c72903063f9fffdbc103e5bcad736ac8e8cdeb3eaf24",
+        "size": 4880
+      },
+      "v2/docs/research/ADR/ADR-0008-alt1-g0.md": {
+        "sha256": "da357c3da46082a8bd5cb33569a1cfd12771ce58898afd6357ecaab47b15f7ec",
+        "size": 5425
+      },
+      "v2/docs/research/ADR/ADR-0009-exporter-tap-order-bug.md": {
+        "sha256": "d69733c05b3ea5fcf60a604cf035e20e0af35385d86d5c341d39cd2068c55688",
+        "size": 2310
+      },
+      "v2/docs/research/ADR/ADR-0010-g1-freeze-plan.md": {
+        "sha256": "def0f60bc30f64db3d1c45331b5cbc2a7b870216c63c5fa9e263267e63b5bee0",
+        "size": 1832
+      },
+      "v2/docs/research/ADR/ADR-0011-speech-model-and-hop.md": {
+        "sha256": "8881040577aa6630b3f5625d32b4bbcd254fee2fb2834601a8fc745288fecb66",
+        "size": 2340
+      },
+      "v2/docs/research/ADR/ADR-0012-secondary-dataset-license.md": {
+        "sha256": "40f329e1aec129c7037d9e7cdb20a740990b7599368a6a469b855c89b6d90cc0",
+        "size": 2796
+      },
+      "v2/evidence/INDEX.md": {
+        "sha256": "f97c511ad1bc61d8276b598c4a4e73315b8a79fd7eb826a82ac3dd2d8818d6c5",
+        "size": 5972
+      },
+      "v2/evidence/g1/baseline_repro/stream_mode0.csv": {
+        "sha256": "6fef479371cd16ef95c0a1b93e335aee168f1a0d1c6a9add2e0edd7f3d6ba4b8",
+        "size": 18563
+      },
+      "v2/evidence/g1/baseline_repro/stream_mode1.csv": {
+        "sha256": "beb70c4fb2fc0174a8149c953525c61989bb1df6fb9123135e43166d97208a6f",
+        "size": 18716
+      },
+      "v2/evidence/g1/baseline_repro/tb_asic_boot.log": {
+        "sha256": "77c663bf7908bdc6f79b006c4adb9f4e504c02ff510a129263d300f0f916acd1",
+        "size": 1669
+      },
+      "v2/evidence/g1/baseline_repro/tb_asic_streams.log": {
+        "sha256": "7fbe65b0342a5b58daf46033a8479d438cb0f4fae762532dfd01b7473e21d734",
+        "size": 15927
+      },
+      "v2/evidence/g1/baseline_repro/tb_loader_priority.log": {
+        "sha256": "b5415009b28265bbbb3e8ff4911ce3e65e3094ea6edcc872d2bb226cff74c49a",
+        "size": 1294
+      },
+      "v2/evidence/g1/baseline_repro/tb_mem_arbiter.log": {
+        "sha256": "b7b4e17e1dffc1947a0edc8c4b85e133ccc835678116b623ba26ae4d7724ee3a",
+        "size": 1251
+      },
+      "v2/evidence/g1/baseline_repro/tb_sram_banks.log": {
+        "sha256": "724a04d8ebfec8e764be99a4bb80469af787e6e3804cdc0d73dca628f701699e",
+        "size": 1455
+      },
+      "v2/evidence/g1/export_check.log": {
+        "sha256": "005d2fb4e18a8252f25c02322844a47db0a805d761d73360c3d5be057071d9bc",
+        "size": 2736
+      },
+      "v2/evidence/g1/fw_v1/flat/result_fv2_fw_b1_MODE_DENSE.json": {
+        "sha256": "64d318e824e8bc8e12f2acaeec10c2e344660955669c3c5a4f72e26cc06ab885",
+        "size": 763
+      },
+      "v2/evidence/g1/fw_v1/flat/result_fv2_fw_b1_MODE_STREAM.json": {
+        "sha256": "2a7280ff7d664d0004b2cadc323ef61ab60225245eaa782cc2fd3b645201f556",
+        "size": 746
+      },
+      "v2/evidence/g1/fw_v1/flat/xsim_fv2_fw_b1_MODE_DENSE.log": {
+        "sha256": "bf160d3c72c0673a3b6c65b20e677ad837e57e028e79c1980ff5485e22781d4c",
+        "size": 2379
+      },
+      "v2/evidence/g1/fw_v1/flat/xsim_fv2_fw_b1_MODE_STREAM.log": {
+        "sha256": "8ffbfc1c2d7b929376882a1be02f0d8f8bc8537196e756bfcee2fca07ff82584",
+        "size": 2338
+      },
+      "v2/evidence/g1/fw_v1/gap/result_MODE_STREAM.json": {
+        "sha256": "3a3eb01724f19a43e898d89f9e35969a32d28486c1c3338163e3c9b78cfe628b",
+        "size": 553
+      },
+      "v2/evidence/g1/fw_v1/gap/result_fv2_fw_b1_MODE_DENSE.json": {
+        "sha256": "154bb64cc3eaa8559f7c256d6fba15bc33724629ffa4427d6bb779ee4588c873",
+        "size": 762
+      },
+      "v2/evidence/g1/fw_v1/gap/result_fv2_fw_b1_MODE_STREAM.json": {
+        "sha256": "7a516c8767d204d3c2f9eda979433e821ce6fffc288f47fb78d74297e2642bd1",
+        "size": 745
+      },
+      "v2/evidence/g1/fw_v1/gap/xsim_MODE_STREAM.log": {
+        "sha256": "6f80870d5cb6b233be94f4103bcf8c9cdef204fc1d07df172304c20a69806263",
+        "size": 1582
+      },
+      "v2/evidence/g1/fw_v1/gap/xsim_fv2_fw_b1_MODE_DENSE.log": {
+        "sha256": "1f0e17fed50916ae7373a30ad3a50968c76e2de9edaefbbc79f2846f4aec8e78",
+        "size": 2375
+      },
+      "v2/evidence/g1/fw_v1/gap/xsim_fv2_fw_b1_MODE_STREAM.log": {
+        "sha256": "74fde40f24cebb80c09261a8ef5fb339d5e01fd8ac0cd878f07bf864049df5d0",
+        "size": 2334
+      },
+      "v2/evidence/g1/native_all.log": {
+        "sha256": "305e3bb8d6eda5fff95e5bfeaa2b5a34f1b9612ecaedd26e59569696ec7a3d0e",
+        "size": 4720
+      },
+      "v2/evidence/g1/native_all_before_xring_fix.log": {
+        "sha256": "d3861084946865846fa966ac24179b84344450f0a86720921d1838e9d57a2e63",
+        "size": 4739
+      },
+      "v2/evidence/g1/test_once/kws10_gap.json": {
+        "sha256": "71dc8a5a55126efee716c2f8ed04a93af1cb5d8187532af45aa0ebc5ec923b2e",
+        "size": 1727
+      },
+      "v2/evidence/g1/test_once/kws10_primary_flat.json": {
+        "sha256": "101aae17e576b75ff7814c35eac09df8e9c1c2fa9c7329d5bd005301bd0b1981",
+        "size": 1729
+      },
+      "v2/fpga/fw_v1/build/flat/rv32im/result_b4_fv2_fw_b1_plain_MODE_STREAM.json": {
+        "sha256": "5f703093b7a30e0159512709bfeb38e48e666a8f3d6f56b1c990186bb6fd7b07",
+        "size": 827
+      },
+      "v2/fpga/fw_v1/build/gap/rv32im/result_b4_MODE_STREAM.json": {
+        "sha256": "da390ee8f1aa39b1f52535844ed8b9e8339338f7042ea279948eb48155c35ad2",
+        "size": 827
+      },
+      "v2/fpga/fw_v1/build/gap/rv32im/result_b4_fv2_fw_b1_plain_MODE_DENSE.json": {
+        "sha256": "a40cb08b239c4cf77093826a5db277067ffdd11180faa74019af0fca665b84f4",
+        "size": 841
+      },
+      "v2/fpga/fw_v1/build/gap/rv32im/result_b4_fv2_fw_b1_plain_MODE_STREAM.json": {
+        "sha256": "18999e5e7bfd6f5ad0e4410b221f0462b7acdf98c123b736c04797d4e491b519",
+        "size": 826
+      },
+      "v2/models/manifests/cwru_fault9.json": {
+        "sha256": "5764681c6faf5f33c9e9440ac47d78d7b02c79c78e6e1cff3659cce4021ada5d",
+        "size": 9129
+      },
+      "v2/models/manifests/freeze_g1.json": {
+        "sha256": "ee792bd182d01cd549911125d101e9020691e7175f1987d9d4f11eeb0a37b771",
+        "size": 2797
+      },
+      "v2/models/manifests/speech_kws10.json": {
+        "sha256": "c35e37e83d8cac5a97cbf57f163cf979b4322cbaa023c63a2bf2831b3c03202d",
+        "size": 1620
+      },
+      "v2/models/speech_pilot/kws10_c/model_flat_s1.json": {
+        "sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+        "size": 86801
+      },
+      "v2/models/speech_pilot/kws10_c/model_flat_s2.json": {
+        "sha256": "75148dff6b0ec0e7fc96c0ac88d81fc385509f1b2597d571f0064d76b8feeaa9",
+        "size": 87133
+      },
+      "v2/models/speech_pilot/kws10_c/model_flat_s3.json": {
+        "sha256": "fc4939594c3dc088bde7bfc7d267ecded82f162ba567e3bbc15e165e6184eecb",
+        "size": 85751
+      },
+      "v2/models/speech_pilot/kws10_c/model_gap_s1.json": {
+        "sha256": "e3881ff6667806e6d7083a8afdc522b221f3b21e045c0c7e49dc457c2c445ff7",
+        "size": 55600
+      },
+      "v2/models/speech_pilot/kws10_c/model_gap_s2.json": {
+        "sha256": "109c0ac2190f52a6cb35b1fff3e659586cee77a4ab90dbfe499e82ddbf943804",
+        "size": 55033
+      },
+      "v2/models/speech_pilot/kws10_c/model_gap_s3.json": {
+        "sha256": "7f50ab7683ad1c0a91d8270202dc47c116c7762a7ce9f306e92a5a89a7e40658",
+        "size": 55421
+      },
+      "v2/runtime/c/fv2_ref.c": {
+        "sha256": "fa094edeb5b56ff5eeafc50cb3791f696529ccdadaa6f43a4887f159b7a6e8d7",
+        "size": 7434
+      },
+      "v2/runtime/c/fv2_ref.h": {
+        "sha256": "85450704a5b9bcd7a79569b4c6d18ca8d80563ce56d837e9ff72030b22f3b7f5",
+        "size": 1451
+      },
+      "v2/runtime/c/gen_model_c.py": {
+        "sha256": "53d934a8041e0c3c012960e15641803f383a87bd30eee44b0690ade6fd39ffcb",
+        "size": 1939
+      },
+      "v2/runtime/c/test_host.c": {
+        "sha256": "7abad1108a1c80016c6232bc12aab490137145b1c566d4ebbbf06b2d5811eb5a",
+        "size": 1505
+      },
+      "v2/runtime/fw/build.sh": {
+        "sha256": "6eb18cd156a033c4bb74bb495517ad307d6796fd063fee69911627fad40b1756",
+        "size": 853
+      },
+      "v2/runtime/fw/fv2_fw.c": {
+        "sha256": "45c9f3958a12496ba80bf304fee8091817279a11e53aeb9d07d4494c22177b2f",
+        "size": 5182
+      },
+      "v2/runtime/fw/fv2_fw_b1.c": {
+        "sha256": "978ea7104374622db3fe29364a29193c4a13e0f886a2539da05baa52b3f550d7",
+        "size": 7162
+      },
+      "v2/runtime/fw/gen_fw.py": {
+        "sha256": "6460963b43983071ca3c0c4bec09ad41e897f5652bb25d77bc62d8c6671796cb",
+        "size": 4869
+      },
+      "v2/scripts/int8_check.py": {
+        "sha256": "0d003a3d640d39f0859e0464485cc4613694b417b718315dfa51b440c807c6ad",
+        "size": 2200
+      },
+      "v2/spec/numeric_contract.md": {
+        "sha256": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041",
+        "size": 6444
+      },
+      "v2/verify/b4_picorv32/run_b4.py": {
+        "sha256": "f8f6b35c0e907f63978d0042ad921fad840db3f2327d392681eb3eda4bb83f91",
+        "size": 3802
+      },
+      "v2/verify/b4_picorv32/tb_picorv32.v": {
+        "sha256": "99708aa6876f5a65e2d5ff56eba469ade0b5433cb068e8cf8f8ae86343dae683",
+        "size": 3581
+      }
+    },
+    "paderborn_archive_sizes_observed": {
+      "K001.rar": 173881721,
+      "K002.rar": 161981588,
+      "K003.rar": 173194389,
+      "K004.rar": 163337851,
+      "K005.rar": 167366765,
+      "K006.rar": 175997605,
+      "KA04.rar": 180920703,
+      "KA15.rar": 164268273,
+      "KA16.rar": 167165704,
+      "KA22.rar": 159054470,
+      "KA30.rar": 163625195,
+      "KI04.rar": 172644279,
+      "KI14.rar": 163581312,
+      "KI16.rar": 166348305,
+      "KI18.rar": 161226797,
+      "KI21.rar": 164882839
+    },
+    "candidate_freeze_present": true
+  },
+  "previous_run": "handoff-20261203T112806Z-20bea1ff",
+  "changes": {
+    "head_changed": true,
+    "scope_changed": false,
+    "added": [
+      "v2/evidence/g1/test_once/kws10_gap.json",
+      "v2/fpga/fw_v1/build/flat/rv32im/result_b4_fv2_fw_b1_plain_MODE_STREAM.json"
+    ],
+    "removed": [],
+    "modified": [
+      "v2/G01_REPORT.md",
+      "v2/STATUS.md",
+      "v2/docs/acceptance/ACCEPTANCE.csv"
+    ]
+  }
+}

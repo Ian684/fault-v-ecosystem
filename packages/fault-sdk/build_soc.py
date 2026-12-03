@@ -3,7 +3,7 @@ import sys
 
 
 def build(root, work, execute, gcc_prefix, profile, *, application=None,
-          extra_sources=(), compiler_runtime=False):
+          extra_sources=(), compiler_runtime=False, cflags=()):
     for name in ("main.c", "start.S", "asic.ld"):
         source = application if name == "main.c" and application else root / "examples" / "soc-dma" / name
         (work / name).write_bytes(source.read_bytes())
@@ -35,7 +35,7 @@ def build(root, work, execute, gcc_prefix, profile, *, application=None,
         runtime = ["-lgcc"] if compiler_runtime else []
         call("gcc", ["-march=rv32i", "-mabi=ilp32", "-Os", "-Wall", "-Wextra", "-Werror",
                      "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-nostdlib",
-                     "-nostartfiles", "-msmall-data-limit=0", "-mno-relax", *sections,
+                     "-nostartfiles", "-msmall-data-limit=0", "-mno-relax", *sections, *cflags,
                      f"-Wl,--no-relax,-Map={output}.map", "-T", "asic.ld", "start.S",
                      "init.S", "main.c", *extra, *runtime, "-o", f"{output}.elf"], log)
 

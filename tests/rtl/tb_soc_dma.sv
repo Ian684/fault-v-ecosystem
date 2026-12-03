@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000);
+module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0);
   logic clk=0, reset_n=0, uart_rx=1;
   logic [1:0] gpio_in=0;
   wire uart_tx,running,boot_error;
@@ -11,6 +11,21 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000);
 
   logic [7:0] packet [0:16393];
   integer bytes, fd, fields, run_number, commits, rx_count;
+
+  if (TRACE_TIMING) begin : timing
+    integer cycles=0;
+    logic [3:0] previous=0;
+    always @(negedge clk) begin
+      cycles++;
+      if (!running)
+        previous=0;
+      else if (gpio_out!=previous) begin
+        previous=gpio_out;
+        if (gpio_out==1 || gpio_out==2)
+          $display("FV_TIMING %0d %0d %0d",run_number,gpio_out,cycles);
+      end
+    end
+  end
 
   task automatic send_bit(input logic value);
     uart_rx=value;

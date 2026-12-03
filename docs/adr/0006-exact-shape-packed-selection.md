@@ -1,0 +1,5 @@
+# ADR 0006 — Select packed kernels using exact-shape RTL evidence
+
+Enable DOT4 and RQNT8 through the FaultSDK wrappers in a separate RV32I build of the same FaultNN C source. Pack bytes in the kernel, handle tails in scalar C and widen the running sum before saturating. Both binaries use the same inputs, shapes, quantization, generated expected values, linker and instrumentation. A GPIO transition before and after the API call bounds measurement. Pure-C builds use the standard RV32I compiler runtime. UART boot and result checking run outside this measurement.
+
+The packed backend took 3,480 cycles for length-three dot versus 3,383 for scalar. For length 16 it took 1,576 versus 12,073. The other seven measured shapes improved. Select only from measurements of the exact target and shape, and keep scalar as the fallback with an unknown cycle count. The scalar baseline is this project's portable implementation. These measurements do not provide cross-core, DMA or physical board speed claims. [RTL receipt](../../evidence/k2-nn-bench-20261203T113416Z-fad63f61/receipt.json)

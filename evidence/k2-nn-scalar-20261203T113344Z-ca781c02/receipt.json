@@ -1,0 +1,59 @@
+{
+  "run_id": "k2-nn-scalar-20261203T113344Z-ca781c02",
+  "exit": 0,
+  "seed": 1024023,
+  "cases_by_kernel": {
+    "dot": 1500,
+    "requantize": 1500,
+    "argmax": 1500,
+    "add": 1500,
+    "subtract": 1500,
+    "relu": 750,
+    "max_pool": 1500,
+    "avg_pool": 1500,
+    "dense": 1500,
+    "conv1d": 1500,
+    "stream": 1500,
+    "clamp": 750,
+    "requantize_directed": 6,
+    "argmax_directed": 1
+  },
+  "scalar_comparisons_by_kernel": {
+    "dot": 1500,
+    "requantize": 1500,
+    "argmax": 1500,
+    "add": 60557,
+    "subtract": 60557,
+    "relu": 30131,
+    "max_pool": 11563,
+    "avg_pool": 11563,
+    "dense": 9688,
+    "conv1d": 24037,
+    "stream": 42088,
+    "clamp": 30426,
+    "requantize_directed": 6,
+    "argmax_directed": 1
+  },
+  "case_count": 16507,
+  "scalar_comparisons": 285117,
+  "negative_cases": 9,
+  "compiler": "13.3.0",
+  "flags": [
+    "-std=c11",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Wconversion",
+    "-Werror",
+    "-fsanitize=undefined",
+    "-fno-sanitize-recover=all",
+    "-fPIC",
+    "-shared"
+  ],
+  "scope": "Independent host scalar cross-check under UBSan.",
+  "source_sha256": {
+    "fault_nn.c": "72870323d3e78cea1fa7c79c0c2c417f7933612ee3d4dea492302509dcafb18a",
+    "fault_nn.h": "70b1f8763dd8f273adf4e33698b4b84459e1d0a2b1474e17610697fb86d1c693",
+    "run_nn_scalar.py": "db40796897087fb22d318a9d5c7d02df3ad7290113048bbf7ed9dcb1f0f7da33"
+  }
+}

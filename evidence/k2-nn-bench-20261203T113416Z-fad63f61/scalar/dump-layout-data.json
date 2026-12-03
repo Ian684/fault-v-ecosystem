@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k2-nn-bench-20261203T113416Z-fad63f61/scalar",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".data",
+    "layout.elf",
+    "initial-data.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.0629999999946449
+}

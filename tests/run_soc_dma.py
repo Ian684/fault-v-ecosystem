@@ -38,7 +38,8 @@ def check_model(payload, symbols, profile):
     return simulated
 
 
-def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000):
+def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000,
+            timing_cases=0):
     work = work / "rtl"
     work.mkdir()
     (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
@@ -62,17 +63,39 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
 
     top = "tb_soc_dma"
     wrapper = []
-    if (uart_clks, run_clks) != (217, 25000):
+    if (uart_clks, run_clks, timing_cases) != (217, 25000, 0):
         top = "configured_soc_bench"
         wrapper = [f"{top}.sv"]
         (work / wrapper[0]).write_text(
             f"module {top};\n"
-            f"  tb_soc_dma #(.CLKS({uart_clks:d}), .RUN_CLKS({run_clks:d})) test();\n"
+            f"  tb_soc_dma #(.CLKS({uart_clks:d}), .RUN_CLKS({run_clks:d}), "
+            f".TRACE_TIMING({int(bool(timing_cases))})) test();\n"
             "endmodule\n", encoding="ascii",
         )
     execute([tool("xvlog"), "--sv", *libs, *units, "model.v", bench.name, *wrapper], work, "xvlog")
     execute([tool("xelab"), top, "-s", "soc_dma", "--mt", "off"], work, "xelab")
     output = execute([tool("xsim"), "soc_dma", "-runall"], work, "xsim")
+    if timing_cases:
+        measured = [[] for _ in modeled]
+        filtered = []
+        for line in output.splitlines():
+            if line.startswith("FV_TIMING "):
+                _, run, marker, cycles = line.split()
+                measured[int(run)].append((int(marker), int(cycles)))
+            else:
+                filtered.append(line)
+        times = []
+        for run in measured:
+            if [marker for marker, _ in run] != [1, 2] * timing_cases:
+                raise ValueError("RTL timing markers missing or out of order")
+            intervals = [end[1] - start[1] for start, end in zip(run[::2], run[1::2])]
+            if any(interval <= 0 for interval in intervals):
+                raise ValueError("invalid RTL cycle count")
+            times.append(intervals)
+        if any(run != times[0] for run in times[1:]):
+            raise ValueError("RTL timing changed across identical boots")
+        result["kernel_cycles"] = times[0]
+        output = "\n".join(filtered)
     result["rtl_observations"] = compare(output, modeled)
 
 

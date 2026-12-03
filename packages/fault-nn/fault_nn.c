@@ -1,5 +1,15 @@
 #include "fault_nn.h"
 
+#ifdef FAULT_NN_V1_PACKED
+#include "fault_v_isa.h"
+
+static uint32_t pack4(const int8_t *lanes)
+{
+    return (uint32_t)(uint8_t)lanes[0] | (uint32_t)(uint8_t)lanes[1] << 8
+         | (uint32_t)(uint8_t)lanes[2] << 16 | (uint32_t)(uint8_t)lanes[3] << 24;
+}
+#endif
+
 static int valid_view(fv_nn_i8 view)
 {
     return view.data && view.length && view.length <= UINT32_MAX;
@@ -34,19 +44,30 @@ static int8_t saturate8(int64_t value)
 static int64_t products(const int8_t *left, const int8_t *right, size_t length)
 {
     int64_t sum = 0;
-    for (size_t i = 0; i < length; ++i)
+    size_t i = 0;
+#ifdef FAULT_NN_V1_PACKED
+    for (; length - i >= 4; i += 4)
+        sum += fv_isa_dot4(pack4(left + i), pack4(right + i));
+#endif
+    for (; i < length; ++i)
         sum += (int32_t)left[i] * right[i];
     return sum;
 }
 
 static int8_t requantize(int32_t input, fv_nn_q8 quant)
 {
+#ifdef FAULT_NN_V1_PACKED
+    uint32_t parameters = (uint32_t)(uint16_t)quant.multiplier | (uint32_t)quant.shift << 16
+                        | (uint32_t)(uint8_t)quant.zero_point << 21;
+    return (int8_t)fv_isa_rqnt8((uint32_t)input, parameters);
+#else
     int64_t product = (int64_t)input * quant.multiplier;
     uint64_t magnitude = (uint64_t)(product < 0 ? -product : product);
     if (quant.shift)
         magnitude = (magnitude + (UINT64_C(1) << (quant.shift - 1))) >> quant.shift;
     int64_t rounded = (product < 0 ? -(int64_t)magnitude : (int64_t)magnitude) + quant.zero_point;
     return saturate8(rounded);
+#endif
 }
 
 fv_nn_status fv_nn_dot(fv_nn_i8 left, fv_nn_i8 right, int32_t bias, int32_t *output)
