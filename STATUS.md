@@ -9,4 +9,4 @@
 
 80 項必驗目前 **14 項 PASS、9 項 PARTIAL、57 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 還有一般 SDK/runtime 支援、原創全 SoC 差分、正式共同 benchmark 負載與後續共用資料驗收。
 
-Claude 本機 ADR-0011 將語音主模型更新為 speech_c／256 samples（32 ms），ADR-0012 改採 Paderborn 為次領域，CWRU 保留作 pilot 與工程回歸。正式凍結 manifest、Paderborn 軸承層級切分及競賽用途確認仍待。GAP pilot 的 B4 原始日誌已核對 608,113 cycles 穩態中位數與 16/16 標籤一致。2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 及本機展示仍列入原驗收範圍。
+Claude 本機 ADR-0011 將語音主模型更新為 speech_c／256 samples（32 ms），ADR-0012 改採 Paderborn 為次領域，CWRU 保留作 pilot 與工程回歸。已記錄 owner 對 Paderborn 參賽與展示用途的確認，16 份壓縮檔的 SHA-256 與 1,280 個樣本成員名單已留存。正式凍結 manifest、Paderborn 軸承層級切分及樣本內容驗證仍待。GAP pilot 的 B4 原始日誌已核對 608,113 cycles 穩態中位數與 16/16 標籤一致。2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 及本機展示仍列入原驗收範圍。

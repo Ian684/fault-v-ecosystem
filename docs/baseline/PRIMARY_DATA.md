@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | CWRU Bearing Data Center | 40 source recordings with matching original checksums | See the per-file map in evidence/v1-data-20261203T092339Z-e58bc16c/receipt.json | Existing pilot and engineering regression only. Excluded from formal accuracy, performance and generalization claims and redistribution. |
 | Speech Commands v0.02 | Release archive and official validation and test lists | SHA-256 af14739ee7dc311471de98f5f9d2c9191b18aedfe957f4a6ff791c709868ff58; list identities in the same receipt | Primary domain. Final model, preprocessing and train/tune/test identities await the joint freeze. |
-| Paderborn KAt-DataCenter | Download in progress | Check the completed archive hashes and bearing manifest before accepting evidence | Secondary selected. Split by bearing before windowing. Confirm contest use separately from internal noncommercial academic work. |
+| Paderborn KAt-DataCenter | 16 archives with 1,280 listed MAT members | [Archive and member inventory](../../evidence/k2-paderborn-20261203T111247Z-f16a0e0d/receipt.json) | Secondary selected. Owner confirmed the proposed competition use. Split by bearing before windowing and verify sample contents. |
 | Primary deployed model | Pending shared hardware-team handoff | No approved firmware/model or vector-suite hash yet | PENDING_OWNER_FREEZE |
 
 The preliminary speech check covers speaker overlap between the shipped validation and test lists. Formal acceptance requires the train-side grouping and splits with preprocessing, model hash and expected vector identities. No raw audio, models or external core source trees are added to this monorepo.

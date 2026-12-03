@@ -1,10 +1,12 @@
 # Paderborn usage review for the Golden Silicon Awards
 
-Paderborn expressly permits noncommercial academic use under CC BY-NC 4.0 with attribution. Creative Commons assesses whether the particular use is primarily directed toward commercial advantage or monetary compensation. The possibility of prize money matters in context, along with publication and any later commercial use. The dataset and competition pages do not determine whether this specific entry is covered. Record advisor review and seek written clarification from the licensor for competition submission and public demonstration. [Paderborn dataset and contact](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter) · [License text](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en) · [Creative Commons guidance](https://creativecommons.org/faq/#does-my-use-violate-the-noncommercial-clause-of-the-licenses) · [Competition rules](https://www.mxeduc.org.tw/SiliconAwards/)
+On 2026-12-03, the project owner confirmed in the project conversation that Paderborn data may be used for the competition submission and demonstration described below. This records the owner's confirmation. The local record currently contains the conversation, with no separate licensor correspondence attached. Keep full attribution and use aggregate results in the submission and demonstration.
+
+Paderborn expressly permits noncommercial academic use under CC BY-NC 4.0 with attribution. Creative Commons assesses whether the particular use is primarily directed toward commercial advantage or monetary compensation. The inquiry below describes the competition's cash prizes and the proposed use. [Paderborn dataset and contact](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter) · [License text](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en) · [Creative Commons guidance](https://creativecommons.org/faq/#does-my-use-violate-the-noncommercial-clause-of-the-licenses) · [Competition rules](https://www.mxeduc.org.tw/SiliconAwards/)
 
 Credit Lessmeier, Kimotho, Zimmer and Sextro, *Condition Monitoring of Bearing Damage in Electromechanical Drive Systems Using Motor Current Signals: A Benchmark Data Set for Data-Driven Classification*, PHME 2016, Bilbao. Include the Chair of Design and Drive Technology, Paderborn University, the dataset and license links, and a note describing preprocessing or changes as applicable.
 
-## Draft for review
+## Original inquiry draft kept for reference
 
 Subject — Use of the KAt Bearing DataCenter in a student research competition
 
