@@ -49,13 +49,24 @@ def main():
                     "conditions": conditions}
         if candidate["bearings"][bearing] != expected:
             raise ValueError(f"candidate metadata differs from independent evidence: {bearing}")
-    loader = read_stable(args.hardware / "v2/models/paderborn/data.py")
+    loader_path = args.hardware / "v2/models/paderborn/data.py"
+    loader = read_stable(loader_path)
     [(lower, upper)] = re.findall(rb"not\s+(\d+)\s*<=\s*len\(x\)\s*<=\s*(\d+)", loader)
     lower, upper = int(lower), int(upper)
     if not 0 < lower <= upper or content["exit"] or digest(content_bytes) != split["content_receipt_sha256"]:
         raise ValueError("invalid waveform evidence or loader length bounds")
     outside = sorted(path for path, record in content["recordings"].items()
                      if not lower <= record["samples"] <= upper)
+    model_metadata = {}
+    for path in sorted(loader_path.parent.rglob("model*.json")):
+        raw = read_stable(path)
+        model = json.loads(raw)
+        train_groups = model["training"]["train_groups"]
+        if sorted(train_groups) != sorted(split["split"]["train"]):
+            raise ValueError(f"candidate training group metadata differs: {path.name}")
+        model_metadata[path.relative_to(args.hardware).as_posix()] = {
+            "sha256": digest(raw), "train_groups": train_groups,
+        }
     run_id = datetime.now(timezone.utc).strftime("k2-data-handoff-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     folder = Path(__file__).resolve().parents[2] / "evidence" / run_id
     folder.mkdir()
@@ -69,6 +80,7 @@ def main():
               "paderborn_recordings_indexed": sum(item["n_files"] for item in candidate["bearings"].values()),
               "paderborn_loader_sha256": digest(loader), "paderborn_loader_bounds": [lower, upper],
               "paderborn_length_rejections": outside,
+              "paderborn_working_model_metadata": model_metadata,
               "archive_receipt_sha256": digest(args.archive_receipt.read_bytes()),
               "split_receipt_sha256": digest(args.split_receipt.read_bytes()),
               "files_sha256": {name: digest(raw) for name, raw in snapshots.items()}}
