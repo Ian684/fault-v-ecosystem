@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FaultStudio 本機實驗工作台與 Fault-V ASIC RTL 波形回放。">
+  <title>FaultStudio | RTL 波形回放</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="evidence.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body data-page="studio">
+  <header class="bar shell">
+    <a class="brand" href="index.html"><span class="mark" aria-hidden="true"></span>FaultStudio</a>
+    <nav aria-label="頁面"><a href="index.html" aria-current="page">波形工作台</a><a href="showcase.html">專案展示</a></nav>
+    <span class="local">本機預覽</span>
+  </header>
+  <main class="shell">
+    <section class="page-head">
+      <div><p class="eyebrow">Fault‑V 1.0 · ASIC RTL</p><h1>韌體啟動回放</h1><p class="intro">從 CRC 拒絕到兩次成功開機，沿著實際擷取的訊號檢查每個狀態。</p></div>
+      <a class="button secondary" data-link="wave" href="#">查看原始收據</a>
+    </section>
+    <section class="workbench" aria-label="波形回放">
+      <div class="console">
+        <div class="panel-head"><div><h2>波形時間軸</h2><p id="trace-pin" class="mono secondary-text"></p></div><span class="badge" id="reparse-state" role="status">XSim VCD</span></div>
+        <div class="canvas-wrap"><canvas id="waveform" role="img" aria-label="GPIO、CRC、開機狀態與除錯狀態的 RTL 波形"></canvas></div>
+        <div class="controls">
+          <button type="button" class="button primary" id="play">播放</button>
+          <button type="button" class="button secondary" id="reset">回到起點</button>
+          <button type="button" class="button secondary" id="zoom" aria-pressed="false">事件放大</button>
+          <button type="button" class="button secondary" id="reparse" hidden>重新驗證波形</button>
+          <label class="cursor-label" for="position">時間軸 <output id="clock">0.000 ms</output></label>
+          <input id="position" type="range" min="0" max="1000" value="0" aria-label="波形時間軸">
+        </div>
+      </div>
+      <aside class="events" aria-label="驗證事件">
+        <div class="panel-head"><div><h2>驗證事件</h2><p class="secondary-text">選擇事件以定位波形</p></div></div>
+        <ol id="milestones"></ol>
+        <div class="state"><span>GPIO</span><strong id="gpio" class="mono">xxxx</strong></div>
+        <div class="state"><span>除錯狀態</span><strong id="debug" class="mono">未知</strong></div>
+      </aside>
+    </section>
+    <section class="metric-grid" aria-label="關聯驗證">
+      <a class="metric" data-link="wave" href="#"><b data-value="boots"></b><span>SDK 韌體 RTL 開機</span><small>同一韌體影像</small></a>
+      <a class="metric" data-link="runtime" href="#"><b data-value="runtime_dots"></b><span>FaultOS DOT4 作業</span><small>雙模型與非 AI 任務</small></a>
+      <a class="metric" data-link="compile" href="#"><b data-value="compile_cycles"></b><span>FaultCC 軸承 GAP 推論</span><small>RTL cycles／測試視窗</small></a>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Fault‑V Ecosystem</span><span>證據來源為本機 RTL 模擬</span></footer>
+</body>
+</html>

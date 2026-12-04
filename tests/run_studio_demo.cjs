@@ -1,0 +1,124 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { createHash, randomBytes } = require("node:crypto");
+const { pathToFileURL } = require("node:url");
+
+const root = path.resolve(__dirname, "..");
+const tools = path.join(root, ".tooling", "studio-browser", "node_modules", "playwright-core");
+const { chromium } = require(tools);
+const base = process.argv[2];
+const browserPath = process.argv[3];
+const service = process.argv[4];
+
+async function main() {
+  const timestamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const run = "k6-studio-demo-" + timestamp + "-" + randomBytes(4).toString("hex");
+  const folder = path.join(root, "evidence", run);
+  await fs.mkdir(folder);
+  const browser = await chromium.launch({ executablePath: browserPath });
+  const errors = [];
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    page.on("pageerror", (error) => errors.push(String(error)));
+    const response = await page.goto(new URL("index.html", base).href);
+    assert.equal(response.status(), 200);
+    await page.getByRole("heading", { name: "韌體啟動回放" }).waitFor();
+    const events = page.locator("#milestones .event");
+    assert.equal(await events.count(), 5);
+    await events.first().click();
+    assert.equal(await page.locator("#clock").textContent(), "49.820 ms");
+    assert.equal(await page.locator("#debug").textContent(), "0x0");
+    await events.last().click();
+    assert.equal(await page.locator("#debug").textContent(), "0x1205");
+    await page.screenshot({ path: path.join(folder, "studio.png"), fullPage: true });
+    const zoom = page.getByRole("button", { name: "事件放大" });
+    await zoom.click();
+    assert.equal(await zoom.getAttribute("aria-pressed"), "true");
+    await page.screenshot({ path: path.join(folder, "event-detail.png"), fullPage: true });
+    await zoom.click();
+    await page.getByRole("button", { name: "回到起點" }).click();
+    await page.getByRole("button", { name: "播放" }).click();
+    await page.waitForFunction(() => Number(document.getElementById("position").value) > 12);
+    await page.getByRole("button", { name: "暫停" }).click();
+    const slider = page.getByRole("slider");
+    await slider.focus();
+    await slider.press("End");
+    assert.equal(await page.locator("#debug").textContent(), "0x1205");
+    await page.getByRole("link", { name: "專案展示" }).click();
+    await page.getByRole("heading", { name: "面向邊緣 AI 推論的 RISC‑V 自訂指令 SoC" }).waitFor();
+    await page.screenshot({ path: path.join(folder, "showcase.png"), fullPage: true });
+    await page.getByRole("link", { name: "開啟操作展示" }).click();
+    await page.getByRole("heading", { name: "韌體啟動回放" }).waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+    assert.equal(await events.count(), 5);
+    await page.screenshot({ path: path.join(folder, "mobile.png"), fullPage: true });
+
+    const offline = await browser.newPage();
+    offline.on("pageerror", (error) => errors.push(String(error)));
+    const index = path.join(root, "packages", "fault-studio", "dist", "index.html");
+    await offline.goto(pathToFileURL(index).href);
+    await offline.locator("#milestones .event").last().click();
+    assert.equal(await offline.locator("#debug").textContent(), "0x1205");
+    const negativeResults = [];
+    if (service) {
+      const live = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+      live.on("pageerror", (error) => errors.push(String(error)));
+      await live.goto(service);
+      await live.getByRole("button", { name: "重新驗證波形" }).click();
+      await live.getByRole("status").filter({ hasText: "FaultDebug 驗證通過" }).waitFor();
+      const link = await live.getByRole("link", { name: "查看原始收據" }).getAttribute("href");
+      const evidence = await live.request.get(new URL(link, service).href);
+      assert.equal((await evidence.json()).exit, 0);
+      const negatives = [
+        ["POST", "api/unknown", {}, 400],
+        ["POST", "api/verify-waveform?preview=1", {}, 400],
+        ["POST", "api/verify-waveform", { data: "unexpected" }, 400],
+        ["POST", "api/verify-waveform", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
+        ["GET", "api/verify-waveform", {}, 404],
+        ["GET", "evidence/unknown/receipt.json", {}, 404],
+        ["GET", "serve.py", {}, 404],
+        ["GET", ".git/config", {}, 404],
+        ["GET", "evidence/", {}, 404],
+        ["GET", "api/health", { headers: { Host: "example.invalid" } }, 403],
+        ["HEAD", "serve.py", {}, 404],
+      ];
+      for (const [method, route, options, status] of negatives) {
+        const rejected = await live.request.fetch(new URL(route, service).href, { ...options, method });
+        assert.equal(rejected.status(), status);
+        negativeResults.push({ method, route, status });
+      }
+      await live.screenshot({ path: path.join(folder, "live-verified.png"), fullPage: true });
+    }
+    assert.deepEqual(errors, []);
+    const files = {};
+    const screenshots = ["studio.png", "event-detail.png", "showcase.png", "mobile.png"];
+    if (service) screenshots.push("live-verified.png");
+    for (const name of screenshots) {
+      files[name] = createHash("sha256").update(await fs.readFile(path.join(folder, name))).digest("hex");
+    }
+    const sources = {};
+    for (const item of ["dist/index.html", "dist/showcase.html", "dist/studio.js", "dist/style.css",
+      "dist/evidence.js", "serve.py"]) {
+      const file = "packages/fault-studio/" + item;
+      sources[file] = createHash("sha256").update(await fs.readFile(path.join(root, file))).digest("hex");
+    }
+    const receipt = { run_id: run, exit: 0, browser: "Microsoft Edge via Playwright",
+      checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
+        "mobile width", "offline file playback", "no page errors",
+        ...(service ? ["live FaultDebug reparse", "local evidence route"] : [])],
+      rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
+    await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
+    console.log(run);
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
