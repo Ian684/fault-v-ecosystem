@@ -144,6 +144,9 @@ def run_firmware(args):
 
     profile, lock = load_profile(args.target)
     if args.command == "firmware":
+        if args.action == "build":
+            from build_local import build_local
+            return build_local(ROOT, args.source, args.output_dir, profile, lock, sha), 0
         if args.action == "pack":
             raw = pack(read_bounded(args.elf, MAX_ELF), profile, lock)
             with args.output.open("xb") as output:
@@ -229,6 +232,10 @@ def main():
     verify = contract.add_parser("verify")
     verify.add_argument("--hardware", type=Path)
     firmware = commands.add_parser("firmware").add_subparsers(dest="action", required=True)
+    build = firmware.add_parser("build")
+    build.add_argument("--target", required=True)
+    build.add_argument("--source", type=Path, required=True)
+    build.add_argument("--output-dir", type=Path, required=True)
     pack = firmware.add_parser("pack")
     pack.add_argument("--target", required=True)
     pack.add_argument("--elf", required=True, type=Path)

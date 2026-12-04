@@ -31,7 +31,9 @@
 
 - 四項已有原始收據的工程結果可用證據索引重驗。索引拒絕七項範圍、失敗執行或雜湊錯誤，相關工作也已核對九個第一手來源。 [證據索引](docs/research/CLAIMS.csv) · [相關工作](docs/research/RELATED_WORK.md)
 
-80 項必驗目前 **30 項 PASS、29 項 PARTIAL、21 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+- 整合情境 A 的新 C 程式已打包並完成 FaultSim 重播、FaultDebug 斷點與兩次 v1 UART RTL 開機。兩筆 DMA 搬移、兩道 DOT4、GPIO 14 與 UART A 均與預期一致。 [情境 A](docs/acceptance/K8_REPORT.md)
+
+80 項必驗目前 **30 項 PASS、30 項 PARTIAL、20 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

@@ -2,6 +2,15 @@
 
 Target SDK and firmware tools are tracked under SDK01–SDK08.
 
+Build a local C application using the pinned v1 ASIC linker, startup and GNU RV32 toolchain. The output directory must be new. The JSON result binds the input source, ELF and firmware package to their hashes. On Windows the toolchain runs inside `Ubuntu-D`.
+
+```sh
+python -B fv.py firmware build --target fv1-asic-core --source examples/scenario-a/main.c --output-dir .tooling/scenario-a
+python -B fv.py sim run .tooling/scenario-a/firmware.fvp --target fv1-asic-core
+```
+
+The example initializes data, moves two words with DMA, computes two custom DOT4 operations and writes its result to GPIO and UART. The [scenario A receipt](../../evidence/k8-scenario-a-v1-20261204T120828Z-9ccde073/receipt.json) binds the same firmware to simulator replay, debugger and two v1 RTL UART boots.
+
 `fault_v_isa.h` provides the twelve Fault-V 1.0 custom instructions for RV32 C. Packed vector and accumulating results are raw register words. DOT4ACC and MAC16 take the incoming destination value as their first argument and use modulo-32-bit accumulation. Use these wrappers only for a target with the matching pinned custom ISA.
 
 `fault_v_job.h` provides submit, bounded wait and clear for the v1 ASIC DMA and DOT4 engines. The SDK build generates `mmio.h` from the checked target profile. Use zero for the unused second DMA source. The caller owns the engine and buffers through completion. A wait budget counts register polls and a timeout leaves the job active. Retain buffer ownership until completion or an authorized reset.
