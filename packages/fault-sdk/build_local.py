@@ -39,8 +39,10 @@ def build_local(root, source, work, profile, lock, sha):
     input_path.write_bytes(raw)
     sdk = root / "packages/fault-sdk"
     includes = tuple(sdk / name for name in ("fault_v_isa.h", "fault_v_job.h"))
+    # GCC otherwise gives assembly objects random names that enter the linked ELF symbols.
     payload, symbols = build(root, work, compile_command, "riscv64-unknown-elf", profile,
-                             application=input_path, extra_sources=includes, compiler_runtime=True)
+                             application=input_path, extra_sources=includes, compiler_runtime=True,
+                             cflags=("-save-temps=obj",))
     package = pack(read_bounded(work / "firmware.elf", MAX_ELF), profile, lock)
     manifest, packaged = inspect(package, profile, lock)
     if payload != packaged:
