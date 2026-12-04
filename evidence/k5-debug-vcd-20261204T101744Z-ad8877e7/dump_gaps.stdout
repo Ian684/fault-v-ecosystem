@@ -1,0 +1,31 @@
+{
+  "time_unit": "fs",
+  "tick_fs": 1000000,
+  "last_time_fs": 3000000,
+  "signal_widths": {
+    "top.sig": 1
+  },
+  "changes": [
+    {
+      "time_fs": 1000000,
+      "signal": "top.sig",
+      "value": "x"
+    },
+    {
+      "time_fs": 3000000,
+      "signal": "top.sig",
+      "value": "1"
+    }
+  ],
+  "omitted_changes": 0,
+  "dump_controls": [
+    {
+      "time_fs": 1000000,
+      "enabled": false
+    },
+    {
+      "time_fs": 3000000,
+      "enabled": true
+    }
+  ]
+}

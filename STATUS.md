@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 開發狀態
 
-2026-12-04。K0、K1 已完成，K2、K3 與 K4 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
+2026-12-04。K0、K1 已完成，K2 至 K5 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
 
 - Fault-V 1.0 依 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8` 維護分離的 ASIC UART 與 FPGA 固定 ROM 契約。K1 的 SDK→FaultSim→ASIC SoC RTL 路徑與 B0–B2 回歸已重跑，B4／B5 真 RTL 起跑測試已通過。
 - 194 組 CPU 定向案例在 ASIC／FPGA 凍結 RTL 均通過，比對提交、寫入與終止欄位。釘選的 Spike 標準指令差分比對 104,995 筆有效退休，零差異。
@@ -17,8 +17,10 @@
 - Paderborn GAP 完整網路通過 FaultSim 與釘選 v1 ASIC RTL 的兩次 UART 開機，三筆 logits 與類別全數吻合。兩次推論各為 9,733,378 cycles。對同一筆輸入，首次開機的運算區間由 28,923,072 降至 9,733,378 cycles。另三個嵌入 tune 輸入的 v1 應用因 IMEM 或 DMEM 容量超限而未進入 RTL。 [RTL 比對](evidence/k3-cc-native-v1-20261204T094743Z-c9345544/receipt.json) · [首次開機比較](evidence/k3-cc-native-timing-20261204T094803Z-9e0a97ad/receipt.json) · [容量紀錄](docs/adr/0012-native-causal-conv1d-lowering.md)
 - FaultOS 的兩種協作排程策略各通過兩次 v1 RTL 開機，每次驗證 1,152 次任務切換，以及 FIFO、工作區邊界和舊 handle。DMA／DOT4 管理器也通過兩次 UART 開機，驗證交易順序、取消後排空、只取一次完成結果及重設後拒絕舊票號。 [Round robin](evidence/k4-os-v1-20261204T095316Z-fc5a7415/receipt.json) · [Priority aging](evidence/k4-os-v1-20261204T095410Z-833d33f2/receipt.json) · [工作所有權](evidence/k4-os-v1-20261204T095750Z-6e811524/receipt.json)
 - FaultOS 的兩個小型分類器由語音與軸承的訓練集實際訓練。v1 RTL 兩次開機均完成各自的單獨推論與各 128 次交錯推論，同時執行 1,024 次非 AI 派發。每次開機的 692 筆 DOT4 作業均與獨立參考相符。 [訓練收據](evidence/k4-os-model-fit-20261204T100125Z-30784f6b/receipt.json) · [整合韌體](evidence/k4-os-v1-20261204T100346Z-5c0809f7/receipt.json)
+- FaultOS 在三組語音／軸承混合負載配對量測兩種排程策略。Round robin 三組各少 34,221、21,995、25,011 cycles；保留為預設。此收據涵蓋聯合推論總週期，個別任務等待分位數仍待量測。 [配對量測](evidence/k4-os-policy-20261204T101744Z-964cd9ce/receipt.json)
+- FaultDebug 通過 23 組正向操作腳本、7 組拒絕案例、10 份韌體重播和 6 組首分歧案例。VCD 驗證涵蓋不同時基、X／Z 及一份真 v1 RTL 波形。Profiler 已核對七份真 RTL 紀錄的交易量和可用的量測區間。 [操作驗證](evidence/k5-debug-20261204T101305Z-0f0947e7/receipt.json) · [重播與分歧](evidence/k5-debug-trace-20261204T102105Z-f46b6a18/receipt.json) · [波形](evidence/k5-debug-vcd-20261204T102105Z-27ed8677/receipt.json) · [Profiler](evidence/k5-debug-profile-20261204T102015Z-c6780755/receipt.json)
 
-80 項必驗目前 **25 項 PASS、18 項 PARTIAL、37 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3、K4 已有 v1 RTL 驗證成果。
+80 項必驗目前 **27 項 PASS、20 項 PARTIAL、33 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K5 已有 v1 RTL 或工具驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

@@ -1,0 +1,51 @@
+{
+  "source": "v1_rtl_simulation",
+  "run_id": "k1-soc-20261204T100428Z-bea5ebb9",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "raw_log_sha256": "4da54fd6ebf35d33295c250a6d0fdf4322f6ed5578d48688edb0f0ed4d629cdb",
+  "scope": null,
+  "boots": [
+    {
+      "retired_full_firmware": 133,
+      "marker_interval_cycles": null,
+      "word_transactions_full_firmware": {
+        "dma_reads": 4,
+        "dma_writes": 4,
+        "dot4_reads": 0,
+        "dot4_writes": 0
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 16,
+        "dma_writes": 16,
+        "dot4_reads": 0,
+        "dot4_writes": 0
+      },
+      "cpi": null,
+      "mac_active_utilization": null
+    },
+    {
+      "retired_full_firmware": 133,
+      "marker_interval_cycles": null,
+      "word_transactions_full_firmware": {
+        "dma_reads": 4,
+        "dma_writes": 4,
+        "dot4_reads": 0,
+        "dot4_writes": 0
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 16,
+        "dma_writes": 16,
+        "dot4_reads": 0,
+        "dot4_writes": 0
+      },
+      "cpi": null,
+      "mac_active_utilization": null
+    }
+  ],
+  "denominators": {
+    "retired": "full firmware",
+    "cycles": "GPIO 1 to 2 when present",
+    "cpi": "requires retired count and cycles over the same interval",
+    "mac_active_utilization": "requires active cycles in the intended interval"
+  }
+}

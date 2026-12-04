@@ -1,0 +1,82 @@
+{
+  "run_id": "k4-os-policy-20261204T101744Z-964cd9ce",
+  "exit": 0,
+  "mixes": {
+    "balanced": {
+      "joint_inputs": {
+        "speech": 128,
+        "bearing": 128
+      },
+      "round_robin": {
+        "run_id": "k4-os-v1-20261204T100346Z-5c0809f7",
+        "receipt_sha256": "6572e9465fd4750c890e5adab246709780bbae81764f3c9aad1f3e6a11acadaa",
+        "cycles": 8297196,
+        "cycles_per_joint_input": 32410.921875,
+        "code_bytes": 5860,
+        "static_ram_bytes": 1344,
+        "faultsim_stack_depth_bytes": 388
+      },
+      "priority_aging": {
+        "run_id": "k4-os-v1-20261204T100611Z-7baf9000",
+        "receipt_sha256": "1f3828c35421684d205f353226c689dbe7f1cb3b49e175f4a1560826396b3262",
+        "cycles": 8331417,
+        "cycles_per_joint_input": 32544.59765625,
+        "code_bytes": 5860,
+        "static_ram_bytes": 1344,
+        "faultsim_stack_depth_bytes": 388
+      },
+      "priority_minus_round_robin_cycles": 34221
+    },
+    "speech_first": {
+      "joint_inputs": {
+        "speech": 192,
+        "bearing": 64
+      },
+      "round_robin": {
+        "run_id": "k4-os-v1-20261204T100633Z-91f3888c",
+        "receipt_sha256": "c5c2fc24b78d5e33ee8a36789c5aa1ea7b56c5a00b1256e4d138c7e65d1a926a",
+        "cycles": 7356966,
+        "cycles_per_joint_input": 28738.1484375,
+        "code_bytes": 5872,
+        "static_ram_bytes": 1344,
+        "faultsim_stack_depth_bytes": 388
+      },
+      "priority_aging": {
+        "run_id": "k4-os-v1-20261204T100914Z-27fd7073",
+        "receipt_sha256": "0d260045454d9d371976fbe05d431e8cc62282be5d74ca9b660e8f46f6cc44f9",
+        "cycles": 7378961,
+        "cycles_per_joint_input": 28824.06640625,
+        "code_bytes": 5872,
+        "static_ram_bytes": 1344,
+        "faultsim_stack_depth_bytes": 388
+      },
+      "priority_minus_round_robin_cycles": 21995
+    },
+    "bearing_first": {
+      "joint_inputs": {
+        "speech": 64,
+        "bearing": 192
+      },
+      "round_robin": {
+        "run_id": "k4-os-v1-20261204T101133Z-f32a0b9e",
+        "receipt_sha256": "b0e13e48d0d775fef5e60fe05c7ac7755d8ae3779d412d2144efd38bd5503679",
+        "cycles": 7834267,
+        "cycles_per_joint_input": 30602.60546875,
+        "code_bytes": 5872,
+        "static_ram_bytes": 1344,
+        "faultsim_stack_depth_bytes": 388
+      },
+      "priority_aging": {
+        "run_id": "k4-os-v1-20261204T101327Z-3bc1c230",
+        "receipt_sha256": "91d31c1dd258468eb2777e297fba0d42c573f4603cb756c6511e075d08ee49f2",
+        "cycles": 7859278,
+        "cycles_per_joint_input": 30700.3046875,
+        "code_bytes": 5872,
+        "static_ram_bytes": 1344,
+        "faultsim_stack_depth_bytes": 388
+      },
+      "priority_minus_round_robin_cycles": 25011
+    }
+  },
+  "scope": "Matched joint phase end-to-end cycles. Per-task wait quantiles are outside these captures."
+}

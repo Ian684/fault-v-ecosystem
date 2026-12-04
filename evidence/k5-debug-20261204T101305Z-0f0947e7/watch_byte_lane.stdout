@@ -1,0 +1,27 @@
+{
+  "source": "faultsim",
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "package_sha256": "11d18453e592f0ccb40324aa360aa2df78b259cfae77a23f1c3e6acdf0913b2d",
+  "results": [
+    {
+      "op": "watch",
+      "kind": "write",
+      "address": 268435457,
+      "size": 1
+    },
+    {
+      "op": "run",
+      "pc": 80,
+      "halt": null,
+      "retirements": 8,
+      "reason": "watchpoint",
+      "access": {
+        "kind": "write",
+        "address": 268435456,
+        "size": 4,
+        "value": 16909060
+      }
+    }
+  ]
+}

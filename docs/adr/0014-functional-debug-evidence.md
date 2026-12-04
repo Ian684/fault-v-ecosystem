@@ -1,0 +1,9 @@
+# ADR 0014 — Separate functional debug, RTL waveforms and timed counters
+
+FaultDebug opens an SDK package against the pinned target and drives FaultSim through bounded instruction steps. Breakpoints use byte addresses or supplied SDK symbols. Watchpoints observe completed CPU SRAM accesses. Memory inspection reads SRAM bytes directly and represents uninitialized bytes as unknown. The disassembly view binds the supplied objdump instruction words to the actual image. [Scripted verification](../../evidence/k5-debug-20261204T101305Z-0f0947e7/receipt.json)
+
+Reuse PyVCD 0.5.0 for VCD tokenization. The adapter selects named signals, keeps four-state values, converts time to femtoseconds, reports dump boundaries and can check an expected last timestamp. Abrupt endings on a complete token need an external final-time expectation. The SDK RTL bench captures VCD with XSim's Tcl commands. [PyVCD reader](https://pyvcd.readthedocs.io/en/stable/vcd.reader.html) · [AMD VCD capture](https://docs.amd.com/r/2024.2-English/ug900-vivado-logic-simulation/Using-the-Value-Change-Dump-Feature) · [Waveform validation](../../evidence/k5-debug-vcd-20261204T102105Z-27ed8677/receipt.json)
+
+Align JSONL commit streams by retirement index after checking package and contract identity. The first difference includes its field, record and preceding context. The six deliberate controls change recorded trace fields. Ten independently ran SDK examples also replay from the same images. [Trace validation](../../evidence/k5-debug-trace-20261204T102105Z-f46b6a18/receipt.json)
+
+RTL console profiles count full-firmware retirements and word transactions. A GPIO timing marker can cover a narrower interval. Report unknown CPI and MAC utilization when the trace lacks like-for-like denominators. Seven actual v1 RTL logs reconcile to known workload counts. [Profile validation](../../evidence/k5-debug-profile-20261204T102015Z-c6780755/receipt.json)

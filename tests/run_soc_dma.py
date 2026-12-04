@@ -39,7 +39,7 @@ def check_model(payload, symbols, profile):
 
 
 def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000,
-            timing_cases=0, sim_timeout=120):
+            timing_cases=0, sim_timeout=120, waveform=False):
     work = work / "rtl"
     work.mkdir()
     (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
@@ -73,9 +73,22 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
             "endmodule\n", encoding="ascii",
         )
     execute([tool("xvlog"), "--sv", *libs, *units, "model.v", bench.name, *wrapper], work, "xvlog")
-    execute([tool("xelab"), top, "-s", "soc_dma", "--mt", "off"], work, "xelab")
-    output = execute([tool("xsim"), "soc_dma", "-runall"], work, "xsim", timeout=sim_timeout)
+    visibility = ["-debug", "typical"] if waveform else []
+    execute([tool("xelab"), top, "-s", "soc_dma", "--mt", "off", *visibility], work, "xelab")
+    command = [tool("xsim"), "soc_dma"]
+    if waveform:
+        scope = f"/{top}" + ("/test" if wrapper else "")
+        paths = " ".join(f"{scope}/{signal}" for signal in ("gpio_out", "debug_status", "running", "boot_error"))
+        script = work.parent / "capture-vcd.tcl"
+        script.write_text(f"open_vcd waveform.vcd\nlog_vcd {{ {paths} }}\nrun all\nclose_vcd\nquit\n",
+                          encoding="ascii", newline="\n")
+        command.extend(("-tclbatch", "../capture-vcd.tcl"))
+    else:
+        command.append("-runall")
+    output = execute(command, work, "xsim", timeout=sim_timeout)
     verify_output(output, modeled, result, timing_cases)
+    if waveform:
+        (work.parent / "waveform.vcd").write_bytes((work / "waveform.vcd").read_bytes())
 
 
 def verify_output(output, modeled, result, timing_cases):
@@ -146,6 +159,7 @@ def main():
     parser.add_argument("--hardware", required=True, type=Path)
     parser.add_argument("--vivado", required=True, type=Path)
     parser.add_argument("--gcc-prefix", required=True)
+    parser.add_argument("--vcd", action="store_true")
     args = parser.parse_args()
     profile, lock = load_profile("fv1-asic-core")
     run_id = datetime.now(timezone.utc).strftime("k1-soc-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -163,14 +177,14 @@ def main():
         result.update(firmware_sha256=sha(payload), firmware_bytes=len(payload), packet_sha256=sha(packet))
         modeled = check_model(payload, symbols, profile)
         result["model_observations"] = modeled
-        run_rtl(args, work, profile, lock, packet, modeled, result)
+        run_rtl(args, work, profile, lock, packet, modeled, result, waveform=args.vcd)
         result.update(exit=0, crc_rejected=True)
     except (AssertionError, KeyError, OSError, RuntimeError, ValueError) as error:
         result["error"] = str(error)
-    tracked = (".stdout", ".stderr", ".json", ".elf", ".map", ".bin", ".hex", ".h", ".c", ".S", ".ld", ".txt")
+    tracked = (".stdout", ".stderr", ".json", ".elf", ".map", ".bin", ".hex", ".h", ".c", ".S", ".ld", ".txt", ".tcl", ".vcd")
     result["files_sha256"] = {p.relative_to(work).as_posix(): sha(p.read_bytes())
                              for p in sorted([*work.glob("*"), *(work / "rtl").glob("*")])
-                             if p.is_file() and p.suffix in tracked}
+                             if p.is_file() and p.suffix in tracked and p != work / "rtl/waveform.vcd"}
     sources = [Path(__file__).resolve(), ROOT / "tests/rtl/tb_soc_dma.sv", ROOT / "tests/run_rtl.py",
                ROOT / "packages/fault-sdk/build_soc.py", ROOT / "packages/fault-sdk/uart_boot.py",
                ROOT / "packages/fault-sim/core.py", ROOT / "packages/fault-sim/soc.py",

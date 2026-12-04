@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "E:\Codex\fault-v-ecosystem\fv.py", line 359, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "E:\Codex\fault-v-ecosystem\fv.py", line 298, in main
+    result = inspect(args.trace, args.signal, args.limit, args.end_fs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Codex\fault-v-ecosystem\packages\fault-debug\waveform.py", line 34, in inspect
+    multiplier = unit.magnitude.value * FS_PER_UNIT[unit.unit.value]
+                 ^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'int' object has no attribute 'value'

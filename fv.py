@@ -199,6 +199,23 @@ def run_firmware(args):
     return result, int(halt[0] not in (8, 9))
 
 
+def run_debug(args):
+    for package in ("fault-sdk", "fault-sim", "fault-debug"):
+        sys.path.insert(0, str(ROOT / "packages" / package))
+    from firmware import MAX_PACKAGE, inspect, read_bounded
+    from session import code_listing, code_symbols, execute
+
+    profile, lock = load_profile(args.target)
+    raw = read_bounded(args.package, MAX_PACKAGE)
+    manifest, rom = inspect(raw, profile, lock)
+    commands = read_json(read_bounded(args.commands, 64 * 1024))
+    symbols = code_symbols(read_bounded(args.symbols, 256 * 1024).decode("utf-8")) if args.symbols else {}
+    entry = manifest["entry"]
+    listing = code_listing(read_bounded(args.listing, 512 * 1024).decode("utf-8"), rom, entry) if args.listing else {}
+    return {"source": "faultsim", "target": profile["id"], "contract_sha256": lock["contract_sha256"],
+            "package_sha256": sha(raw), "results": execute(rom, entry, profile, symbols, listing, commands)}
+
+
 def main():
     parser = argparse.ArgumentParser(prog="fv")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -246,11 +263,45 @@ def main():
     os_commands = commands.add_parser("os").add_subparsers(dest="action", required=True)
     for view in ("status", "tasks", "memory"):
         os_commands.add_parser(view).add_argument("receipt", type=Path)
+    debug = commands.add_parser("debug").add_subparsers(dest="action", required=True)
+    script = debug.add_parser("script")
+    script.add_argument("package", type=Path)
+    script.add_argument("commands", type=Path)
+    script.add_argument("--target", required=True)
+    script.add_argument("--symbols", type=Path)
+    script.add_argument("--listing", type=Path)
+    diff = debug.add_parser("diff")
+    diff.add_argument("left", type=Path)
+    diff.add_argument("right", type=Path)
+    waveform = debug.add_parser("waveform")
+    waveform.add_argument("trace", type=Path)
+    waveform.add_argument("--signal", action="append", required=True)
+    waveform.add_argument("--limit", type=int, default=512)
+    waveform.add_argument("--end-fs", type=int)
+    profiler = debug.add_parser("profile")
+    profiler.add_argument("receipt", type=Path)
     args = parser.parse_args()
     code = 0
     try:
         if args.command in ("firmware", "sim"):
             result, code = run_firmware(args)
+        elif args.command == "debug":
+            if args.action == "script":
+                result = run_debug(args)
+            elif args.action == "diff":
+                spec = importlib.util.spec_from_file_location("fault_debug_trace", ROOT / "packages/fault-debug/trace.py")
+                debugger = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(debugger)
+                result = debugger.compare(args.left, args.right, read_json)
+                code = int(not result["equal"])
+            elif args.action == "waveform":
+                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
+                from waveform import inspect
+                result = inspect(args.trace, args.signal, args.limit, args.end_fs)
+            else:
+                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
+                from profiler import summarize
+                result = summarize(args.receipt)
         elif args.command == "nn":
             profile, lock = load_profile(args.target)
             spec = importlib.util.spec_from_file_location("fault_nn_kernel_plan", ROOT / "packages/fault-nn/kernel_plan.py")
