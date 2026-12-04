@@ -12,7 +12,8 @@ SECTIONS {
     .data : {
         __data_start = .;
         *(.data .data.* .sdata .sdata.* .rodata .rodata.* .srodata .srodata.*)
-        . = ALIGN(4);
+        /* Keep the initialized segment adjacent to any aligned BSS arena. */
+        . = ALIGN(16);
         __data_end = .;
     } > DMEM
     .bss (NOLOAD) : {

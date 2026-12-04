@@ -243,6 +243,9 @@ def main():
     lower_cc.add_argument("--output", required=True, type=Path)
     lower_cc.add_argument("--format", choices=("onnx", "native"), default="onnx")
     lower_cc.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
+    os_commands = commands.add_parser("os").add_subparsers(dest="action", required=True)
+    for view in ("status", "tasks", "memory"):
+        os_commands.add_parser(view).add_argument("receipt", type=Path)
     args = parser.parse_args()
     code = 0
     try:
@@ -280,6 +283,16 @@ def main():
                 with args.output.open("xb") as stream:
                     stream.write(encoded)
                 result.update(lowered_c_sha256=sha(encoded), lowering=abi)
+        elif args.command == "os":
+            spec = importlib.util.spec_from_file_location("fault_os_monitor", ROOT / "packages/fault-os/monitor.py")
+            monitor = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(monitor)
+            receipt = read_json(args.receipt.read_bytes())
+            profile, lock = load_profile("fv1-asic-core")
+            if (not isinstance(receipt, dict) or receipt.get("hardware_commit") != profile["hardware_commit"]
+                    or receipt.get("contract_sha256") != lock["contract_sha256"]):
+                raise ValueError("FaultOS receipt does not match the pinned v1 target")
+            result = monitor.inspect(receipt, args.action)
         elif args.command == "doctor":
             result = doctor(args.wsl, args.vivado)
         elif args.action == "inspect":

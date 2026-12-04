@@ -12,4 +12,6 @@ python -B tests/run_os_v1.py --policy priority_aging --hardware ../Fault_V2_Diam
 python -B tests/run_os_v1.py --jobs --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
 ```
 
-The dispatch example has three engineering counter tasks. It checks quotas, round-robin order, FIFO backpressure, the workspace guard and stale handles. The job exercise checks raw DMA and DOT4 transactions. Acceptance for two complete AI networks and a non-AI task is tracked under OS04.
+The dispatch example has three engineering counter tasks. It checks quotas, round-robin order, FIFO backpressure, the workspace guard and stale handles. The job exercise checks raw DMA and DOT4 transactions. The integrated example runs two trained INT8 feature classifiers alone and jointly with a counter task. [Training and RTL receipts](../../docs/adr/0013-v1-cooperative-runtime.md)
+
+Run `fv.py os status`, `fv.py os tasks` or `fv.py os memory` with the path to a completed run receipt for offline inspection. The v1 application uses UART TX for its completion marker. The monitor reads captured results.
