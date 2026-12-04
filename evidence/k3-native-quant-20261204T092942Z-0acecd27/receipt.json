@@ -1,0 +1,174 @@
+{
+  "run_id": "k3-native-quant-20261204T092942Z-0acecd27",
+  "exit": 0,
+  "scope": "Frozen model identity and exact scale representation only; no inference run or rounding equivalence claim.",
+  "models": 4,
+  "requantization_layers": 16,
+  "scales_in_current_onnx_subset": 0,
+  "results": [
+    {
+      "domain": "speech",
+      "hardware_commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_name": "kws10_primary_flat",
+      "manifest_sha256": "6979d5ed5629344221275c743bd5b630f230cf52ccd0c396d03a46171c64de68",
+      "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+      "layers": [
+        {
+          "name": "conv1",
+          "multiplier": 19166,
+          "shift": 23,
+          "reduced_numerator": 9583,
+          "reduced_shift": 22,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv2",
+          "multiplier": 27291,
+          "shift": 23,
+          "reduced_numerator": 27291,
+          "reduced_shift": 23,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv3",
+          "multiplier": 18896,
+          "shift": 21,
+          "reduced_numerator": 1181,
+          "reduced_shift": 17,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "fc1",
+          "multiplier": 19604,
+          "shift": 22,
+          "reduced_numerator": 4901,
+          "reduced_shift": 20,
+          "scale_in_current_onnx_subset": false
+        }
+      ]
+    },
+    {
+      "domain": "speech",
+      "hardware_commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_name": "kws10_gap",
+      "manifest_sha256": "6979d5ed5629344221275c743bd5b630f230cf52ccd0c396d03a46171c64de68",
+      "model_sha256": "220ec44eaed6c0b9e178aa5111fc71cec620cf56813f2e5d926dbeb3a39a5cf9",
+      "layers": [
+        {
+          "name": "conv1",
+          "multiplier": 26694,
+          "shift": 24,
+          "reduced_numerator": 13347,
+          "reduced_shift": 23,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv2",
+          "multiplier": 19682,
+          "shift": 23,
+          "reduced_numerator": 9841,
+          "reduced_shift": 22,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv3",
+          "multiplier": 32749,
+          "shift": 23,
+          "reduced_numerator": 32749,
+          "reduced_shift": 23,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "fc1",
+          "multiplier": 30182,
+          "shift": 22,
+          "reduced_numerator": 15091,
+          "reduced_shift": 21,
+          "scale_in_current_onnx_subset": false
+        }
+      ]
+    },
+    {
+      "domain": "paderborn",
+      "hardware_commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_name": "pu3_flat",
+      "manifest_sha256": "de8e459350a765ea853d5f06d116f9685d36bef64e23d4e0d3ec3ec754a38347",
+      "model_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "layers": [
+        {
+          "name": "conv1",
+          "multiplier": 18330,
+          "shift": 22,
+          "reduced_numerator": 9165,
+          "reduced_shift": 21,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv2",
+          "multiplier": 17879,
+          "shift": 21,
+          "reduced_numerator": 17879,
+          "reduced_shift": 21,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv3",
+          "multiplier": 19841,
+          "shift": 22,
+          "reduced_numerator": 19841,
+          "reduced_shift": 22,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "fc1",
+          "multiplier": 17282,
+          "shift": 25,
+          "reduced_numerator": 8641,
+          "reduced_shift": 24,
+          "scale_in_current_onnx_subset": false
+        }
+      ]
+    },
+    {
+      "domain": "paderborn",
+      "hardware_commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_name": "pu3_gap",
+      "manifest_sha256": "de8e459350a765ea853d5f06d116f9685d36bef64e23d4e0d3ec3ec754a38347",
+      "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "layers": [
+        {
+          "name": "conv1",
+          "multiplier": 20891,
+          "shift": 23,
+          "reduced_numerator": 20891,
+          "reduced_shift": 23,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv2",
+          "multiplier": 21479,
+          "shift": 23,
+          "reduced_numerator": 21479,
+          "reduced_shift": 23,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "conv3",
+          "multiplier": 23523,
+          "shift": 22,
+          "reduced_numerator": 23523,
+          "reduced_shift": 22,
+          "scale_in_current_onnx_subset": false
+        },
+        {
+          "name": "fc1",
+          "multiplier": 21370,
+          "shift": 24,
+          "reduced_numerator": 10685,
+          "reduced_shift": 23,
+          "scale_in_current_onnx_subset": false
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@
 - FaultCC 已能匯入 ONNX opset 13 的整數分類輸出層、產生型別化 IR 和 C。語音與 Paderborn 的實際凍結權重已產出兩份不同韌體套件，通過 FaultSim 與 ASIC RTL 的 ONNX 參考值比對。完整網路編譯仍在開發。
 - FaultCC 依張量生命週期重用工作區。三個圖都用相同輸入比較兩種配置，RTL 輸出皆一致。最深堆疊寫入從 336→320、448→320、240→208 bytes。前兩組 RTL 週期相同，第三組每筆少 65 cycles。
 - FaultCC 新增受限的對稱 INT8 重新量化。131 組輸入與 ONNX 參考實作一致。正負半值和 INT8 上下限飽和各有定向案例，經 FaultSim 與 v1 ASIC RTL 的兩次 UART 開機驗證。 [ONNX 比對](evidence/k3-cc-quant-20261204T092712Z-b18b3ceb/receipt.json) · [半值 RTL 收據](evidence/k3-cc-v1-20261204T092333Z-cbf284e1/receipt.json) · [飽和 RTL 收據](evidence/k3-cc-v1-20261204T092720Z-c17a93ef/receipt.json)
+- 語音與 Paderborn 共四個凍結模型的匯出檔均與 manifest 雜湊一致。16 個重新量化尺度皆超出目前 ONNX 子集可精確表達的範圍。完整模型編譯需保留原始乘數、位移與 Fault-V 捨入規則。 [凍結尺度核對](evidence/k3-native-quant-20261204T092942Z-0acecd27/receipt.json)
 
 80 項必驗目前 **22 項 PASS、15 項 PARTIAL、43 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 已有第一批編譯結果。
 
