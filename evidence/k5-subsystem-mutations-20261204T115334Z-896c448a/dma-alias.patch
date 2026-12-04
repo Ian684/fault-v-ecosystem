@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/soc.py
++++ b/packages/fault-sim/soc.py
+@@ -56,7 +56,7 @@
+             cause = 2
+         elif any(not self.memory.covers(addr, length) for addr, length in regions):
+             cause = 3
+-        elif any(overlaps(source, regions[-1]) for source in regions[:-1]):
++        elif False:
+             cause = 4
+         elif (self.jobs[other]["status"] & 1
+               and any(overlaps(a, b) for a in regions for b in self.ranges(other))):

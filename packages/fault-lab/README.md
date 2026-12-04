@@ -6,6 +6,11 @@ Research tooling is tracked under LAB01–LAB12.
 python -B fv.py lab bench baseline.json candidate.json
 python -B fv.py lab ppa --hardware ../Fault_V2_Diamond/fault-v
 python -B fv.py lab release-check --target fv1-asic-core --spec PATH_TO_FROZEN_ECOSYSTEM_SPEC
+python -B fv.py lab evidence verify
+python -B fv.py lab sweep --manifest docs/baseline/picorv32-sweep.json
+python -B fv.py lab sweep --manifest docs/baseline/picorv32-sweep.json --run --vivado D:/Xilinx/Vivado/2022.2/bin
 ```
 
 `bench` checks boundary, execution context, paired observations and artifact hashes. A pair with too few observations remains `LIMITED`. `ppa` works from the pinned hardware commit and reports historical area, timing, core physical screens and power estimate scope. `release-check` audits the frozen matrix and referenced raw evidence. It currently exits 1 for the blocked v1 software milestone. See [K5 evidence](../../docs/acceptance/K5_REPORT.md).
+
+`sweep` defaults to a tool-free plan. The explicit Vivado executor produces core-only synthesis receipts and a Pareto frontier from LUT count and setup slack. It uses an isolated backend workspace and caches successful outputs after evidence verification. [Design and limits](../../docs/adr/0016-scoped-fpga-design-exploration.md)

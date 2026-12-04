@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/soc.py
++++ b/packages/fault-sim/soc.py
+@@ -70,7 +70,7 @@
+         if len(self.events) + len(self.accelerator_events) + 2*regs["count"] + (engine == "accelerator") > TRANSACTION_BUDGET:
+             raise ValueError("functional job trace transaction budget exceeded")
+         if engine == "dma":
+-            for i in range(regs["count"]):
++            for i in range(regs["count"] - 1):
+                 src, dst = regs["src_a"] + 4*i, regs["dst"] + 4*i
+                 value = self.memory.read(src)
+                 self.memory.write(dst, value)

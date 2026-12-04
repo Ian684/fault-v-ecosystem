@@ -13,9 +13,34 @@ async function initReport() {
   const ppa = document.getElementById("load-ppa");
   const ppaStatus = document.getElementById("ppa-status");
   const ppaResult = document.getElementById("ppa-result");
+  const sweep = document.getElementById("load-sweep");
+  const sweepStatus = document.getElementById("sweep-status");
+  const sweepResult = document.getElementById("sweep-result");
   targetText.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
     (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
   document.getElementById("report-panel").hidden = false;
+  sweep.addEventListener("click", async () => {
+    sweep.disabled = true;
+    sweepResult.hidden = true;
+    sweepStatus.textContent = "正在核對合成收據";
+    try {
+      const response = await fetch("/api/sweep");
+      if (!response.ok) throw new Error();
+      const audit = await response.json();
+      sweepResult.textContent = [
+        "PicoRV32 核心合成 · " + audit.part + " · " + audit.period_ns + " ns 約束",
+        ...audit.rows.map((row) => row.id + "  " + row.lut_count.toLocaleString("en-US") + " LUT  ·  設定時間餘裕 " +
+          row.setup_slack_ns.toFixed(3) + " ns" + (row.pareto ? "  ·  Pareto" : "")),
+        "執行紀錄  " + audit.source,
+      ].join("\n");
+      sweepResult.hidden = false;
+      sweepStatus.textContent = "FPGA 合成紀錄核對通過";
+    } catch {
+      sweepStatus.textContent = "無法核對 FPGA 設計探索結果";
+    } finally {
+      sweep.disabled = false;
+    }
+  });
   button.addEventListener("click", async () => {
     button.disabled = true;
     result.hidden = true;

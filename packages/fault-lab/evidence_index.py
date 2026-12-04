@@ -1,0 +1,53 @@
+"""Verify claim references and evidence levels below the local evidence root."""
+import csv
+import re
+
+from release_check import verified_receipt
+
+LEVELS = {"SIM", "SYNTH", "ROUTED", "FORMAL_BOUNDED", "FORMAL_PROVEN", "HISTORICAL_REPORT",
+          "ASIC_ESTIMATED", "BOARD_MEASURED", "SILICON_MEASURED"}
+FIELDS = ["claim_id", "evidence_level", "scope", "statement", "run_id", "receipt_sha256", "limitation"]
+
+
+def read_receipt(root, run, digest, sha, read_json):
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("receipt_sha256 must be a lowercase SHA-256 digest")
+    return verified_receipt(root / "evidence", run, digest, sha, read_json)
+
+
+def receipt_level(receipt):
+    if "evidence_level" in receipt:
+        return receipt["evidence_level"]
+    # A sweep may include candidates from several sources. Only a single explicit
+    # level shared by all candidates can be cited as one claim source.
+    levels = {row["evidence_level"] for row in receipt.get("candidates", [])}
+    return next(iter(levels)) if len(levels) == 1 else None
+
+
+def verify_claims(root, index, sha, read_json):
+    with index.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != FIELDS:
+            raise ValueError("unexpected claim index fields")
+        rows = list(reader)
+    if not rows:
+        raise ValueError("claim index is empty")
+    claims = {}
+    for row in rows:
+        ident = row["claim_id"]
+        if (not ident or re.fullmatch(r"[A-Z][A-Z0-9-]+", ident) is None or ident in claims
+                or row["evidence_level"] not in LEVELS or not all(row[k] and row[k].strip() for k in
+                                                                 ("scope", "statement", "limitation"))):
+            raise ValueError(f"invalid or repeated claim: {ident}")
+        receipt = read_receipt(root, row["run_id"], row["receipt_sha256"], sha, read_json)
+        if (type(receipt.get("exit")) is not int or receipt["exit"] != 0
+                or receipt_level(receipt) != row["evidence_level"]):
+            raise ValueError(f"failed or incompatible evidence: {ident}")
+        for candidate in receipt.get("candidates", []):
+            ref = candidate["receipt"]
+            child = read_receipt(root, ref["id"], ref["sha256"], sha, read_json)
+            if (child.get("exit") != 0 or child.get("variant") != candidate["id"]
+                    or receipt_level(child) != row["evidence_level"]):
+                raise ValueError(f"invalid child receipt: {ident}")
+        claims[ident] = {key: row[key] for key in FIELDS if key != "claim_id"}
+    return {"status": "VERIFIED", "scope": "Local receipt and declared evidence-level integrity", "claims": claims}

@@ -1,0 +1,79 @@
+{
+  "run_id": "k5-sweep-20261204T115240Z-4642682c",
+  "status": "FINISHED",
+  "exit": 1,
+  "spec": {
+    "schema": "fault-v-sweep/1",
+    "executor": "vivado-picorv32",
+    "variants": [
+      "balanced"
+    ],
+    "timeout_seconds": 1,
+    "objectives": {
+      "lut_count": "min",
+      "setup_slack_ns": "max"
+    },
+    "constraints": {
+      "setup_slack_ns": {
+        "min": 0
+      }
+    }
+  },
+  "common_identity": {
+    "source_commit": "ef203c2b0a3fb793280f5114941416c425c5b461",
+    "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "tool_sha256": "5d97b4c31ca191ca304da1d466857a65470c21ec6e9718f47537a49da40634f7",
+    "tool_version_sha256": "3d545232b47d4c3606ee1171aa2c627121c2d1dcd4c2d75d4c08f5a7f55c83fb",
+    "tool_version": "2022.2 (64-bit)",
+    "seed": null,
+    "scripts_sha256": {
+      "fv.py": "4939f646d9eb63bb2d8fa0ad8962abae0b3ce1691e2fd150ebc229e3563473e9",
+      "tests/run_external_synth.py": "9638b8f06a3e26f6a7fe5190a3c4a3c60d30d6f27c2c43c5be52d66b918f1081",
+      "tests/run_external_cores.py": "d2b89c7a049f31b13ded3cf21a8a4443240f5498ca4ba1566f30edbca79c83b8",
+      "tests/run_external_heads.py": "7bb34d3d3cdf17e82d86e2d68a51fe3ef0daf7ee87538f756470cab5bcda268a",
+      "tests/run_rtl.py": "b9ef82133099cf5ce207eee8ae5b9056ff56770767d2b7b1a677c29b607b308d",
+      "packages/fault-lab/sweep.py": "dafc321bbdb21768f4367d167d675725acd6e01b063e28cd967ba0cdf0dca188"
+    }
+  },
+  "candidates": [
+    {
+      "id": "balanced",
+      "group": "picorv32:xc7z020clg400-1:20ns:core-only",
+      "evidence_level": "SYNTH",
+      "status": "TIMED_OUT",
+      "cache_key": "67130df0e1aaf9102cdad687b5d5cdfc5dae2f8d6fdd196f0364412d2205c90a",
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\tests\\run_external_synth.py",
+        "--core",
+        "picorv32",
+        "--variant",
+        "balanced",
+        "--timeout",
+        "1",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin",
+        "--cache",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\cores"
+      ],
+      "cached": false,
+      "receipt": {
+        "id": "k5-external-synth-20261204T115240Z-d8fa3a75",
+        "sha256": "ed2279a15ebae9026f903d6e57fbf43b28223fbbbe9d41a88856ee585ccc3f6d"
+      },
+      "metrics": {}
+    }
+  ],
+  "pareto": {
+    "groups": [],
+    "excluded": {
+      "balanced": "TIMED_OUT"
+    }
+  },
+  "files_sha256": {
+    "balanced.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "balanced.stdout": "1be865a076dc9999ead666cb11a867558de5656c801667eb7b617528b813e25d",
+    "vivado-version.stdout": "3d545232b47d4c3606ee1171aa2c627121c2d1dcd4c2d75d4c08f5a7f55c83fb"
+  }
+}

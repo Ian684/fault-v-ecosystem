@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 from refresh_demo import COMPILE, DIST, ROOT, RUNTIME, WAVE, read
 from compiler import MODELS, TARGET, BuildJobs, checked
+from sweep_report import verified_sweep
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
 
@@ -52,6 +53,11 @@ class Studio(SimpleHTTPRequestHandler):
                           "rtl_report": True, "ppa_available": self.server.hardware is not None})
         elif route == "/api/target":
             self.respond(self.server.target)
+        elif route == "/api/sweep":
+            try:
+                self.respond(verified_sweep())
+            except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
         elif match := re.fullmatch(r"/api/builds/([0-9a-f]{32})(?:/(.*))?", route):
             self.build_output(*match.groups())
         elif route in self.server.receipts:

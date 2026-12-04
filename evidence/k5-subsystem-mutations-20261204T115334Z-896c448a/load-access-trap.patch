@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/core.py
++++ b/packages/fault-sim/core.py
+@@ -103,7 +103,7 @@
+             reading = opcode == 0x03
+             size, extends = LOADS[f3] if reading else (STORES[f3], False)
+             addr = (left + (immediate if reading else signed((f7 << 5) | rd, 12))) & MASK
+-            access_cause = 6 if reading else 7
++            access_cause = 7
+             if addr % size:
+                 self.stop(4 if reading else 5, addr)
+                 return None

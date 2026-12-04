@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/core.py
++++ b/packages/fault-sim/core.py
+@@ -92,7 +92,7 @@
+             self.stop(8 if word == 0x73 else 9)
+             return None
+         if opcode == 0x63 and f3 in (0, 1, 4, 5, 6, 7):
+-            tests = {0: left == right, 1: left != right, 4: signed(left, 32) < signed(right, 32),
++            tests = {0: left == right, 1: left != right, 4: left < right,
+                      5: signed(left, 32) >= signed(right, 32), 6: left < right, 7: left >= right}
+             if tests[f3]:
+                 delta = ((word >> 31) << 12) | ((word >> 7 & 1) << 11)

@@ -1,0 +1,11 @@
+--- regfile.sv
++++ mutant.sv
+@@ -29,7 +29,7 @@
+ 
+     // 兩個組合讀取埠
+     assign rs1_data =
+-        (rs1_addr == 5'd0) ? 32'b0 : regs[rs1_addr];
++        (rs1_addr == 5'd0) ? 32'b1 : regs[rs1_addr];
+ 
+     assign rs2_data =
+         (rs2_addr == 5'd0) ? 32'b0 : regs[rs2_addr];

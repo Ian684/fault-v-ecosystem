@@ -1,0 +1,23 @@
+{
+  "run_id": "k5-source-index-20261204T120420Z-c89e2a7a",
+  "exit": 0,
+  "source": "arXiv API article metadata, primary repository documents separately inspected",
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--",
+    "python3",
+    "/mnt/c/Users/anton/.codex/skills/literature-review/scripts/search_arxiv.py",
+    "--query",
+    "id:2408.03223 OR id:2512.09786 OR id:2406.07161 OR id:1911.08356 OR id:1712.05877 OR id:2005.06720",
+    "--max_results",
+    "10"
+  ],
+  "matched_records": 6,
+  "index_sha256": "276fe4cf5e71348f2b3b75d74fcd512103e4870fa05cdba5f369410ce838b0ca",
+  "files_sha256": {
+    "arxiv-metadata.json": "c58c988c68d00c73e750960de74f2f275e58496023209b716ea4f37cb8101194",
+    "arxiv.stderr": "306f72785810d918728b741bf6c6e1fa997076d7096b4d9955fe940a91089922"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schema": "fault-v-sweep/1",
+  "executor": "vivado-picorv32",
+  "variants": ["balanced", "barrel", "two-cycle-alu"],
+  "timeout_seconds": 300,
+  "objectives": {"lut_count": "min", "setup_slack_ns": "max"},
+  "constraints": {"setup_slack_ns": {"min": 0}}
+}

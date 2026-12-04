@@ -289,6 +289,13 @@ def main():
     release = lab.add_parser("release-check")
     release.add_argument("--target", required=True)
     release.add_argument("--spec", type=Path, required=True)
+    sweep = lab.add_parser("sweep")
+    sweep.add_argument("--manifest", type=Path, required=True)
+    sweep.add_argument("--vivado", type=Path)
+    sweep.add_argument("--run", action="store_true")
+    evidence = lab.add_parser("evidence").add_subparsers(dest="evidence_action", required=True)
+    evidence_verify = evidence.add_parser("verify")
+    evidence_verify.add_argument("--claims", type=Path, default=ROOT / "docs/research/CLAIMS.csv")
     args = parser.parse_args()
     code = 0
     try:
@@ -354,10 +361,17 @@ def main():
             elif args.action == "ppa":
                 from ppa import read_reports, verify
                 result = verify(read_reports(args.hardware))
-            else:
+            elif args.action == "release-check":
                 from release_check import preflight
                 result = preflight(ROOT, args.spec, args.target, sha, read_json)
                 code = 1
+            elif args.action == "evidence":
+                from evidence_index import verify_claims
+                result = verify_claims(ROOT, args.claims, sha, read_json)
+            else:
+                from sweep import run_sweep
+                result = run_sweep(ROOT, read_json(args.manifest.read_bytes()), args.vivado, args.run, sha, read_json)
+                code = result.get("exit", 0)
         elif args.command == "os":
             spec = importlib.util.spec_from_file_location("fault_os_monitor", ROOT / "packages/fault-os/monitor.py")
             monitor = importlib.util.module_from_spec(spec)

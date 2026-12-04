@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-04 的驗收矩陣有 29 項必驗通過、28 項部分完成、23 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261204T113306Z-d0ad293a/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-04 的驗收矩陣有 30 項必驗通過、29 項部分完成、21 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261204T113306Z-d0ad293a/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -12,7 +12,7 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 | FaultCC | ONNX 分類頭與原生 causal Conv1D，Paderborn GAP 完整網路通過 v1 RTL | 完整 ONNX 模型自動部署、其他模型的 v1 容量限制與 2.0 驗證 |
 | FaultOS | 兩種協作排程、引擎所有權、兩個訓練所得分類器交錯執行 | 等待時間分位數、核准的實板執行與復原 |
 | FaultDebug | 腳本、重播、首分歧、VCD 與 RTL profiler | 其餘計數器、跨系統錯誤與相容項目 |
-| FaultLab | 版本核對、歷史 PPA、真 RTL 配對檢查、算術突變 | 完整 B0–B11 比較、證明審查、H2、實板和研究統計 |
+| FaultLab | 版本核對、歷史 PPA、RTL 配對、軟體突變、v1 有界證明、FPGA 設計探索 | 完整 B0–B11 比較、證明審查、H2、實板和研究統計 |
 | FaultStudio | 本機展示、RTL 操作動畫、分類頭編譯、取消工作、工具診斷、FaultSim 除錯和來源報表 | 通用工作區及裝置準備與收據回收 |
 
 各結果的執行命令、版本、輸出與雜湊可從驗收矩陣和階段紀錄重跑。 [開發狀態](STATUS.md) · [K5 證據](docs/acceptance/K5_REPORT.md) · [K6 瀏覽器證據](docs/acceptance/K6_REPORT.md)

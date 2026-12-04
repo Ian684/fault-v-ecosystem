@@ -1,0 +1,668 @@
+
+ /----------------------------------------------------------------------------\
+ |                                                                            |
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |                                                                            |
+ |  Copyright (C) 2012 - 2020  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |                                                                            |
+ |  Permission to use, copy, modify, and/or distribute this software for any  |
+ |  purpose with or without fee is hereby granted, provided that the above    |
+ |  copyright notice and this permission notice appear in all copies.         |
+ |                                                                            |
+ |  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES  |
+ |  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF          |
+ |  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR   |
+ |  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES    |
+ |  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN     |
+ |  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF   |
+ |  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.            |
+ |                                                                            |
+ \----------------------------------------------------------------------------/
+
+ Yosys 0.33 (git sha1 2584903a060)
+
+
+-- Running command `read_verilog -formal -sv regfile.sv regfile_properties.sv; chparam -set WATCHED 7 -set SWAP 1 regfile_properties; prep -top regfile_properties -flatten; memory_map; opt; sat -seq 5 -timeout 30 -set-at 1 rst 1 -prove-skip 1 -prove ok 1 -show-ports -verify' --
+
+1. Executing Verilog-2005 frontend: regfile.sv
+Parsing formal SystemVerilog input from `regfile.sv' to AST representation.
+Generating RTLIL representation for module `\regfile'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: regfile_properties.sv
+Parsing formal SystemVerilog input from `regfile_properties.sv' to AST representation.
+Generating RTLIL representation for module `\regfile_properties'.
+Successfully finished Verilog frontend.
+Parameter \WATCHED = 7
+Parameter \SWAP = 1
+
+3. Executing AST frontend in derive mode using pre-parsed AST for module `\regfile_properties'.
+Parameter \WATCHED = 7
+Parameter \SWAP = 1
+Generating RTLIL representation for module `$paramod$a23aeb5a705c19c81f66ff2d9b1c0a44ccbf74c5\regfile_properties'.
+
+4. Executing PREP pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \regfile_properties
+Used module:     \regfile
+
+4.1.2. Analyzing design hierarchy..
+Top module:  \regfile_properties
+Used module:     \regfile
+Removed 0 unused modules.
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 1 switch rules as full_case in process $proc$regfile_properties.sv:13$139 in module regfile_properties.
+Marked 2 switch rules as full_case in process $proc$regfile.sv:19$36 in module regfile.
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 36 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~4 debug messages>
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\regfile_properties.$proc$regfile_properties.sv:13$139'.
+     1/1: $0\shadow[31:0]
+Creating decoders for process `\regfile.$proc$regfile.sv:19$36'.
+     1/39: $2$memwr$\regs$regfile.sv:26$35_EN[31:0]$113
+     2/39: $2$memwr$\regs$regfile.sv:26$35_DATA[31:0]$112
+     3/39: $2$memwr$\regs$regfile.sv:26$35_ADDR[4:0]$111
+     4/39: $1$fordecl_block$1.i[31:0]$73
+     5/39: $1$memwr$\regs$regfile.sv:22$34_EN[31:0]$105
+     6/39: $1$memwr$\regs$regfile.sv:22$33_EN[31:0]$104
+     7/39: $1$memwr$\regs$regfile.sv:22$32_EN[31:0]$103
+     8/39: $1$memwr$\regs$regfile.sv:22$31_EN[31:0]$102
+     9/39: $1$memwr$\regs$regfile.sv:22$30_EN[31:0]$101
+    10/39: $1$memwr$\regs$regfile.sv:22$29_EN[31:0]$100
+    11/39: $1$memwr$\regs$regfile.sv:22$28_EN[31:0]$99
+    12/39: $1$memwr$\regs$regfile.sv:22$27_EN[31:0]$98
+    13/39: $1$memwr$\regs$regfile.sv:22$26_EN[31:0]$97
+    14/39: $1$memwr$\regs$regfile.sv:22$25_EN[31:0]$96
+    15/39: $1$memwr$\regs$regfile.sv:22$24_EN[31:0]$95
+    16/39: $1$memwr$\regs$regfile.sv:22$23_EN[31:0]$94
+    17/39: $1$memwr$\regs$regfile.sv:22$22_EN[31:0]$93
+    18/39: $1$memwr$\regs$regfile.sv:22$21_EN[31:0]$92
+    19/39: $1$memwr$\regs$regfile.sv:22$20_EN[31:0]$91
+    20/39: $1$memwr$\regs$regfile.sv:22$19_EN[31:0]$90
+    21/39: $1$memwr$\regs$regfile.sv:22$18_EN[31:0]$89
+    22/39: $1$memwr$\regs$regfile.sv:22$17_EN[31:0]$88
+    23/39: $1$memwr$\regs$regfile.sv:22$16_EN[31:0]$87
+    24/39: $1$memwr$\regs$regfile.sv:22$15_EN[31:0]$86
+    25/39: $1$memwr$\regs$regfile.sv:22$14_EN[31:0]$85
+    26/39: $1$memwr$\regs$regfile.sv:22$13_EN[31:0]$84
+    27/39: $1$memwr$\regs$regfile.sv:22$12_EN[31:0]$83
+    28/39: $1$memwr$\regs$regfile.sv:22$11_EN[31:0]$82
+    29/39: $1$memwr$\regs$regfile.sv:22$10_EN[31:0]$81
+    30/39: $1$memwr$\regs$regfile.sv:22$9_EN[31:0]$80
+    31/39: $1$memwr$\regs$regfile.sv:22$8_EN[31:0]$79
+    32/39: $1$memwr$\regs$regfile.sv:22$7_EN[31:0]$78
+    33/39: $1$memwr$\regs$regfile.sv:22$6_EN[31:0]$77
+    34/39: $1$memwr$\regs$regfile.sv:22$5_EN[31:0]$76
+    35/39: $1$memwr$\regs$regfile.sv:22$4_EN[31:0]$75
+    36/39: $1$memwr$\regs$regfile.sv:22$3_EN[31:0]$74
+    37/39: $1$memwr$\regs$regfile.sv:26$35_EN[31:0]$108
+    38/39: $1$memwr$\regs$regfile.sv:26$35_DATA[31:0]$107
+    39/39: $1$memwr$\regs$regfile.sv:26$35_ADDR[4:0]$106
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\regfile_properties.\shadow' using process `\regfile_properties.$proc$regfile_properties.sv:13$139'.
+  created $dff cell `$procdff$289' with positive edge clock.
+Creating register for signal `\regfile.$fordecl_block$1.i' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$290' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$3_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$291' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$4_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$292' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$5_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$293' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$6_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$294' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$7_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$295' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$8_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$296' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$9_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$297' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$10_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$298' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$11_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$299' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$12_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$300' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$13_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$301' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$14_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$302' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$15_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$303' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$16_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$304' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$17_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$305' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$18_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$306' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$19_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$307' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$20_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$308' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$21_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$309' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$22_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$310' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$23_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$311' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$24_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$312' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$25_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$313' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$26_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$314' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$27_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$315' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$28_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$316' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$29_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$317' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$30_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$318' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$31_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$319' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$32_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$320' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$33_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$321' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:22$34_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$322' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:26$35_ADDR' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$323' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:26$35_DATA' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$324' with positive edge clock.
+Creating register for signal `\regfile.$memwr$\regs$regfile.sv:26$35_EN' using process `\regfile.$proc$regfile.sv:19$36'.
+  created $dff cell `$procdff$325' with positive edge clock.
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 2 empty switches in `\regfile_properties.$proc$regfile_properties.sv:13$139'.
+Removing empty process `regfile_properties.$proc$regfile_properties.sv:13$139'.
+Found and cleaned up 2 empty switches in `\regfile.$proc$regfile.sv:19$36'.
+Removing empty process `regfile.$proc$regfile.sv:19$36'.
+Cleaned up 4 empty switches.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+<suppressed ~16 debug messages>
+Optimizing module regfile.
+<suppressed ~3 debug messages>
+
+4.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module regfile.
+<suppressed ~1 debug messages>
+
+4.4. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+<suppressed ~7 debug messages>
+
+4.5. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+Removed 40 unused cells and 179 unused wires.
+<suppressed ~41 debug messages>
+
+4.6. Executing CHECK pass (checking for obvious problems).
+Checking module regfile_properties...
+Found and reported 0 problems.
+
+4.7. Executing OPT pass (performing simple optimizations).
+
+4.7.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+
+4.7.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+Removed a total of 0 cells.
+
+4.7.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \regfile_properties..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+    dead port 1/2 on $mux $flatten\dut.$procmux$167.
+    dead port 1/2 on $mux $flatten\dut.$procmux$173.
+    dead port 1/2 on $mux $flatten\dut.$procmux$179.
+Removed 3 multiplexer ports.
+<suppressed ~36 debug messages>
+
+4.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \regfile_properties.
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$164:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$procmux$164_Y
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$procmux$164_Y [0]
+      New connections: $flatten\dut.$procmux$164_Y [31:1] = { $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] $flatten\dut.$procmux$164_Y [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$185:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$34_EN[31:0]$69 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$188:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$33_EN[31:0]$68 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$191:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$32_EN[31:0]$67 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$194:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$31_EN[31:0]$66 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$197:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$30_EN[31:0]$65 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$200:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$29_EN[31:0]$64 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$203:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$28_EN[31:0]$63 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$206:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$27_EN[31:0]$62 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$209:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$26_EN[31:0]$61 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$212:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$25_EN[31:0]$60 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$215:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$24_EN[31:0]$59 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$218:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$23_EN[31:0]$58 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$221:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$22_EN[31:0]$57 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$224:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$21_EN[31:0]$56 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$227:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$20_EN[31:0]$55 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$230:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$19_EN[31:0]$54 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$233:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$18_EN[31:0]$53 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$236:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$17_EN[31:0]$52 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$239:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$16_EN[31:0]$51 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$242:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$15_EN[31:0]$50 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$245:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$14_EN[31:0]$49 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$248:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$13_EN[31:0]$48 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$251:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$12_EN[31:0]$47 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$254:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$11_EN[31:0]$46 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$257:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$10_EN[31:0]$45 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$260:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$9_EN[31:0]$44 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$263:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$8_EN[31:0]$43 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$266:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$7_EN[31:0]$42 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$269:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$6_EN[31:0]$41 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$272:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$5_EN[31:0]$40 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$275:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$4_EN[31:0]$39 [0] }
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$278:
+      Old ports: A=0, B=32'11111111111111111111111111111111, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38
+      New ports: A=1'0, B=1'1, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:22$3_EN[31:0]$38 [0] }
+  Optimizing cells in module \regfile_properties.
+    Consolidated identical input bits for $mux cell $flatten\dut.$procmux$281:
+      Old ports: A=$flatten\dut.$2$memwr$\regs$regfile.sv:26$35_EN[31:0]$113, B=0, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72
+      New ports: A=$flatten\dut.$procmux$164_Y [0], B=1'0, Y=$flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0]
+      New connections: $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [31:1] = { $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] $flatten\dut.$0$memwr$\regs$regfile.sv:26$35_EN[31:0]$72 [0] }
+  Optimizing cells in module \regfile_properties.
+Performed a total of 34 changes.
+
+4.7.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+<suppressed ~93 debug messages>
+Removed a total of 31 cells.
+
+4.7.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+Removed 0 unused cells and 34 unused wires.
+<suppressed ~1 debug messages>
+
+4.7.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+
+4.7.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.7.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \regfile_properties..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~5 debug messages>
+
+4.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \regfile_properties.
+Performed a total of 0 changes.
+
+4.7.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+Removed a total of 0 cells.
+
+4.7.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+
+4.7.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+
+4.7.14. Finished OPT passes. (There is nothing left to do.)
+
+4.8. Executing WREDUCE pass (reducing word size of cells).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$326 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$327 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$328 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$329 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$330 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$331 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$332 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$333 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$334 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$335 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$336 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$337 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$338 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$339 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$340 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$341 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$342 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$343 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$344 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$345 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$346 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$347 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$348 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$349 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$350 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$351 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$352 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$353 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$354 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$355 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$356 (dut.regs).
+Removed top 27 address bits (of 32) from memory init port regfile_properties.$flatten\dut.$auto$proc_memwr.cc:45:proc_memwr$357 (dut.regs).
+Removed top 2 bits (of 5) from port B of cell regfile_properties.$eq$regfile_properties.sv:15$140 ($eq).
+
+4.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+
+4.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.11. Executing OPT pass (performing simple optimizations).
+
+4.11.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+
+4.11.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+Removed a total of 0 cells.
+
+4.11.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+
+4.11.4. Finished fast OPT passes.
+
+4.12. Printing statistics.
+
+=== regfile_properties ===
+
+   Number of wires:                 34
+   Number of wire bits:            500
+   Number of public wires:          21
+   Number of public wire bits:     262
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 17
+     $dff                            1
+     $eq                             2
+     $logic_and                      2
+     $mem_v2                         1
+     $mux                            9
+     $reduce_bool                    2
+
+4.13. Executing CHECK pass (checking for obvious problems).
+Checking module regfile_properties...
+Found and reported 0 problems.
+
+5. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+Mapping memory \dut.regs in module \regfile_properties:
+  created 32 $dff cells and 0 static cells of width 32.
+  read interface: 0 $dff and 31 $mux cells.
+  write interface: 1056 write mux blocks.
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+<suppressed ~3165 debug messages>
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+Removed a total of 0 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \regfile_properties..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~37 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \regfile_properties.
+Performed a total of 0 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+Removed a total of 0 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$289 ($dff) from module regfile_properties (D = $procmux$158_Y, Q = \shadow, rval = 0).
+Adding EN signal on $auto$ff.cc:266:slice$7072 ($sdff) from module regfile_properties (D = \rd_data, Q = \shadow).
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+Removed 173 unused cells and 3392 unused wires.
+<suppressed ~205 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \regfile_properties..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~4 debug messages>
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \regfile_properties.
+Performed a total of 0 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+Removed a total of 0 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $memory\dut.regs[7]$373 ($dff) from module regfile_properties (D = $memory\dut.regs$wrmux[7][32][0]$y$2201, Q = \dut.regs[7]).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+<suppressed ~1 debug messages>
+
+6.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \regfile_properties..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~4 debug messages>
+
+6.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \regfile_properties.
+Performed a total of 0 changes.
+
+6.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\regfile_properties'.
+Removed a total of 0 cells.
+
+6.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \regfile_properties..
+
+6.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module regfile_properties.
+
+6.23. Finished OPT passes. (There is nothing left to do.)
+
+7. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up time step 1:
+Import set-constraint for this timestep: \rst = 1'1
+Final constraint equation: \rst = 1'1
+Imported 25 cells to SAT database.
+No constraints for initial state found.
+
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 25 cells to SAT database.
+Import proof-constraint: \ok = 1'1
+Final proof equation: \ok = 1'1
+
+Setting up time step 3:
+Final constraint equation: { } = { }
+Imported 25 cells to SAT database.
+Import proof-constraint: \ok = 1'1
+Final proof equation: \ok = 1'1
+
+Setting up time step 4:
+Final constraint equation: { } = { }
+Imported 25 cells to SAT database.
+Import proof-constraint: \ok = 1'1
+Final proof equation: \ok = 1'1
+
+Setting up time step 5:
+Final constraint equation: { } = { }
+Imported 25 cells to SAT database.
+Import proof-constraint: \ok = 1'1
+Final proof equation: \ok = 1'1
+Import show expression: \clk
+Import show expression: \rd_addr
+Import show expression: \rd_data
+Import show expression: \rd_we
+Import show expression: \rst
+Import show expression: \nonzero_read
+Import show expression: \ok
+Import show expression: \rs1_data
+Import show expression: \rs2_data
+
+Solving problem with 7283 variables and 19329 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: c2209bfcbd, CPU: user 0.21s system 0.02s, MEM: 28.40 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 32% 10x opt_expr (0 sec), 15% 8x opt_clean (0 sec), ...

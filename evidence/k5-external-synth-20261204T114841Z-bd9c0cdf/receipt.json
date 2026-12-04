@@ -1,0 +1,38 @@
+{
+  "run_id": "k5-external-synth-20261204T114841Z-bd9c0cdf",
+  "baseline": "B4",
+  "commit": "ef203c2b0a3fb793280f5114941416c425c5b461",
+  "part": "xc7z020clg400-1",
+  "period_ns": 20,
+  "variant": "barrel",
+  "scope": "Out-of-context core synthesis; host memory, placement, route and bitstream are excluded",
+  "evidence_level": "SYNTH",
+  "exit": 0,
+  "source": "https://github.com/YosysHQ/picorv32",
+  "license_sha256": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
+  "config": {
+    "ENABLE_MUL": 1,
+    "ENABLE_DIV": 1,
+    "ENABLE_IRQ": 0,
+    "COMPRESSED_ISA": 0,
+    "TWO_STAGE_SHIFT": 0,
+    "BARREL_SHIFTER": 1,
+    "TWO_CYCLE_ALU": 0
+  },
+  "rtl_sha256": {
+    "picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+  },
+  "lut_count": 1628,
+  "setup_slack_ns": 14.713,
+  "vivado_version": "2022.2 (64-bit)",
+  "files_sha256": {
+    "COPYING": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
+    "core.xdc": "31888bb54b69d4ade3603ac5a62bf2a50a56a0df69e1015516155f8542df63b3",
+    "synth.tcl": "b8e7f4f0333946a8873654114dfbaa716460f45f1bfe0cf8a493890044bdab26",
+    "timing.txt": "af0d2afe1fe915bfbc3a40ec13f693786a6e352531c3b52f38e1b017b2c420ec",
+    "utilization.txt": "9bef415ac80d04e375802bd12ad5beca557b9991ad6a1ef626738c3e6bc56bcf",
+    "vivado.json": "65124d45162c73104b908c12587c2ccab908370256e6991cbc2277ae250ca57a",
+    "vivado.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vivado.stdout": "86d77f4b2e1d856506f871027fcb4ac387952b83f120a448dc8b7e9db7c1aceb"
+  }
+}

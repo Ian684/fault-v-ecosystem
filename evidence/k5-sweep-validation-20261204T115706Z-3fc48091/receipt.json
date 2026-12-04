@@ -1,0 +1,36 @@
+{
+  "run_id": "k5-sweep-validation-20261204T115706Z-3fc48091",
+  "exit": 0,
+  "oracle_tables": 144,
+  "fixture_seed": 826090,
+  "tool_test": "mixed min/max directions, ties, feasibility, failed, null, NaN and mixed units",
+  "fresh": "k5-sweep-20261204T115417Z-b874fc65",
+  "cached": "k5-sweep-20261204T115649Z-17c4f27c",
+  "design": {
+    "groups": [
+      {
+        "group": "picorv32:xc7z020clg400-1:20ns:core-only",
+        "evidence_level": "SYNTH",
+        "ids": [
+          "balanced",
+          "barrel"
+        ]
+      }
+    ],
+    "excluded": {}
+  },
+  "timeouts": [
+    {
+      "run_id": "k5-sweep-20261204T115417Z-e5499cbf",
+      "cache_key": "def43a28a41eaa3254becbdaf930f7502bdd83276aed95e12b40e295d5e9989e",
+      "child": "k5-external-synth-20261204T115417Z-ecea7c77",
+      "seconds": 1.1719999999913853
+    },
+    {
+      "run_id": "k5-sweep-20261204T115420Z-443f458a",
+      "cache_key": "def43a28a41eaa3254becbdaf930f7502bdd83276aed95e12b40e295d5e9989e",
+      "child": "k5-external-synth-20261204T115420Z-e002c51c",
+      "seconds": 1.1559999999881256
+    }
+  ]
+}

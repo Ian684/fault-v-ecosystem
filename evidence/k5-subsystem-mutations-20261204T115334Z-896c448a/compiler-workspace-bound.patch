@@ -1,0 +1,11 @@
+--- a/packages/fault-cc/workspace.py
++++ b/packages/fault-cc/workspace.py
+@@ -46,7 +46,7 @@
+     allocations = list(regions.values())
+     for left in allocations:
+         if (left["offset"] < 0 or left["bytes"] <= 0 or left["offset"] % 4 or left["bytes"] % 4
+-                or left["offset"] + left["bytes"] > peak or left["first_use"] > left["last_use"]):
++                or left["offset"] + left["bytes"] > peak + 4 or left["first_use"] > left["last_use"]):
+             raise ValueError("invalid workspace allocation bounds or lifetime")
+     for current, left in enumerate(allocations):
+         for right in allocations[current + 1:]:

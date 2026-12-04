@@ -1,0 +1,69 @@
+{
+  "run_id": "k5-regfile-formal-20261204T115608Z-47a86bca",
+  "exit": 1,
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "rtl_sha256": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+  "depth": 5,
+  "evidence_level": "FORMAL_BOUNDED",
+  "initial_condition": "Two-state SAT; rst high at step 1; assertions from step 2",
+  "scope": "Synchronous reset and write/read agreement of one arbitrary address, both x0 reads",
+  "checks": {
+    "bounded": {
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-regfile-formal-20261204T115608Z-47a86bca",
+        "--",
+        "yosys",
+        "-p",
+        "read_verilog -formal -sv regfile.sv regfile_properties.sv; prep -top regfile_properties -flatten; memory_map; opt; sat -seq 5 -timeout 30 -set-at 1 rst 1 -prove-skip 1 -prove ok 1 -show-ports -verify"
+      ],
+      "exit": 1,
+      "observed": false
+    },
+    "non-vacuity": {
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-regfile-formal-20261204T115608Z-47a86bca",
+        "--",
+        "yosys",
+        "-p",
+        "read_verilog -formal -sv regfile.sv regfile_properties.sv; prep -top regfile_properties -flatten; memory_map; opt; sat -seq 5 -timeout 30 -set-at 1 rst 1 -set watched 7 -set-at 2 rst 0 -set-at 2 rd_we 1 -set-at 2 rd_addr 7 -set-at 2 rd_data 42 -set-at 3 rs2_addr 7 -set-at 3 nonzero_read 1 -show-ports"
+      ],
+      "exit": 0,
+      "observed": true
+    },
+    "mutated-zero": {
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-regfile-formal-20261204T115608Z-47a86bca",
+        "--",
+        "yosys",
+        "-p",
+        "read_verilog -formal -sv mutant.sv regfile_properties.sv; prep -top regfile_properties -flatten; memory_map; opt; sat -seq 5 -timeout 30 -set-at 1 rst 1 -prove-skip 1 -prove ok 1 -show-ports -falsify"
+      ],
+      "exit": 0,
+      "observed": true
+    }
+  },
+  "files_sha256": {
+    "bounded.stderr": "85b04a53165aab4d46b3099d3a405232e78367c18185689a08470a54b88665d9",
+    "bounded.stdout": "38e8c2b1a979053d1cb676364f0c464b6c6681a4709a2d99a24e55f5a084a72e",
+    "mutated-zero.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutated-zero.stdout": "0e9fa191a8d7c15bbdee6673234527ade308325e999460a78d72c64e9d14b5fc",
+    "non-vacuity.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "non-vacuity.stdout": "8b9d3090ff51b43eb3db876e8d2af4f803f90208c7793935eca897dd8d5147e8",
+    "regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+    "regfile_properties.sv": "29e9409ed901fe7960f82324949ddb6e12d1f025408b485938b45bcf85166a1d",
+    "zero-read.patch": "d5b172790828574e47f336a85c50a1efdefe31fdedf540f3b2d8259835a78711"
+  }
+}

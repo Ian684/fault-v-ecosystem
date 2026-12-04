@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/core.py
++++ b/packages/fault-sim/core.py
+@@ -144,7 +144,7 @@
+             self.stop(2, next_pc)
+             return None
+         value &= MASK
+-        if rd:
++        if True:
+             self.registers[rd] = value
+         self.pc = next_pc
+         return pc, word, rd, value if rd else 0, int(bool(rd))

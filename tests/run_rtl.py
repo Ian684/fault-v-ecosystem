@@ -3,7 +3,9 @@ import argparse
 from datetime import datetime, timezone
 import importlib.util
 import json
+import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import time
@@ -31,11 +33,14 @@ UNITS = ("fault_v_pkg", "alu", "branch_compare", "control_fsm", "custom_exec", "
          "fault_v_cpu", "imm_gen", "load_extract", "pc_reg", "regfile", "store_align")
 
 
-def execute(argv, path, name, *, timeout=120):
+def execute(argv, path, name, *, timeout=120, process_tree=False):
     start = time.monotonic()
     try:
-        result = subprocess.run(argv, cwd=path, capture_output=True, timeout=timeout, check=False)
-        stdout, stderr, code = result.stdout, result.stderr, result.returncode
+        if process_tree:
+            stdout, stderr, code = run_tree(argv, path, timeout)
+        else:
+            result = subprocess.run(argv, cwd=path, capture_output=True, timeout=timeout, check=False)
+            stdout, stderr, code = result.stdout, result.stderr, result.returncode
     except subprocess.TimeoutExpired as error:
         stdout, stderr, code = error.stdout or b"", (error.stderr or b"") + b"\nTIMEOUT\n", None
     except OSError as error:
@@ -47,6 +52,28 @@ def execute(argv, path, name, *, timeout=120):
     if code != 0:
         raise RuntimeError(f"{name} exited {code}. See {path}")
     return stdout.decode(errors="replace")
+
+
+def run_tree(argv, path, timeout):
+    options = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {"start_new_session": True}
+    with subprocess.Popen(argv, cwd=path, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options) as proc:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if os.name == "nt":
+                launcher = Path(os.environ["SystemRoot"]) / "System32/taskkill.exe"
+                result = subprocess.run([str(launcher), "/PID", str(proc.pid), "/T", "/F"],
+                                        creationflags=subprocess.CREATE_NO_WINDOW, capture_output=True, timeout=5)
+                if result.returncode != 0 and proc.poll() is None:
+                    proc.kill()
+            else:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            stdout, stderr = proc.communicate(timeout=5)
+            raise subprocess.TimeoutExpired(argv, timeout, output=stdout, stderr=stderr)
+        return stdout, stderr, proc.returncode
 
 
 def run_target(target, args, path, program=PROGRAM, expected=GOLDEN, halt=HALT):

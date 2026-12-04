@@ -26,7 +26,12 @@
 - FaultSim 的八項算術突變全部被有明確預期值的定向探針抓到。Release Checker 已能核對釘選規格、接受矩陣和收據，並拒絕八項缺件或篡改測試。現階段回傳 `RELEASE_BLOCKED`，候選資格仍需 2.0 硬體契約、實板見證和 H2 等證據。 [突變收據](evidence/k5-sim-mutations-20261204T112903Z-26f64390/receipt.json) · [發行預檢](evidence/k9-release-preflight-20261204T113306Z-d0ad293a/receipt.json)
 - B3 的兩組全重算 RTL 重跑皆完成 16／16 視窗，與原始紀錄前八個視窗的週期一致。相同分類頭韌體也在 B4 PicoRV32 與 B5 CV32E40P 通過語音 22 項與軸承 8 項輸出檢查，兩顆核心均完成同一 FPGA 型號的獨立合成。完整模型的外部核心正式比較仍待驗收。 [共同 RTL、B3 重跑與 FPGA 合成](docs/acceptance/K5_REPORT.md)
 
-80 項必驗目前 **29 項 PASS、28 項 PARTIAL、23 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+- FaultLab 已合成三組 PicoRV32 設定，Pareto 判定通過 144 組獨立對照。兩次實際逾時約 1.2 秒，各自保留失敗收據。FaultStudio 可核對同一批合成結果。 [設計探索](evidence/k5-sweep-validation-20261204T115706Z-3fc48091/receipt.json) · [瀏覽器收據](evidence/k6-studio-compiler-20261204T115855Z-42b392ae/receipt.json)
+- 新增八項 CPU、DMA 與編譯器突變測試。Yosys 對釘選 v1 暫存器檔執行六項五步證明，涵蓋兩個讀取埠、x0 與三個一般暫存器，並重現可達的寫入後讀取及突變反例。 [形式收據](evidence/k5-regfile-formal-20261204T115738Z-3ba545bc/receipt.json)
+
+- 四項已有原始收據的工程結果可用證據索引重驗。索引拒絕七項範圍、失敗執行或雜湊錯誤，相關工作也已核對九個第一手來源。 [證據索引](docs/research/CLAIMS.csv) · [相關工作](docs/research/RELATED_WORK.md)
+
+80 項必驗目前 **30 項 PASS、29 項 PARTIAL、21 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

@@ -1,0 +1,222 @@
+{
+  "run_id": "k5-subsystem-mutations-20261204T115334Z-896c448a",
+  "exit": 0,
+  "cases": [
+    {
+      "id": "zero-register",
+      "source_sha256": "8c1d5c192a0a5dc92fddd24bb592d9258a4b324460196c2ace17ec796fd4dc27",
+      "expected": 0,
+      "baseline": {
+        "exit": 0,
+        "actual": 0
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 7
+      },
+      "detected": true
+    },
+    {
+      "id": "signed-branch",
+      "source_sha256": "8c1d5c192a0a5dc92fddd24bb592d9258a4b324460196c2ace17ec796fd4dc27",
+      "expected": 8,
+      "baseline": {
+        "exit": 0,
+        "actual": 8
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 4
+      },
+      "detected": true
+    },
+    {
+      "id": "load-access-trap",
+      "source_sha256": "8c1d5c192a0a5dc92fddd24bb592d9258a4b324460196c2ace17ec796fd4dc27",
+      "expected": [
+        6,
+        0,
+        0
+      ],
+      "baseline": {
+        "exit": 0,
+        "actual": [
+          6,
+          0,
+          0
+        ]
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": [
+          7,
+          0,
+          0
+        ]
+      },
+      "detected": true
+    },
+    {
+      "id": "dma-count",
+      "source_sha256": "9f8b144ccbff49f5d4a843416c8b9dbe19e2a714c3284b7c17c854a3f09f836f",
+      "expected": [
+        [
+          42,
+          77
+        ],
+        4
+      ],
+      "baseline": {
+        "exit": 0,
+        "actual": [
+          [
+            42,
+            77
+          ],
+          4
+        ]
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": [
+          [
+            42,
+            0
+          ],
+          2
+        ]
+      },
+      "detected": true
+    },
+    {
+      "id": "dma-alias",
+      "source_sha256": "9f8b144ccbff49f5d4a843416c8b9dbe19e2a714c3284b7c17c854a3f09f836f",
+      "expected": 1030,
+      "baseline": {
+        "exit": 0,
+        "actual": 1030
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 2
+      },
+      "detected": true
+    },
+    {
+      "id": "dma-reset-busy",
+      "source_sha256": "9f8b144ccbff49f5d4a843416c8b9dbe19e2a714c3284b7c17c854a3f09f836f",
+      "expected": [
+        0,
+        []
+      ],
+      "baseline": {
+        "exit": 0,
+        "actual": [
+          0,
+          []
+        ]
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": [
+          2,
+          [
+            [
+              "read",
+              268435456,
+              42
+            ],
+            [
+              "write",
+              268500992,
+              42
+            ],
+            [
+              "read",
+              268435460,
+              77
+            ],
+            [
+              "write",
+              268500996,
+              77
+            ]
+          ]
+        ]
+      },
+      "detected": true
+    },
+    {
+      "id": "compiler-live-lifetime",
+      "source_sha256": "edaea37fb695f6f6d078251cddd9834b2cf277ca0c77a7ca69e678ed8f7d42ed",
+      "expected": 80,
+      "baseline": {
+        "exit": 0,
+        "actual": 80
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": {
+          "allocation_rejected": "live workspace allocations overlap"
+        }
+      },
+      "detected": true
+    },
+    {
+      "id": "compiler-workspace-bound",
+      "source_sha256": "edaea37fb695f6f6d078251cddd9834b2cf277ca0c77a7ca69e678ed8f7d42ed",
+      "expected": "rejected",
+      "baseline": {
+        "exit": 0,
+        "actual": "rejected"
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": "accepted"
+      },
+      "detected": true
+    }
+  ],
+  "files_sha256": {
+    "compiler-live-lifetime.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compiler-live-lifetime.baseline.stdout": "b7fb44f4a1d1812d9a7a0b773b624988f92ac671416969db4c182d604a2fa0b7",
+    "compiler-live-lifetime.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compiler-live-lifetime.mutant.stdout": "5ea7f17c58fff7247b0f4c7370b898893d33d381592c82d9c59bb0a7afd53947",
+    "compiler-live-lifetime.patch": "345f4f0d79f7d0aff6b95e27710e424cab05c8927e8781ccc09808b431dbf92c",
+    "compiler-workspace-bound.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compiler-workspace-bound.baseline.stdout": "5cc4c6334f7d3ac5ffc17b65ef9b2f0cd0fdaeb6ab3ae66d99131b945bd31fb1",
+    "compiler-workspace-bound.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compiler-workspace-bound.mutant.stdout": "8800a1ce9a497ce2a6fa452c010826132ec0039094e3c4f6861ae8f402b07158",
+    "compiler-workspace-bound.patch": "2694f49b8d966a5c44ab32c93587ca36c00b4585681d5e31747ab255c5bb0635",
+    "dma-alias.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dma-alias.baseline.stdout": "1946868cdfd497ab294a0317ffc0f8a199d6345cf1be35598f3df31de386b9dc",
+    "dma-alias.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dma-alias.mutant.stdout": "036ab4f03f1036d205fbb6d7bf9d2a2db07d11676085017d55bcc355255d8423",
+    "dma-alias.patch": "6f9ca875c3a506b0b44ecffe7dd91be3a02ca77039cb21ad05c6a34d6785f931",
+    "dma-count.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dma-count.baseline.stdout": "464dbdc1f48e2fbcad1aa8abe8be733ab44785fe354cb51dcfeb39f851049a81",
+    "dma-count.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dma-count.mutant.stdout": "129cf5e7a685dfc7d01bcddca72c00b611afc3f022bf57d3dc48d84aa1c7f911",
+    "dma-count.patch": "df43a423937ca392b562838c96846ccb5da784399eb752d1ab8192c7b8cf1860",
+    "dma-reset-busy.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dma-reset-busy.baseline.stdout": "38a63115316c97592dab96628ec132357b91954c2a18471d7ae87e186b2aa677",
+    "dma-reset-busy.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dma-reset-busy.mutant.stdout": "bb457ceee551469aab2689d87c772af51278062251e95cbb0e4f625a9f1d36fc",
+    "dma-reset-busy.patch": "164a6ded915ad103f8767ff4017e84957564648e5802ca4447a9aff9f22de4ad",
+    "load-access-trap.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-access-trap.baseline.stdout": "8a7ca55acff9bb0f259faf87e7432d3d9482c69b94e41aff7874e7b93d552eea",
+    "load-access-trap.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "load-access-trap.mutant.stdout": "d3ec0fd196d9e656f992439943fdd433e8ac061a990aa5830f2606f364348bb5",
+    "load-access-trap.patch": "770b375c36b1cff37452b4907d4f4e1721fc33c74e3d3f8d1bb8572d7f2d8bd6",
+    "signed-branch.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-branch.baseline.stdout": "54e6e63bde6f1be8452457e827d3158423321f67787910e23ac05d0daecf9c59",
+    "signed-branch.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "signed-branch.mutant.stdout": "5d1098574d98b4fbc62ac38fa18246399b22c2c0819175ddd99f3294d6777157",
+    "signed-branch.patch": "14f6ef57d8b85f30339bc053382ab53f05ee143bcdf32075a66b8a889689da8f",
+    "zero-register.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "zero-register.baseline.stdout": "2961fa74c05f5202f9a3273279639e310cf79e64395c958fe229c6ff6bcb40fa",
+    "zero-register.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "zero-register.mutant.stdout": "8934e82d263ce51f34acf382a347752cd11ea656eb27887498f070f868bebf8d",
+    "zero-register.patch": "b946a78aa2aed5a9e0fb530d6987b99dcee14cc841d0bacc24b48a49bf3c8584"
+  }
+}

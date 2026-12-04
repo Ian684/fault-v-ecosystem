@@ -1,0 +1,11 @@
+--- a/packages/fault-cc/workspace.py
++++ b/packages/fault-cc/workspace.py
+@@ -31,7 +31,7 @@
+         if mode == "reuse":
+             offset = 0
+             live = sorted((item["offset"], item["bytes"]) for item in regions.values()
+-                          if item["last_use"] >= at)
++                          if item["last_use"] > at)
+             for start, length in live:
+                 if offset + size <= start:
+                     break

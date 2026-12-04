@@ -131,6 +131,16 @@ async function main() {
     assert.equal(ppa.die_area_um2.H1, 7945990);
     await fs.writeFile(path.join(output, "ppa-report.json"), JSON.stringify(ppa, null, 2) + "\n");
     receipt.verified.push("archived H0/H1 PPA via pinned hardware checkout");
+    const sweepResponse = page.waitForResponse((response) => response.url().endsWith("/api/sweep"));
+    await page.getByRole("button", { name: "核對 FPGA 設計探索" }).click();
+    const sweep = await (await sweepResponse).json();
+    await page.getByText("FPGA 合成紀錄核對通過", { exact: true }).waitFor();
+    assert.equal(sweep.evidence, "SYNTH");
+    assert.deepEqual(sweep.rows.filter((row) => row.pareto).map((row) => row.id), ["balanced", "barrel"]);
+    assert.deepEqual(sweep.rows.map((row) => row.lut_count), [1546, 1628, 1553]);
+    await fs.writeFile(path.join(output, "sweep-report.json"), JSON.stringify(sweep, null, 2) + "\n");
+    await page.screenshot({ path: path.join(output, "sweep-report.png"), fullPage: true });
+    receipt.verified.push("three real synthesis candidates and recomputed FPGA Pareto frontier");
     await page.goto(timeoutService);
     await page.getByRole("button", { name: "核對歷史 PPA" }).click();
     await page.getByText("本機服務未指定硬體儲存庫", { exact: true }).waitFor();

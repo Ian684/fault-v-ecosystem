@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/soc.py
++++ b/packages/fault-sim/soc.py
+@@ -25,6 +25,8 @@
+         self.reset()
+ 
+     def reset(self):
++        if hasattr(self, 'jobs'):
++            return
+         self.jobs = {engine: {name: 0 for name in self.mmio["job_offsets"]} for engine in ENGINES}
+         self.events = []
+         self.accelerator_events = []

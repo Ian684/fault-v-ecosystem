@@ -1,0 +1,172 @@
+{
+  "run_id": "k5-sweep-20261204T115649Z-17c4f27c",
+  "status": "FINISHED",
+  "exit": 0,
+  "spec": {
+    "schema": "fault-v-sweep/1",
+    "executor": "vivado-picorv32",
+    "variants": [
+      "balanced",
+      "barrel",
+      "two-cycle-alu"
+    ],
+    "timeout_seconds": 300,
+    "objectives": {
+      "lut_count": "min",
+      "setup_slack_ns": "max"
+    },
+    "constraints": {
+      "setup_slack_ns": {
+        "min": 0
+      }
+    }
+  },
+  "common_identity": {
+    "source_commit": "ef203c2b0a3fb793280f5114941416c425c5b461",
+    "source_sha256": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622",
+    "tool_sha256": "5d97b4c31ca191ca304da1d466857a65470c21ec6e9718f47537a49da40634f7",
+    "tool_binary_sha256": "1d8b52d3f51fcfd307c4d86c44ca6421d09546d004f777803958c6784957e7ab",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "python_executable_sha256": "4d6f5f81a4bca11191c4c7c6b43632694d0a4ce74e068619d8fdc161d469859a",
+    "tool_version_sha256": "3d545232b47d4c3606ee1171aa2c627121c2d1dcd4c2d75d4c08f5a7f55c83fb",
+    "tool_version": "2022.2 (64-bit)",
+    "seed": null,
+    "scripts_sha256": {
+      "fv.py": "4939f646d9eb63bb2d8fa0ad8962abae0b3ce1691e2fd150ebc229e3563473e9",
+      "tests/run_external_synth.py": "954ba1d2ff1fbf82df24aed1ddf84cbcff9bcbff2c05cb9ad29caacea1e372c3",
+      "tests/run_external_cores.py": "d2b89c7a049f31b13ded3cf21a8a4443240f5498ca4ba1566f30edbca79c83b8",
+      "tests/run_external_heads.py": "7bb34d3d3cdf17e82d86e2d68a51fe3ef0daf7ee87538f756470cab5bcda268a",
+      "tests/run_rtl.py": "06f3e0297e639610c789cfc2477922f72c476252620173767c773c928887a865",
+      "packages/fault-lab/sweep.py": "c25c1f0bd05241c3d672a06194f388a50f4b53d35987e385e292c0dc78e15b68"
+    }
+  },
+  "candidates": [
+    {
+      "id": "balanced",
+      "group": "picorv32:xc7z020clg400-1:20ns:core-only",
+      "evidence_level": "SYNTH",
+      "status": "PASS",
+      "cache_key": "2ec2c0276bdd8ddff118b497e0c9ca9e1c8b8d91c4adc4fb35f448d2000a1b94",
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\tests\\run_external_synth.py",
+        "--core",
+        "picorv32",
+        "--variant",
+        "balanced",
+        "--timeout",
+        "300",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin",
+        "--cache",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\cores"
+      ],
+      "cached": true,
+      "receipt": {
+        "id": "k5-external-synth-20261204T115417Z-fc30b62a",
+        "sha256": "228f0e0e91e2fcfda12141e23806713eeb0fc59463c93f0d3c25315f0dbe5b6a"
+      },
+      "metrics": {
+        "lut_count": {
+          "value": 1546,
+          "unit": "LUT"
+        },
+        "setup_slack_ns": {
+          "value": 14.631,
+          "unit": "ns"
+        }
+      }
+    },
+    {
+      "id": "barrel",
+      "group": "picorv32:xc7z020clg400-1:20ns:core-only",
+      "evidence_level": "SYNTH",
+      "status": "PASS",
+      "cache_key": "d75ce3f1feec93dcfe3b53b5331f136fb0d20ed1a88fa41669b6c2fe78285312",
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\tests\\run_external_synth.py",
+        "--core",
+        "picorv32",
+        "--variant",
+        "barrel",
+        "--timeout",
+        "300",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin",
+        "--cache",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\cores"
+      ],
+      "cached": true,
+      "receipt": {
+        "id": "k5-external-synth-20261204T115456Z-257e4051",
+        "sha256": "37c8d7735f986765747dfbfbb9507b4a2778a1a93a95b3418719bcc61613242d"
+      },
+      "metrics": {
+        "lut_count": {
+          "value": 1628,
+          "unit": "LUT"
+        },
+        "setup_slack_ns": {
+          "value": 14.713,
+          "unit": "ns"
+        }
+      }
+    },
+    {
+      "id": "two-cycle-alu",
+      "group": "picorv32:xc7z020clg400-1:20ns:core-only",
+      "evidence_level": "SYNTH",
+      "status": "PASS",
+      "cache_key": "c4b6efd5874654ed0f99f9f67bba8bb95c8395ea1011a358467af1105d8224f6",
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\tests\\run_external_synth.py",
+        "--core",
+        "picorv32",
+        "--variant",
+        "two-cycle-alu",
+        "--timeout",
+        "300",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin",
+        "--cache",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\cores"
+      ],
+      "cached": true,
+      "receipt": {
+        "id": "k5-external-synth-20261204T115543Z-aff7de23",
+        "sha256": "0406c3acf789b0359ab8fc678e250d1b5bcd0f6c2c019a31160510c427883270"
+      },
+      "metrics": {
+        "lut_count": {
+          "value": 1553,
+          "unit": "LUT"
+        },
+        "setup_slack_ns": {
+          "value": 14.605,
+          "unit": "ns"
+        }
+      }
+    }
+  ],
+  "pareto": {
+    "groups": [
+      {
+        "group": "picorv32:xc7z020clg400-1:20ns:core-only",
+        "evidence_level": "SYNTH",
+        "ids": [
+          "balanced",
+          "barrel"
+        ]
+      }
+    ],
+    "excluded": {}
+  },
+  "files_sha256": {
+    "vivado-version.stdout": "3d545232b47d4c3606ee1171aa2c627121c2d1dcd4c2d75d4c08f5a7f55c83fb"
+  }
+}
