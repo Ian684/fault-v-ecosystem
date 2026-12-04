@@ -10,6 +10,7 @@ async function initBuild() {
   const get = (id) => document.getElementById(id);
   const panel = get("build-panel");
   const start = get("start-build");
+  const cancel = get("cancel-build");
   const debug = get("debug-build");
   const status = get("build-status");
   const summary = get("build-result");
@@ -17,8 +18,25 @@ async function initBuild() {
   const detail = get("debug-result");
   const links = get("build-links");
   const model = get("build-model");
+  const tools = get("check-tools");
+  const toolsStatus = get("tools-status");
   let prefix;
   panel.hidden = false;
+  tools.addEventListener("click", async () => {
+    tools.disabled = true;
+    toolsStatus.textContent = "正在檢查本機工具";
+    try {
+      const response = await fetch("/api/doctor", { method: "POST" });
+      if (!response.ok) throw new Error();
+      const { gcc, git, compiler_requirements: requirements } = await response.json();
+      toolsStatus.textContent = [gcc ? "RISC-V GCC 可用" : "找不到 RISC-V GCC", git ? "Git 可用" : "找不到 Git",
+        requirements ? "ONNX " + requirements.onnx + " · NumPy " + requirements.numpy : "無法載入 ONNX 與 NumPy"].join(" · ");
+    } catch {
+      toolsStatus.textContent = "無法完成本機工具檢查";
+    } finally {
+      tools.disabled = false;
+    }
+  });
   get("build-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     start.disabled = true;
@@ -39,13 +57,15 @@ async function initBuild() {
       if (!queued.ok) throw new Error();
       let result = await queued.json();
       prefix = "/api/builds/" + result.id;
+      cancel.disabled = false;
+      cancel.hidden = false;
       while (result.status === "running") {
         await new Promise((resolve) => setTimeout(resolve, 350));
         const response = await fetch(prefix);
         if (!response.ok) throw new Error();
         result = await response.json();
       }
-      status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時",
+      status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時", cancelled: "編譯已取消",
         failed: "編譯或驗證失敗" }[result.status];
       if (result.status !== "passed") return;
       for (const node of result.graph) {
@@ -80,8 +100,18 @@ async function initBuild() {
     } catch {
       status.textContent = "無法讀取本機編譯結果";
     } finally {
+      cancel.hidden = true;
       start.disabled = false;
       model.disabled = false;
+    }
+  });
+  cancel.addEventListener("click", async () => {
+    cancel.disabled = true;
+    try {
+      const response = await fetch(prefix + "/cancel", { method: "POST" });
+      if (!response.ok && response.status !== 409) throw new Error();
+    } catch {
+      cancel.disabled = false;
     }
   });
   debug.addEventListener("click", async () => {

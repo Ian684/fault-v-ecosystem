@@ -1,0 +1,91 @@
+{
+  "run_id": "k6-studio-demo-20261204T114428Z-0298be84",
+  "exit": 0,
+  "browser": "Microsoft Edge via Playwright",
+  "checked": [
+    "HTTP assets",
+    "five evidence markers",
+    "event zoom",
+    "play and pause",
+    "keyboard seek",
+    "local navigation",
+    "mobile width",
+    "offline file playback",
+    "no page errors",
+    "live FaultDebug reparse",
+    "live FaultSim firmware run",
+    "local evidence route"
+  ],
+  "rejected_requests": [
+    {
+      "method": "POST",
+      "route": "api/unknown",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/verify-waveform?preview=1",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/verify-waveform",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/verify-waveform",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "route": "api/verify-waveform",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "evidence/unknown/receipt.json",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "serve.py",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": ".git/config",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "evidence/",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "api/health",
+      "status": 403
+    },
+    {
+      "method": "HEAD",
+      "route": "serve.py",
+      "status": 404
+    }
+  ],
+  "software_sha256": {
+    "packages/fault-studio/dist/index.html": "bb5ad7d254ef792847113ba485e45b417cfc2740bb9bae4356533955f1065c60",
+    "packages/fault-studio/dist/showcase.html": "ab58b81067c76b79527f76f4d12aee955baffbd61ea099164b1458981d70933f",
+    "packages/fault-studio/dist/studio.js": "15649cbcf8e7b1ff90aa4ca07c4912064786c70ec59e0c2ee5c4b383ddc18844",
+    "packages/fault-studio/dist/style.css": "cd31ccd376cb7fbcf922119a4cfc721cb402bdc295bcd3f07d46b7e5de01a113",
+    "packages/fault-studio/dist/evidence.js": "247fc3d8efcb9d875acb39979806b4d4e786b7899b7111b3557aa2ead98d9120",
+    "packages/fault-studio/serve.py": "d098e278f82a3ec58956a77fb29ea5f7030a2887e33f43bea40466b1f4e15c80"
+  },
+  "files_sha256": {
+    "studio.png": "e3f139e2c52c2f0680aea28c194b4c7755a0fd92a02b2899be4611562e6ae34a",
+    "event-detail.png": "a328fff30613b9b3c6b58a20ac16d903c4b3b839a61816aa31c51e2f328eba4a",
+    "showcase.png": "fc397f05305e07c5bb27442f0ee47b34390bc86d8de9ccc11585492edbb5790a",
+    "mobile.png": "a65ee659f75b291a466432998059ff3a396e61d68155008c5fdde2a51e5ec565",
+    "live-verified.png": "c72cbb0b25c6faa19ff936b8280096921a1dcdb449a9442b22ff95c270d3adf9"
+  }
+}

@@ -13,7 +13,7 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 | FaultOS | 兩種協作排程、引擎所有權、兩個訓練所得分類器交錯執行 | 等待時間分位數、核准的實板執行與復原 |
 | FaultDebug | 腳本、重播、首分歧、VCD 與 RTL profiler | 其餘計數器、跨系統錯誤與相容項目 |
 | FaultLab | 版本核對、歷史 PPA、真 RTL 配對檢查、算術突變 | 完整 B0–B11 比較、證明審查、H2、實板和研究統計 |
-| FaultStudio | 本機展示、實際 RTL 操作動畫、分類頭編譯、FaultSim 除錯和來源報表 | 通用工作區、工作取消及裝置準備與收據回收 |
+| FaultStudio | 本機展示、RTL 操作動畫、分類頭編譯、取消工作、工具診斷、FaultSim 除錯和來源報表 | 通用工作區及裝置準備與收據回收 |
 
 各結果的執行命令、版本、輸出與雜湊可從驗收矩陣和階段紀錄重跑。 [開發狀態](STATUS.md) · [K5 證據](docs/acceptance/K5_REPORT.md) · [K6 瀏覽器證據](docs/acceptance/K6_REPORT.md)
 

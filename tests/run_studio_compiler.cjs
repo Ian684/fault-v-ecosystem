@@ -7,7 +7,7 @@ const path = require("node:path");
 const { createHash, randomBytes } = require("node:crypto");
 const root = path.resolve(__dirname, "..");
 const { chromium } = require(path.join(root, ".tooling/studio-browser/node_modules/playwright-core"));
-const [service, timeoutService, browserPath] = process.argv.slice(2);
+const [service, timeoutService, browserPath, missingToolService] = process.argv.slice(2);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 async function main() {
@@ -21,6 +21,34 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(String(error)));
+    await page.goto(service);
+    const diagnosed = page.waitForResponse((reply) => reply.url().endsWith("/api/doctor"));
+    await page.getByRole("button", { name: "檢查本機工具" }).click();
+    const doctor = await (await diagnosed).json();
+    const cliDoctor = JSON.parse(execFileSync("python", ["-B", "fv.py", "doctor", "--json"],
+      { cwd: root, encoding: "utf8" }));
+    const toolchain = cliDoctor.tools.wsl_tools ?? cliDoctor.tools;
+    assert.equal(doctor.gcc, toolchain["riscv64-unknown-elf-gcc"].exit === 0);
+    assert.equal(doctor.git, cliDoctor.tools.git.exit === 0);
+    assert.match(doctor.compiler_requirements.onnx, /^\d+\.\d+/);
+    await page.getByText(/ONNX [0-9]+\./).waitFor();
+    await fs.writeFile(path.join(output, "doctor.json"), JSON.stringify(doctor, null, 2) + "\n");
+    receipt.verified.push("workbench doctor matched the CLI and imported compiler dependencies");
+    const created = page.waitForResponse((reply) => reply.url().endsWith("/api/build/speech"));
+    await page.getByRole("button", { name: "編譯並驗證" }).click();
+    const cancelledJob = await (await created).json();
+    const cancelledURL = new URL("api/builds/" + cancelledJob.id, service).href;
+    const cancelledReply = page.waitForResponse((reply) => reply.url() === cancelledURL + "/cancel");
+    await page.getByRole("button", { name: "取消編譯" }).click();
+    assert.equal((await cancelledReply).status(), 202);
+    await page.getByText("編譯已取消", { exact: true }).waitFor();
+    const stopped = await (await page.request.get(cancelledURL)).json();
+    assert.equal(stopped.status, "cancelled");
+    assert.ok(Number.isInteger(stopped.compiler_exit) && stopped.compiler_exit !== 0);
+    assert.equal((await page.request.get(cancelledURL + "/app/firmware.fvp")).status(), 409);
+    assert.equal((await page.request.post(cancelledURL + "/cancel")).status(), 409);
+    await fs.writeFile(path.join(output, "cancelled.json"), JSON.stringify(stopped, null, 2) + "\n");
+    receipt.verified.push("cancelled actual build before allowing a fresh compile");
     for (const model of ["speech", "paderborn"]) {
       await page.goto(service);
       await page.getByLabel("模型", { exact: true }).selectOption(model);
@@ -109,6 +137,14 @@ async function main() {
     await page.getByRole("button", { name: "編譯並驗證" }).click();
     await page.getByText("編譯逾時", { exact: true }).waitFor();
     assert.equal(await page.getByRole("button", { name: "在 main 設斷點" }).isVisible(), false);
+    if (missingToolService) {
+      await page.goto(missingToolService);
+      await page.getByRole("button", { name: "檢查本機工具" }).click();
+      await page.getByText(/無法載入 ONNX 與 NumPy/).waitFor();
+      await page.getByRole("button", { name: "編譯並驗證" }).click();
+      await page.getByText("編譯或驗證失敗", { exact: true }).waitFor();
+      receipt.verified.push("actual missing compiler interpreter reported by doctor and build");
+    }
     assert.deepEqual(errors, []);
     receipt.verified.push("busy guard, unlisted model and artifact rejection, actual process timeout");
     receipt.exit = 0;

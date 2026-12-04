@@ -19,4 +19,4 @@ For compiler and PPA workflows, use `--compiler-python` with the interpreter tha
 python -B packages/fault-studio/serve.py --port 8766 --compiler-python .tooling/fault-cc-env/Scripts/python.exe --hardware ../Fault_V2_Diamond/fault-v
 ```
 
-The workbench can compile and debug the supplied speech and Paderborn classification heads, export hash-checked artifacts and recalculate an archived RTL task report. Build and debug jobs use FaultSim. The activity and PPA panels identify their archived sources. [Browser results](../../docs/acceptance/K6_REPORT.md)
+The workbench can compile and debug the supplied speech and Paderborn classification heads, export hash-checked artifacts and recalculate an archived RTL task report. Use **檢查本機工具** to check SDK GCC, Git and the compiler interpreter's ONNX/NumPy imports. **取消編譯** stops the active build and disables access to its artifacts. Build and debug jobs use FaultSim. The activity and PPA panels identify their archived sources. [Browser results](../../docs/acceptance/K6_REPORT.md)

@@ -58,6 +58,7 @@
         <label for="build-model">模型</label>
         <select id="build-model"><option value="speech">語音分類頭</option><option value="paderborn">Paderborn 分類頭</option></select>
         <button class="button primary" id="start-build">編譯並驗證</button>
+        <button class="button secondary" type="button" id="cancel-build" hidden>取消編譯</button>
         <button class="button secondary" type="button" id="debug-build" hidden>在 main 設斷點</button>
       </form>
       <p id="build-status" class="secondary-text build-status" role="status"></p>
@@ -65,6 +66,8 @@
       <pre id="build-result" hidden></pre>
       <div class="build-links" id="build-links"></div>
       <pre id="debug-result" hidden aria-label="FaultDebug 結果"></pre>
+      <div class="controls"><button class="button secondary" type="button" id="check-tools">檢查本機工具</button></div>
+      <p class="secondary-text build-status" id="tools-status" role="status"></p>
     </section>
     <section class="console build-panel" id="report-panel" hidden aria-label="RTL 任務與效能報表">
       <div class="panel-head">

@@ -77,7 +77,10 @@ class Studio(SimpleHTTPRequestHandler):
         is_build = self.path.startswith("/api/build/") and model in MODELS
         is_report = self.path == "/api/rtl-report"
         is_ppa = self.path == "/api/ppa"
-        if ((not is_build and not is_report and not is_ppa and self.path not in self.server.commands)
+        is_doctor = self.path == "/api/doctor"
+        cancel = re.fullmatch(r"/api/builds/([0-9a-f]{32})/cancel", self.path)
+        if ((not is_build and not is_report and not is_ppa and not is_doctor and not cancel
+             and self.path not in self.server.commands)
                 or self.headers.get("Content-Length", "0") != "0"
                 or self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")):
             self.send_error(400)
@@ -89,7 +92,23 @@ class Studio(SimpleHTTPRequestHandler):
             else:
                 self.respond(result, 202)
             return
+        if cancel:
+            accepted = self.server.builds.cancel(cancel[1])
+            self.respond({"accepted": accepted is True}, 404 if accepted is None else 202 if accepted else 409)
+            return
         try:
+            if is_doctor:
+                host = run_cli(cli_command("doctor", "--json"))
+                tools = host["tools"]["wsl_tools"] if host["host"] == "win32" else host["tools"]
+                packages = "import json, numpy, onnx; print(json.dumps({'numpy':numpy.__version__,'onnx':onnx.__version__}))"
+                try:
+                    compiler = run_cli([self.server.builds.python, "-B", "-c", packages])
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    compiler = None
+                self.respond({"target": self.server.target["id"], "host": host["host"],
+                              "gcc": tools["riscv64-unknown-elf-gcc"]["exit"] == 0,
+                              "git": host["tools"]["git"]["exit"] == 0, "compiler_requirements": compiler})
+                return
             if is_ppa:
                 if self.server.hardware is None:
                     self.respond({"error": "Local hardware checkout is not configured"}, 409)

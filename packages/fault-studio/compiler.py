@@ -1,12 +1,15 @@
 """Run the pinned FaultCC build recipes and expose verified build artifacts."""
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
-from threading import Lock, Thread
+from threading import Event, Lock, Thread
 from tempfile import TemporaryDirectory
+from time import monotonic
 from uuid import uuid4
 
 from refresh_demo import ROOT, read
@@ -24,6 +27,39 @@ def checked(path, digest):
     return raw
 
 
+def stop_compiler(process):
+    if process.poll() is not None:
+        return
+    if os.name == "nt":
+        taskkill = Path(os.environ["SystemRoot"]) / "System32/taskkill.exe"
+        result = subprocess.run([str(taskkill), "/PID", str(process.pid), "/T", "/F"],
+                                capture_output=True, timeout=5, creationflags=subprocess.CREATE_NO_WINDOW)
+        if result.returncode != 0 and process.poll() is None:
+            raise OSError("compiler process tree did not stop")
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            return
+
+
+def run_compiler(command, timeout, cancelled):
+    if cancelled.is_set():
+        return "cancelled", None, b""
+    options = {} if os.name == "nt" else {"start_new_session": True}
+    with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options) as proc:
+        deadline = monotonic() + timeout
+        while not cancelled.is_set() and monotonic() < deadline:
+            try:
+                stdout, _ = proc.communicate(timeout=max(0.001, min(0.1, deadline - monotonic())))
+            except subprocess.TimeoutExpired:
+                continue
+            return None, proc.returncode, stdout
+        stop_compiler(proc)
+        proc.communicate(timeout=5)
+        return ("cancelled" if cancelled.is_set() else "timed_out"), proc.returncode, b""
+
+
 class BuildJobs:
     def __init__(self, python, timeout):
         self.python = python
@@ -31,6 +67,7 @@ class BuildJobs:
         self.lock = Lock()
         self.jobs = {}
         self.running = None
+        self.cancellation = None
 
     def start(self, model):
         if model not in MODELS:
@@ -42,29 +79,42 @@ class BuildJobs:
                 del self.jobs[next(iter(self.jobs))]
             job = uuid4().hex
             self.running = job
+            cancelled = Event()
+            self.cancellation = cancelled
             record = {"id": job, "model": model, "status": "running"}
             self.jobs[job] = record
-        Thread(target=self.build, args=(job, model), daemon=True).start()
+        Thread(target=self.build, args=(job, model, cancelled), daemon=True).start()
         return record.copy()
 
     def get(self, job):
         with self.lock:
             return self.jobs.get(job)
 
-    def build(self, job, model):
+    def cancel(self, job):
+        with self.lock:
+            if job not in self.jobs:
+                return None
+            if self.running != job:
+                return False
+            self.cancellation.set()
+            return True
+
+    def build(self, job, model, cancelled):
         result = {"id": job, "model": model, "status": "failed", "error": "FaultCC build or verification failed"}
         try:
             source, verified = read(MODEL_RUN)
             filename = MODELS[model]
             digest = verified["files_sha256"][filename]
             checked(source / filename, digest)
-            compiled = subprocess.run(
-                [self.python, "-B", str(ROOT / "tests/run_cc_v1.py"), str(source / filename), "--sim-only"],
-                cwd=ROOT, capture_output=True, timeout=self.timeout, check=False,
-            )
-            if not compiled.stdout:
+            command = [self.python, "-B", str(ROOT / "tests/run_cc_v1.py"), str(source / filename), "--sim-only"]
+            stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
+            if stopped:
+                result.update(status=stopped, error="FaultCC cancelled" if stopped == "cancelled"
+                              else "FaultCC exceeded the configured time limit", compiler_exit=exit_code)
+                return
+            if not stdout:
                 raise ValueError("compiler did not produce a receipt")
-            summary = json.loads(compiled.stdout)
+            summary = json.loads(stdout)
             run = summary["run_id"]
             if not re.fullmatch(r"k3-cc-v1-\d{8}T\d{6}Z-[0-9a-f]{8}", run):
                 raise ValueError("invalid compiler receipt")
@@ -72,7 +122,7 @@ class BuildJobs:
             output = ROOT / "evidence" / run
             receipt_raw = (output / "receipt.json").read_bytes()
             receipt = json.loads(receipt_raw)
-            if (compiled.returncode or receipt["exit"] or receipt["run_id"] != run
+            if (exit_code or receipt["exit"] or receipt["run_id"] != run
                     or receipt["model_sha256"] != digest or receipt["verification_scope"] != "FaultSim"):
                 raise ValueError("build or functional verification failed")
             artifacts = {name: receipt["files_sha256"][name] for name in sorted(ARTIFACTS)}
@@ -87,14 +137,15 @@ class BuildJobs:
                           package_sha256=receipt["package_sha256"], retired=receipt["sim_retires"],
                           comparisons=receipt["compare_scalar_outputs_per_boot"], artifacts=artifacts)
             result.pop("error")
-        except subprocess.TimeoutExpired:
-            result.update(status="timed_out", error="FaultCC exceeded the configured time limit")
-        except (OSError, ValueError, KeyError):
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
             result.update(status="failed", error="FaultCC build or verification failed")
         finally:
             with self.lock:
+                if cancelled.is_set() and result["status"] == "passed":
+                    result = {"id": job, "model": model, "status": "cancelled", "error": "FaultCC cancelled"}
                 self.jobs[job] = result
                 self.running = None
+                self.cancellation = None
 
     def debug(self, result):
         folder = ROOT / "evidence" / result["receipt"]
