@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 開發狀態
 
-2026-12-04。K0、K1 已完成，K2 與 K3 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
+2026-12-04。K0、K1 已完成，K2、K3 與 K4 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
 
 - Fault-V 1.0 依 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8` 維護分離的 ASIC UART 與 FPGA 固定 ROM 契約。K1 的 SDK→FaultSim→ASIC SoC RTL 路徑與 B0–B2 回歸已重跑，B4／B5 真 RTL 起跑測試已通過。
 - 194 組 CPU 定向案例在 ASIC／FPGA 凍結 RTL 均通過，比對提交、寫入與終止欄位。釘選的 Spike 標準指令差分比對 104,995 筆有效退休，零差異。
@@ -15,8 +15,9 @@
 - 語音與 Paderborn 共四個凍結模型的匯出檔均與 manifest 雜湊一致。16 個重新量化尺度皆超出目前 ONNX 子集可精確表達的範圍。完整模型編譯需保留原始乘數、位移與 Fault-V 捨入規則。 [凍結尺度核對](evidence/k3-native-quant-20261204T092942Z-0acecd27/receipt.json)
 - FaultCC 原生編譯已涵蓋四個凍結的三層 Conv1D 網路。主機 C 在實際 tune 訊號的 16 次執行中，三層環形緩衝區中的 11,520 個值、logits 和類別都與獨立參考一致。Paderborn 的環形工作區為 616 bytes，語音為 864 bytes。 [主機驗證](evidence/k3-cc-native-20261204T094530Z-81baa670/receipt.json)
 - Paderborn GAP 完整網路通過 FaultSim 與釘選 v1 ASIC RTL 的兩次 UART 開機，三筆 logits 與類別全數吻合。兩次推論各為 9,733,378 cycles。對同一筆輸入，首次開機的運算區間由 28,923,072 降至 9,733,378 cycles。另三個嵌入 tune 輸入的 v1 應用因 IMEM 或 DMEM 容量超限而未進入 RTL。 [RTL 比對](evidence/k3-cc-native-v1-20261204T094743Z-c9345544/receipt.json) · [首次開機比較](evidence/k3-cc-native-timing-20261204T094803Z-9e0a97ad/receipt.json) · [容量紀錄](docs/adr/0012-native-causal-conv1d-lowering.md)
+- FaultOS 的兩種協作排程策略各通過兩次 v1 RTL 開機，每次驗證 1,152 次任務切換，以及 FIFO、工作區邊界和舊 handle。DMA／DOT4 管理器也通過兩次 UART 開機，驗證交易順序、取消後排空、只取一次完成結果及重設後拒絕舊票號。整合兩個 AI 模型與完整多情境效能比較仍在 K4 範圍。 [Round robin](evidence/k4-os-v1-20261204T095316Z-fc5a7415/receipt.json) · [Priority aging](evidence/k4-os-v1-20261204T095410Z-833d33f2/receipt.json) · [工作所有權](evidence/k4-os-v1-20261204T095750Z-6e811524/receipt.json)
 
-80 項必驗目前 **22 項 PASS、15 項 PARTIAL、43 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 已有第一批編譯結果。
+80 項必驗目前 **24 項 PASS、19 項 PARTIAL、37 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3、K4 已有 v1 RTL 驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

@@ -10,10 +10,12 @@ def build(root, work, execute, gcc_prefix, profile, *, application=None,
     for source in extra_sources:
         (work / source.name).write_bytes(source.read_bytes())
     mmio = profile["mmio"]
+    dmem = next(row for row in profile["memory_map"] if row["name"] == "DMEM")
+    scratch = next(row for row in profile["memory_map"] if row["name"] == "scratch")
     constants = {"DMA_BASE": mmio["dma_base"], "ACC_BASE": mmio["accelerator_base"], "UART_DATA": mmio["uart_data"],
                  "GPIO_OUT": mmio["gpio_out"],
-                 "DMEM_BASE": next(row["base"] for row in profile["memory_map"] if row["name"] == "DMEM"),
-                 "SCRATCH_BASE": next(row["base"] for row in profile["memory_map"] if row["name"] == "scratch"),
+                 "DMEM_BASE": dmem["base"], "DMEM_SIZE": dmem["size"],
+                 "SCRATCH_BASE": scratch["base"], "SCRATCH_SIZE": scratch["size"],
                  "JOB_OVERLAP_STATUS": 4 << mmio["job_status_bits"]["cause_lsb"]}
     constants.update({f"JOB_{name.upper()}": value for name, value in mmio["job_offsets"].items()})
     constants.update({f"JOB_{name.upper()}": value for name, value in mmio["job_control"].items()})

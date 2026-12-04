@@ -69,9 +69,10 @@ def parse_elf(raw):
         if not bits & 2 or size == 0:
             continue
         constant_data = name == ".data" and (type_, bits) == (1, 2)
+        aligned = align == 4 or (name == ".bss" and align in (8, 16) and addr % align == 0)
         if (name in allocated or name not in SECTIONS
                 or (not constant_data and SECTIONS[name][:2] != (type_, bits))
-                or align != 4 or (addr | size) & 3):
+                or not aligned or (addr | size) & 3):
             raise ValueError(f"unsupported allocated ELF section: {name}")
         read_only_data |= constant_data
         allocated[name] = (addr, offset, size, data)

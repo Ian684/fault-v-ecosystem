@@ -1,0 +1,18 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k4-os-v1-20261204T095316Z-fc5a7415",
+    "--",
+    "riscv64-unknown-elf-readelf",
+    "-h",
+    "-l",
+    "-SW",
+    "-A",
+    "firmware.elf"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 30.14000000001397
+}

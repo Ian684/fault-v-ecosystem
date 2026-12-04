@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k4-os-v1-20261204T095215Z-41447b78",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".data",
+    "firmware.elf",
+    "final-data.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.09399999998277053
+}

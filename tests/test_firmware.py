@@ -49,6 +49,22 @@ class FirmwareTests(unittest.TestCase):
                 return
         self.fail("the test ELF has no .data section")
 
+    def test_word_clearable_bss_accepts_stronger_object_alignment(self):
+        raw = bytearray(self.raw)
+        shoff = struct.unpack_from("<I", raw, 32)[0]
+        count, names_index = struct.unpack_from("<HH", raw, 48)
+        header = struct.Struct("<10I")
+        names = header.unpack_from(raw, shoff + names_index * header.size)
+        wanted = raw[names[4]:names[4] + names[5]].index(b".bss\0")
+        bss = next(shoff + i * header.size for i in range(count)
+                   if header.unpack_from(raw, shoff + i * header.size)[0] == wanted)
+        struct.pack_into("<I", raw, bss + 32, 16)
+        self.assertEqual(json.loads(self.pkg.pack(bytes(raw), self.asic, self.lock))["segments"],
+                         json.loads(self.payload)["segments"])
+        struct.pack_into("<I", raw, bss + 32, 3)
+        with self.assertRaisesRegex(ValueError, "unsupported allocated ELF section"):
+            self.pkg.pack(bytes(raw), self.asic, self.lock)
+
     def test_corrupt_elf_table_fields_reject(self):
         text_load = 52 + 32
         alterations = [

@@ -1,3 +1,15 @@
 # fault-os
 
-Target runtime is tracked under OS01–OS06.
+FaultOS runs bounded continuations in a single thread on the v1 bare-metal SDK. An instance has four task slots, 128 aligned workspace bytes and a four-message FIFO per task. Callbacks receive a byte workspace and return yield, wait, finish or fail. A dispatch limit counts callback invocations. A callback must return on its own. The reset function drops tasks and queues while retaining task generations so old handles stay invalid. Initialize the scheduler once per cold boot.
+
+Round robin is the default example policy. Priority aging adds a waiting score to the task priority and uses the round-robin cursor to break ties. Sending wakes a waiting receiver. Full queues reject the new message. An explicit wake supports externally serviced events. A trailing canary detects an overwritten workspace guard at dispatch. The shared C stack is reserved by the SDK linker. The scheduler measures logical dispatches. Physical timer and IRQ scheduling require a hardware contract.
+
+`fault_os_job.h` uses the SDK's v1 DMA and DOT4 HAL. A manager holds one job across both engines until completion has been consumed or drained. Source and destination ranges must fit in application DMEM or the separate scratch memory. The driver excludes the shared stack and rejects read/write overlap. Applications keep the leased buffers reserved until the manager releases them. Call service between dispatches for one status poll. Cancelled jobs drain and preserve the cancellation flag for the current owner. A retired owner receives no completion. Initialize the manager once while both engines are idle.
+
+```sh
+python -B tests/run_os_v1.py --policy round_robin --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
+python -B tests/run_os_v1.py --policy priority_aging --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
+python -B tests/run_os_v1.py --jobs --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
+```
+
+The dispatch example has three engineering counter tasks. It checks quotas, round-robin order, FIFO backpressure, the workspace guard and stale handles. The job exercise checks raw DMA and DOT4 transactions. Acceptance for two complete AI networks and a non-AI task is tracked under OS04.
