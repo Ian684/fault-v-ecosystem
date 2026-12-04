@@ -236,10 +236,12 @@ def main():
     inspect_cc = cc.add_parser("inspect")
     inspect_cc.add_argument("model", type=Path)
     inspect_cc.add_argument("--target", required=True)
+    inspect_cc.add_argument("--format", choices=("onnx", "native"), default="onnx")
     lower_cc = cc.add_parser("lower")
     lower_cc.add_argument("model", type=Path)
     lower_cc.add_argument("--target", required=True)
     lower_cc.add_argument("--output", required=True, type=Path)
+    lower_cc.add_argument("--format", choices=("onnx", "native"), default="onnx")
     lower_cc.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
     args = parser.parse_args()
     code = 0
@@ -255,7 +257,8 @@ def main():
             result = planner.select(profile, lock, args.operator, args.shape, receipt)
         elif args.command == "cc":
             profile, lock = load_profile(args.target)
-            spec = importlib.util.spec_from_file_location("fault_cc_importer", ROOT / "packages/fault-cc/importer.py")
+            importer = "native.py" if args.format == "native" else "importer.py"
+            spec = importlib.util.spec_from_file_location("fault_cc_importer", ROOT / "packages/fault-cc" / importer)
             compiler = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(compiler)
             result = {**compiler.import_model(args.model), "target": profile["id"],
@@ -263,11 +266,16 @@ def main():
             if args.action == "lower":
                 if profile["id"] != "fv1-asic-core":
                     raise ValueError("FaultCC lowering requires the v1 ASIC firmware target")
-                sys.path.insert(0, str(ROOT / "packages/fault-cc"))
-                spec = importlib.util.spec_from_file_location("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
-                lower = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(lower)
-                source, abi = lower.lower(result, args.storage)
+                if args.format == "native":
+                    if args.storage != "reuse":
+                        raise ValueError("native models require ring storage")
+                    source, abi = compiler.lower(result)
+                else:
+                    sys.path.insert(0, str(ROOT / "packages/fault-cc"))
+                    spec = importlib.util.spec_from_file_location("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
+                    lower = importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(lower)
+                    source, abi = lower.lower(result, args.storage)
                 encoded = source.encode("ascii")
                 with args.output.open("xb") as stream:
                     stream.write(encoded)

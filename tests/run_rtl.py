@@ -31,10 +31,10 @@ UNITS = ("fault_v_pkg", "alu", "branch_compare", "control_fsm", "custom_exec", "
          "fault_v_cpu", "imm_gen", "load_extract", "pc_reg", "regfile", "store_align")
 
 
-def execute(argv, path, name):
+def execute(argv, path, name, *, timeout=120):
     start = time.monotonic()
     try:
-        result = subprocess.run(argv, cwd=path, capture_output=True, timeout=120, check=False)
+        result = subprocess.run(argv, cwd=path, capture_output=True, timeout=timeout, check=False)
         stdout, stderr, code = result.stdout, result.stderr, result.returncode
     except subprocess.TimeoutExpired as error:
         stdout, stderr, code = error.stdout or b"", (error.stderr or b"") + b"\nTIMEOUT\n", None

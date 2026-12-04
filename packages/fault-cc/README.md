@@ -19,3 +19,12 @@ python -m pip install -r packages/fault-cc/requirements.txt
 python -B fv.py cc inspect model.onnx --target fv1-asic-core
 python -B fv.py cc lower model.onnx --target fv1-asic-core --output model.c
 ```
+
+Native frozen exports use `--format native`. The generated `fv_native_run` consumes a cold raw INT8 stream and returns INT32 logits and the first-max class at the last stride-aligned window. Pass a count of at least `input_window` divisible by `stride`, an INT8 scratch buffer of at least `lowering.workspace_bytes`, a logits buffer sized to the number of classes, and a writable class index. Input, scratch and output buffers must occupy disjoint storage. The lowering manifest records the scratch and parameter bytes. The SDK link still validates the complete IMEM and DMEM layout including the application's input and initialized data.
+
+```sh
+python -B fv.py cc inspect model.json --format native --target fv1-asic-core
+python -B fv.py cc lower model.json --format native --target fv1-asic-core --output native_model.c
+```
+
+The native C host harness verifies the four frozen speech and bearing networks through the CLI with tune inputs and the pinned reference oracle. [Native lowering and evidence](../../docs/adr/0012-native-causal-conv1d-lowering.md)

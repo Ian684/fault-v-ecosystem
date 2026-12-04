@@ -39,7 +39,7 @@ def check_model(payload, symbols, profile):
 
 
 def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000,
-            timing_cases=0):
+            timing_cases=0, sim_timeout=120):
     work = work / "rtl"
     work.mkdir()
     (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
@@ -74,7 +74,11 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
         )
     execute([tool("xvlog"), "--sv", *libs, *units, "model.v", bench.name, *wrapper], work, "xvlog")
     execute([tool("xelab"), top, "-s", "soc_dma", "--mt", "off"], work, "xelab")
-    output = execute([tool("xsim"), "soc_dma", "-runall"], work, "xsim")
+    output = execute([tool("xsim"), "soc_dma", "-runall"], work, "xsim", timeout=sim_timeout)
+    verify_output(output, modeled, result, timing_cases)
+
+
+def verify_output(output, modeled, result, timing_cases):
     if timing_cases:
         measured = [[] for _ in modeled]
         filtered = []
@@ -125,9 +129,12 @@ def compare(output, modeled):
         expected_stack = expected["stack_writes"]
         if (len(final) != 1 or [int(x, 16) for x in final[0][2:6]] != state
                 or uart != [expected["output"]["uart_data"]] or dma != expected["dma"]
-                or accelerator != expected.get("accelerator", [])
-                or (expected_stack is not None and stack != expected_stack)):
-            raise ValueError(f"RTL observables mismatch in run {index}: {run}")
+                or accelerator != expected.get("accelerator", [])):
+            raise ValueError(f"RTL terminal or I/O observables mismatch in run {index}")
+        if expected_stack is not None and stack != expected_stack:
+            difference = next((i for i, pair in enumerate(zip(stack, expected_stack))
+                               if pair[0] != pair[1]), min(len(stack), len(expected_stack)))
+            raise ValueError(f"RTL stack write mismatch in run {index} at entry {difference}")
         observations.append({"debug_status": state[0], "halt_pc": state[1], "fault_addr": state[2],
                              "gpio": state[3], "uart": uart, "dma": dma, "accelerator": accelerator, "stack_writes": stack,
                              "retirements": int(final[0][6])})

@@ -1,0 +1,87 @@
+static int8_t relu_requantize(int32_t sum, fv_nn_q8 quant)
+{
+    int8_t value = 0;
+    fv_nn_requantize(sum, quant, &value);
+    return value > 0 ? value : 0;
+}
+
+static void convolution(const conv_layer *layer, const int8_t *ring, size_t newest, int8_t *out)
+{
+    const int8_t *weight = layer->weight;
+    const size_t total = layer->taps * layer->in;
+    const size_t prefix = newest + 1 == layer->taps ? 0 : (newest + 1) * layer->in;
+    const size_t tail = total - prefix;
+    for (size_t filter = 0; filter < layer->out; ++filter) {
+        int32_t sum = 0;
+        fv_nn_dot((fv_nn_i8){ring + prefix, tail}, (fv_nn_i8){weight, tail}, layer->bias[filter], &sum);
+        if (prefix)
+            fv_nn_dot((fv_nn_i8){ring, prefix}, (fv_nn_i8){weight + tail, prefix}, sum, &sum);
+        out[filter] = relu_requantize(sum, layer->quant);
+        weight += total;
+    }
+}
+
+/* A call starts at cold state. The caller owns non-overlapping input, scratch and outputs. */
+fv_nn_status fv_native_run(const int8_t *input, size_t count, int8_t *scratch, size_t capacity,
+                           int32_t *logits, size_t class_count, size_t *prediction)
+{
+    if (!input || !scratch || !logits || !prediction || capacity < SCRATCH || class_count != CLASSES
+            || count < WINDOW || count % STRIDE)
+        return FV_NN_INVALID;
+    for (size_t i = 0; i < SCRATCH; ++i)
+        scratch[i] = 0;
+    size_t cursor[4] = {0};
+    size_t phase[3] = {0};
+    for (size_t i = 0; i < count; ++i) {
+        scratch[cursor[0]] = input[i];
+        for (size_t j = 0; j < 3; ++j) {
+            const conv_layer *layer = layers + j;
+            size_t newest = cursor[j]++;
+            if (cursor[j] == layer->taps)
+                cursor[j] = 0;
+            if (++phase[j] != layer->stride)
+                break;
+            phase[j] = 0;
+            convolution(layer, scratch + ring_offsets[j], newest,
+                        scratch + ring_offsets[j + 1] + cursor[j + 1] * layer->out);
+            if (j == 2 && ++cursor[3] == FRAMES)
+                cursor[3] = 0;
+        }
+    }
+
+    /* The final ring is frame-major. GAP uses exact per-channel sums as in the export. */
+    const int8_t *frames = scratch + ring_offsets[3];
+    int32_t sums[GAP ? CHANNELS : 1];
+    if (GAP)
+        for (size_t lane = 0; lane < CHANNELS; ++lane) {
+            int32_t total = 0;
+            for (size_t frame = 0; frame < FRAMES; ++frame)
+                total += frames[frame * CHANNELS + lane];
+            sums[lane] = total;
+        }
+    int8_t hidden[HIDDEN];
+    const int8_t *weight = fc1_weight;
+    for (size_t unit = 0; unit < HIDDEN; ++unit) {
+        int32_t sum = fc1_bias[unit];
+        if (GAP) {
+            for (size_t lane = 0; lane < CHANNELS; ++lane)
+                sum += sums[lane] * *weight++;
+        } else {
+            size_t slot = cursor[3];
+            for (size_t frame = 0; frame < FRAMES; ++frame) {
+                for (size_t lane = 0; lane < CHANNELS; ++lane)
+                    sum += frames[slot * CHANNELS + lane] * *weight++;
+                if (++slot == FRAMES)
+                    slot = 0;
+            }
+        }
+        hidden[unit] = relu_requantize(sum, hidden_quant);
+    }
+    for (size_t j = 0; j < CLASSES; ++j) {
+        fv_nn_status status = fv_nn_dot((fv_nn_i8){hidden, HIDDEN},
+                                       (fv_nn_i8){fc2_weight + j * HIDDEN, HIDDEN}, fc2_bias[j], logits + j);
+        if (status != FV_NN_OK)
+            return status;
+    }
+    return fv_nn_argmax_i32((fv_nn_i32){logits, CLASSES}, prediction);
+}

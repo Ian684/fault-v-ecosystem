@@ -13,6 +13,8 @@
 - FaultCC 依張量生命週期重用工作區。三個圖都用相同輸入比較兩種配置，RTL 輸出皆一致。最深堆疊寫入從 336→320、448→320、240→208 bytes。前兩組 RTL 週期相同，第三組每筆少 65 cycles。
 - FaultCC 新增受限的對稱 INT8 重新量化。131 組輸入與 ONNX 參考實作一致。正負半值和 INT8 上下限飽和各有定向案例，經 FaultSim 與 v1 ASIC RTL 的兩次 UART 開機驗證。 [ONNX 比對](evidence/k3-cc-quant-20261204T092712Z-b18b3ceb/receipt.json) · [半值 RTL 收據](evidence/k3-cc-v1-20261204T092333Z-cbf284e1/receipt.json) · [飽和 RTL 收據](evidence/k3-cc-v1-20261204T092720Z-c17a93ef/receipt.json)
 - 語音與 Paderborn 共四個凍結模型的匯出檔均與 manifest 雜湊一致。16 個重新量化尺度皆超出目前 ONNX 子集可精確表達的範圍。完整模型編譯需保留原始乘數、位移與 Fault-V 捨入規則。 [凍結尺度核對](evidence/k3-native-quant-20261204T092942Z-0acecd27/receipt.json)
+- FaultCC 原生編譯已涵蓋四個凍結的三層 Conv1D 網路。主機 C 在實際 tune 訊號的 16 次執行中，三層環形緩衝區中的 11,520 個值、logits 和類別都與獨立參考一致。Paderborn 的環形工作區為 616 bytes，語音為 864 bytes。 [主機驗證](evidence/k3-cc-native-20261204T094530Z-81baa670/receipt.json)
+- Paderborn GAP 完整網路通過 FaultSim 與釘選 v1 ASIC RTL 的兩次 UART 開機，三筆 logits 與類別全數吻合。兩次推論各為 9,733,378 cycles。對同一筆輸入，首次開機的運算區間由 28,923,072 降至 9,733,378 cycles。另三個嵌入 tune 輸入的 v1 應用因 IMEM 或 DMEM 容量超限而未進入 RTL。 [RTL 比對](evidence/k3-cc-native-v1-20261204T094743Z-c9345544/receipt.json) · [首次開機比較](evidence/k3-cc-native-timing-20261204T094803Z-9e0a97ad/receipt.json) · [容量紀錄](docs/adr/0012-native-causal-conv1d-lowering.md)
 
 80 項必驗目前 **22 項 PASS、15 項 PARTIAL、43 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 已有第一批編譯結果。
 
