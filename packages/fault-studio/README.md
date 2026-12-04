@@ -9,6 +9,6 @@ python -m pip install -r packages/fault-debug/requirements.txt
 python -B packages/fault-studio/serve.py --port 8766
 ```
 
-Open `http://127.0.0.1:8766/` and select **重新驗證波形**. The service verifies the source VCD hash, calls the FaultDebug waveform CLI and checks the result against the verified snapshot. It exposes only the selected demo receipt paths and static files. The site can be regenerated from pinned evidence with `python -B packages/fault-studio/refresh_demo.py`.
+Open `http://127.0.0.1:8766/` and select **重新驗證波形**. The service verifies the source VCD hash, calls the FaultDebug waveform CLI and checks the result against the verified snapshot. Select **執行 FaultSim** to run the pinned SDK sample and inspect its retirement and DMA counts. The service exposes the selected demo receipts and static files. The site can be regenerated from pinned evidence with `python -B packages/fault-studio/refresh_demo.py`.
 
-The browser test covers desktop and mobile layouts, offline access, playback, zoom, navigation, verification against the local backend and 11 rejected requests. The full K6 workflow and final release checklist are tracked under UI01–UI06. [Edge QA receipt](../../evidence/k6-studio-demo-20261204T103127Z-b0835c40/receipt.json)
+The browser test covers desktop and mobile layouts, offline access, playback, zoom, navigation, verification against the local backend and 11 rejected requests. The full K6 workflow and final release checklist are tracked under UI01–UI06. [Edge QA receipt](../../evidence/k6-studio-demo-20261204T103507Z-bf7e79f8/receipt.json)

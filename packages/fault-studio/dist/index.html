@@ -40,6 +40,13 @@
         <div class="state"><span>除錯狀態</span><strong id="debug" class="mono">未知</strong></div>
       </aside>
     </section>
+    <section class="simulation" id="simulation" hidden>
+      <div>
+        <h2>重新執行 SDK 韌體</h2>
+        <p class="secondary-text" id="sim-result" role="status">在 FaultSim 上執行 UART／DMA 範例。</p>
+      </div>
+      <button type="button" class="button secondary" id="run-sim">執行 FaultSim</button>
+    </section>
     <section class="metric-grid" aria-label="關聯驗證">
       <a class="metric" data-link="wave" href="#"><b data-value="boots"></b><span>SDK 韌體 RTL 開機</span><small>同一韌體影像</small></a>
       <a class="metric" data-link="runtime" href="#"><b data-value="runtime_dots"></b><span>FaultOS DOT4 作業</span><small>雙模型與非 AI 任務</small></a>

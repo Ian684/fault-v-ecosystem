@@ -10,6 +10,8 @@ from urllib.parse import urlsplit
 
 from refresh_demo import COMPILE, DIST, ROOT, RUNTIME, WAVE, read
 
+DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
+
 
 class Studio(SimpleHTTPRequestHandler):
     static_routes = {"/", "/index.html", "/showcase.html", "/style.css", "/evidence.js", "/studio.js"}
@@ -56,19 +58,25 @@ class Studio(SimpleHTTPRequestHandler):
         if not self.local_host():
             self.send_error(403)
             return
-        if (self.path != "/api/verify-waveform" or self.headers.get("Content-Length", "0") != "0"
+        if (self.path not in self.server.commands or self.headers.get("Content-Length", "0") != "0"
                 or self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")):
             self.send_error(400)
             return
         try:
-            if sha256(self.server.vcd.read_bytes()).hexdigest() != self.server.vcd_hash:
-                raise ValueError("source VCD differs from the verified archive")
-            completed = subprocess.run(self.server.command, capture_output=True, check=True, timeout=12)
-            signal = json.loads(completed.stdout)
-            if signal != self.server.wave:
-                raise ValueError("the new VCD parse differs from the verified snapshot")
-            self.respond({"verified": True, "backend": "FaultDebug", "changes": len(signal["changes"])})
-        except (OSError, ValueError, subprocess.SubprocessError):
+            command, artifact, digest = self.server.commands[self.path]
+            if sha256(artifact.read_bytes()).hexdigest() != digest:
+                raise ValueError("input artifact differs from the verified archive")
+            completed = subprocess.run(command, capture_output=True, check=True, timeout=12)
+            result = json.loads(completed.stdout)
+            if self.path == "/api/verify-waveform":
+                if result != self.server.wave:
+                    raise ValueError("the new VCD parse differs from the verified snapshot")
+                self.respond({"verified": True, "backend": "FaultDebug", "changes": len(result["changes"])})
+            else:
+                self.respond({"verified": True, "backend": "FaultSim", "retirements": result["retirements"],
+                              "halt": result["halt"], "gpio": result["output"]["gpio_out"],
+                              "dma_transactions": len(result["dma_transactions"])})
+        except (KeyError, OSError, ValueError, subprocess.SubprocessError):
             self.respond({"verified": False}, status=422)
 
 
@@ -84,11 +92,14 @@ def main():
     command = [sys.executable, "-B", str(ROOT / "fv.py"), "debug", "waveform", str(vcd)]
     for name in committed_wave["signal_widths"]:
         command.extend(("--signal", name))
+    debug_dir, debug = read(DEBUG)
+    package = debug_dir / "firmware.fvp"
+    sim = [sys.executable, "-B", str(ROOT / "fv.py"), "sim", "run", str(package),
+           "--target", "fv1-asic-core", "--max-steps", "1024"]
     with ThreadingHTTPServer(("127.0.0.1", args.port), Studio) as server:
         server.wave = committed_wave
-        server.vcd = vcd
-        server.vcd_hash = audit["actual_rtl"]["waveform_sha256"]
-        server.command = command
+        server.commands = {"/api/verify-waveform": (command, vcd, audit["actual_rtl"]["waveform_sha256"]),
+                           "/api/run-simulator": (sim, package, debug["files_sha256"]["firmware.fvp"])}
         server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE)}
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()

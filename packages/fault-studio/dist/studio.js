@@ -123,6 +123,9 @@ if (document.body.dataset.page === "showcase") {
   const debug = document.getElementById("debug");
   const reparse = document.getElementById("reparse");
   const reparseState = document.getElementById("reparse-state");
+  const simPanel = document.getElementById("simulation");
+  const simulate = document.getElementById("run-sim");
+  const simResult = document.getElementById("sim-result");
   document.getElementById("trace-pin").textContent = data.target + " / " + data.hardware.slice(0, 8);
   let current = 0;
   let frame = 0;
@@ -197,7 +200,10 @@ if (document.body.dataset.page === "showcase") {
   seek(0);
   if (location.protocol === "http:") {
     fetch("/api/health").then((response) => response.ok && response.json()).then((service) => {
-      if (service?.service === "faultstudio-local" && service.waveform_check) reparse.hidden = false;
+      if (service?.service === "faultstudio-local" && service.waveform_check) {
+        reparse.hidden = false;
+        simPanel.hidden = false;
+      }
     }).catch(() => {});
   }
   reparse.addEventListener("click", async () => {
@@ -210,6 +216,21 @@ if (document.body.dataset.page === "showcase") {
       reparseState.textContent = "無法連線到本機服務";
     } finally {
       reparse.disabled = false;
+    }
+  });
+  simulate.addEventListener("click", async () => {
+    simulate.disabled = true;
+    simResult.textContent = "FaultSim 執行中";
+    try {
+      const response = await fetch("/api/run-simulator", { method: "POST" });
+      const result = await response.json();
+      simResult.textContent = response.ok && result.verified
+        ? `FaultSim 完成 · ${result.retirements} 條退休指令 · ${result.dma_transactions} 筆 DMA 交易`
+        : "FaultSim 執行失敗";
+    } catch {
+      simResult.textContent = "無法連線到本機服務";
+    } finally {
+      simulate.disabled = false;
     }
   });
 }

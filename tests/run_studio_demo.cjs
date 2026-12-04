@@ -73,6 +73,8 @@ async function main() {
       const link = await live.getByRole("link", { name: "查看原始收據" }).getAttribute("href");
       const evidence = await live.request.get(new URL(link, service).href);
       assert.equal((await evidence.json()).exit, 0);
+      await live.getByRole("button", { name: "執行 FaultSim" }).click();
+      await live.getByRole("status").filter({ hasText: "133 條退休指令 · 8 筆 DMA 交易" }).waitFor();
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -109,7 +111,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: "Microsoft Edge via Playwright",
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "local evidence route"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);
