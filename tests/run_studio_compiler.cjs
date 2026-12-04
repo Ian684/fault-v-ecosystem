@@ -1,0 +1,129 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { createHash, randomBytes } = require("node:crypto");
+const root = path.resolve(__dirname, "..");
+const { chromium } = require(path.join(root, ".tooling/studio-browser/node_modules/playwright-core"));
+const [service, timeoutService, browserPath] = process.argv.slice(2);
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+async function main() {
+  const timestamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const id = "k6-studio-compiler-" + timestamp + "-" + randomBytes(4).toString("hex");
+  const output = path.join(root, "evidence", id);
+  await fs.mkdir(output);
+  const browser = await chromium.launch({ executablePath: browserPath });
+  const receipt = { run_id: id, exit: 1, verified: [] };
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    for (const model of ["speech", "paderborn"]) {
+      await page.goto(service);
+      await page.getByLabel("模型", { exact: true }).selectOption(model);
+      const response = page.waitForResponse((response) => response.url().endsWith("/api/build/" + model));
+      await page.getByRole("button", { name: "編譯並驗證" }).click();
+      const accepted = await response;
+      assert.equal(accepted.status(), 202);
+      const prefix = "api/builds/" + (await accepted.json()).id;
+      const concurrent = await page.request.post(new URL("api/build/" + model, service).href);
+      assert.equal(concurrent.status(), 409);
+      await page.getByText("FaultSim 驗證通過", { exact: true }).waitFor({ timeout: 120000 });
+      const job = await (await page.request.get(new URL(prefix, service).href)).json();
+      assert.equal(job.verification_scope, "FaultSim");
+      assert.equal(job.target, "fv1-asic-core");
+      assert.deepEqual(job.operators, ["MatMulInteger", "Add", "ArgMax"]);
+      assert.deepEqual(job.graph.map((node) => [node.inputs[0], node.output]),
+        [["features", "products"], ["products", "logits"], ["logits", "class"]]);
+      const stages = page.getByRole("list", { name: "ONNX 張量資料流" }).getByRole("listitem");
+      assert.equal(await stages.count(), 3);
+      assert.match(await stages.last().textContent(), /logits → class/);
+      assert.equal(job.comparisons, model === "speech" ? 22 : 8);
+      assert.ok(job.workspace.peak_bytes > 0);
+      for (const [name, digest] of Object.entries(job.artifacts)) {
+        const artifact = await page.request.get(new URL(prefix + "/" + name, service).href);
+        assert.equal(artifact.status(), 200);
+        assert.equal(hash(await artifact.body()), digest);
+      }
+      const denied = await page.request.get(new URL(prefix + "/app/initial-data.bin", service).href);
+      assert.equal(denied.status(), 404);
+      const debugResponse = page.waitForResponse((response) => response.url().endsWith("/" + prefix + "/debug"));
+      await page.getByRole("button", { name: "在 main 設斷點" }).click();
+      const debug = await (await debugResponse).json();
+      await page.getByLabel("FaultDebug 結果").filter({ hasText: "單步後 PC" }).waitFor();
+      assert.equal(debug.package_sha256, job.package_sha256);
+      assert.equal(debug.results[1].reason, "breakpoint");
+      assert.equal(debug.results[2].registers.length, 32);
+      assert.equal(debug.results[4].bytes.length, 16);
+      assert.equal(debug.results[5].retirements, debug.results[1].retirements + 1);
+      const firmware = path.join(root, "evidence", job.receipt, "app", "firmware.fvp");
+      const simulation = JSON.parse(execFileSync("python", ["-B", "fv.py", "sim", "run", firmware,
+        "--target", "fv1-asic-core", "--max-steps", "100000"], { cwd: root, encoding: "utf8" }));
+      assert.equal(simulation.retirements, job.retired);
+      assert.equal(simulation.output.program_status, 1);
+      await fs.writeFile(path.join(output, model + ".json"), JSON.stringify({ job, debug, simulation }, null, 2) + "\n");
+      await page.screenshot({ path: path.join(output, model + ".png"), fullPage: true });
+      if (model === "paderborn") {
+        await page.setViewportSize({ width: 390, height: 844 });
+        const widths = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+        assert.deepEqual(widths, [390, 390]);
+        await page.screenshot({ path: path.join(output, "paderborn-mobile.png"), fullPage: true });
+        await page.setViewportSize({ width: 1440, height: 1000 });
+      }
+      receipt.verified.push(model + " build, output checks, exports, breakpoint and CLI parity");
+    }
+    const unsupported = await page.request.post(new URL("api/build/unknown", service).href);
+    assert.equal(unsupported.status(), 400);
+    assert.match(await page.locator("#report-target").textContent(), /此目標不支援任意韌體上板/);
+    const reportResponse = page.waitForResponse((response) => response.url().endsWith("/api/rtl-report"));
+    await page.getByRole("button", { name: "重算 RTL 報表" }).click();
+    const report = await (await reportResponse).json();
+    await page.getByText("RTL 報表核對通過", { exact: true }).waitFor();
+    assert.equal(report.evidence, "recorded_rtl");
+    assert.equal(report.tasks.non_ai_dispatches_per_boot, 1024);
+    assert.deepEqual(report.profile.boots.map((boot) => boot.marker_interval_cycles), [8297196, 8297196]);
+    assert.ok(report.profile.boots.every((boot) => boot.cpi === null));
+    const recorded = path.join(root, "evidence", report.profile.run_id, "receipt.json");
+    const rawProfile = JSON.parse(execFileSync("python", ["-B", "fv.py", "debug", "profile", recorded],
+      { cwd: root, encoding: "utf8" }));
+    assert.deepEqual(report.profile, rawProfile);
+    await fs.writeFile(path.join(output, "rtl-report.json"), JSON.stringify(report, null, 2) + "\n");
+    await page.screenshot({ path: path.join(output, "rtl-report.png"), fullPage: true });
+    receipt.verified.push("recorded RTL task and profile report, CLI parity, board capability");
+    const ppaResponse = page.waitForResponse((response) => response.url().endsWith("/api/ppa"));
+    await page.getByRole("button", { name: "核對歷史 PPA" }).click();
+    const ppa = await (await ppaResponse).json();
+    await page.getByText("歷史 PPA 核對通過", { exact: true }).waitFor();
+    assert.equal(ppa.evidence, "HISTORICAL_REPORT");
+    assert.equal(ppa.rows, 180);
+    assert.equal(ppa.die_area_um2.H0, 8250000);
+    assert.equal(ppa.die_area_um2.H1, 7945990);
+    await fs.writeFile(path.join(output, "ppa-report.json"), JSON.stringify(ppa, null, 2) + "\n");
+    receipt.verified.push("archived H0/H1 PPA via pinned hardware checkout");
+    await page.goto(timeoutService);
+    await page.getByRole("button", { name: "核對歷史 PPA" }).click();
+    await page.getByText("本機服務未指定硬體儲存庫", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "編譯並驗證" }).click();
+    await page.getByText("編譯逾時", { exact: true }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "在 main 設斷點" }).isVisible(), false);
+    assert.deepEqual(errors, []);
+    receipt.verified.push("busy guard, unlisted model and artifact rejection, actual process timeout");
+    receipt.exit = 0;
+  } finally {
+    await browser.close();
+    receipt.files_sha256 = {};
+    for (const name of await fs.readdir(output)) {
+      receipt.files_sha256[name] = hash(await fs.readFile(path.join(output, name)));
+    }
+    await fs.writeFile(path.join(output, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
+    console.log(id);
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

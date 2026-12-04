@@ -21,7 +21,12 @@
 - FaultDebug 通過 23 組正向操作腳本、7 組拒絕案例、10 份韌體重播和 6 組首分歧案例。VCD 驗證涵蓋不同時基、X／Z 及一份真 v1 RTL 波形。Profiler 已核對七份真 RTL 紀錄的交易量和可用的量測區間。 [操作驗證](evidence/k5-debug-20261204T101305Z-0f0947e7/receipt.json) · [重播與分歧](evidence/k5-debug-trace-20261204T102105Z-f46b6a18/receipt.json) · [波形](evidence/k5-debug-vcd-20261204T102105Z-27ed8677/receipt.json) · [Profiler](evidence/k5-debug-profile-20261204T102015Z-c6780755/receipt.json)
 - FaultStudio 本機展示頁與波形工作台可離線開啟。操作動畫使用實際 RTL 波形。連上本機服務可重新執行 FaultDebug 驗證與 FaultSim 韌體，並查閱原始收據。Edge 桌面、手機、離線、真 API 與 11 項拒絕案例均已驗證。 [專案展示](packages/fault-studio/dist/showcase.html) · [操作動畫](packages/fault-studio/dist/index.html) · [瀏覽器驗證](evidence/k6-studio-demo-20261204T103507Z-bf7e79f8/receipt.json)
 
-80 項必驗目前 **27 項 PASS、24 項 PARTIAL、29 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+- FaultStudio 可從本機瀏覽器編譯兩個釘選的 ONNX 分類頭，下載 C、ELF、map、FVP，並用 FaultDebug 對同一份韌體讀取暫存器與 SRAM、停在 `main` 和單步。Edge 已核對語音 22 項及軸承 8 項輸出、CLI 一致性和實際編譯逾時。任務報表使用已記錄的 v1 RTL，PPA 面板標為歷史報告。 [瀏覽器收據](evidence/k6-studio-compiler-20261204T114114Z-0e7bdc99/receipt.json)
+- FaultLab 的公平性檢查拒絕 14 組不一致資料。兩次配對 RTL 開機的樣本數不足，量測維持 `LIMITED`。H0/H1 核對了 180 個比較欄位、DRC／LVS 報告來源與四組歷史功耗估計，拒絕 21 組破壞資料。 [配對檢查](evidence/k5-bench-validation-20261204T111802Z-0db3cc88/receipt.json) · [PPA](evidence/k5-ppa-audit-20261204T113153Z-45eb6eb0/receipt.json)
+- FaultSim 的八項算術突變全部被有明確預期值的定向探針抓到。Release Checker 已能核對釘選規格、接受矩陣和收據，並拒絕八項缺件或篡改測試。現階段回傳 `RELEASE_BLOCKED`，候選資格仍需 2.0 硬體契約、實板見證和 H2 等證據。 [突變收據](evidence/k5-sim-mutations-20261204T112903Z-26f64390/receipt.json) · [發行預檢](evidence/k9-release-preflight-20261204T113306Z-d0ad293a/receipt.json)
+- B3 的兩組全重算 RTL 重跑皆完成 16／16 視窗，與原始紀錄前八個視窗的週期一致。相同分類頭韌體也在 B4 PicoRV32 與 B5 CV32E40P 通過語音 22 項與軸承 8 項輸出檢查，兩顆核心均完成同一 FPGA 型號的獨立合成。完整模型的外部核心正式比較仍待驗收。 [共同 RTL、B3 重跑與 FPGA 合成](docs/acceptance/K5_REPORT.md)
+
+80 項必驗目前 **29 項 PASS、28 項 PARTIAL、23 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

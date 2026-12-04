@@ -1,0 +1,48 @@
+#-----------------------------------------------------------
+# xsim v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Fri Dec  4 18:00:02 2026
+# Process ID: 21328
+# Current directory: E:/Codex/Fault_V2_Diamond/fault-v/v2/fpga/fw_v1/build/flat/zmmul/xsim
+# Command line: xsim.exe -log E:\Codex\Fault_V2_Diamond\fault-v\v2\fpga\fw_v1\build\flat\zmmul\xsim_fv2_fw_b1_plain_MODE_DENSE.log -mode tcl -source {xsim.dir/tb_fw/xsim_script.tcl}
+# Log file: E:/Codex/Fault_V2_Diamond/fault-v/v2/fpga/fw_v1/build/flat/zmmul/xsim_fv2_fw_b1_plain_MODE_DENSE.log
+# Journal file: E:/Codex/Fault_V2_Diamond/fault-v/v2/fpga/fw_v1/build/flat/zmmul/xsim\xsim.jou
+# Running On: DESKTOP-A7ECHDJ, OS: Windows, CPU Frequency: 3800 MHz, CPU Physical cores: 16, Host memory: 33397 MB
+#-----------------------------------------------------------
+source xsim.dir/tb_fw/xsim_script.tcl
+# xsim {tb_fw} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+WIN 0 cycles=6967539 at=6967539 retired=1078810
+WIN 1 cycles=6983474 at=13951013 retired=2160320
+WIN 2 cycles=6996788 at=20947801 retired=3244049
+WIN 3 cycles=7007792 at=27955593 retired=4329612
+WIN 4 cycles=7016864 at=34972457 retired=5416687
+WIN 5 cycles=7025426 at=41997883 retired=6505189
+WIN 6 cycles=7033922 at=49031805 retired=7595107
+WIN 7 cycles=7039952 at=56071757 retired=8686030
+TIMEOUT
+HALT cause=0 status=9 cycles=60000000 retired=9295189 fault_pc=00000000 fault_addr=00000000
+OUT 0 4
+OUT 1 4
+OUT 2 4
+OUT 3 4
+OUT 4 4
+OUT 5 4
+OUT 6 4
+OUT 7 4
+OUT 8 0
+OUT 9 0
+OUT 10 0
+OUT 11 0
+OUT 12 0
+OUT 13 0
+OUT 14 0
+OUT 15 0
+DONE
+$finish called at time : 600049486 ns : File "E:/Codex/Fault_V2_Diamond/fault-v/v2/verify/fw_v1/tb_fw.sv" Line 64
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:04:54 . Memory (MB): peak = 239.398 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 11932 KB (Peak: 11932 KB), Simulation CPU Usage: 293671 ms
+INFO: [Common 17-206] Exiting xsim at Fri Dec  4 18:04:58 2026...

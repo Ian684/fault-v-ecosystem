@@ -1,0 +1,119 @@
+"use strict";
+
+if (location.protocol === "http:") {
+  initBuild().catch(() => {});
+}
+
+async function initBuild() {
+  const health = await fetch("/api/health");
+  if (!health.ok || !(await health.json()).compiler_jobs) return;
+  const get = (id) => document.getElementById(id);
+  const panel = get("build-panel");
+  const start = get("start-build");
+  const debug = get("debug-build");
+  const status = get("build-status");
+  const summary = get("build-result");
+  const graph = get("build-graph");
+  const detail = get("debug-result");
+  const links = get("build-links");
+  const model = get("build-model");
+  let prefix;
+  panel.hidden = false;
+  get("build-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    start.disabled = true;
+    model.disabled = true;
+    debug.hidden = true;
+    summary.hidden = true;
+    graph.hidden = true;
+    graph.replaceChildren();
+    detail.hidden = true;
+    links.replaceChildren();
+    status.textContent = "FaultCC 編譯中";
+    try {
+      const queued = await fetch("/api/build/" + model.value, { method: "POST" });
+      if (queued.status === 409) {
+        status.textContent = "已有編譯工作正在執行";
+        return;
+      }
+      if (!queued.ok) throw new Error();
+      let result = await queued.json();
+      prefix = "/api/builds/" + result.id;
+      while (result.status === "running") {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        const response = await fetch(prefix);
+        if (!response.ok) throw new Error();
+        result = await response.json();
+      }
+      status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時",
+        failed: "編譯或驗證失敗" }[result.status];
+      if (result.status !== "passed") return;
+      for (const node of result.graph) {
+        const stage = document.createElement("li");
+        const title = document.createElement("strong");
+        const edge = document.createElement("code");
+        title.textContent = node.op;
+        edge.textContent = node.inputs.join(" + ") + " → " + node.output;
+        stage.append(title, edge);
+        graph.append(stage);
+      }
+      graph.hidden = false;
+      summary.textContent = [
+        "工作區  " + result.workspace.peak_bytes + " bytes",
+        ...Object.entries(result.workspace.tensors).map(([name, tensor]) =>
+          "  " + name + "  offset " + tensor.offset + " B  ·  " + tensor.bytes + " B" +
+          "  ·  ops " + tensor.first_use + "–" + tensor.last_use),
+        "ELF  " + Object.entries(result.sections).map(([name, size]) => name + " " + size + " B").join(" / "),
+        "核對輸出  " + result.comparisons,
+        "退休指令  " + result.retired,
+        "執行紀錄  " + result.receipt,
+      ].join("\n");
+      summary.hidden = false;
+      for (const name of Object.keys(result.artifacts)) {
+        const link = document.createElement("a");
+        link.textContent = name.split("/").at(-1);
+        link.href = prefix + "/" + name;
+        link.download = "";
+        links.append(link);
+      }
+      debug.hidden = false;
+    } catch {
+      status.textContent = "無法讀取本機編譯結果";
+    } finally {
+      start.disabled = false;
+      model.disabled = false;
+    }
+  });
+  debug.addEventListener("click", async () => {
+    start.disabled = true;
+    debug.disabled = true;
+    detail.textContent = "FaultDebug 執行中";
+    detail.hidden = false;
+    try {
+      const response = await fetch(prefix + "/debug");
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      const hex = (value) => "0x" + value.toString(16).toUpperCase().padStart(8, "0");
+      const [, stopped, registers, assembly, memory, stepped, history] = data.results;
+      const registerLines = [];
+      for (let index = 0; index < registers.registers.length; index += 4) {
+        registerLines.push(registers.registers.slice(index, index + 4)
+          .map((value, offset) => "x" + (index + offset) + "=" + hex(value)).join("  "));
+      }
+      detail.textContent = [
+        "main  " + hex(stopped.pc) + "  " + stopped.reason,
+        ...registerLines,
+        ...assembly.instructions.map((item) => hex(item.pc) + "  " + item.from_listing),
+        hex(memory.address) + "  " + memory.bytes.map((byte) => byte === null ? "??" :
+          byte.toString(16).padStart(2, "0")).join(" "),
+        "單步後 PC  " + hex(stepped.pc),
+        "近期指令  " + history.commits.slice(-4).map((entry) => hex(entry.pc)).join("  "),
+      ].join("\n");
+    } catch {
+      detail.textContent = "無法讀取除錯結果";
+    } finally {
+      debug.disabled = false;
+      start.disabled = false;
+    }
+  });
+}

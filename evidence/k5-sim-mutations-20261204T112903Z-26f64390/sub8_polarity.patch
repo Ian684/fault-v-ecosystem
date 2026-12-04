@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/custom.py
++++ b/packages/fault-sim/custom.py
+@@ -38,7 +38,7 @@
+     elif name == "QNT8":
+         value = limit(signed(a, 32) >> (b & 31), 8)
+     elif name in ("ADD8SAT", "SUB8SAT"):
+-        polarity = 1 if name == "ADD8SAT" else -1
++        polarity = 1
+         value = sum((limit(x + polarity*y, 8) & 255) << (8*i)
+                     for i, (x, y) in enumerate(zip(lanes(a, 8, 4), lanes(b, 8, 4))))
+     elif name == "RQNT8":

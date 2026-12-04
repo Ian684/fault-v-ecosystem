@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/custom.py
++++ b/packages/fault-sim/custom.py
+@@ -45,7 +45,7 @@
+         product = signed(a, 32) * signed(b, 16)
+         divisor = 1 << ((b >> 16) & 31)
+         quotient, remainder = divmod(abs(product), divisor)
+-        magnitude = quotient + int(2 * remainder >= divisor)
++        magnitude = quotient + int(2 * remainder > divisor)
+         rounded = -magnitude if product < 0 else magnitude
+         value = limit(rounded + signed(b >> 21, 8), 8)
+     elif name == "DOT2SAT":

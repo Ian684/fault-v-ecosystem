@@ -1,0 +1,240 @@
+{
+  "run_id": "k5-ppa-audit-20261204T113153Z-45eb6eb0",
+  "exit": 0,
+  "scope": "Archived H0/H1 report audit, no new layout or power execution",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "verified_fields": 180,
+  "rejected_controls": {
+    "die-area": {
+      "source": "H0_H1_comparison.json",
+      "path": [
+        "area_um2",
+        "die__area",
+        "H0"
+      ],
+      "operation": "replace",
+      "value": 1,
+      "error": "PPA mismatch: area_um2/die__area/H0"
+    },
+    "sram-area": {
+      "source": "H0/flow_metrics.json",
+      "path": [
+        "design__instance__area__macros"
+      ],
+      "operation": "replace",
+      "value": 1,
+      "error": "PPA mismatch: area_um2/instance__area__macros/H0"
+    },
+    "macro-count": {
+      "source": "H1/flow_metrics.json",
+      "path": [
+        "design__instance__count__macros"
+      ],
+      "operation": "replace",
+      "value": 17,
+      "error": "unexpected SRAM macro count"
+    },
+    "missing-row": {
+      "source": "H0_H1_comparison.json",
+      "path": [
+        "instance_counts",
+        "padcells"
+      ],
+      "operation": "delete",
+      "value": null,
+      "error": "incomplete or unexpected PPA comparison fields: instance_counts"
+    },
+    "instance-delta": {
+      "source": "H0_H1_comparison.json",
+      "path": [
+        "instance_counts",
+        "stdcell",
+        "delta_pct"
+      ],
+      "operation": "replace",
+      "value": 120,
+      "error": "PPA mismatch: instance_counts/stdcell/delta_pct"
+    },
+    "nonzero-percent-on-zero": {
+      "source": "H0_H1_comparison.json",
+      "path": [
+        "area_um2",
+        "instance__area__padcells",
+        "delta_pct"
+      ],
+      "operation": "replace",
+      "value": 0,
+      "error": "PPA mismatch: area_um2/instance__area__padcells/delta_pct"
+    },
+    "setup-raw": {
+      "source": "H0/final_post_verified.json",
+      "path": [
+        "timing_slacks_ns",
+        "min_tt_025C_1v80",
+        "setup"
+      ],
+      "operation": "replace",
+      "value": -1,
+      "error": "H0 closure report identity mismatch"
+    },
+    "hold-corner-missing": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "timing",
+        "hold_ws_ns",
+        "nom_tt_025C_1v80"
+      ],
+      "operation": "delete",
+      "value": null,
+      "error": "missing or unexpected TT RC timing corner"
+    },
+    "fmax-table": {
+      "source": "H0_H1_comparison.json",
+      "path": [
+        "fmax_MHz",
+        "max_tt_025C_1v80",
+        "H1"
+      ],
+      "operation": "replace",
+      "value": 80,
+      "error": "PPA mismatch: fmax_MHz/max_tt_025C_1v80/H1"
+    },
+    "nonfinite": {
+      "source": "H1/flow_metrics.json",
+      "path": [
+        "design__die__area"
+      ],
+      "operation": "replace",
+      "value": "NaN",
+      "error": "PPA metric must be finite"
+    },
+    "pvt": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "conditions",
+        "PVT"
+      ],
+      "operation": "replace",
+      "value": "SS 125C 1.6V",
+      "error": "unexpected H1 clock, PVT or RC power assumption"
+    },
+    "power-rc": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "conditions",
+        "RC_power"
+      ],
+      "operation": "replace",
+      "value": "min",
+      "error": "unexpected H1 clock, PVT or RC power assumption"
+    },
+    "clock": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "conditions",
+        "clock_MHz"
+      ],
+      "operation": "replace",
+      "value": 50,
+      "error": "unexpected H1 clock, PVT or RC power assumption"
+    },
+    "sdc-digest": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "candidate",
+        "SDC_sha256"
+      ],
+      "operation": "replace",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "error": "H0/H1 constraints differ from their declared identity"
+    },
+    "h0-core-link": {
+      "source": "H0/W25_closure_result.json",
+      "path": [
+        "gate_report_sha256",
+        "final_core_verified"
+      ],
+      "operation": "replace",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "error": "H0 closure report identity mismatch"
+    },
+    "h1-layout-link": {
+      "source": "H1/H1_closure_result.json",
+      "path": [
+        "filled_ODB_sha256"
+      ],
+      "operation": "replace",
+      "value": "0000000000000000000000000000000000000000000000000000000000000000",
+      "error": "H1 closure report identity mismatch"
+    },
+    "h1-core-lvs": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "checks",
+        "core_lvs",
+        "design__lvs_error__count"
+      ],
+      "operation": "replace",
+      "value": 1,
+      "error": "archived physical screens report nonzero or invalid counts"
+    },
+    "h1-antenna": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "checks",
+        "antenna_violating_nets"
+      ],
+      "operation": "replace",
+      "value": 1,
+      "error": "archived physical screens report nonzero or invalid counts"
+    },
+    "h1-power-window": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "power",
+        "mixed",
+        "window_us"
+      ],
+      "operation": "replace",
+      "value": 1,
+      "error": "archived power arithmetic or scope mismatch: mixed"
+    },
+    "h1-power-unit": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "power",
+        "mixed",
+        "total_mW"
+      ],
+      "operation": "replace",
+      "value": 33833.95,
+      "error": "archived power arithmetic or scope mismatch: mixed"
+    },
+    "h1-energy": {
+      "source": "H1/H1_PPA_result.json",
+      "path": [
+        "power",
+        "mixed",
+        "energy_nJ"
+      ],
+      "operation": "replace",
+      "value": 100,
+      "error": "archived power arithmetic or scope mismatch: mixed"
+    }
+  },
+  "files_sha256": {
+    "audit.stdout": "4f360f943c36f822ebac61ee373835de9cc31ca5a0c9519653e81971b0794a86",
+    "H0_H1_comparison.json": "42e901ac567daea9febec148d2eff3db60dab4b1c1e714f288b741925b7bbfae",
+    "H0/constraints_reviewed.sdc": "979a8d3f988f18efcc3d17a61201caff54c2af681eb10316aa6fd8c965d06203",
+    "H0/final_core_verified.json": "d66a9bbdaa8adb735a843d057f5d51afb0c1185c8e5ea208f16f034b4cb23019",
+    "H0/final_post_verified.json": "07223c0cdeee3b93ea1a98d117826d92a7a5911956135e379409204610f8206f",
+    "H0/flow_metrics.json": "c59453439816af16159cd74098130d449f5460f1b35b2ab4bf054e3306bf2371",
+    "H0/H0_PPA_Report.md": "619f24baca92875ec014a3c8fc8e3828336d628f541798a4d1382277b27d7040",
+    "H0/W25_closure_result.json": "377eb5afcbf1c803d3dfe54395d3888c00237989f23dd429e4b3c94d769912b8",
+    "H1/constraints_reviewed.sdc": "979a8d3f988f18efcc3d17a61201caff54c2af681eb10316aa6fd8c965d06203",
+    "H1/flow_metrics.json": "711e1e3b7577c3c1ef953622d852a3918f586cf8c5ebfdd59ff0d6c17771e6f1",
+    "H1/H1_closure_result.json": "098864aeca343fc2a16e94bf942bce8728bd3d132539b4520895ee1d03c14d02",
+    "H1/h1_filled_independent_drc.json": "b68d3dc2fd55e36803b6c932525b279e5b7097f8a8d4a35041e4cdb56aaf43fb",
+    "H1/H1_PPA_result.json": "3329387417ee89207d3394b73279a1aa9e8e5bf0100e1f201e186238ea2d2e3f"
+  }
+}

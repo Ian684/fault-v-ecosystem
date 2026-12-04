@@ -74,12 +74,15 @@ int main(void)
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("model", type=Path)
-    cli.add_argument("--hardware", type=Path, required=True)
-    cli.add_argument("--vivado", type=Path, required=True)
+    cli.add_argument("--hardware", type=Path)
+    cli.add_argument("--vivado", type=Path)
+    cli.add_argument("--sim-only", action="store_true")
     cli.add_argument("--gcc-prefix", default="riscv64-unknown-elf")
     cli.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
     cli.add_argument("--directed", type=Path, help="Independent input/output vectors replacing the ONNX oracle")
     args = cli.parse_args()
+    if not args.sim_only and (args.hardware is None or args.vivado is None):
+        cli.error("--hardware and --vivado are required for RTL verification")
     model = args.model.resolve()
     profile, lock = load_profile("fv1-asic-core")
     run_id = datetime.now(timezone.utc).strftime("k3-cc-v1-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -88,7 +91,8 @@ def main():
     application = folder / "app"
     application.mkdir()
     result = {"run_id": run_id, "exit": 1, "hardware_commit": profile["hardware_commit"],
-              "contract_sha256": lock["contract_sha256"], "model_sha256": sha(model.read_bytes())}
+              "contract_sha256": lock["contract_sha256"], "model_sha256": sha(model.read_bytes()),
+              "verification_scope": "FaultSim" if args.sim_only else "FaultSim and ASIC RTL"}
     try:
         command = [sys.executable, "-B", str(ROOT / "fv.py"), "cc", "lower", str(model),
                    "--target", "fv1-asic-core", "--storage", args.storage, "--output", str(folder / "lowered.c")]
@@ -124,9 +128,10 @@ def main():
                       firmware_sha256=sha(rom), package_sha256=sha(firmware), lowering=ir["lowering"],
                       elf_sections={item["name"]: item["size"] for item in manifest["segments"]},
                       stack_write_depth=symbols["__stack_top"] - min(address for address, _ in bus.stack_writes))
-        run_rtl(args, application, profile, lock, uart.encode_packet(rom, profile),
-                [{"halt": halt, "output": output, "dma": [], "stack_writes": bus.stack_writes}] * 2,
-                result, uart_clks=16, run_clks=400000, timing_cases=samples)
+        if not args.sim_only:
+            run_rtl(args, application, profile, lock, uart.encode_packet(rom, profile),
+                    [{"halt": halt, "output": output, "dma": [], "stack_writes": bus.stack_writes}] * 2,
+                    result, uart_clks=16, run_clks=400000, timing_cases=samples)
         result["exit"] = 0
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         result["error"] = str(error)

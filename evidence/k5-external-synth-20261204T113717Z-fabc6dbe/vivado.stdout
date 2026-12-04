@@ -1,0 +1,817 @@
+
+****** Vivado v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source synth.tcl
+# set_param general.maxThreads 2
+# read_verilog -sv {rtl/include/cv32e40p_apu_core_pkg.sv rtl/include/cv32e40p_fpu_pkg.sv rtl/include/cv32e40p_pkg.sv rtl/cv32e40p_if_stage.sv rtl/cv32e40p_cs_registers.sv rtl/cv32e40p_register_file_ff.sv rtl/cv32e40p_load_store_unit.sv rtl/cv32e40p_id_stage.sv rtl/cv32e40p_aligner.sv rtl/cv32e40p_decoder.sv rtl/cv32e40p_compressed_decoder.sv rtl/cv32e40p_fifo.sv rtl/cv32e40p_prefetch_buffer.sv rtl/cv32e40p_hwloop_regs.sv rtl/cv32e40p_mult.sv rtl/cv32e40p_int_controller.sv rtl/cv32e40p_ex_stage.sv rtl/cv32e40p_alu_div.sv rtl/cv32e40p_alu.sv rtl/cv32e40p_ff_one.sv rtl/cv32e40p_popcnt.sv rtl/cv32e40p_apu_disp.sv rtl/cv32e40p_controller.sv rtl/cv32e40p_obi_interface.sv rtl/cv32e40p_prefetch_controller.sv rtl/cv32e40p_sleep_unit.sv rtl/cv32e40p_core.sv rtl/cv32e40p_top.sv cv32e40p_fpga_clock_gate.sv}
+read_verilog: Time (s): cpu = 00:00:04 ; elapsed = 00:00:06 . Memory (MB): peak = 382.531 ; gain = 76.020
+# read_xdc core.xdc
+# synth_design -top cv32e40p_top -part xc7z020clg400-1 -mode out_of_context -generic {COREV_PULP=0 COREV_CLUSTER=0 FPU=0 ZFINX=0}
+Command: synth_design -top cv32e40p_top -part xc7z020clg400-1 -mode out_of_context -generic {COREV_PULP=0 COREV_CLUSTER=0 FPU=0 ZFINX=0}
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 8656
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [D:/Xilinx/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+WARNING: [Synth 8-11067] parameter 'APU_NARGS_CPU' declared inside package 'cv32e40p_apu_core_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_apu_core_pkg.sv:25]
+WARNING: [Synth 8-11067] parameter 'APU_WOP_CPU' declared inside package 'cv32e40p_apu_core_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_apu_core_pkg.sv:26]
+WARNING: [Synth 8-11067] parameter 'APU_NDSFLAGS_CPU' declared inside package 'cv32e40p_apu_core_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_apu_core_pkg.sv:27]
+WARNING: [Synth 8-11067] parameter 'APU_NUSFLAGS_CPU' declared inside package 'cv32e40p_apu_core_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_apu_core_pkg.sv:28]
+WARNING: [Synth 8-11067] parameter 'OPCODE_SYSTEM' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:37]
+WARNING: [Synth 8-11067] parameter 'OPCODE_FENCE' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:38]
+WARNING: [Synth 8-11067] parameter 'OPCODE_OP' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:39]
+WARNING: [Synth 8-11067] parameter 'OPCODE_OPIMM' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:40]
+WARNING: [Synth 8-11067] parameter 'OPCODE_STORE' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:41]
+WARNING: [Synth 8-11067] parameter 'OPCODE_LOAD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:42]
+WARNING: [Synth 8-11067] parameter 'OPCODE_BRANCH' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:43]
+WARNING: [Synth 8-11067] parameter 'OPCODE_JALR' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:44]
+WARNING: [Synth 8-11067] parameter 'OPCODE_JAL' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:45]
+WARNING: [Synth 8-11067] parameter 'OPCODE_AUIPC' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:46]
+WARNING: [Synth 8-11067] parameter 'OPCODE_LUI' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:47]
+WARNING: [Synth 8-11067] parameter 'OPCODE_OP_FP' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:48]
+WARNING: [Synth 8-11067] parameter 'OPCODE_OP_FMADD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:49]
+WARNING: [Synth 8-11067] parameter 'OPCODE_OP_FNMADD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:50]
+WARNING: [Synth 8-11067] parameter 'OPCODE_OP_FMSUB' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:51]
+WARNING: [Synth 8-11067] parameter 'OPCODE_OP_FNMSUB' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:52]
+WARNING: [Synth 8-11067] parameter 'OPCODE_STORE_FP' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:53]
+WARNING: [Synth 8-11067] parameter 'OPCODE_LOAD_FP' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:54]
+WARNING: [Synth 8-11067] parameter 'OPCODE_AMO' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:55]
+WARNING: [Synth 8-11067] parameter 'OPCODE_CUSTOM_0' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:58]
+WARNING: [Synth 8-11067] parameter 'OPCODE_CUSTOM_1' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:59]
+WARNING: [Synth 8-11067] parameter 'OPCODE_CUSTOM_2' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:60]
+WARNING: [Synth 8-11067] parameter 'OPCODE_CUSTOM_3' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:61]
+WARNING: [Synth 8-11067] parameter 'REGC_S1' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:63]
+WARNING: [Synth 8-11067] parameter 'REGC_S4' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:64]
+WARNING: [Synth 8-11067] parameter 'REGC_RD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:65]
+WARNING: [Synth 8-11067] parameter 'REGC_ZERO' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:66]
+WARNING: [Synth 8-11067] parameter 'ALU_OP_WIDTH' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:77]
+WARNING: [Synth 8-11067] parameter 'MUL_OP_WIDTH' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:163]
+WARNING: [Synth 8-11067] parameter 'VEC_MODE32' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:178]
+WARNING: [Synth 8-11067] parameter 'VEC_MODE16' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:179]
+WARNING: [Synth 8-11067] parameter 'VEC_MODE8' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:180]
+WARNING: [Synth 8-11067] parameter 'HAVERESET_INDEX' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:207]
+WARNING: [Synth 8-11067] parameter 'RUNNING_INDEX' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:208]
+WARNING: [Synth 8-11067] parameter 'HALTED_INDEX' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:209]
+WARNING: [Synth 8-11067] parameter 'CSR_OP_WIDTH' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:510]
+WARNING: [Synth 8-11067] parameter 'CSR_MSIX_BIT' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:520]
+WARNING: [Synth 8-11067] parameter 'CSR_MTIX_BIT' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:521]
+WARNING: [Synth 8-11067] parameter 'CSR_MEIX_BIT' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:522]
+WARNING: [Synth 8-11067] parameter 'CSR_MFIX_BIT_LOW' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:523]
+WARNING: [Synth 8-11067] parameter 'CSR_MFIX_BIT_HIGH' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:524]
+WARNING: [Synth 8-11067] parameter 'SP_DVR0' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:527]
+WARNING: [Synth 8-11067] parameter 'SP_DCR0' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:528]
+WARNING: [Synth 8-11067] parameter 'SP_DMR1' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:529]
+WARNING: [Synth 8-11067] parameter 'SP_DMR2' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:530]
+WARNING: [Synth 8-11067] parameter 'SP_DVR_MSB' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:532]
+WARNING: [Synth 8-11067] parameter 'SP_DCR_MSB' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:533]
+WARNING: [Synth 8-11067] parameter 'SP_DMR_MSB' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:534]
+WARNING: [Synth 8-11067] parameter 'SP_DSR_MSB' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:535]
+WARNING: [Synth 8-11067] parameter 'MVENDORID_OFFSET' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:587]
+WARNING: [Synth 8-11067] parameter 'MVENDORID_BANK' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:588]
+WARNING: [Synth 8-11067] parameter 'MARCHID' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:591]
+WARNING: [Synth 8-11067] parameter 'MHPMCOUNTER_WIDTH' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:593]
+WARNING: [Synth 8-11067] parameter 'SEL_REGFILE' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:605]
+WARNING: [Synth 8-11067] parameter 'SEL_FW_EX' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:606]
+WARNING: [Synth 8-11067] parameter 'SEL_FW_WB' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:607]
+WARNING: [Synth 8-11067] parameter 'OP_A_REGA_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:610]
+WARNING: [Synth 8-11067] parameter 'OP_A_CURRPC' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:611]
+WARNING: [Synth 8-11067] parameter 'OP_A_IMM' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:612]
+WARNING: [Synth 8-11067] parameter 'OP_A_REGB_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:613]
+WARNING: [Synth 8-11067] parameter 'OP_A_REGC_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:614]
+WARNING: [Synth 8-11067] parameter 'IMMA_Z' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:617]
+WARNING: [Synth 8-11067] parameter 'IMMA_ZERO' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:618]
+WARNING: [Synth 8-11067] parameter 'OP_B_REGB_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:621]
+WARNING: [Synth 8-11067] parameter 'OP_B_REGC_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:622]
+WARNING: [Synth 8-11067] parameter 'OP_B_IMM' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:623]
+WARNING: [Synth 8-11067] parameter 'OP_B_REGA_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:624]
+WARNING: [Synth 8-11067] parameter 'OP_B_BMASK' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:625]
+WARNING: [Synth 8-11067] parameter 'IMMB_I' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:628]
+WARNING: [Synth 8-11067] parameter 'IMMB_S' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:629]
+WARNING: [Synth 8-11067] parameter 'IMMB_U' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:630]
+WARNING: [Synth 8-11067] parameter 'IMMB_PCINCR' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:631]
+WARNING: [Synth 8-11067] parameter 'IMMB_S2' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:632]
+WARNING: [Synth 8-11067] parameter 'IMMB_S3' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:633]
+WARNING: [Synth 8-11067] parameter 'IMMB_VS' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:634]
+WARNING: [Synth 8-11067] parameter 'IMMB_VU' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:635]
+WARNING: [Synth 8-11067] parameter 'IMMB_SHUF' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:636]
+WARNING: [Synth 8-11067] parameter 'IMMB_CLIP' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:637]
+WARNING: [Synth 8-11067] parameter 'IMMB_BI' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:638]
+WARNING: [Synth 8-11067] parameter 'BMASK_A_ZERO' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:641]
+WARNING: [Synth 8-11067] parameter 'BMASK_A_S3' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:642]
+WARNING: [Synth 8-11067] parameter 'BMASK_B_S2' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:644]
+WARNING: [Synth 8-11067] parameter 'BMASK_B_S3' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:645]
+WARNING: [Synth 8-11067] parameter 'BMASK_B_ZERO' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:646]
+WARNING: [Synth 8-11067] parameter 'BMASK_B_ONE' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:647]
+WARNING: [Synth 8-11067] parameter 'BMASK_A_REG' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:649]
+WARNING: [Synth 8-11067] parameter 'BMASK_A_IMM' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:650]
+WARNING: [Synth 8-11067] parameter 'BMASK_B_REG' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:651]
+WARNING: [Synth 8-11067] parameter 'BMASK_B_IMM' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:652]
+WARNING: [Synth 8-11067] parameter 'MIMM_ZERO' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:656]
+WARNING: [Synth 8-11067] parameter 'MIMM_S3' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:657]
+WARNING: [Synth 8-11067] parameter 'OP_C_REGC_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:660]
+WARNING: [Synth 8-11067] parameter 'OP_C_REGB_OR_FWD' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:661]
+WARNING: [Synth 8-11067] parameter 'OP_C_JT' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:662]
+WARNING: [Synth 8-11067] parameter 'BRANCH_NONE' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:665]
+WARNING: [Synth 8-11067] parameter 'BRANCH_JAL' declared inside package 'cv32e40p_pkg' shall be treated as localparam [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/include/cv32e40p_pkg.sv:666]
+INFO: [Common 17-14] Message 'Synth 8-11067' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 1219.191 ; gain = 405.797
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_top' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_top.sv:26]
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter COREV_CLUSTER bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_core' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_core.sv:31]
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter COREV_CLUSTER bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter FPU_ADDMUL_LAT bound to: 0 - type: integer 
+	Parameter FPU_OTHERS_LAT bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+	Parameter NUM_MHPMCOUNTERS bound to: 1 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_sleep_unit' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_sleep_unit.sv:56]
+	Parameter COREV_CLUSTER bound to: 0 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_clock_gate' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/cv32e40p_fpga_clock_gate.sv:1]
+INFO: [Synth 8-6157] synthesizing module 'BUFGCE' [D:/Xilinx/Vivado/2022.2/scripts/rt/data/unisim_comp.v:1092]
+INFO: [Synth 8-6155] done synthesizing module 'BUFGCE' (0#1) [D:/Xilinx/Vivado/2022.2/scripts/rt/data/unisim_comp.v:1092]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_clock_gate' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/cv32e40p_fpga_clock_gate.sv:1]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_sleep_unit' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_sleep_unit.sv:56]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_if_stage' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_if_stage.sv:28]
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter PULP_OBI bound to: 0 - type: integer 
+	Parameter PULP_SECURE bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_if_stage.sv:132]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_if_stage.sv:138]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_if_stage.sv:144]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_if_stage.sv:159]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_prefetch_buffer' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_prefetch_buffer.sv:27]
+	Parameter PULP_OBI bound to: 0 - type: integer 
+	Parameter COREV_PULP bound to: 0 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_prefetch_controller' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_prefetch_controller.sv:40]
+	Parameter PULP_OBI bound to: 0 - type: integer 
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter DEPTH bound to: 2 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_prefetch_controller' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_prefetch_controller.sv:40]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_fifo' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_fifo.sv:15]
+	Parameter FALL_THROUGH bound to: 1'b0 
+	Parameter DATA_WIDTH bound to: 32'b00000000000000000000000000100000 
+	Parameter DEPTH bound to: 2 - type: integer 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_fifo.sv:117]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_fifo' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_fifo.sv:15]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_obi_interface' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_obi_interface.sv:38]
+	Parameter TRANS_STABLE bound to: 0 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_obi_interface' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_obi_interface.sv:38]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_prefetch_buffer' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_prefetch_buffer.sv:27]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_aligner' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_aligner.sv:23]
+INFO: [Synth 8-155] case statement is not full and has no default [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_aligner.sv:102]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_aligner' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_aligner.sv:23]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_compressed_decoder' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:27]
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:52]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:55]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:195]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:272]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:339]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:436]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_compressed_decoder' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_compressed_decoder.sv:27]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_if_stage' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_if_stage.sv:28]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_id_stage' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:30]
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter COREV_CLUSTER bound to: 0 - type: integer 
+	Parameter N_HWLP bound to: 2 - type: integer 
+	Parameter PULP_SECURE bound to: 0 - type: integer 
+	Parameter USE_PMP bound to: 0 - type: integer 
+	Parameter A_EXTENSION bound to: 0 - type: integer 
+	Parameter APU bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter FPU_ADDMUL_LAT bound to: 0 - type: integer 
+	Parameter FPU_OTHERS_LAT bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+	Parameter APU_NARGS_CPU bound to: 3 - type: integer 
+	Parameter APU_WOP_CPU bound to: 6 - type: integer 
+	Parameter APU_NDSFLAGS_CPU bound to: 15 - type: integer 
+	Parameter APU_NUSFLAGS_CPU bound to: 5 - type: integer 
+	Parameter DEBUG_TRIGGER_EN bound to: 1 - type: integer 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:525]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:574]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:610]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:638]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:749]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:755]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:764]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:770]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:785]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_register_file' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_register_file_ff.sv:30]
+	Parameter ADDR_WIDTH bound to: 6 - type: integer 
+	Parameter DATA_WIDTH bound to: 32 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_register_file' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_register_file_ff.sv:30]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_decoder' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:28]
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter COREV_CLUSTER bound to: 0 - type: integer 
+	Parameter A_EXTENSION bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter FPU_ADDMUL_LAT bound to: 0 - type: integer 
+	Parameter FPU_OTHERS_LAT bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+	Parameter PULP_SECURE bound to: 0 - type: integer 
+	Parameter USE_PMP bound to: 0 - type: integer 
+	Parameter APU_WOP_CPU bound to: 6 - type: integer 
+	Parameter DEBUG_TRIGGER_EN bound to: 1 - type: integer 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:293]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:342]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:376]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:401]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:487]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:925]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:2683]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:2704]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:2775]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_decoder' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_decoder.sv:28]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_controller' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:31]
+	Parameter COREV_CLUSTER bound to: 0 - type: integer 
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:330]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:541]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:677]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:932]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:1054]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:1122]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_controller' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_controller.sv:31]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_int_controller' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_int_controller.sv:24]
+	Parameter PULP_SECURE bound to: 0 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_int_controller' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_int_controller.sv:24]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_id_stage' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_id_stage.sv:30]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_ex_stage' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_ex_stage.sv:32]
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter APU_NARGS_CPU bound to: 3 - type: integer 
+	Parameter APU_WOP_CPU bound to: 6 - type: integer 
+	Parameter APU_NDSFLAGS_CPU bound to: 15 - type: integer 
+	Parameter APU_NUSFLAGS_CPU bound to: 5 - type: integer 
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_alu' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:28]
+INFO: [Synth 8-155] case statement is not full and has no default [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:139]
+INFO: [Synth 8-155] case statement is not full and has no default [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:153]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:348]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:416]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:499]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:535]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:554]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:557]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:591]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:593]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:613]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:633]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:653]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_popcnt' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_popcnt.sv:25]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_popcnt' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_popcnt.sv:25]
+INFO: [Synth 8-155] case statement is not full and has no default [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:752]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_ff_one' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_ff_one.sv:25]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_ff_one' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_ff_one.sv:25]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:863]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_alu_div' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu_div.sv:26]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_alu_div' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu_div.sv:26]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:931]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_alu' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_alu.sv:28]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_mult' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_mult.sv:26]
+INFO: [Synth 8-155] case statement is not full and has no default [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_mult.sv:140]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_mult.sv:326]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_mult' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_mult.sv:26]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_ex_stage' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_ex_stage.sv:32]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_load_store_unit' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_load_store_unit.sv:26]
+	Parameter PULP_OBI bound to: 0 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_load_store_unit.sv:332]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_load_store_unit.sv:419]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_obi_interface__parameterized0' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_obi_interface.sv:38]
+	Parameter TRANS_STABLE bound to: 1 - type: integer 
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_obi_interface__parameterized0' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_obi_interface.sv:38]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_load_store_unit' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_load_store_unit.sv:26]
+INFO: [Synth 8-6157] synthesizing module 'cv32e40p_cs_registers' [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_cs_registers.sv:30]
+	Parameter N_HWLP bound to: 2 - type: integer 
+	Parameter APU bound to: 0 - type: integer 
+	Parameter A_EXTENSION bound to: 0 - type: integer 
+	Parameter FPU bound to: 0 - type: integer 
+	Parameter ZFINX bound to: 0 - type: integer 
+	Parameter PULP_SECURE bound to: 0 - type: integer 
+	Parameter USE_PMP bound to: 0 - type: integer 
+	Parameter N_PMP_ENTRIES bound to: 16 - type: integer 
+	Parameter NUM_MHPMCOUNTERS bound to: 1 - type: integer 
+	Parameter COREV_PULP bound to: 0 - type: integer 
+	Parameter COREV_CLUSTER bound to: 0 - type: integer 
+	Parameter DEBUG_TRIGGER_EN bound to: 1 - type: integer 
+INFO: [Synth 8-155] case statement is not full and has no default [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_cs_registers.sv:920]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_cs_registers.sv:1041]
+INFO: [Synth 8-294] found qualifier unique on case statement: implementing as parallel_case [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_cs_registers.sv:1044]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_cs_registers' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_cs_registers.sv:30]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_core' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_core.sv:31]
+INFO: [Synth 8-6155] done synthesizing module 'cv32e40p_top' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_top.sv:26]
+WARNING: [Synth 8-6014] Unused sequential element p_elw_busy_q_reg was removed.  [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_sleep_unit.sv:141]
+WARNING: [Synth 8-3936] Found unconnected internal register 'mcountinhibit_n_reg' and it is trimmed from '32' to '4' bits. [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_cs_registers.sv:1395]
+WARNING: [Synth 8-3936] Found unconnected internal register 'mhpmevent_n_reg[3]' and it is trimmed from '32' to '16' bits. [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/rtl/cv32e40p_cs_registers.sv:1396]
+WARNING: [Synth 8-7129] Port mtvec_addr_i[7] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port mtvec_addr_i[6] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port mtvec_addr_i[5] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port mtvec_addr_i[4] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port mtvec_addr_i[3] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port mtvec_addr_i[2] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port mtvec_addr_i[1] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port mtvec_addr_i[0] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fflags_i[4] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fflags_i[3] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fflags_i[2] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fflags_i[1] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fflags_i[0] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fflags_we_i in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port fregs_we_i in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port csr_irq_sec_i in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port csr_restore_uret_i in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][31] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][30] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][29] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][28] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][27] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][26] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][25] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][24] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][23] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][22] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][21] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][20] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][19] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][18] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][17] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][16] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][15] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][14] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][13] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][12] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][11] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][10] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][9] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][8] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][7] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][6] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][5] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][4] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][3] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][2] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][1] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[1][0] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][31] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][30] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][29] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][28] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][27] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][26] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][25] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][24] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][23] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][22] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][21] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][20] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][19] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][18] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][17] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][16] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][15] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][14] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][13] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][12] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][11] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][10] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][9] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][8] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][7] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][6] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][5] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][4] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][3] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][2] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][1] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_start_i[0][0] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][31] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][30] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][29] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][28] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][27] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][26] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][25] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][24] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][23] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][22] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][21] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][20] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][19] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][18] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][17] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][16] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][15] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][14] in module cv32e40p_cs_registers is either unconnected or has no load
+WARNING: [Synth 8-7129] Port hwlp_end_i[1][13] in module cv32e40p_cs_registers is either unconnected or has no load
+INFO: [Common 17-14] Message 'Synth 8-7129' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 1367.520 ; gain = 554.125
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 1367.520 ; gain = 554.125
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:07 ; elapsed = 00:00:08 . Memory (MB): peak = 1367.520 ; gain = 554.125
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.098 . Memory (MB): peak = 1371.246 ; gain = 0.000
+WARNING: [Netlist 29-345] The value of SIM_DEVICE on instance 'core_i/sleep_unit_i/core_clock_gate_i/gate' of type 'BUFGCE' is 'ULTRASCALE'; it is being changed to match the current FPGA architecture, '7SERIES'. For functional simulation to match hardware behavior, the value of SIM_DEVICE should be changed in the source netlist. 
+INFO: [Netlist 29-17] Analyzing 1 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/core.xdc]
+Finished Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/core.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.001 . Memory (MB): peak = 1477.680 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1 instances were transformed.
+  BUFGCE => BUFGCTRL: 1 instance 
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.041 . Memory (MB): peak = 1477.680 ; gain = 0.000
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [D:/Xilinx/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 1477.680 ; gain = 664.285
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z020clg400-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 1477.680 ; gain = 664.285
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:16 ; elapsed = 00:00:18 . Memory (MB): peak = 1477.680 ; gain = 664.285
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'debug_fsm_cs_reg' in module 'cv32e40p_controller'
+INFO: [Synth 8-802] inferred FSM for state register 'State_SP_reg' in module 'cv32e40p_alu_div'
+INFO: [Synth 8-802] inferred FSM for state register 'mulh_CS_reg' in module 'cv32e40p_mult'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+*
+               HAVERESET |                              001 |                              001
+                 RUNNING |                              010 |                              010
+                  HALTED |                              100 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3898] No Re-encoding of one hot register 'debug_fsm_cs_reg' in module 'cv32e40p_controller'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                    IDLE |                              001 |                               00
+                  DIVIDE |                              010 |                               01
+                  FINISH |                              100 |                               10
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'State_SP_reg' using encoding 'one-hot' in module 'cv32e40p_alu_div'
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+               IDLE_MULT |                              000 |                              000
+                   STEP0 |                              001 |                              001
+                   STEP1 |                              010 |                              010
+                   STEP2 |                              011 |                              011
+                  FINISH |                              100 |                              100
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'mulh_CS_reg' using encoding 'sequential' in module 'cv32e40p_mult'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:19 ; elapsed = 00:00:21 . Memory (MB): peak = 1477.680 ; gain = 664.285
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   64 Bit       Adders := 3     
+	   2 Input   37 Bit       Adders := 1     
+	   2 Input   32 Bit       Adders := 9     
+	   3 Input   32 Bit       Adders := 1     
+	   5 Input   32 Bit       Adders := 1     
+	   2 Input    6 Bit       Adders := 4     
+	   2 Input    5 Bit       Adders := 2     
+	   2 Input    4 Bit       Adders := 4     
+	   2 Input    3 Bit       Adders := 9     
+	   2 Input    2 Bit       Adders := 22    
+	   3 Input    2 Bit       Adders := 1     
+	   2 Input    1 Bit       Adders := 2     
++---XORs : 
+	   2 Input     32 Bit         XORs := 2     
+	   2 Input     17 Bit         XORs := 1     
+	   2 Input      4 Bit         XORs := 1     
+	   2 Input      1 Bit         XORs := 2     
++---Registers : 
+	               64 Bit    Registers := 3     
+	               32 Bit    Registers := 65    
+	               24 Bit    Registers := 1     
+	               16 Bit    Registers := 1     
+	               15 Bit    Registers := 1     
+	               12 Bit    Registers := 1     
+	                7 Bit    Registers := 1     
+	                6 Bit    Registers := 9     
+	                5 Bit    Registers := 4     
+	                4 Bit    Registers := 2     
+	                3 Bit    Registers := 3     
+	                2 Bit    Registers := 21    
+	                1 Bit    Registers := 68    
++---Multipliers : 
+	              32x32  Multipliers := 1     
++---Muxes : 
+	   2 Input   64 Bit        Muxes := 13    
+	   2 Input   36 Bit        Muxes := 6     
+	   2 Input   33 Bit        Muxes := 1     
+	   2 Input   32 Bit        Muxes := 114   
+	   4 Input   32 Bit        Muxes := 21    
+	   3 Input   32 Bit        Muxes := 10    
+	   8 Input   32 Bit        Muxes := 1     
+	  18 Input   32 Bit        Muxes := 1     
+	   5 Input   32 Bit        Muxes := 7     
+	  32 Input   32 Bit        Muxes := 1     
+	  22 Input   32 Bit        Muxes := 1     
+	   2 Input   31 Bit        Muxes := 1     
+	   2 Input   27 Bit        Muxes := 5     
+	   2 Input   24 Bit        Muxes := 4     
+	   2 Input   17 Bit        Muxes := 2     
+	   2 Input   16 Bit        Muxes := 4     
+	   2 Input   12 Bit        Muxes := 1     
+	   2 Input    8 Bit        Muxes := 36    
+	   2 Input    7 Bit        Muxes := 1     
+	   2 Input    6 Bit        Muxes := 15    
+	  10 Input    6 Bit        Muxes := 1     
+	  21 Input    6 Bit        Muxes := 2     
+	   4 Input    6 Bit        Muxes := 4     
+	   5 Input    6 Bit        Muxes := 1     
+	   2 Input    5 Bit        Muxes := 41    
+	   4 Input    5 Bit        Muxes := 4     
+	  16 Input    5 Bit        Muxes := 1     
+	  33 Input    5 Bit        Muxes := 1     
+	   8 Input    5 Bit        Muxes := 1     
+	   9 Input    5 Bit        Muxes := 1     
+	  18 Input    5 Bit        Muxes := 1     
+	   5 Input    5 Bit        Muxes := 1     
+	  38 Input    5 Bit        Muxes := 1     
+	   2 Input    4 Bit        Muxes := 32    
+	   7 Input    4 Bit        Muxes := 1     
+	   5 Input    4 Bit        Muxes := 2     
+	   3 Input    4 Bit        Muxes := 2     
+	   9 Input    4 Bit        Muxes := 1     
+	   6 Input    4 Bit        Muxes := 3     
+	  10 Input    4 Bit        Muxes := 1     
+	   4 Input    3 Bit        Muxes := 5     
+	   2 Input    3 Bit        Muxes := 16    
+	  21 Input    3 Bit        Muxes := 2     
+	   9 Input    3 Bit        Muxes := 1     
+	  16 Input    3 Bit        Muxes := 3     
+	   3 Input    3 Bit        Muxes := 2     
+	   5 Input    3 Bit        Muxes := 2     
+	   6 Input    3 Bit        Muxes := 1     
+	   7 Input    3 Bit        Muxes := 1     
+	   2 Input    2 Bit        Muxes := 67    
+	   4 Input    2 Bit        Muxes := 8     
+	   3 Input    2 Bit        Muxes := 4     
+	   5 Input    2 Bit        Muxes := 3     
+	  21 Input    2 Bit        Muxes := 11    
+	   7 Input    2 Bit        Muxes := 2     
+	   9 Input    2 Bit        Muxes := 2     
+	  16 Input    2 Bit        Muxes := 3     
+	   6 Input    2 Bit        Muxes := 4     
+	   4 Input    1 Bit        Muxes := 23    
+	   2 Input    1 Bit        Muxes := 236   
+	   3 Input    1 Bit        Muxes := 12    
+	   6 Input    1 Bit        Muxes := 1     
+	   7 Input    1 Bit        Muxes := 4     
+	   8 Input    1 Bit        Muxes := 1     
+	  12 Input    1 Bit        Muxes := 1     
+	  10 Input    1 Bit        Muxes := 1     
+	  21 Input    1 Bit        Muxes := 26    
+	   5 Input    1 Bit        Muxes := 14    
+	  17 Input    1 Bit        Muxes := 1     
+	   9 Input    1 Bit        Muxes := 13    
+	  19 Input    1 Bit        Muxes := 1     
+	  16 Input    1 Bit        Muxes := 22    
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 220 (col length:60)
+BRAMs: 280 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+DSP Report: Generating DSP mult_i/short_mul, operation Mode is: A*B.
+DSP Report: operator mult_i/short_mul is absorbed into DSP mult_i/short_mul.
+DSP Report: Generating DSP mult_i/short_mac, operation Mode is: PCIN+A:B+C.
+DSP Report: operator mult_i/short_mac is absorbed into DSP mult_i/short_mac.
+DSP Report: Generating DSP mult_i/dot_short_mul[1], operation Mode is: A*B.
+DSP Report: operator mult_i/dot_short_mul[1] is absorbed into DSP mult_i/dot_short_mul[1].
+DSP Report: Generating DSP mult_i/dot_short_result, operation Mode is: C+A*B.
+DSP Report: operator mult_i/dot_short_result is absorbed into DSP mult_i/dot_short_result.
+DSP Report: operator mult_i/dot_short_mul[0] is absorbed into DSP mult_i/dot_short_result.
+DSP Report: Generating DSP mult_i/, operation Mode is: A*B.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+DSP Report: Generating DSP mult_i/, operation Mode is: (PCIN>>17)+A*B.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+DSP Report: Generating DSP mult_i/, operation Mode is: A*B.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+DSP Report: Generating DSP mult_i/, operation Mode is: (PCIN>>17)+A*B.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+DSP Report: operator mult_i/ is absorbed into DSP mult_i/.
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:01:22 ; elapsed = 00:01:25 . Memory (MB): peak = 1505.363 ; gain = 691.969
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+DSP: Preliminary Mapping Report (see note below. The ' indicates corresponding REG is set)
++------------------+----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name       | DSP Mapping    | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------------+----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|cv32e40p_mult     | A*B            | 17     | 17     | -      | -      | 34     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | PCIN+A:B+C     | 14     | 18     | 33     | -      | -1     | 0    | 0    | 0    | -    | -     | 0    | 0    | 
+|cv32e40p_mult     | A*B            | 17     | 17     | -      | -      | 34     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_mult     | C+A*B          | 17     | 17     | 32     | -      | 32     | 0    | 0    | 0    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | A*B            | 18     | 15     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | (PCIN>>17)+A*B | 15     | 15     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | A*B            | 18     | 18     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | (PCIN>>17)+A*B | 18     | 15     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
++------------------+----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:01:29 ; elapsed = 00:01:32 . Memory (MB): peak = 1505.363 ; gain = 691.969
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:01:47 ; elapsed = 00:01:51 . Memory (MB): peak = 1550.434 ; gain = 737.039
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:01:52 ; elapsed = 00:01:56 . Memory (MB): peak = 1661.875 ; gain = 848.480
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:01:56 ; elapsed = 00:02:01 . Memory (MB): peak = 1675.633 ; gain = 862.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:01:57 ; elapsed = 00:02:01 . Memory (MB): peak = 1675.633 ; gain = 862.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:01:57 ; elapsed = 00:02:01 . Memory (MB): peak = 1675.633 ; gain = 862.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:01:57 ; elapsed = 00:02:01 . Memory (MB): peak = 1675.633 ; gain = 862.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:01:58 ; elapsed = 00:02:02 . Memory (MB): peak = 1675.633 ; gain = 862.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:01:58 ; elapsed = 00:02:02 . Memory (MB): peak = 1675.633 ; gain = 862.238
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+DSP Final Report (the ' indicates corresponding REG is set)
++------------------+--------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name       | DSP Mapping  | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------------+--------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|cv32e40p_ex_stage | A*B          | 17     | 18     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_mult     | A*B          | 30     | 18     | -      | -      | 34     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | PCIN+A:B+C   | 0      | 0      | -      | -      | 34     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | A*B          | 17     | 17     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
+|cv32e40p_ex_stage | PCIN>>17+A*B | 0      | 18     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 0    | 
++------------------+--------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+--------+------+
+|      |Cell    |Count |
++------+--------+------+
+|1     |BUFGCE  |     1|
+|2     |CARRY4  |   151|
+|3     |DSP48E1 |     5|
+|5     |LUT1    |     8|
+|6     |LUT2    |   395|
+|7     |LUT3    |  1377|
+|8     |LUT4    |   494|
+|9     |LUT5    |   995|
+|10    |LUT6    |  2265|
+|11    |MUXF7   |   292|
+|12    |MUXF8   |    16|
+|13    |FDCE    |  2127|
+|14    |FDPE    |     9|
++------+--------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:01:58 ; elapsed = 00:02:02 . Memory (MB): peak = 1675.633 ; gain = 862.238
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 653 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:01:48 ; elapsed = 00:01:59 . Memory (MB): peak = 1675.633 ; gain = 752.078
+Synthesis Optimization Complete : Time (s): cpu = 00:01:58 ; elapsed = 00:02:02 . Memory (MB): peak = 1675.633 ; gain = 862.238
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.118 . Memory (MB): peak = 1675.633 ; gain = 0.000
+WARNING: [Netlist 29-345] The value of SIM_DEVICE on instance 'core_i/sleep_unit_i/core_clock_gate_i/gate' of type 'BUFGCE' is 'ULTRASCALE'; it is being changed to match the current FPGA architecture, '7SERIES'. For functional simulation to match hardware behavior, the value of SIM_DEVICE should be changed in the source netlist. 
+INFO: [Netlist 29-17] Analyzing 465 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/core.xdc]
+Finished Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/k5-external-synth-20261204T113717Z-fabc6dbe/core.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.002 . Memory (MB): peak = 1675.633 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 1 instances were transformed.
+  BUFGCE => BUFGCTRL: 1 instance 
+
+Synth Design complete, checksum: 45655bc3
+INFO: [Common 17-83] Releasing license: Synthesis
+137 Infos, 206 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:02:04 ; elapsed = 00:02:15 . Memory (MB): peak = 1675.633 ; gain = 1293.102
+# report_utilization -file utilization.txt
+# report_timing_summary -file timing.txt
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+WARNING: [Timing 38-242] The property HD.CLK_SRC of clock port "clk_i" is not set. In out-of-context mode, this prevents timing estimation for clock delay/skew
+Resolution: Set the HD.CLK_SRC property of the out-of-context port to the location of the clock buffer instance in the top-level design
+# puts FV_SYNTH_COMPLETE
+FV_SYNTH_COMPLETE
+INFO: [Common 17-206] Exiting Vivado at Fri Dec  4 19:39:47 2026...

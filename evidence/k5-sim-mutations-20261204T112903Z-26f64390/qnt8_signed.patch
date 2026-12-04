@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/custom.py
++++ b/packages/fault-sim/custom.py
+@@ -36,7 +36,7 @@
+     elif name == "ADDSAT":
+         value = limit(signed(a, 32) + signed(b, 32), 32)
+     elif name == "QNT8":
+-        value = limit(signed(a, 32) >> (b & 31), 8)
++        value = limit(a >> (b & 31), 8)
+     elif name in ("ADD8SAT", "SUB8SAT"):
+         polarity = 1 if name == "ADD8SAT" else -1
+         value = sum((limit(x + polarity*y, 8) & 255) << (8*i)

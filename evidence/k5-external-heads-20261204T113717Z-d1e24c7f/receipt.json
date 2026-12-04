@@ -1,0 +1,147 @@
+{
+  "run_id": "k5-external-heads-20261204T113717Z-d1e24c7f",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "scope": "Classification heads, fixed directed features, GPIO kernel timing, registered SRAM response",
+  "results": {
+    "picorv32": {
+      "baseline": "B4",
+      "exit": 0,
+      "commit": "ef203c2b0a3fb793280f5114941416c425c5b461",
+      "source": "https://github.com/YosysHQ/picorv32",
+      "license_sha256": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
+      "config": {
+        "ENABLE_MUL": 1,
+        "ENABLE_DIV": 1,
+        "ENABLE_IRQ": 0,
+        "COMPRESSED_ISA": 0
+      },
+      "rtl_sha256": {
+        "picorv32.v": "0836050971b3c6cdd28ac3b1e5719a67fb645161912bef1e472e63995ceb0622"
+      },
+      "runs": {
+        "speech": {
+          "firmware_sha256": "ca35beada24d03a7af0bf16288a8751aa9651fa5cb132feb70a53d85ee25a6d1",
+          "model_sha256": "10eb985c2814b3fd367270ccfc9f88afb0a53bb7ccd819aa62e45cf25b82d99c",
+          "scalar_checks": 22,
+          "gpio_interval_cycles": [
+            114764,
+            114785
+          ],
+          "cycles_to_status_write": 232638
+        },
+        "paderborn": {
+          "firmware_sha256": "bf1cc2e311b50153edff00a9faeb19378ccfdbfb3b904a7e9039e15ef6d80ee7",
+          "model_sha256": "33779e60f308eb79b422be9436509881a703d9af67d37d0f8243f0391bb8d151",
+          "scalar_checks": 8,
+          "gpio_interval_cycles": [
+            26017,
+            26026
+          ],
+          "cycles_to_status_write": 53344
+        }
+      }
+    },
+    "cv32e40p": {
+      "baseline": "B5",
+      "exit": 0,
+      "commit": "360d272898d81806be3377193870dbf83a3ea79f",
+      "source": "https://github.com/openhwfoundation/cv32e40p",
+      "license_sha256": "6527a46225891b976fa94f634f6ee0cd22e1c7129d6f11c5c98c997627625fc7",
+      "upstream_manifest_sha256": "972909c63f626cfbcaa1b02f5c16a5fb2ddaf4980888f69875629612c8c5a826",
+      "config": {
+        "COREV_PULP": 0,
+        "COREV_CLUSTER": 0,
+        "FPU": 0,
+        "ZFINX": 0
+      },
+      "rtl_sha256": {
+        "rtl/include/cv32e40p_apu_core_pkg.sv": "33d7c06b0fef3ae2c8814b040abe3cdaa23065cf12643de20e8275f44f97abe1",
+        "rtl/include/cv32e40p_fpu_pkg.sv": "ae738f408ba2ade41bfcf0488c8f611a2c39b26915191890dac907b8a7a518e5",
+        "rtl/include/cv32e40p_pkg.sv": "3fee39d262ef44bff6ee00b591fe08830e5e35cdd1b9e5eb9eb06da6f6525805",
+        "rtl/cv32e40p_if_stage.sv": "e2d1cc9bc433a093938f2d4e4268c611f9a9bf199101e85114d417ff04597626",
+        "rtl/cv32e40p_cs_registers.sv": "e2cec8f3d273748783275c60b1ec89101336608638d7e7783b03dd6b9dbb0345",
+        "rtl/cv32e40p_register_file_ff.sv": "cd04d46afbf778ff3f1573bdd390784e5461a09b33fd670fa126ae7d3c433e89",
+        "rtl/cv32e40p_load_store_unit.sv": "857962513fc5bd3eb3d6b28c55fdfb15ef53f8ce8a59173a7d583efb8caee66f",
+        "rtl/cv32e40p_id_stage.sv": "98b246d9ada45a7073d217d5c3bbc86941ee76bb00e7e0edda61d3bbec83728e",
+        "rtl/cv32e40p_aligner.sv": "c78cd8c09fee10e45536dc5b8d1fb17c3a130e2270168279fcaa43a19580e4f3",
+        "rtl/cv32e40p_decoder.sv": "6e12f673e05380e34a35c38d8ee8b6878935d96b6f2dfda72c67f8a6e92a6e4e",
+        "rtl/cv32e40p_compressed_decoder.sv": "db90df2f8737aff29d73b3d242dd33aeb6750ae69ae7eb8e118b531180945d7f",
+        "rtl/cv32e40p_fifo.sv": "d910cbd0751f38d349e8975de22b43d0a2937f9e905b0d9b82894fd83c53fe8a",
+        "rtl/cv32e40p_prefetch_buffer.sv": "a2fcbe6b783659ebecaf25d105f30c68af9b68c2850b833af64a2cec3ec29262",
+        "rtl/cv32e40p_hwloop_regs.sv": "c2a0787c07bcd6c198b6338c4c6ee372b4bce96ec4a4def467ff0ae03da4e43a",
+        "rtl/cv32e40p_mult.sv": "6a0cf2f15c69886ad5497222aa203f6f5b1fdd004b32a4ab87b36a0960ba2254",
+        "rtl/cv32e40p_int_controller.sv": "24df51d9cb33f5c8760a8cfbc7931aafc94c2ab0523c7df55b2635e7778af16f",
+        "rtl/cv32e40p_ex_stage.sv": "1510df315721b370c2d86b1c1d134a3ff6beefba2d072de7a4a611e3ecffb753",
+        "rtl/cv32e40p_alu_div.sv": "11035bcbb28447fa5a3e40d5cad4f257e763f75e49664ce8098ab6247a9a57cb",
+        "rtl/cv32e40p_alu.sv": "6eca8d4c2e299adcc498417220478360cc22898ba9037cdad6a1b81e80373c7b",
+        "rtl/cv32e40p_ff_one.sv": "6b646e6aa931f8ab56b85ee27549a422450b456270a54d68a4130329823226b6",
+        "rtl/cv32e40p_popcnt.sv": "7a2dbeded21929832b40fc8d068b35b7281c75a63c426feed207127d4da08e4e",
+        "rtl/cv32e40p_apu_disp.sv": "27931c8004e4d266c6ea02c9d5c19968c67d7e6ab86e57da4088531b13c8c48f",
+        "rtl/cv32e40p_controller.sv": "858b172963e17529de0b40a5be6ddfdadfc60bdca967819e4fc558b0ed6d7b87",
+        "rtl/cv32e40p_obi_interface.sv": "2b0a58e5c2f758dbe5f6e8f786c547da5508ce466007517434e2f7d817b758ed",
+        "rtl/cv32e40p_prefetch_controller.sv": "66e6078ea3b3acd3ceea4b974c0488d25e02324935532de1f2d39cdc34c875a0",
+        "rtl/cv32e40p_sleep_unit.sv": "1cf012a83b54472931ad9944e7774e311222641a0aa026229c19467f90bf5448",
+        "rtl/cv32e40p_core.sv": "6a78a0d77d32e6795f63e5149f77b98320ce504c67c44a2e359c9aea70989224",
+        "rtl/cv32e40p_top.sv": "2467f6b3c2745e687edad1a0c88ab5267b4ba8642c91e1fc0f282cf4223e5dc3",
+        "bhv/cv32e40p_sim_clock_gate.sv": "6ae2e47b98f8129b67a05494826002d3db71f80a89e9caf038c197df1d548759"
+      },
+      "runs": {
+        "speech": {
+          "firmware_sha256": "ca35beada24d03a7af0bf16288a8751aa9651fa5cb132feb70a53d85ee25a6d1",
+          "model_sha256": "10eb985c2814b3fd367270ccfc9f88afb0a53bb7ccd819aa62e45cf25b82d99c",
+          "scalar_checks": 22,
+          "gpio_interval_cycles": [
+            31170,
+            31174
+          ],
+          "cycles_to_status_write": 62993
+        },
+        "paderborn": {
+          "firmware_sha256": "bf1cc2e311b50153edff00a9faeb19378ccfdbfb3b904a7e9039e15ef6d80ee7",
+          "model_sha256": "33779e60f308eb79b422be9436509881a703d9af67d37d0f8243f0391bb8d151",
+          "scalar_checks": 8,
+          "gpio_interval_cycles": [
+            6982,
+            6983
+          ],
+          "cycles_to_status_write": 14241
+        }
+      }
+    }
+  },
+  "files_sha256": {
+    "tb_external_heads.sv": "05146f1a3088c6c2880ed2f4124adb99643eb4ee54ff625d18e5cdd10af21f45",
+    "cv32e40p/cv32e40p_manifest.flist": "972909c63f626cfbcaa1b02f5c16a5fb2ddaf4980888f69875629612c8c5a826",
+    "cv32e40p/LICENSE": "6527a46225891b976fa94f634f6ee0cd22e1c7129d6f11c5c98c997627625fc7",
+    "cv32e40p/paderborn.json": "6eca0c4a45868b89a13ba01ba908d56a5b55d013f267f85d3eded79b6f5c7bf1",
+    "cv32e40p/paderborn.mem": "4edc97572c5eb36a9215df68ba4659dbba763fbfa17974415fe2c2f572814e65",
+    "cv32e40p/paderborn.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cv32e40p/paderborn.stdout": "323354030ba3f4eb8b737c2204c786df7b7c1a009ee3f22f3450935510230bf4",
+    "cv32e40p/speech.json": "4fef220117d8e8471705075e7c7a22c9711a147ea4e1d9677f7a93036605fe29",
+    "cv32e40p/speech.mem": "471e986095090b677a30d41e75442eb835534b9e334ec1e12211e5a205954f19",
+    "cv32e40p/speech.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cv32e40p/speech.stdout": "857323d3cf5a33f4afc91b7be7973acc09db7de550118d170143268c8f29723c",
+    "cv32e40p/xelab.json": "a39e8023223862bb5e196668fbbf6f398dbadc6414e899d2e67d45700a4a4ee9",
+    "cv32e40p/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cv32e40p/xelab.stdout": "675f7a097e06766d7b410091c9cd888b744aa94e885cdc386bb7f7b2e61dc16c",
+    "cv32e40p/xvlog.json": "0c7abb72d269db0238139615dd75af03dbd8d8a527dc0752296089eee6966a87",
+    "cv32e40p/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cv32e40p/xvlog.stdout": "4f7afc58fe9f713af785c27c99f718ee90dda0c011f1f1caade7152253aeca03",
+    "picorv32/COPYING": "041ebc727233e5bf096dd41260cbb81014d3d29ca007a15f3b1807d4e9ff288e",
+    "picorv32/paderborn.json": "d9b64fc4fd8b762388568a63a417ead9416c3dab8b2e7faa83d6ef4b4d8e7759",
+    "picorv32/paderborn.mem": "4edc97572c5eb36a9215df68ba4659dbba763fbfa17974415fe2c2f572814e65",
+    "picorv32/paderborn.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "picorv32/paderborn.stdout": "d2d041ec46b9bf63d77a87c3256beb30fe9366b2269a307141771d1533c8c4d4",
+    "picorv32/speech.json": "c3501379957158706002bbcb1b495dbc4c3e6daf0632e6286e2147358f914d0e",
+    "picorv32/speech.mem": "471e986095090b677a30d41e75442eb835534b9e334ec1e12211e5a205954f19",
+    "picorv32/speech.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "picorv32/speech.stdout": "c73a9326b9b0f193cfc254d92ab91cbbd482fc52f03416d254234bc3d8eb98d1",
+    "picorv32/xelab.json": "d947435de68977bef06885fbe53a2f32b5b74c7112d5389a9dd5b6048ce979b3",
+    "picorv32/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "picorv32/xelab.stdout": "2ffe2b3dfceb3d52d932f96eae6bd59ea012690ffd3b81789706b01a025de8a0",
+    "picorv32/xvlog.json": "e1435bc67a5d042b3c7df45a4c37ed7b489aa9b56daf91e7237fdc2727fd91a7",
+    "picorv32/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "picorv32/xvlog.stdout": "5080d468b14457142f1613a444d6d9fa451b5be1acb2c46387ad8721e68d3eac"
+  }
+}

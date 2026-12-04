@@ -1,0 +1,43 @@
+Vivado Simulator v2022.2
+Copyright 1986-1999, 2001-2022 Xilinx, Inc. All Rights Reserved.
+Running: D:/Xilinx/Vivado/2022.2/bin/unwrapped/win64.o/xelab.exe tb_cv32e40p -s cv32e40p --mt off --timescale 1ns/1ps 
+Turned off multi-threading.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+WARNING: [VRFC 10-3645] port 'irq_ack_o' remains unconnected for this instance [E:/Codex/fault-v-ecosystem/evidence/k1-external-20261204T113607Z-029b2523/cv32e40p/tb_external_cores.sv:46]
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling package work.cv32e40p_apu_core_pkg
+Compiling package work.cv32e40p_pkg
+Compiling package work.cv32e40p_fpu_pkg
+Compiling module work.cv32e40p_clock_gate
+Compiling module work.cv32e40p_sleep_unit_default
+Compiling module work.cv32e40p_prefetch_controller(DEP...
+Compiling module work.cv32e40p_fifo(DEPTH=32'b010)
+Compiling module work.cv32e40p_obi_interface_default
+Compiling module work.cv32e40p_prefetch_buffer_default
+Compiling module work.cv32e40p_aligner
+Compiling module work.cv32e40p_compressed_decoder
+Compiling module work.cv32e40p_if_stage(COREV_PULP=1)
+Compiling module work.cv32e40p_register_file(ADDR_WIDT...
+Compiling module work.cv32e40p_decoder
+Compiling module work.cv32e40p_controller(COREV_PULP=1...
+Compiling module work.cv32e40p_int_controller_default
+Compiling module work.cv32e40p_hwloop_regs_default
+Compiling module work.cv32e40p_id_stage_default
+Compiling module work.cv32e40p_popcnt
+Compiling module work.cv32e40p_ff_one_default
+Compiling module work.cv32e40p_alu_div_default
+Compiling module work.cv32e40p_alu
+Compiling module work.cv32e40p_mult
+Compiling module work.cv32e40p_ex_stage(COREV_PULP=1)
+Compiling module work.cv32e40p_obi_interface(TRANS_STA...
+Compiling module work.cv32e40p_load_store_unit_default
+Compiling module work.cv32e40p_cs_registers(COREV_PULP...
+Compiling module work.cv32e40p_core(COREV_PULP=1)
+Compiling module work.cv32e40p_top(COREV_PULP=1)
+Compiling module work.signature_checker
+Compiling module work.tb_cv32e40p
+Built simulation snapshot cv32e40p

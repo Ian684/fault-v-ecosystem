@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/custom.py
++++ b/packages/fault-sim/custom.py
+@@ -53,7 +53,7 @@
+     elif name == "DOT8":
+         value = dot(lanes(a, 4, 8), lanes(b, 4, 8))
+     elif name == "DOT4SU":
+-        value = dot(lanes(a, 8, 4), [(b >> offset) & 255 for offset in range(0, 32, 8)])
++        value = dot(lanes(a, 8, 4), lanes(b, 8, 4))
+     else:
+         raise ValueError(f"UNSUPPORTED_OP: {name}")
+     return value & MASK

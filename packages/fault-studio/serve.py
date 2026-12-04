@@ -6,15 +6,25 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import re
 from urllib.parse import urlsplit
 
 from refresh_demo import COMPILE, DIST, ROOT, RUNTIME, WAVE, read
+from compiler import MODELS, TARGET, BuildJobs, checked
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
 
 
+def cli_command(*args):
+    return [sys.executable, "-B", str(ROOT / "fv.py"), *args]
+
+
+def run_cli(command):
+    return json.loads(subprocess.run(command, capture_output=True, check=True, timeout=12).stdout)
+
+
 class Studio(SimpleHTTPRequestHandler):
-    static_routes = {"/", "/index.html", "/showcase.html", "/style.css", "/evidence.js", "/studio.js"}
+    static_routes = {"/", "/index.html", "/showcase.html", "/style.css", "/evidence.js", "/studio.js", "/build.js", "/report.js"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIST, **kwargs)
@@ -38,7 +48,12 @@ class Studio(SimpleHTTPRequestHandler):
             return
         route = urlsplit(self.path).path
         if route == "/api/health":
-            self.respond({"service": "faultstudio-local", "waveform_check": True})
+            self.respond({"service": "faultstudio-local", "waveform_check": True, "compiler_jobs": True,
+                          "rtl_report": True, "ppa_available": self.server.hardware is not None})
+        elif route == "/api/target":
+            self.respond(self.server.target)
+        elif match := re.fullmatch(r"/api/builds/([0-9a-f]{32})(?:/(.*))?", route):
+            self.build_output(*match.groups())
         elif route in self.server.receipts:
             self.respond(self.server.receipts[route])
         elif route in self.static_routes:
@@ -58,16 +73,47 @@ class Studio(SimpleHTTPRequestHandler):
         if not self.local_host():
             self.send_error(403)
             return
-        if (self.path not in self.server.commands or self.headers.get("Content-Length", "0") != "0"
+        model = self.path.removeprefix("/api/build/")
+        is_build = self.path.startswith("/api/build/") and model in MODELS
+        is_report = self.path == "/api/rtl-report"
+        is_ppa = self.path == "/api/ppa"
+        if ((not is_build and not is_report and not is_ppa and self.path not in self.server.commands)
+                or self.headers.get("Content-Length", "0") != "0"
                 or self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")):
             self.send_error(400)
             return
+        if is_build:
+            result = self.server.builds.start(model)
+            if result is None:
+                self.respond({"error": "FaultCC is busy"}, 409)
+            else:
+                self.respond(result, 202)
+            return
         try:
+            if is_ppa:
+                if self.server.hardware is None:
+                    self.respond({"error": "Local hardware checkout is not configured"}, 409)
+                    return
+                audit = run_cli(cli_command("lab", "ppa", "--hardware", str(self.server.hardware)))
+                if audit["hardware_commit"] != self.server.target["hardware_commit"]:
+                    raise ValueError("PPA report target digest mismatch")
+                self.respond({"evidence": audit["evidence_level"], "rows": audit["verified_fields"],
+                              "die_area_um2": audit["metrics"]["area_um2"]["die__area"],
+                              "clock_MHz": audit["clock_MHz"], "sram_macros": audit["sram_macros"]})
+                return
+            if is_report:
+                runtime, checksum = self.server.report
+                checked(runtime, checksum)
+                tasks = run_cli(cli_command("os", "tasks", str(runtime)))
+                profile = run_cli(cli_command("debug", "profile", str(runtime)))
+                if profile["hardware_commit"] != self.server.target["hardware_commit"]:
+                    raise ValueError("RTL report target digest mismatch")
+                self.respond({"target": self.server.target["id"], "evidence": "recorded_rtl",
+                              "tasks": tasks, "profile": profile})
+                return
             command, artifact, digest = self.server.commands[self.path]
-            if sha256(artifact.read_bytes()).hexdigest() != digest:
-                raise ValueError("input artifact differs from the verified archive")
-            completed = subprocess.run(command, capture_output=True, check=True, timeout=12)
-            result = json.loads(completed.stdout)
+            checked(artifact, digest)
+            result = run_cli(command)
             if self.path == "/api/verify-waveform":
                 if result != self.server.wave:
                     raise ValueError("the new VCD parse differs from the verified snapshot")
@@ -79,11 +125,44 @@ class Studio(SimpleHTTPRequestHandler):
         except (KeyError, OSError, ValueError, subprocess.SubprocessError):
             self.respond({"verified": False}, status=422)
 
+    def build_output(self, job_id, name):
+        job = self.server.builds.get(job_id)
+        if job is None:
+            self.send_error(404)
+            return
+        if name is None:
+            self.respond(job)
+            return
+        if job["status"] != "passed":
+            self.send_error(409)
+            return
+        try:
+            if name == "debug":
+                self.respond(self.server.builds.debug(job))
+            elif name in job["artifacts"]:
+                path = ROOT / "evidence" / job["receipt"] / name
+                raw = checked(path, job["artifacts"][name])
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Disposition", f'attachment; filename="{path.name}"')
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            else:
+                self.send_error(404)
+        except (KeyError, OSError, ValueError, subprocess.SubprocessError):
+            self.respond({"error": "Unable to verify the build output"}, 422)
+
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--port", type=int, default=8766)
+    cli.add_argument("--compiler-python", type=Path, default=Path(sys.executable))
+    cli.add_argument("--hardware", type=Path)
+    cli.add_argument("--compile-timeout", type=float, default=120)
     args = cli.parse_args()
+    if not 0 < args.compile_timeout <= 300:
+        cli.error("--compile-timeout must be >0 and <=300 seconds")
     wave_dir, audit = read(WAVE)
     rtl_id = audit["actual_rtl"]["run_id"]
     rtl_dir, _ = read(rtl_id)
@@ -96,8 +175,14 @@ def main():
     package = debug_dir / "firmware.fvp"
     sim = [sys.executable, "-B", str(ROOT / "fv.py"), "sim", "run", str(package),
            "--target", "fv1-asic-core", "--max-steps", "1024"]
+    target = run_cli(cli_command("contract", "inspect", "--target", TARGET))
+    runtime = read(RUNTIME)[0] / "receipt.json"
     with ThreadingHTTPServer(("127.0.0.1", args.port), Studio) as server:
         server.wave = committed_wave
+        server.hardware = args.hardware.resolve() if args.hardware else None
+        server.report = (runtime, sha256(runtime.read_bytes()).hexdigest())
+        server.target = {key: target[key] for key in ("id", "hardware_commit", "capabilities")}
+        server.builds = BuildJobs(str(args.compiler_python.resolve()), args.compile_timeout)
         server.commands = {"/api/verify-waveform": (command, vcd, audit["actual_rtl"]["waveform_sha256"]),
                            "/api/run-simulator": (sim, package, debug["files_sha256"]["firmware.fvp"])}
         server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE)}

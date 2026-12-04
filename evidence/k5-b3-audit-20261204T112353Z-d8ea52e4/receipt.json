@@ -1,0 +1,80 @@
+{
+  "run_id": "k5-b3-audit-20261204T112353Z-d8ea52e4",
+  "exit": 0,
+  "source_commit": "1a5fb2f3e08eb6656a807c0a27aec3938c488689",
+  "evidence_level": "SIM",
+  "scope": "Committed summaries cross-checked with observed local logs; class labels are supplied, not recomputed",
+  "image_scope": "Local image identities were observed during audit and are not bound by the archived summary",
+  "results": {
+    "flat_dense": {
+      "verdict": "FAIL",
+      "timeout": true,
+      "planned_windows": 16,
+      "completed_windows": 8,
+      "completed_label_agreement": 8,
+      "cold_cycles": 6967539,
+      "median_warm_completed_cycles": 7016864,
+      "total_cycles": 60000000,
+      "retired": 9295189,
+      "observed_image_sha256": {
+        "imem": "761253a38b2d6a969d26d9a22e34d7d3b6c3875fa7b32ec2efa4addb4347a40a",
+        "dmem": "33c61c69ad9aa8f86e097ab515e1eb71aca373163182eac28765571419ce9231"
+      }
+    },
+    "flat_stream": {
+      "verdict": "PASS",
+      "timeout": false,
+      "planned_windows": 16,
+      "completed_windows": 16,
+      "completed_label_agreement": 16,
+      "cold_cycles": 6882695,
+      "median_warm_completed_cycles": 1185413,
+      "total_cycles": 24659331,
+      "retired": 3882473,
+      "observed_image_sha256": {
+        "imem": "e208bd9f3739a8bfcc8523915b47c562627a3822f16dc745e290cae41e5f29df",
+        "dmem": "33c61c69ad9aa8f86e097ab515e1eb71aca373163182eac28765571419ce9231"
+      }
+    },
+    "gap_dense": {
+      "verdict": "FAIL",
+      "timeout": true,
+      "planned_windows": 16,
+      "completed_windows": 8,
+      "completed_label_agreement": 8,
+      "cold_cycles": 6625105,
+      "median_warm_completed_cycles": 6674319,
+      "total_cycles": 60000000,
+      "retired": 9304590,
+      "observed_image_sha256": {
+        "imem": "81e8e801be39fe7ce37ca11a9735baafdeb01ccc3a2d9faef4d6ddc856378bea",
+        "dmem": "963b1f237fb522bd839aabc40f5cd2a914c2b6caa0d32c19fdf0207f571f7a8f"
+      }
+    },
+    "gap_stream": {
+      "verdict": "PASS",
+      "timeout": false,
+      "planned_windows": 16,
+      "completed_windows": 16,
+      "completed_label_agreement": 16,
+      "cold_cycles": 6619025,
+      "median_warm_completed_cycles": 795194,
+      "total_cycles": 18542276,
+      "retired": 2866622,
+      "observed_image_sha256": {
+        "imem": "05312f9648552074caec8f63b8301218b29167d175d8301c123b1197f830eb3b",
+        "dmem": "963b1f237fb522bd839aabc40f5cd2a914c2b6caa0d32c19fdf0207f571f7a8f"
+      }
+    }
+  },
+  "files_sha256": {
+    "flat_result_fv2_fw_b1_plain_MODE_DENSE.json": "56436e9c9b0dabc0a128d123b689bd075510b5ac3edbca383784a76e73e504d3",
+    "flat_DENSE.stdout": "e84293aa71c81c370a304a592524640b82bc7b809270f842350979c7b4944d1b",
+    "flat_result_fv2_fw_b1_plain_MODE_STREAM.json": "7a1b98d7fe99bd50fe3863d2079d09cc8874fad6093f2af86fafc03e103b4dc2",
+    "flat_STREAM.stdout": "ab79fc5603ce6517adb4798b51a759bd0c4d3b8b1f75921113d38116893677f2",
+    "gap_result_fv2_fw_b1_plain_MODE_DENSE.json": "75f1ff84499d4cafcf36e0d97601e3bca2a735deaa304d1de30921c47792c757",
+    "gap_DENSE.stdout": "ca87e33bd9ba74cbc0f2772dce97f479368147eea72fb75a8e5fc8840cf3f651",
+    "gap_result_fv2_fw_b1_plain_MODE_STREAM.json": "8f1ba89a484cf458a608dd929bf2ed742ced94f2423d66edf1770f432dcc6e5f",
+    "gap_STREAM.stdout": "b35c833f3c09cbd758913552e969ad503cec3e0a1ad1ad7e5ce8f392dc0b0b4c"
+  }
+}

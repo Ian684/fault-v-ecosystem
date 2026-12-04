@@ -1,0 +1,73 @@
+"use strict";
+
+if (location.protocol === "http:") initReport().catch(() => {});
+
+async function initReport() {
+  const response = await fetch("/api/target");
+  if (!response.ok) return;
+  const target = await response.json();
+  const targetText = document.getElementById("report-target");
+  const button = document.getElementById("load-report");
+  const status = document.getElementById("report-status");
+  const result = document.getElementById("report-result");
+  const ppa = document.getElementById("load-ppa");
+  const ppaStatus = document.getElementById("ppa-status");
+  const ppaResult = document.getElementById("ppa-result");
+  targetText.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
+    (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
+  document.getElementById("report-panel").hidden = false;
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    result.hidden = true;
+    status.textContent = "正在重算原始 RTL 紀錄";
+    try {
+      const response = await fetch("/api/rtl-report", { method: "POST" });
+      if (!response.ok) throw new Error();
+      const { tasks, profile } = await response.json();
+      result.textContent = [
+        "排程  " + tasks.policy,
+        ...tasks.classifier_tasks.map((task) => task.task + "  單獨推論 " + task.standalone_inputs +
+          " 次  ·  交錯推論 " + task.joint_inputs + " 次"),
+        "每次開機的非 AI 任務派發  " + tasks.non_ai_dispatches_per_boot,
+        ...profile.boots.map((boot, index) => "開機 " + (index + 1) + "  " +
+          (boot.marker_interval_cycles ?? "未量測") + " cycles（GPIO 量測區間）  ·  DOT4 寫入 " +
+          boot.word_transactions_full_firmware.dot4_writes + " 筆（全韌體）"),
+        "CPI 與 MAC 活動率  " + (profile.boots.every((boot) => boot.cpi === null && boot.mac_active_utilization === null)
+          ? "未量測" : "見原始報表"),
+        "執行紀錄  " + profile.run_id,
+      ].join("\n");
+      result.hidden = false;
+      status.textContent = "RTL 報表核對通過";
+    } catch {
+      status.textContent = "無法重算 RTL 報表";
+    } finally {
+      button.disabled = false;
+    }
+  });
+  ppa.addEventListener("click", async () => {
+    ppa.disabled = true;
+    ppaResult.hidden = true;
+    ppaStatus.textContent = "正在核對釘選報表";
+    try {
+      const response = await fetch("/api/ppa", { method: "POST" });
+      if (response.status === 409) {
+        ppaStatus.textContent = "本機服務未指定硬體儲存庫";
+        return;
+      }
+      if (!response.ok) throw new Error();
+      const audit = await response.json();
+      ppaResult.textContent = [
+        "來源  歷史報告 · " + audit.rows + " 個欄位",
+        "Die 面積  H0 " + (audit.die_area_um2.H0 / 1e6).toFixed(3) +
+          " mm²  ·  H1 " + (audit.die_area_um2.H1 / 1e6).toFixed(3) + " mm²",
+        "比較條件  " + audit.clock_MHz + " MHz  ·  " + audit.sram_macros + " 顆 SRAM",
+      ].join("\n");
+      ppaResult.hidden = false;
+      ppaStatus.textContent = "歷史 PPA 核對通過";
+    } catch {
+      ppaStatus.textContent = "無法核對歷史 PPA";
+    } finally {
+      ppa.disabled = false;
+    }
+  });
+}

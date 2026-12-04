@@ -1,0 +1,102 @@
+"""Check the local acceptance ledger and refuse unsupported release claims."""
+from collections import Counter
+import csv
+import re
+
+
+def locked_requirements(raw):
+    body = raw.decode("utf-8").split("### 16.1", 1)[1].split("### 16.3", 1)[0]
+    expected = {}
+    for line in body.splitlines():
+        cells = [part.strip() for part in line.strip().strip("|").split("|")]
+        ident = cells[0]
+        if not re.fullmatch(r"(?:[A-Z]{2,3}|O)\d\d", ident):
+            continue
+        optional = re.fullmatch(r"O\d\d", ident)
+        expected[ident] = ("O" if optional else "E", "OPTIONAL" if optional else cells[1],
+                           cells[-2], cells[-1])
+    return expected
+
+
+def ledger_rows(ledger, expected):
+    with ledger.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    actual = {row["id"]: (row["tier"], row["gate"], row["module"], row["pass_condition"]) for row in rows}
+    if len(rows) != len(actual) or actual != expected:
+        raise ValueError("acceptance matrix differs from the locked specification")
+    if any(row["requirement"] != row["pass_condition"] for row in rows):
+        raise ValueError("requirement text differs from the locked matrix")
+    return rows
+
+
+def verified_receipt(base, run_id, digest, sha, read_json):
+    if not re.fullmatch(r"[A-Za-z0-9-]+", run_id):
+        raise ValueError(f"invalid evidence ID: {run_id}")
+    folder = (base / run_id).resolve(strict=True)
+    if folder.parent != base.resolve():
+        raise ValueError(f"evidence path escapes the registry: {run_id}")
+    receipt_path = (folder / "receipt.json").resolve(strict=True)
+    if receipt_path.parent != folder:
+        raise ValueError(f"receipt path escapes its run: {run_id}")
+    raw = receipt_path.read_bytes()
+    if sha(raw) != digest:
+        raise ValueError(f"receipt hash mismatch: {run_id}")
+    receipt = read_json(raw)
+    if receipt["run_id"] != run_id:
+        raise ValueError(f"incorrect run ID: {run_id}")
+    for key in ("files_sha256", "logs_sha256"):
+        for name, expected in receipt.get(key, {}).items():
+            artifact = (folder / name).resolve(strict=True)
+            if not artifact.is_relative_to(folder) or sha(artifact.read_bytes()) != expected:
+                raise ValueError(f"artifact mismatch: {run_id}/{name}")
+    return receipt
+
+
+def audit(rows, evidence, sha, read_json):
+    checked = {}
+    states = {tier: Counter() for tier in ("E", "O")}
+    for row in rows:
+        state = row["status"]
+        allowed = {"PASS", "PARTIAL", "NOT_RUN", "BLOCKED", "STALE", "FAIL"}
+        if row["tier"] == "O":
+            allowed.add("REJECTED_OPTIONAL")
+        if state not in allowed:
+            raise ValueError(f"invalid status for {row['id']}")
+        states[row["tier"]][state] += 1
+        if state not in {"PASS", "PARTIAL"}:
+            continue
+        ids = row["evidence_ids"].split()
+        hashes = row["artifact_hashes"].split()
+        if (not ids or len(ids) != len(hashes) or len(set(ids)) != len(ids)
+                or not row["command"].strip() or not row["reviewer"].strip()):
+            raise ValueError(f"insufficient evidence for {row['id']}")
+        for ident, digest in zip(ids, hashes, strict=True):
+            key = (ident, digest)
+            if key not in checked:
+                checked[key] = verified_receipt(evidence, *key, sha, read_json)
+    return {"rows": len(rows), "evidence_receipts_verified": len(checked), "status_counts": states}, checked
+
+
+def preflight(root, specification, target, sha, read_json):
+    limits = read_json((root / "contracts/specs.lock.json").read_bytes())
+    raw = specification.read_bytes()
+    if sha(raw) != limits["Fault-V_Ecosystem_Codex_Development_Spec.md"]:
+        raise ValueError("specification hash mismatch")
+    rows = ledger_rows(root / "docs/acceptance/ACCEPTANCE.csv", locked_requirements(raw))
+    result, receipts = audit(rows, root / "evidence", sha, read_json)
+    blockers = {}
+    for row in rows:
+        if row["tier"] != "E":
+            continue
+        ident = row["id"]
+        if row["status"] != "PASS":
+            blockers[ident] = row["status"]
+            continue
+        items = [receipts[key] for key in zip(row["evidence_ids"].split(), row["artifact_hashes"].split(), strict=True)]
+        if any(type(entry.get("exit")) is int and entry["exit"] != 0 for entry in items):
+            blockers[ident] = "FAILED_RECEIPT"
+    # The local registry only contains derived v1 profiles. The approved 2.0
+    # linkage, physical witness and H2 identities are separate release inputs.
+    blockers.update(target="APPROVED_V2_CONTRACT_REQUIRED", board="PHYSICAL_ATTESTATION_REQUIRED",
+                    h2="CORE_H2_IDENTITY_REQUIRED")
+    return {"status": "RELEASE_BLOCKED", "target": target, **result, "blockers": blockers}

@@ -1,0 +1,71 @@
+{
+  "run_id": "k5-bench-validation-20261204T111802Z-0db3cc88",
+  "exit": 0,
+  "source_runs": {
+    "round_robin": "k4-os-v1-20261204T100346Z-5c0809f7",
+    "priority_aging": "k4-os-v1-20261204T100611Z-7baf9000"
+  },
+  "real_pair": {
+    "status": "LIMITED",
+    "boundary": "L2",
+    "metric": "latency",
+    "unit": "cycles",
+    "pairs": 2,
+    "matched_passes": 2,
+    "limitations": [
+      "fewer than three warmups",
+      "fewer than thirty paired observations"
+    ]
+  },
+  "rejected_controls": [
+    "boundary",
+    "precision",
+    "output_contract",
+    "clock_hz",
+    "memory_system",
+    "node",
+    "pvt",
+    "area_scope",
+    "sram_accounting",
+    "model_sha256",
+    "evidence_level",
+    "contract_sha256",
+    "artifact",
+    "measurements"
+  ],
+  "files_sha256": {
+    "compare.stdout": "dd216561c5f605b730e6e834fc2e67939c2c359c56fe44d714bedd3f88f39ab1",
+    "negative-area_scope.json": "fc4573095b7889eca7469215eaaa3d1d5c92f3a3ddb2708a9227d90973102697",
+    "negative-area_scope.log": "38934f88fd29a482bf29f3ac7cb959a69308ed85203797def60dec1e9e2e6ac2",
+    "negative-artifact.json": "3877da99f93477ac1a446da5b636c83f571e840f1c7c3f5e4f5cf21f50814fc3",
+    "negative-artifact.log": "31bdc1bd4e1e58d98c6db54b3c2217fc01dddf6d7bd1069fe54d577ee2a8c39d",
+    "negative-boundary.json": "9d930cf752542cd647060a8f4a69972f3d8743d1ebe046bd7196d2bd3bcb51d7",
+    "negative-boundary.log": "c4a0889dfe335306bea8f8c320e442249e16da990da58eb1277d88fdf613f600",
+    "negative-clock_hz.json": "d2041d69947d1de1504e8c69ed19f18188e1e1e07ffc6f5753dd02a6dc1b8f65",
+    "negative-clock_hz.log": "576a4ddcd346caf2e407db0725d54926c9d7a0aede06b8c42be2932538a345ee",
+    "negative-contract_sha256.json": "d7641258b99e95ddb78466016db62e84fd3a0bcb6e6d36986227be46a19d6dbc",
+    "negative-contract_sha256.log": "d403f3ca646c49a00a7d73998d5c1ef1665703f68f32ad1f6308cd2eb817fc74",
+    "negative-evidence_level.json": "f0530e18c1abff76c7f02e07ac391ce0d6869bdca796957bb316d3fb53bd1311",
+    "negative-evidence_level.log": "9e3903aaa2661b72e7d91b05a0b5ca8d87235d1bdb9cc4cf285d6bf21098de84",
+    "negative-measurements.json": "b1d7dbeafcc8974302fd774c576c1d7ceed9d10af4f2ed039be901a4bd09dc67",
+    "negative-measurements.log": "7bb7f78467141ed767be26b4204c59dc24cc2f696a3f156361d4ba386cf52f14",
+    "negative-memory_system.json": "3f9ece3fb738bb4ac8c8db8393b7005cdb52e9ddb5519de46b6e4ae060a86a4e",
+    "negative-memory_system.log": "515af92a9960dd71d9c4f7a0288d0bc05133712cb7c0a30ba83decaa27304404",
+    "negative-model_sha256.json": "fe393a2d0f104ee014674b5da3d8214465df3a2719f1e18e96f3a822c04aad52",
+    "negative-model_sha256.log": "89ed826afa42a4314ba0d2fc57491a157798aa219539cbfab75c13d47abe1121",
+    "negative-node.json": "d49570169ac4baeb767450e133c0fd8907ff313092a596439ef650d64ca1685c",
+    "negative-node.log": "6bc95f9b7ba373fe20932686c9ec53e74ea43658446b129f04d257ec103b9d4a",
+    "negative-output_contract.json": "bd34d66f6b69a55bfd70ac574bbb7ae5d286a9d76c7a746d1ebb8b7f48fb8cb4",
+    "negative-output_contract.log": "db8d5fe31aa80717ddb898cdc0160f0a87bab38eb84274dba678214ebcc7a324",
+    "negative-precision.json": "53b4964fec5beb27f4ee40815a4eb68d88003e018bf6589bc81600672df27edc",
+    "negative-precision.log": "3782ac2c4c603bb445bb55dafc2241812a7a404b641c072da33a90b68d48c13c",
+    "negative-pvt.json": "4f6d737c23798e5d1d75a88b491289430cae825f253e982f601ab1215ff2fa79",
+    "negative-pvt.log": "7656061b305a33c30e95e36744f3e7d8f33bcce66a880100a37ce4948a6208e6",
+    "negative-sram_accounting.json": "1f8d0bda4eff07317f39a566d9477e36db544af9036fa3ff4d25d50bbfc5fe48",
+    "negative-sram_accounting.log": "00053840366e3bc6196c869455018fe0954bafa89e8dee1f9f49190d395826e6",
+    "priority_aging-profile.json": "50d56fbab8e5007ce5a48a6180691a040902f07f297282d4f35c3b8b45aaf6d2",
+    "priority_aging.json": "b83c8dbcca0263e8b170b5278acdb1afcf52810100bd9f969a89184672ecdc5e",
+    "round_robin-profile.json": "bba90211055cd7e8799fdb04c441584e0649a271c06030fd68b93ef6ce6be8b6",
+    "round_robin.json": "3d468b803b576ec43aacafe3133778612fbe987cfdb85df55fcec1fbe97a9372"
+  }
+}

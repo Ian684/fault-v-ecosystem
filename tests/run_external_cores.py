@@ -17,47 +17,53 @@ PICO = "ef203c2b0a3fb793280f5114941416c425c5b461"
 CV = "360d272898d81806be3377193870dbf83a3ea79f"
 
 
-def probe(name, baseline, commit, url, path, caches, tool):
+def materialize(name, baseline, commit, url, path, caches):
     path.mkdir()
     cache = caches / name
     license_file = "COPYING" if name == "picorv32" else "LICENSE"
+    result = {"baseline": baseline, "commit": commit, "source": url, "exit": 1}
+    license_data = hardware_blob(cache, commit, license_file)
+    (path / license_file).write_bytes(license_data)
+    result["license_sha256"] = sha(license_data)
+    sources = []
+    include = []
+    if baseline == "B4":
+        sources = ["picorv32.v"]
+        result["config"] = {"ENABLE_MUL": 1, "ENABLE_DIV": 1, "ENABLE_IRQ": 0, "COMPRESSED_ISA": 0}
+    else:
+        name_of_manifest = "cv32e40p_manifest.flist"
+        manifest = hardware_blob(cache, commit, name_of_manifest)
+        (path / name_of_manifest).write_bytes(manifest)
+        result["upstream_manifest_sha256"] = sha(manifest)
+        for line in manifest.decode().splitlines():
+            line = line.strip()
+            if not line.startswith("${DESIGN_RTL_DIR}/"):
+                continue
+            relative = line.removeprefix("${DESIGN_RTL_DIR}/")
+            if relative.startswith("../"):
+                if relative.endswith("/cv32e40p_sim_clock_gate.sv"):
+                    sources.append(relative[3:])
+            else:
+                sources.append("rtl/" + relative)
+        include = ["-i", "rtl/include"]
+        result["config"] = {"COREV_PULP": 1, "COREV_CLUSTER": 0, "FPU": 0, "ZFINX": 0}
+    result["rtl_sha256"] = {}
+    for key in sources:
+        raw = hardware_blob(cache, commit, key)
+        target = path / key
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        result["rtl_sha256"][key] = sha(raw)
+    if not sources:
+        raise ValueError("no upstream sources")
+    return result, sources, include
+
+
+def probe(name, baseline, commit, url, path, caches, tool):
     bench = ROOT / "tests/rtl/tb_external_cores.sv"
     result = {"baseline": baseline, "commit": commit, "source": url, "exit": 1}
     try:
-        license_data = hardware_blob(cache, commit, license_file)
-        (path / license_file).write_bytes(license_data)
-        result["license_sha256"] = sha(license_data)
-        sources = []
-        include = []
-        if baseline == "B4":
-            sources = ["picorv32.v"]
-            result["config"] = {"ENABLE_MUL": 1, "ENABLE_DIV": 1, "ENABLE_IRQ": 0, "COMPRESSED_ISA": 0}
-        else:
-            name_of_manifest = "cv32e40p_manifest.flist"
-            manifest = hardware_blob(cache, commit, name_of_manifest)
-            (path / name_of_manifest).write_bytes(manifest)
-            result["upstream_manifest_sha256"] = sha(manifest)
-            for line in manifest.decode().splitlines():
-                line = line.strip()
-                if not line.startswith("${DESIGN_RTL_DIR}/"):
-                    continue
-                relative = line.removeprefix("${DESIGN_RTL_DIR}/")
-                if relative.startswith("../"):
-                    if relative.endswith("/cv32e40p_sim_clock_gate.sv"):
-                        sources.append(relative[3:])
-                else:
-                    sources.append("rtl/" + relative)
-            include = ["-i", "rtl/include"]
-            result["config"] = {"COREV_PULP": 1, "COREV_CLUSTER": 0, "FPU": 0, "ZFINX": 0}
-        result["rtl_sha256"] = {}
-        for key in sources:
-            raw = hardware_blob(cache, commit, key)
-            target = path / key
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(raw)
-            result["rtl_sha256"][key] = sha(raw)
-        if not sources:
-            raise ValueError("no upstream sources")
+        result, sources, include = materialize(name, baseline, commit, url, path, caches)
         (path / bench.name).write_bytes(bench.read_bytes())
         (path / "rv32im.mem").write_text("".join(f"{word:08x}\n" for word in WORDS + [0] * (256 - len(WORDS))), encoding="ascii")
         execute([tool("xvlog"), "--sv", *include, *sources, bench.name], path, "xvlog")

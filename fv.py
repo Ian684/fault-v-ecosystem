@@ -280,6 +280,15 @@ def main():
     waveform.add_argument("--end-fs", type=int)
     profiler = debug.add_parser("profile")
     profiler.add_argument("receipt", type=Path)
+    lab = commands.add_parser("lab").add_subparsers(dest="action", required=True)
+    bench = lab.add_parser("bench")
+    bench.add_argument("baseline", type=Path)
+    bench.add_argument("candidate", type=Path)
+    ppa = lab.add_parser("ppa")
+    ppa.add_argument("--hardware", type=Path, required=True)
+    release = lab.add_parser("release-check")
+    release.add_argument("--target", required=True)
+    release.add_argument("--spec", type=Path, required=True)
     args = parser.parse_args()
     code = 0
     try:
@@ -334,6 +343,21 @@ def main():
                 with args.output.open("xb") as stream:
                     stream.write(encoded)
                 result.update(lowered_c_sha256=sha(encoded), lowering=abi)
+        elif args.command == "lab":
+            sys.path.insert(0, str(ROOT / "packages/fault-lab"))
+            if args.action == "bench":
+                from bench import compare
+                paths = (args.baseline, args.candidate)
+                reports = [read_json(path.read_bytes()) for path in paths]
+                result = compare(reports[0], paths[0], reports[1], paths[1])
+                code = int(result["status"] == "INCOMPARABLE")
+            elif args.action == "ppa":
+                from ppa import read_reports, verify
+                result = verify(read_reports(args.hardware))
+            else:
+                from release_check import preflight
+                result = preflight(ROOT, args.spec, args.target, sha, read_json)
+                code = 1
         elif args.command == "os":
             spec = importlib.util.spec_from_file_location("fault_os_monitor", ROOT / "packages/fault-os/monitor.py")
             monitor = importlib.util.module_from_spec(spec)

@@ -1,0 +1,16 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/head/xsim_script.tcl
+# xsim {head} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+FV_KERNEL 0 26017
+FV_KERNEL 1 26026
+FV_HEAD_PASS 2 53344
+$finish called at time : 533495 ns : File "E:/Codex/fault-v-ecosystem/.tooling/k5-external-heads-20261204T113938Z-9d31930e/picorv32/tb_external_heads.sv" Line 50
+exit
+INFO: [Common 17-206] Exiting xsim at Fri Dec  4 19:39:49 2026...

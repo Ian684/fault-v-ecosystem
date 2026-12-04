@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="evidence.js"></script>
   <script defer src="studio.js"></script>
+  <script defer src="build.js"></script>
+  <script defer src="report.js"></script>
 </head>
 <body data-page="studio">
   <header class="bar shell">
@@ -46,6 +48,37 @@
         <p class="secondary-text" id="sim-result" role="status">在 FaultSim 上執行 UART／DMA 範例。</p>
       </div>
       <button type="button" class="button secondary" id="run-sim">執行 FaultSim</button>
+    </section>
+    <section class="console build-panel" id="build-panel" hidden aria-label="FaultCC 編譯與除錯">
+      <div class="panel-head">
+        <div><h2>編譯與除錯</h2><p class="secondary-text">使用釘選的 ONNX 分類輸出層，在 FaultSim 核對輸出。</p></div>
+        <span class="badge">fv1-asic-core</span>
+      </div>
+      <form id="build-form" class="controls">
+        <label for="build-model">模型</label>
+        <select id="build-model"><option value="speech">語音分類頭</option><option value="paderborn">Paderborn 分類頭</option></select>
+        <button class="button primary" id="start-build">編譯並驗證</button>
+        <button class="button secondary" type="button" id="debug-build" hidden>在 main 設斷點</button>
+      </form>
+      <p id="build-status" class="secondary-text build-status" role="status"></p>
+      <ol class="operator-graph" id="build-graph" aria-label="ONNX 張量資料流" hidden></ol>
+      <pre id="build-result" hidden></pre>
+      <div class="build-links" id="build-links"></div>
+      <pre id="debug-result" hidden aria-label="FaultDebug 結果"></pre>
+    </section>
+    <section class="console build-panel" id="report-panel" hidden aria-label="RTL 任務與效能報表">
+      <div class="panel-head">
+        <div><h2>RTL 任務與效能報表</h2><p class="secondary-text" id="report-target"></p></div>
+        <span class="badge">已擷取的 RTL 紀錄</span>
+      </div>
+      <div class="controls"><button type="button" class="button secondary" id="load-report">重算 RTL 報表</button>
+        <a class="button secondary" data-link="runtime" href="#">原始任務收據</a>
+      </div>
+      <p id="report-status" class="secondary-text build-status" role="status"></p>
+      <pre id="report-result" hidden aria-label="RTL 報表結果"></pre>
+      <div class="controls"><button type="button" class="button secondary" id="load-ppa">核對歷史 PPA</button></div>
+      <p id="ppa-status" class="secondary-text build-status" role="status"></p>
+      <pre id="ppa-result" hidden aria-label="PPA 報表結果"></pre>
     </section>
     <section class="metric-grid" aria-label="關聯驗證">
       <a class="metric" data-link="wave" href="#"><b data-value="boots"></b><span>SDK 韌體 RTL 開機</span><small>同一韌體影像</small></a>

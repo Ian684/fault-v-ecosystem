@@ -1,0 +1,211 @@
+{
+  "run_id": "k5-sim-mutations-20261204T112903Z-26f64390",
+  "exit": 0,
+  "scope": "FaultSim v1 instruction arithmetic",
+  "command": "python -B tests/run_sim_mutations.py",
+  "source_sha256": "46fd643594dc4f6db5db0c80af38893065c4160380995e975e619652e10db681",
+  "outcomes": [
+    {
+      "id": "dot4_signed",
+      "instruction": "DOT4",
+      "inputs": [
+        1,
+        255,
+        0
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 4294967295,
+        "expected": 4294967295
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 255,
+        "expected": 4294967295
+      }
+    },
+    {
+      "id": "mac16_accumulation",
+      "instruction": "MAC16",
+      "inputs": [
+        2,
+        3,
+        7
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 13,
+        "expected": 13
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 6,
+        "expected": 13
+      }
+    },
+    {
+      "id": "add32_saturation",
+      "instruction": "ADDSAT",
+      "inputs": [
+        2147483647,
+        1,
+        0
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 2147483647,
+        "expected": 2147483647
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 2147483648,
+        "expected": 2147483647
+      }
+    },
+    {
+      "id": "qnt8_signed",
+      "instruction": "QNT8",
+      "inputs": [
+        4294967292,
+        1,
+        0
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 4294967294,
+        "expected": 4294967294
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 127,
+        "expected": 4294967294
+      }
+    },
+    {
+      "id": "sub8_polarity",
+      "instruction": "SUB8SAT",
+      "inputs": [
+        2,
+        3,
+        0
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 255,
+        "expected": 255
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 5,
+        "expected": 255
+      }
+    },
+    {
+      "id": "requantization_tie",
+      "instruction": "RQNT8",
+      "inputs": [
+        4294967293,
+        65537,
+        0
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 4294967294,
+        "expected": 4294967294
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 4294967295,
+        "expected": 4294967294
+      }
+    },
+    {
+      "id": "dot2_saturation",
+      "instruction": "DOT2SAT",
+      "inputs": [
+        2147516416,
+        2147516416,
+        0
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 2147483647,
+        "expected": 2147483647
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 2147483648,
+        "expected": 2147483647
+      }
+    },
+    {
+      "id": "dot4su_unsigned",
+      "instruction": "DOT4SU",
+      "inputs": [
+        1,
+        255,
+        0
+      ],
+      "detected": true,
+      "baseline": {
+        "exit": 0,
+        "actual": 255,
+        "expected": 255
+      },
+      "mutant": {
+        "exit": 2,
+        "actual": 4294967295,
+        "expected": 255
+      }
+    }
+  ],
+  "files_sha256": {
+    "add32_saturation.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "add32_saturation.baseline.stdout": "ca6c2981e3516dc83e021a946b06126f75c9207c33947e2f77bbcc57fa5ee6f6",
+    "add32_saturation.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "add32_saturation.mutant.stdout": "ae6df1106a29e94e0a44ab64b1a1bd214a0d2afe206272f7dcf6f3a393db9509",
+    "add32_saturation.patch": "3dc562269a6154e3628f5c73ee2a71a76c520b685d5c939d9c0c1697fbb552fa",
+    "dot2_saturation.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dot2_saturation.baseline.stdout": "ca6c2981e3516dc83e021a946b06126f75c9207c33947e2f77bbcc57fa5ee6f6",
+    "dot2_saturation.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dot2_saturation.mutant.stdout": "ae6df1106a29e94e0a44ab64b1a1bd214a0d2afe206272f7dcf6f3a393db9509",
+    "dot2_saturation.patch": "ebe9d781830813ace07f5749dc7172fb9399f605863381dbc6150c58c87f4e6a",
+    "dot4su_unsigned.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dot4su_unsigned.baseline.stdout": "8c5ad41dd6ef39bc23fa7dc90ec5d74cb55458a21cb4077871fb6e87940421d2",
+    "dot4su_unsigned.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dot4su_unsigned.mutant.stdout": "bf2116309cfcf00d9175a6fe63f1ed08a71b07de9dc47aa887d6bb256a7dc8ed",
+    "dot4su_unsigned.patch": "4db4854f57eb84ad353676b1a2030333fe638de2b0a7fa1f15a64946fec1fdbf",
+    "dot4_signed.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dot4_signed.baseline.stdout": "33504d7d6d7cee599b06d0eff4d0d885ddd046c43c9e38dc7190432213489a5f",
+    "dot4_signed.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dot4_signed.mutant.stdout": "a88f792c048b47f79238f7b20ee7f05b743e4900c7292f76c18b9c0f447e0454",
+    "dot4_signed.patch": "2143f28585e77ff11f4d05fdf6b844f6a22f54eb187ce533e821cd46ca70bfba",
+    "mac16_accumulation.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mac16_accumulation.baseline.stdout": "575af872e6dbe81242c8b26597054d7c43d79109445507a0a59eadf9fc56a508",
+    "mac16_accumulation.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mac16_accumulation.mutant.stdout": "b67278360fb28c05b7465dc3e362365e8872f1a1979d54e6fa8edeb81a74be3a",
+    "mac16_accumulation.patch": "2bd50e38adc3e1d64f8f181a008e87453c21fbfac99529a8384588ec0e91d5f9",
+    "qnt8_signed.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "qnt8_signed.baseline.stdout": "bfd027892376044bd0f4b3927dd28339316d05056bdf67f9fb5ff5ad69f693a7",
+    "qnt8_signed.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "qnt8_signed.mutant.stdout": "e68b5e8fa9b8db864abc5d5ea04cba5ba3dc7d3bf25fe3dbfdff08dfc98ac635",
+    "qnt8_signed.patch": "f326c0fcd3193c13f7d9fb22995374624e1cb8e0bc670e5a7fe0c2887cb894fa",
+    "requantization_tie.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "requantization_tie.baseline.stdout": "bfd027892376044bd0f4b3927dd28339316d05056bdf67f9fb5ff5ad69f693a7",
+    "requantization_tie.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "requantization_tie.mutant.stdout": "fcde05bc00210a8dd38ab9925e7635f058c5497dcb58caea48098fb84e61d7d9",
+    "requantization_tie.patch": "e03b977065458e2445a9669263731322703f6a6ab2599047859311b152c1bbea",
+    "sub8_polarity.baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sub8_polarity.baseline.stdout": "8c5ad41dd6ef39bc23fa7dc90ec5d74cb55458a21cb4077871fb6e87940421d2",
+    "sub8_polarity.mutant.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sub8_polarity.mutant.stdout": "04264528f7d6547c2ceb7d2855f2b8346d29157615e5d15229b4466e923577a5",
+    "sub8_polarity.patch": "9eb7981835da9c7b1c65228efa2807c12a27ec2c158cf11d6857985f216517bc"
+  }
+}

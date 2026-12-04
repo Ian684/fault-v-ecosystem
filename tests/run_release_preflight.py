@@ -1,0 +1,83 @@
+"""Record rejection controls against copies of collected evidence and the real matrix."""
+import argparse
+import csv
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from uuid import uuid4
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fv import ROOT, read_json, sha
+
+sys.path.insert(0, str(ROOT / "packages/fault-lab"))
+from release_check import ledger_rows, locked_requirements, verified_receipt
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--spec", required=True, type=Path)
+    args = cli.parse_args()
+    run_id = datetime.now(timezone.utc).strftime("k9-release-preflight-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    folder = ROOT / "evidence" / run_id
+    folder.mkdir()
+    command = [sys.executable, "-B", str(ROOT / "fv.py"), "lab", "release-check", "--target",
+               "fv1-asic-core", "--spec", str(args.spec)]
+    actual = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=45)
+    (folder / "preflight.stdout").write_bytes(actual.stdout)
+    (folder / "preflight.stderr").write_bytes(actual.stderr)
+    report = read_json(actual.stdout)
+    if (actual.returncode != 1 or report["status"] != "RELEASE_BLOCKED"
+            or report["blockers"]["target"] != "APPROVED_V2_CONTRACT_REQUIRED"
+            or report["blockers"]["board"] != "PHYSICAL_ATTESTATION_REQUIRED"):
+        raise ValueError("the live release check did not block the incomplete release")
+    expected = locked_requirements(args.spec.read_bytes())
+    rows = ledger_rows(ROOT / "docs/acceptance/ACCEPTANCE.csv", expected)
+
+    rejected = {}
+
+    def reject(label, action):
+        try:
+            action()
+        except (OSError, ValueError) as exc:
+            rejected[label] = str(exc)
+        else:
+            raise ValueError(f"accepted a release preflight control: {label}")
+
+    def matrix_control(label, entries):
+        path = folder / f"{label}.csv"
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(entries)
+        reject(label, lambda: ledger_rows(path, expected))
+
+    matrix_control("removed-required-row", rows[1:])
+    matrix_control("duplicate-id", [*rows, rows[0]])
+    matrix_control("changed-tier", [{**rows[0], "tier": "O"}, *rows[1:]])
+    matrix_control("changed-gate", [{**rows[0], "gate": "K9"}, *rows[1:]])
+    matrix_control("weakened-condition", [{**rows[0], "pass_condition": "optional"}, *rows[1:]])
+    work = ROOT / ".tooling" / run_id
+    work.mkdir(parents=True)
+    source = "k5-bench-validation-20261204T111802Z-0db3cc88"
+    copy = work / source
+    shutil.copytree(ROOT / "evidence" / source, copy)
+    original = (copy / "receipt.json").read_bytes()
+    digest = sha(original)
+    verified_receipt(work, source, digest, sha, read_json)
+    reject("receipt-hash", lambda: verified_receipt(work, source, "0" * 64, sha, read_json))
+    artifact = copy / "compare.stdout"
+    artifact.write_bytes(artifact.read_bytes() + b"changed bytes\n")
+    reject("tampered-raw", lambda: verified_receipt(work, source, digest, sha, read_json))
+    artifact.unlink()
+    reject("missing-raw", lambda: verified_receipt(work, source, digest, sha, read_json))
+    result = {"run_id": run_id, "exit": 0, "release_exit": actual.returncode, "rejected": rejected,
+              "files_sha256": {path.name: sha(path.read_bytes()) for path in folder.iterdir()}}
+    (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(run_id)
+
+
+if __name__ == "__main__":
+    main()

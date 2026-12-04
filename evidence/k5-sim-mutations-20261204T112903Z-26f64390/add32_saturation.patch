@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/custom.py
++++ b/packages/fault-sim/custom.py
+@@ -34,7 +34,7 @@
+     elif name in ("MUL16", "MAC16"):
+         value = signed(a, 16) * signed(b, 16) + (old_rd if name == "MAC16" else 0)
+     elif name == "ADDSAT":
+-        value = limit(signed(a, 32) + signed(b, 32), 32)
++        value = signed(a, 32) + signed(b, 32)
+     elif name == "QNT8":
+         value = limit(signed(a, 32) >> (b & 31), 8)
+     elif name in ("ADD8SAT", "SUB8SAT"):

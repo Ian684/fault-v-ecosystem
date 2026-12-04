@@ -1,0 +1,49 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/tb_fw/xsim_script.tcl
+# xsim {tb_fw} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+WIN 0 cycles=6625105 at=6625105 retired=1026803
+WIN 1 cycles=6641049 at=13266154 retired=2056304
+WIN 2 cycles=6654333 at=19920487 retired=3088019
+WIN 3 cycles=6665289 at=26585776 retired=4121560
+WIN 4 cycles=6674319 at=33260095 retired=5156606
+WIN 5 cycles=6682899 at=39942994 retired=6193082
+WIN 6 cycles=6691275 at=46634269 retired=7230954
+WIN 7 cycles=6697131 at=53331400 retired=8269802
+WIN 8 cycles=6702363 at=60033763 retired=9309522
+WIN 9 cycles=6707283 at=66741046 retired=10350062
+WIN 10 cycles=6711669 at=73452715 retired=11391333
+WIN 11 cycles=6715857 at=80168572 retired=12433302
+WIN 12 cycles=6720063 at=86888635 retired=13475972
+WIN 13 cycles=6722631 at=93611266 retired=14519070
+WIN 14 cycles=6724791 at=100336057 retired=15562528
+WIN 15 cycles=6727095 at=107063152 retired=16606370
+HALT cause=9 status=1 cycles=107063275 retired=16606386 fault_pc=00000008 fault_addr=00000000
+OUT 0 4
+OUT 1 4
+OUT 2 1
+OUT 3 4
+OUT 4 4
+OUT 5 4
+OUT 6 4
+OUT 7 4
+OUT 8 4
+OUT 9 4
+OUT 10 1
+OUT 11 4
+OUT 12 4
+OUT 13 4
+OUT 14 4
+OUT 15 4
+DONE
+$finish called at time : 1070682216 ns : File "E:/Codex/fault-v-ecosystem/.tooling/k5-b3-dense-20261204T112731Z-53b79740/tb_fw.sv" Line 64
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:12:01 . Memory (MB): peak = 239.289 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 12960 KB (Peak: 12960 KB), Simulation CPU Usage: 717514 ms
+INFO: [Common 17-206] Exiting xsim at Fri Dec  4 19:39:41 2026...

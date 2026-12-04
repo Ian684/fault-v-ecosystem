@@ -1,0 +1,11 @@
+--- a/packages/fault-sim/custom.py
++++ b/packages/fault-sim/custom.py
+@@ -8,7 +8,7 @@
+ 
+ 
+ def dot4(a, b):
+-    return sum(signed(a >> offset, 8) * signed(b >> offset, 8) for offset in range(0, 32, 8))
++    return sum(signed(a >> offset, 8) * (b >> offset & 255) for offset in range(0, 32, 8))
+ 
+ 
+ def limit(value, bits):
