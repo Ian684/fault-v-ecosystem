@@ -33,7 +33,9 @@
 
 - 整合情境 A 的新 C 程式已打包並完成 FaultSim 重播、FaultDebug 斷點與兩次 v1 UART RTL 開機。兩筆 DMA 搬移、兩道 DOT4、GPIO 14 與 UART A 均與預期一致。 [情境 A](docs/acceptance/K8_REPORT.md)
 
-80 項必驗目前 **30 項 PASS、30 項 PARTIAL、20 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+- 修正 GNU 工具鏈的隨機物件檔名進入 ELF。乾淨 checkout 已重現相同的 ROM、FVP 和 UART 封包，工作區與乾淨 checkout 都各跑兩次 RTL 開機。Windows 和 WSL Ubuntu 各通過 29 項主機測試。 [重現收據](evidence/k9-scenario-a-repro-20261204T121244Z-fcdff729/receipt.json)
+
+80 項必驗目前 **30 項 PASS、31 項 PARTIAL、19 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

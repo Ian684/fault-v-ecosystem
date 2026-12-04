@@ -8,4 +8,6 @@ The scenario A program writes initialized capture words into scratch SRAM throug
 
 The VCD requires the pinned FaultDebug Python environment. The initial attempt reached two successful RTL boots before waveform parsing stopped because the base interpreter lacked PyVCD. A separate run in the FaultDebug environment passed the full software and RTL chain. Approved 2.0 hardware and physical board verification remain open.
 
+The normal build retains named compilation intermediates so temporary assembler object names cannot enter the ELF string table. The clean-checkout rerun reproduced identical package and UART hashes. [Reproduction receipt](../../evidence/k9-scenario-a-repro-20261204T121244Z-fcdff729/receipt.json)
+
 [Initial recorded attempt](../../evidence/k8-scenario-a-v1-20261204T120748Z-1417caf2/receipt.json) · [Full v1 chain](../../evidence/k8-scenario-a-v1-20261204T120828Z-9ccde073/receipt.json)
