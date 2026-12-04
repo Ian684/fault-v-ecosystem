@@ -16,33 +16,43 @@ from run_sdk_smoke import module_at
 from run_soc_dma import run_rtl
 
 
-def make_application(ir, model, path):
+def make_application(ir, model, path, directed=None):
     width = ir["tensors"][ir["input"]]["shape"][1]
     rng = random.Random(0xFACC01)
     features = [0] * width
     samples = [features, rng.choices(range(-128, 128), k=width)]
-    evaluator = ReferenceEvaluator(onnx.load_model(model, load_external_data=False))
-    expected = []
-    for sample in samples:
-        expected.append([int(x) for result in evaluator.run(None, {ir["input"]: np.array([sample], dtype=np.int8)})
-                         for x in result.ravel()])
+    if any(node["op"] == "QLinearMatMul" for node in ir["nodes"]):
+        samples.append([(1, 3, -1, -3)[i % 4] for i in range(width)])
+    if directed is None:
+        evaluator = ReferenceEvaluator(onnx.load_model(model, load_external_data=False))
+        expected = [[int(x) for result in evaluator.run(None, {ir["input"]: np.array([sample], dtype=np.int8)})
+                     for x in result.ravel()] for sample in samples]
+    else:
+        samples = [case["input"] for case in directed]
+        expected = [case["output"] for case in directed]
+        output_count = ir["lowering"]["output_elements"]
+        if (not samples or any(len(row) != width or any(type(x) is not int or not -128 <= x <= 127 for x in row)
+                               for row in samples)
+                or any(len(row) != output_count or any(type(x) is not int or not -(2**31) <= x < 2**31 for x in row)
+                       for row in expected)):
+            raise ValueError("directed fixtures do not match the graph's input and output")
     count = len(expected[0])
     rows = lambda vectors: ",\n    ".join("{" + ", ".join(map(str, row)) + "}" for row in vectors)
     source = f"""#include "fault_nn.h"
 #include "mmio.h"
 
 fv_nn_status fv_model_run(const int8_t *features, int64_t *output, size_t capacity);
-static const int8_t inputs[2][{width}] = {{
+static const int8_t inputs[{len(samples)}][{width}] = {{
     {rows(samples)}
 }};
-static const int32_t expected[2][{count}] = {{
+static const int32_t expected[{len(samples)}][{count}] = {{
     {rows(expected)}
 }};
 
 int main(void)
 {{
     int64_t values[{count}];
-    for (size_t row = 0; row < 2; ++row) {{
+    for (size_t row = 0; row < {len(samples)}; ++row) {{
         REG32(GPIO_OUT) = 1;
         fv_nn_status status = fv_model_run(inputs[row], values, {count});
         REG32(GPIO_OUT) = 2;
@@ -58,7 +68,7 @@ int main(void)
 }}
 """
     path.write_text(source, newline="\n", encoding="ascii")
-    return count * len(samples)
+    return count * len(samples), len(samples)
 
 
 def main():
@@ -68,6 +78,7 @@ def main():
     cli.add_argument("--vivado", type=Path, required=True)
     cli.add_argument("--gcc-prefix", default="riscv64-unknown-elf")
     cli.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
+    cli.add_argument("--directed", type=Path, help="Independent input/output vectors replacing the ONNX oracle")
     args = cli.parse_args()
     model = args.model.resolve()
     profile, lock = load_profile("fv1-asic-core")
@@ -83,7 +94,12 @@ def main():
                    "--target", "fv1-asic-core", "--storage", args.storage, "--output", str(folder / "lowered.c")]
         ir = json.loads(execute(command, folder, "lower"))
         main_src = folder / "main.c"
-        comparisons = make_application(ir, model, main_src)
+        directed = None
+        if args.directed:
+            raw = args.directed.read_bytes()
+            (folder / "directed.json").write_bytes(raw)
+            directed = json.loads(raw)
+        comparisons, samples = make_application(ir, model, main_src, directed)
         sdk = module_at("cc_sdk", ROOT / "packages/fault-sdk/build_soc.py")
         uart = module_at("cc_uart", ROOT / "packages/fault-sdk/uart_boot.py")
         packager = module_at("cc_package", ROOT / "packages/fault-sdk/firmware.py")
@@ -103,14 +119,14 @@ def main():
                                bus=bus, max_steps=100000)
         output = {"gpio_out": 7, "uart_data": ord("C"), "program_status": 1}
         if halt != (9, symbols["halt"], 0) or bus.output != output or bus.events or bus.accelerator_events:
-            raise ValueError(f"FaultCC firmware failed independent ONNX values: {halt} {bus.output}")
+            raise ValueError(f"FaultCC firmware failed expected values: {halt} {bus.output}")
         result.update(compare_scalar_outputs_per_boot=comparisons, sim_retires=len(trace),
                       firmware_sha256=sha(rom), package_sha256=sha(firmware), lowering=ir["lowering"],
                       elf_sections={item["name"]: item["size"] for item in manifest["segments"]},
                       stack_write_depth=symbols["__stack_top"] - min(address for address, _ in bus.stack_writes))
         run_rtl(args, application, profile, lock, uart.encode_packet(rom, profile),
                 [{"halt": halt, "output": output, "dma": [], "stack_writes": bus.stack_writes}] * 2,
-                result, uart_clks=16, run_clks=400000, timing_cases=2)
+                result, uart_clks=16, run_clks=400000, timing_cases=samples)
         result["exit"] = 0
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         result["error"] = str(error)

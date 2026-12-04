@@ -1,0 +1,14 @@
+{
+ "total_cycles": 4140956,
+ "region_share": {
+  "layer2 conv": 0.2442,
+  "window: frame loop + head": 0.2198,
+  "layer1 conv": 0.2133,
+  "libgcc (__divsi3/__modsi3) / crt0": 0.115,
+  "layer0 conv": 0.1019,
+  "slot() ring lookup": 0.0593,
+  "custom-insn wrappers": 0.0464,
+  "main loop": 0.0003
+ },
+ "method": "PC histogram (fv2_perf-gated warm windows) + addr2line on a -g build with byte-identical .text (sha256 d3a0932f...)"
+}

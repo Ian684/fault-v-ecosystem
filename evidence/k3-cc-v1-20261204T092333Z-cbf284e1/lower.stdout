@@ -1,0 +1,173 @@
+{
+  "format": "faultcc-ir/1",
+  "opset": 13,
+  "source_sha256": "fd5227833ce3ad74aef64791abc6a9e89f30c3cc8a8aa71ef87fff7e320d3a88",
+  "input": "features",
+  "outputs": [
+    "activation",
+    "logits",
+    "class"
+  ],
+  "tensors": {
+    "features": {
+      "dtype": "i8",
+      "shape": [
+        1,
+        4
+      ]
+    },
+    "pre": {
+      "dtype": "i8",
+      "shape": [
+        4,
+        4
+      ],
+      "constant": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        -1
+      ]
+    },
+    "head": {
+      "dtype": "i8",
+      "shape": [
+        4,
+        3
+      ],
+      "constant": [
+        2,
+        -1,
+        4,
+        1,
+        1,
+        0,
+        -3,
+        2,
+        1,
+        1,
+        0,
+        1
+      ]
+    },
+    "scale": {
+      "dtype": "f32",
+      "shape": [],
+      "constant": [
+        0.5
+      ]
+    },
+    "one": {
+      "dtype": "f32",
+      "shape": [],
+      "constant": [
+        1.0
+      ]
+    },
+    "zero": {
+      "dtype": "i8",
+      "shape": [],
+      "constant": [
+        0
+      ]
+    },
+    "activation": {
+      "dtype": "i8",
+      "shape": [
+        1,
+        4
+      ]
+    },
+    "logits": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        3
+      ]
+    },
+    "class": {
+      "dtype": "i64",
+      "shape": [
+        1
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "op": "QLinearMatMul",
+      "inputs": [
+        "features",
+        "pre"
+      ],
+      "output": "activation",
+      "attributes": {
+        "shift": 1
+      }
+    },
+    {
+      "op": "MatMulInteger",
+      "inputs": [
+        "activation",
+        "head"
+      ],
+      "output": "logits",
+      "attributes": {}
+    },
+    {
+      "op": "ArgMax",
+      "inputs": [
+        "logits"
+      ],
+      "output": "class",
+      "attributes": {
+        "axis": 1,
+        "keepdims": 0
+      }
+    }
+  ],
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "lowered_c_sha256": "35ee2edc35b0662b7dd85443743d126930c5924d4f1f674e0674d8411553e272",
+  "lowering": {
+    "temporary_stack_bytes": 32,
+    "output_elements": 8,
+    "dead_nodes_removed": 0,
+    "workspace": {
+      "mode": "reuse",
+      "peak_bytes": 32,
+      "tensors": {
+        "activation": {
+          "offset": 0,
+          "bytes": 16,
+          "first_use": 0,
+          "last_use": 3
+        },
+        "logits": {
+          "offset": 16,
+          "bytes": 12,
+          "first_use": 1,
+          "last_use": 3
+        },
+        "class": {
+          "offset": 28,
+          "bytes": 4,
+          "first_use": 2,
+          "last_use": 3
+        }
+      }
+    },
+    "abi": "features:int8[1,N], flat-output:int64[]"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "run_id": "k3-cc-import-20261204T092326Z-ffebfea5",
+  "exit": 0,
+  "seed": 16436243,
+  "opset": 13,
+  "onnx_version": "1.20.1",
+  "scope": "Operator IR cross-checks and frozen output-layer weights. Generated test vectors, no accuracy claims.",
+  "legal_graphs": 24,
+  "fixture_vectors": 192,
+  "negative_graphs": {
+    "dynamic": 24,
+    "shape": 24,
+    "operator": 24,
+    "opset": 24,
+    "external": 24,
+    "tie": 24,
+    "overflow": 24
+  },
+  "real_export_heads": {
+    "speech": {
+      "vectors": 8,
+      "export_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+      "source": "120ffe9a58783030d113740dbda75b5306bb59be:v2/models/speech_pilot/kws10_c/model_flat_s1.json"
+    },
+    "paderborn": {
+      "vectors": 8,
+      "export_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "source": "5d4b26121a855261ff5aa2558f02530b460fa3eb:v2/models/paderborn/pu3_r1/model_flat_s1.json"
+    }
+  },
+  "dead_op_elision_verified": true,
+  "stack_budget_negative_control": true,
+  "storage_comparison": {
+    "speech": {
+      "reference_vectors": 8,
+      "sequential_bytes": 204,
+      "reuse_bytes": 80
+    },
+    "paderborn": {
+      "reference_vectors": 8,
+      "sequential_bytes": 64,
+      "reuse_bytes": 24
+    }
+  },
+  "importer_sha256": "ca49f053b400adb86e05ccd721639e204ea0d3223ade8ce084c00e5f67efd3ff",
+  "files_sha256": {
+    "inspect-paderborn.json": "7b77155d1b1b00700ce469723a0636c747e08658cdeba58f2d3c0f5618f5fdb3",
+    "inspect-paderborn.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inspect-paderborn.stdout": "12ee48485d8d067e3d69dae419a68da79e9296c73b028b6782778c7c43e89507",
+    "inspect-speech.json": "51bd68eb2e5b9de6781c6f738513a7cedd7036cdafc48e40db0cb49db80ea887",
+    "inspect-speech.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "inspect-speech.stdout": "7711a3e010f25ac78e226b3e54c1942e226080b9ce0779b2c2850364668653e8",
+    "paderborn_bias_chain.onnx": "9fe7bf400e423c9be9fd5e6f318d9d241e8ff141949647d35d19181a6ce5d3da",
+    "paderborn_flat_head.onnx": "33779e60f308eb79b422be9436509881a703d9af67d37d0f8243f0391bb8d151",
+    "speech_bias_chain.onnx": "bf148fa533b2bfebce451a855e9f50ed016c5cb4e52e2e8ae6f98d05284a4de0",
+    "speech_flat_head.onnx": "10eb985c2814b3fd367270ccfc9f88afb0a53bb7ccd819aa62e45cf25b82d99c"
+  }
+}

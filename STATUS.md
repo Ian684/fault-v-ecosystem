@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 開發狀態
 
-2026-12-03。K0、K1 已完成，K2 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
+2026-12-04。K0、K1 已完成，K2 與 K3 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
 
 - Fault-V 1.0 依 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8` 維護分離的 ASIC UART 與 FPGA 固定 ROM 契約。K1 的 SDK→FaultSim→ASIC SoC RTL 路徑與 B0–B2 回歸已重跑，B4／B5 真 RTL 起跑測試已通過。
 - 194 組 CPU 定向案例在 ASIC／FPGA 凍結 RTL 均通過，比對提交、寫入與終止欄位。釘選的 Spike 標準指令差分比對 104,995 筆有效退休，零差異。
@@ -11,6 +11,7 @@
 - FaultSDK 的 DMA／DOT4 介面已驗證提交、輪詢、清除、重疊錯誤和忙碌回覆。ASIC RTL 上各引擎在一次輪詢逾時後，繼續執行原作業至完成。
 - FaultCC 已能匯入 ONNX opset 13 的整數分類輸出層、產生型別化 IR 和 C。語音與 Paderborn 的實際凍結權重已產出兩份不同韌體套件，通過 FaultSim 與 ASIC RTL 的 ONNX 參考值比對。完整網路編譯仍在開發。
 - FaultCC 依張量生命週期重用工作區。三個圖都用相同輸入比較兩種配置，RTL 輸出皆一致。最深堆疊寫入從 336→320、448→320、240→208 bytes。前兩組 RTL 週期相同，第三組每筆少 65 cycles。
+- FaultCC 新增受限的對稱 INT8 重新量化。131 組輸入與 ONNX 參考實作一致。正負半值和 INT8 上下限飽和各有定向案例，經 FaultSim 與 v1 ASIC RTL 的兩次 UART 開機驗證。 [ONNX 比對](evidence/k3-cc-quant-20261204T092712Z-b18b3ceb/receipt.json) · [半值 RTL 收據](evidence/k3-cc-v1-20261204T092333Z-cbf284e1/receipt.json) · [飽和 RTL 收據](evidence/k3-cc-v1-20261204T092720Z-c17a93ef/receipt.json)
 
 80 項必驗目前 **22 項 PASS、15 項 PARTIAL、43 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 已有第一批編譯結果。
 

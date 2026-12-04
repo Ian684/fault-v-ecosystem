@@ -4,6 +4,8 @@ FaultCC imports ONNX default-domain opset 13 integer classifier graphs. The curr
 
 `inspect` prints the typed IR with its source and target identities. `lower` generates a freestanding C entry point using FaultNN, removes operations unreachable from graph outputs, and reports a checked workspace with a 512-byte limit for intermediate tensor arrays. It places only disjoint tensor lifetimes in the same storage. Use `--storage sequential` to reproduce the comparison and `--storage reuse` for the default layout. The entry point returns outputs in ONNX graph order as flattened INT64 values. Full Conv1D networks remain later acceptance work.
 
+`QLinearMatMul` accepts signed INT8 features and constant weights, scalar zero points of zero and power-of-two scalar scales whose combined multiplier is `2^-shift` for `shift` from 0 through 24. The generated C rounds half values to evens and clamps to signed INT8. Its output can feed either supported matmul form or ArgMax. [ONNX operator](https://onnx.ai/onnx/operators/onnx__QLinearMatMul.html#qlinearmatmul-10) · [Operator verification](../../evidence/k3-cc-quant-20261204T092326Z-ff56075f/receipt.json) · [v1 target verification](../../evidence/k3-cc-v1-20261204T092333Z-cbf284e1/receipt.json)
+
 | Graph | Temporary bytes, sequential → reuse | Deepest RTL stack store, bytes | RTL cycles for input 1, sequential → reuse |
 | --- | ---: | ---: | ---: |
 | Speech output head | 84 → 80 | 336 → 320 | 140,682 → 140,682 |

@@ -13,9 +13,25 @@ def lower(ir, storage="reuse"):
     if work > 512:
         raise ValueError("intermediate workspace exceeds the v1 C lowering stack budget")
     output_count = sum(prod(tensors[name]["shape"]) for name in ir["outputs"])
-    weights = {node["inputs"][1] for node in live if node["op"] == "MatMulInteger"}
+    products = {"MatMulInteger", "QLinearMatMul"}
+    weights = {node["inputs"][1] for node in live if node["op"] in products}
     constants = [name for name, info in tensors.items() if name in used and "constant" in info]
     lines = ['#include "fault_nn.h"', ""]
+    if any(node["op"] == "QLinearMatMul" for node in live):
+        lines.extend((
+            "static int32_t requantize_even(int32_t value, unsigned shift)",
+            "{",
+            "    uint32_t magnitude = value < 0 ? 0u - (uint32_t)value : (uint32_t)value;",
+            "    uint32_t rounded = magnitude >> shift;",
+            "    if (shift) {",
+            "        uint32_t half = 1u << (shift - 1);",
+            "        uint32_t remainder = magnitude & ((half << 1) - 1);",
+            "        rounded += remainder > half || (remainder == half && (rounded & 1u));",
+            "    }",
+            "    int32_t result = value < 0 ? -(int32_t)rounded : (int32_t)rounded;",
+            "    return result < -128 ? -128 : (result > 127 ? 127 : result);",
+            "}", "",
+        ))
     for name in constants:
         info = tensors[name]
         value = info["constant"]
@@ -36,13 +52,21 @@ def lower(ir, storage="reuse"):
         offset = plan["tensors"][node["output"]]["offset"]
         lines.append(f"    int32_t *const {out} = workspace + {offset // 4};")
         op = node["op"]
-        if op == "MatMulInteger":
+        if op in products:
             right = names[node["inputs"][1]]
             width = tensors[node["inputs"][0]]["shape"][1]
-            lines.extend((f"    for (size_t i = 0; i < {count}; ++i) {{",
-                          f"        if (fv_nn_dot((fv_nn_i8){{{left}, {width}}},",
-                          f"                      (fv_nn_i8){{{right} + i * {width}, {width}}}, 0, &{out}[i]))",
-                          "            return FV_NN_INVALID;", "    }"))
+            lines.append(f"    for (size_t i = 0; i < {count}; ++i) {{")
+            if node["inputs"][0] == ir["input"]:
+                lines.extend((f"        if (fv_nn_dot((fv_nn_i8){{{left}, {width}}},",
+                              f"                      (fv_nn_i8){{{right} + i * {width}, {width}}}, 0, &{out}[i]))",
+                              "            return FV_NN_INVALID;"))
+            else:
+                lines.extend(("        int32_t sum = 0;", f"        for (size_t j = 0; j < {width}; ++j)",
+                              f"            sum += {left}[j] * {right}[i * {width} + j];",
+                              f"        {out}[i] = sum;"))
+            if op == "QLinearMatMul":
+                lines.append(f"        {out}[i] = requantize_even({out}[i], {node['attributes']['shift']});")
+            lines.append("    }")
         elif op == "Add":
             right = names[node["inputs"][1]]
             lines.extend((f"    for (size_t i = 0; i < {count}; ++i)",
