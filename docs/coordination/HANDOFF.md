@@ -52,3 +52,5 @@
 - The G3 ecosystem reachability rerun used the archive at `7df80bb` and riscv-formal at `c992aa6`. Fresh Yosys SAT and VCD inspection verified 21 post-reset probes. Multiplication correctness remains inconclusive. [Waveform audit](../../evidence/k5-rvfi-waveform-audit-20261207T104400Z/receipt.json)
 
 - FaultDebug and Studio consume the existing K4_75 FIFO captures for offline reporting. The new parser measures the first-to-last FIFO span and makes no hardware requests. [CLI receipt](../../evidence/k8-debug-board-profile-20261207T104823Z-879e7474/receipt.json)
+
+- The FaultNN public API independently matched final convolution frames, hidden activations, logits and class on the frozen speech and Paderborn flat model tune inputs. The model and source pins remain those of the accepted G1 freezes. [Full-model run](../../evidence/k3-cc-native-20261207T114719Z-8d8de9c9/receipt.json)

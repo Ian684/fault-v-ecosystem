@@ -1,0 +1,270 @@
+{
+  "run_id": "k3-cc-native-20261207T114719Z-8d8de9c9",
+  "exit": 0,
+  "scope": "Host C against pinned oracle on engineering tune inputs; no accuracy claim.",
+  "models": {
+    "kws10_primary_flat": {
+      "commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+      "tune_file_sha256": {
+        "yes/026290a7_nohash_0.wav": "502212360d558d8682ed108c0b8903837b25f6ce8513ff54d549b55158410439",
+        "yes/060cd039_nohash_0.wav": "eede76cb5bf7eb4704ebe0ca85d235ce1f267454957dcf48c5dc4359c1bf51ba"
+      },
+      "source_sha256": "a34c6265610fccca35a0d228b3f8f8872865a68e2ae199ee6e64df847d09c933",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "lowering": {
+        "workspace_bytes": 864,
+        "ring_offsets": [
+          0,
+          32,
+          160,
+          352
+        ],
+        "weight_and_bias_bytes": 15336,
+        "output_elements": 10,
+        "abi": "fv_native_run: stream, caller scratch, final-window logits and class"
+      },
+      "cases": [
+        {
+          "samples": 8192,
+          "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+          "logits": [
+            2955,
+            2366,
+            -4197,
+            1637,
+            1713,
+            1606,
+            -1705,
+            -3465,
+            -1638,
+            1283
+          ],
+          "class": 0,
+          "activation_rings": [
+            {
+              "values": 128,
+              "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+            },
+            {
+              "values": 192,
+              "sha256": "9783312f4a48d0eb34a1c485df568b4604debfb7bd5fcac23fd4ab0159b7d558"
+            },
+            {
+              "values": 512,
+              "sha256": "93e246807f2db242bc0281cb9952e525f2661a638cb10f7590d857ec81446b80"
+            }
+          ],
+          "faultnn_public_kernels": {
+            "frames": 512,
+            "hidden": 16,
+            "logits": [
+              2955,
+              2366,
+              -4197,
+              1637,
+              1713,
+              1606,
+              -1705,
+              -3465,
+              -1638,
+              1283
+            ],
+            "class": 0
+          }
+        }
+      ]
+    },
+    "kws10_gap": {
+      "commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_sha256": "220ec44eaed6c0b9e178aa5111fc71cec620cf56813f2e5d926dbeb3a39a5cf9",
+      "tune_file_sha256": {
+        "yes/026290a7_nohash_0.wav": "502212360d558d8682ed108c0b8903837b25f6ce8513ff54d549b55158410439",
+        "yes/060cd039_nohash_0.wav": "eede76cb5bf7eb4704ebe0ca85d235ce1f267454957dcf48c5dc4359c1bf51ba"
+      },
+      "source_sha256": "8308f59cf2d4b87eb80a82eef4fe1a417e2b74d4545f8e608a56f54b91ba1a0b",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "lowering": {
+        "workspace_bytes": 864,
+        "ring_offsets": [
+          0,
+          32,
+          160,
+          352
+        ],
+        "weight_and_bias_bytes": 7400,
+        "output_elements": 10,
+        "abi": "fv_native_run: stream, caller scratch, final-window logits and class"
+      },
+      "cases": [
+        {
+          "samples": 8192,
+          "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+          "logits": [
+            1926,
+            1022,
+            -2918,
+            529,
+            1733,
+            1184,
+            -3863,
+            -4182,
+            -1407,
+            -247
+          ],
+          "class": 0,
+          "activation_rings": [
+            {
+              "values": 128,
+              "sha256": "7e20969c2d93fc9956c3adf36540bb24eeee80cfe89fd7e4c2dd1ec68abb6196"
+            },
+            {
+              "values": 192,
+              "sha256": "e438789ce5035f54cdd55b62667db6289c69867daf9754b221ca8a6d7d80847b"
+            },
+            {
+              "values": 512,
+              "sha256": "882e8f75bcc10af25079cc81660898b1c50258419ea2e6a9a5ebba12bffc0dfb"
+            }
+          ]
+        }
+      ]
+    },
+    "pu3_flat": {
+      "commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "tune_file_sha256": {
+        "K004/N09_M07_F10_K004_1.mat": "31426daacf26f23807759109a444ddc95ebe30db00f923981f7ed9ce76b4cab6",
+        "K004.npz": "f5e6411351ed4e423a16717a0ef20df55b4fff7887e8e3041adfd49390b417be"
+      },
+      "source_sha256": "ac761855c4ebbd745377f52bdffed67f413519804d382acda803751256405053",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "lowering": {
+        "workspace_bytes": 616,
+        "ring_offsets": [
+          0,
+          8,
+          40,
+          104
+        ],
+        "weight_and_bias_bytes": 10076,
+        "output_elements": 3,
+        "abi": "fv_native_run: stream, caller scratch, final-window logits and class"
+      },
+      "cases": [
+        {
+          "samples": 1024,
+          "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+          "logits": [
+            1262,
+            -4104,
+            420
+          ],
+          "class": 0,
+          "activation_rings": [
+            {
+              "values": 32,
+              "sha256": "16cc00e58aeef8286b97e615498a97e19129caf27fb27e5b753f79f63387348f"
+            },
+            {
+              "values": 64,
+              "sha256": "9bf04e6bab0e53a33be7e6dad1d251bc412573fb16750806d7b63b4472335fdb"
+            },
+            {
+              "values": 512,
+              "sha256": "b301caa114d26837dc20876555a4a6f2d245e83009f397fa925796c1537acaad"
+            }
+          ],
+          "faultnn_public_kernels": {
+            "frames": 512,
+            "hidden": 16,
+            "logits": [
+              1262,
+              -4104,
+              420
+            ],
+            "class": 0
+          }
+        }
+      ]
+    },
+    "pu3_gap": {
+      "commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "tune_file_sha256": {
+        "K004/N09_M07_F10_K004_1.mat": "31426daacf26f23807759109a444ddc95ebe30db00f923981f7ed9ce76b4cab6",
+        "K004.npz": "f5e6411351ed4e423a16717a0ef20df55b4fff7887e8e3041adfd49390b417be"
+      },
+      "source_sha256": "5fddc08af276cb8c1fd34c3f6b4744536dc09d71b20a9373d39ea0644c338e46",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "lowering": {
+        "workspace_bytes": 616,
+        "ring_offsets": [
+          0,
+          8,
+          40,
+          104
+        ],
+        "weight_and_bias_bytes": 2140,
+        "output_elements": 3,
+        "abi": "fv_native_run: stream, caller scratch, final-window logits and class"
+      },
+      "cases": [
+        {
+          "samples": 1024,
+          "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+          "logits": [
+            789,
+            -3094,
+            291
+          ],
+          "class": 0,
+          "activation_rings": [
+            {
+              "values": 32,
+              "sha256": "3d852de61937d99e3ab944cd92496438cf46acd2dcc321072287e24d0783e26e"
+            },
+            {
+              "values": 64,
+              "sha256": "6cac3fbd75e93ceae5c8adefc3399a92bba8fba3c47d6ee72d232821049e4db8"
+            },
+            {
+              "values": 512,
+              "sha256": "f0d448d261db2c3c629980f6e07ac3f83bdf8f2bc58fc1005de4e5a3f7daba41"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "files_sha256": {
+    "kws10_gap/gcc.json": "59f8fd815226c007957a9839dba26f7be4b2b6d8d0e4acd2869e263566659649",
+    "kws10_gap/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_gap/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_gap/lower.json": "c467ca628ff59640654da64b25a478207128bad637171c278e49e7fd8ce36e05",
+    "kws10_gap/lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_gap/lower.stdout": "515dd2f24568336e960681a430681e97cf4ca352fbd000f13a3b09a05b6ebbbb",
+    "kws10_gap/model.c": "8308f59cf2d4b87eb80a82eef4fe1a417e2b74d4545f8e608a56f54b91ba1a0b",
+    "kws10_primary_flat/gcc.json": "c245b408e4dff09bdf0ba11229cf9ef5583137352543582d6ac80b97d3518bc0",
+    "kws10_primary_flat/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat/lower.json": "16fa5bfc252bb32d3d2e40feb119ccf407c9406db923a159c9c414e04078f142",
+    "kws10_primary_flat/lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat/lower.stdout": "c1fe991151552d86fd7dc9c46f8d89d16ac0549c2e1f6cffc23591dad2d196e0",
+    "kws10_primary_flat/model.c": "a34c6265610fccca35a0d228b3f8f8872865a68e2ae199ee6e64df847d09c933",
+    "pu3_flat/gcc.json": "566bd4243c89fb581e8353c92d1f00748288467062cfba2bf68782cb9af706a3",
+    "pu3_flat/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/lower.json": "9802729b7828808ed37bff423d3fd2f8c760a051343b141e405c01d432198dbe",
+    "pu3_flat/lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/lower.stdout": "8bf6b8330f6da960c3104918e4af397d0aa517331d216a2dfb076d54d6f10dfe",
+    "pu3_flat/model.c": "ac761855c4ebbd745377f52bdffed67f413519804d382acda803751256405053",
+    "pu3_gap/gcc.json": "5dc669e542ed74f34a1a0e728b334cbff0b03d4b18d031bc9346e966daa23fc5",
+    "pu3_gap/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/lower.json": "b35135c215685493c884a33c00e20edcab8f55aeb307fbe2ab5b973cea604485",
+    "pu3_gap/lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/lower.stdout": "bd5478b99e6bb9c43ef7719455eb05eb808437de40916f983d7a6a0a0da4232e",
+    "pu3_gap/model.c": "5fddc08af276cb8c1fd34c3f6b4744536dc09d71b20a9373d39ea0644c338e46"
+  }
+}
