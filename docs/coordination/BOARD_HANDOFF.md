@@ -15,3 +15,9 @@ The output identifies the hardware commit, individual bundle hashes, model hash,
 A full ecosystem board session still needs an owner-approved v2 target manifest and a matching deployment bundle for the SDK-generated firmware. The G8 speech bundle used Claude’s research firmware. Its successful receipt applies to the shared speech stress test. Scenarios A–C require their own matching artifacts.
 
 For that session, record the board and candidate identity, clock, bitstream and HWH hashes, model and firmware hashes, start and end UTC timestamps, and raw host output. The approved bundle will determine exact programming commands, the output folder, expected device register values and the recovery image. On an identity mismatch, missing terminal record, timeout or repeated MMIO error, retain the logs and stop that deployment before attempting recovery. Return the raw receipt stream, manifest, host log and device output for independent verification.
+
+## Approval needed from the owner
+
+Identify the authoritative v2 source commit and target manifest. The manifest must bind the supported user-firmware loader, ABI, memory map, the matching PYNQ-Z2 bitstream and HWH digests, and the approved recovery method. Name which device and bundle may be used, or designate the board operator who will return the matching raw receipts. The G8 research bundle remains the source for INT06. That bundle alone does not authorize loading another image or establishing ecosystem firmware-to-board compatibility.
+
+After the manifest and programming scope are supplied, verify their identities before preparing the A–C handoff. The handoff can use owner-operated deployment and offline receipt return. Credentials are not part of the receipt.
