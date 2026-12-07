@@ -65,3 +65,5 @@ python -B packages/fault-lab/archive_source.py --commit $sourceCommit --output .
 ```
 
 The source review documents include the local dependency inventory and publication approval requirements. [Third-party inventory](THIRD_PARTY.md)
+
+Use `tests/run_local_release_snapshot.py --help` for the combined local review capture. Supply the locked ecosystem specification, the compiler, debugger and research Python executables, and the browser lock. The command records the exact source commit, verified ZIP digest, embedded source manifest, CycloneDX inventory and raw release checker outcome. [Example receipt](../evidence/k9-local-packaging-20261207T132148Z-1cd9e8cc/receipt.json)
