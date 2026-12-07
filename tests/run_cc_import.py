@@ -113,6 +113,8 @@ def main():
     try:
         negatives = {}
         checked = 0
+        fixtures = folder / "fixtures"
+        fixtures.mkdir()
         with TemporaryDirectory() as directory:
             path = Path(directory) / "matrix.onnx"
             for width in (2, 4, 9, 16):
@@ -121,11 +123,13 @@ def main():
                         weights = np.array(rng.choices(range(-128, 128), k=width * outputs), dtype=np.int8)
                         bias = np.array(rng.choices(range(-1000, 1000), k=outputs), dtype=np.int32)
                         model = classifier(weights.reshape(width, outputs), bias, reverse)
-                        checked += check(model, width, path, compiler, rng)
+                        case = f"{width}x{outputs}-bias-{int(reverse)}"
+                        checked += check(model, width, fixtures / (case + ".onnx"), compiler, rng)
                         for name, invalid in negative_fixtures(model):
-                            path.write_bytes(invalid.SerializeToString())
+                            invalid_path = fixtures / (case + "-" + name + ".onnx")
+                            invalid_path.write_bytes(invalid.SerializeToString())
                             try:
-                                compiler.import_model(path)
+                                compiler.import_model(invalid_path)
                             except ValueError:
                                 negatives[name] = negatives.get(name, 0) + 1
                             else:
@@ -174,13 +178,17 @@ def main():
             storage[name] = {"reference_vectors": variant_count,
                              "sequential_bytes": seq["temporary_stack_bytes"],
                              "reuse_bytes": reuse["temporary_stack_bytes"]}
-        report.update(exit=0, legal_graphs=24, fixture_vectors=checked, negative_graphs=negatives,
+        distinct = len({sha(item.read_bytes()) for item in fixtures.glob("*.onnx")})
+        if distinct != 192 or checked != 192 or sum(negatives.values()) != 168:
+            raise ValueError("ONNX fixture matrix was incomplete")
+        report.update(exit=0, legal_graphs=24, distinct_fixtures=distinct, fixture_vectors=checked, negative_graphs=negatives,
                       real_export_heads=domains, dead_op_elision_verified=True, stack_budget_negative_control=True,
                       storage_comparison=storage,
                       importer_sha256=sha((ROOT / "packages/fault-cc/importer.py").read_bytes()))
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         report["error"] = str(error)
-    report["files_sha256"] = {p.name: sha(p.read_bytes()) for p in folder.iterdir() if p.is_file()}
+    report["files_sha256"] = {p.relative_to(folder).as_posix(): sha(p.read_bytes())
+                              for p in sorted(folder.rglob("*")) if p.is_file()}
     (folder / "receipt.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=2))
     return report["exit"]

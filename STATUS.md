@@ -40,7 +40,7 @@
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **32 項 PASS、37 項 PARTIAL、11 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **33 項 PASS、36 項 PARTIAL、11 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -55,3 +55,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultSDK 與 FaultStudio 已串接情境 A 的離線 UART 封裝與收據核對。封包與原始 RTL 輸入逐位元組相同，兩次 XSim 開機皆逐筆重算。固定 ROM 目標會拒絕封包。 [SDK 驗證](evidence/k6-sdk-transport-20261207T043510Z-aedec6bd/receipt.json) · [介面驗證](evidence/k6-studio-demo-20261207T043624Z-b0b522f7/receipt.json)
 
 - FaultDebug 在 v1 執行時植入五種錯誤，逐一核對第一筆分歧與前序紀錄，DBG03 已通過。FaultStudio 能重算兩種排程的 L2 工程比較。H2 工作快照的末輪標記已獨立清點。 [除錯證據](evidence/k5-debug-execution-20261207T052221Z-dd2a8114/receipt.json) · [展示驗證](evidence/k6-studio-demo-20261207T052126Z-5e0a98ee/receipt.json) · [H2 快照](evidence/k5-h2-marker-audit-20261207T052321Z-f664b551/receipt.json)
+
+- FaultCC 已保存 192 份不同的 ONNX 測試圖。24 份合法圖的 192 個輸入逐筆符合獨立 ONNX interpreter，168 份不合法圖均被拒絕，CC06 已通過。 [編譯器驗證收據](evidence/k3-cc-import-20261207T052507Z-cabaf9f1/receipt.json)
