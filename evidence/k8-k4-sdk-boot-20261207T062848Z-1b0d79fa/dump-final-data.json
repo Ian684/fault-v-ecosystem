@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/k8-k4-sdk-boot-20261207T062848Z-1b0d79fa",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".data",
+    "firmware.elf",
+    "final-data.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.07899999999790452
+}

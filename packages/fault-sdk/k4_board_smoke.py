@@ -1,4 +1,4 @@
-"""Run the approved Scenario A bundle on its pinned PYNQ overlay."""
+"""Run an approved SDK firmware bundle on its pinned K4 PYNQ overlay."""
 import argparse
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -11,6 +11,9 @@ CTRL, STAT, ADDR, DATA = 0, 4, 8, 12
 PSTAT, ID, CAND, PARAMS = 0x38, 0x3C, 0x40, 0x44
 TELEMETRY_ID = "k8-k4-sdk-boot-20261207T061029Z-17bf27e4"
 TELEMETRY_SHA = "31aee7f548c553adf960fc23dd89a9efc0fa64f0cbabb90b56f9320f474222c1"
+MODELS = {
+    "k8-k4-sdk-boot-20261207T062608Z-93459e5f": ({'sdk.hex': '045c824fefc006809c670d8fd261bb486bec4fc9b73128c6a79efaded0bf8646', 'stream.bin': '145f941b4db655162a51a52acb321cd6eb8954b31a8411cb43be761e0be254dc'}, 5),
+}
 EXPECTED = {
     "fv2.bit": "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf",
     "fv2.hwh": "c3b4206e5c43b5faf366aae66001de7398297c6b532d413b645aa9bd959d3024",
@@ -20,18 +23,29 @@ EXPECTED = {
 
 def bundle(root):
     manifest = json.loads((root / "manifest.json").read_bytes())
-    paths = {name: root / name for name in EXPECTED}
-    hashes = {name: sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
+    model = MODELS.get(manifest["rtl_receipt"])
     telemetry = manifest["rtl_receipt"] == TELEMETRY_ID
-    wanted = {**EXPECTED, "sdk.hex": TELEMETRY_SHA} if telemetry else EXPECTED
-    if (hashes != manifest["files_sha256"] or hashes != wanted
-            or manifest["rtl_receipt"] not in (TELEMETRY_ID, "k8-k4-sdk-boot-20261207T060253Z-448148d7")):
+    if model:
+        payload_hashes, results = model
+        wanted = {**EXPECTED, **payload_hashes}
+    elif telemetry:
+        wanted, results = {**EXPECTED, "sdk.hex": TELEMETRY_SHA}, 4
+    elif manifest["rtl_receipt"] == "k8-k4-sdk-boot-20261207T060253Z-448148d7":
+        wanted, results = EXPECTED, 0
+    else:
+        raise ValueError("unknown K4 bundle identity")
+    paths = {name: root / name for name in wanted}
+    hashes = {name: sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
+    if hashes != manifest["files_sha256"] or hashes != wanted:
         raise ValueError("the bundle does not match the approved K4 test")
+    stream = paths["stream.bin"].read_bytes() if model else b""
+    if len(stream) % 4:
+        raise ValueError("invalid FIFO input image")
     encoded = paths["sdk.hex"].read_text(encoding="ascii").splitlines()
     words = [int(line, 16) for line in encoded]
     if not 1 <= len(words) <= 4096 or any(len(line) != 8 for line in encoded):
         raise ValueError("invalid IMEM image")
-    return paths["fv2.bit"], words, hashes, telemetry
+    return paths["fv2.bit"], words, hashes, results, stream
 
 
 def main():
@@ -41,12 +55,14 @@ def main():
     cli.add_argument("--check-only", action="store_true")
     cli.add_argument("--program", action="store_true")
     args = cli.parse_args()
-    bit, words, hashes, telemetry = bundle(args.bundle)
+    bit, words, hashes, results, stream = bundle(args.bundle)
     if args.check_only:
         print(json.dumps({"verified_words": len(words), "hashes": hashes}))
         return 0
     if not args.program:
         cli.error("--program explicitly authorizes loading the temporary PL overlay")
+    from struct import iter_unpack
+    inputs = [word for word, in iter_unpack("<I", stream)]
     import fcntl
     from pynq import MMIO, Overlay
     from pynq.ps import Clocks
@@ -81,17 +97,29 @@ def main():
                             if not status & 2:
                                 break
                     mmio.write(CTRL, 1)
-                    deadline = time.monotonic() + 2
+                    deadline = time.monotonic() + (20 if inputs else 2)
+                    sent = 0
                     while True:
+                        if sent < len(inputs):
+                            free = 512 - int(mmio.read(0x14))
+                            added = inputs[sent:sent + min(free, 128)]
+                            for word in added:
+                                mmio.write(0x10, word)
+                            sent += len(added)
                         status = int(mmio.read(STAT))
                         if status & 0xE0 or time.monotonic() >= deadline:
                             raise ValueError(f"run failed with STAT {status:#x}")
                         if status & 1:
                             break
                     result = int(mmio.read(PSTAT))
-                    if telemetry:
+                    if inputs:
+                        counts = tuple(int(mmio.read(reg)) for reg in (0x4C, 0x34))
+                        log("input", boot=boot, pushed=counts[0], consumed=counts[1])
+                        if counts != (len(inputs), len(inputs)):
+                            raise ValueError("input FIFO count differs from the frozen stream")
+                    if results:
                         count = int(mmio.read(0x20))
-                        if count != 4 or int(mmio.read(0x30)) != 4:
+                        if count != results or int(mmio.read(0x30)) != results:
                             raise ValueError("unexpected output FIFO count")
                         crc = int(mmio.read(0x2C))
                         entries = [[int(mmio.read(0x18)), int(mmio.read(0x1C))] for _ in range(count)]

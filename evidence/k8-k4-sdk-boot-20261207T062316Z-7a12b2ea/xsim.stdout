@@ -1,0 +1,18 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/sdk_k4/xsim_script.tcl
+# xsim {sdk_k4} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+SDK_K4 0 00000104 00000000
+Fatal: SDK firmware did not halt with success
+Time: 160316580 ns  Iteration: 0  Process: /top/t/Initial52_127  Scope: top.t.Block60_128  File: E:/Codex/fault-v-ecosystem/.tooling/k8-k4-sdk-boot-20261207T062316Z-7a12b2ea/tb_board.sv Line: 84
+$finish called at time : 160316580 ns
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:02:43 . Memory (MB): peak = 239.383 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 12880 KB (Peak: 12880 KB), Simulation CPU Usage: 162421 ms
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 14:26:14 2026...

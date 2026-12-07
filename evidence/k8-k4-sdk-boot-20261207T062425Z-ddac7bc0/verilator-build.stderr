@@ -1,0 +1,45 @@
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sin_valid'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.020
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sin_data'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sin_ready'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sout_valid'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sout_data'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'seq_busy'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_valid'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_data'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_ready'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sout_valid'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sout_data'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'seq_busy'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Error-UNSUPPORTED: fv2_soc.sv:40:18: Unsupported: Default value on module input: 'sin_valid'
+   40 |     input  logic sin_valid = 1'b0,
+      |                  ^~~~~~~~~
+%Error-UNSUPPORTED: fv2_soc.sv:41:25: Unsupported: Default value on module input: 'sin_data'
+   41 |     input  logic [31:0] sin_data = 32'd0,
+      |                         ^~~~~~~~
+%Error: Exiting due to 2 error(s)
