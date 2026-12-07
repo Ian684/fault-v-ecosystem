@@ -8,6 +8,22 @@ NODE_LIMIT = 128
 ELEMENT_LIMIT = 16384
 
 
+def checked_initializer(item, allowed_types, max_rank, max_elements=ELEMENT_LIMIT):
+    """Validate storage bounds before numpy materializes an ONNX tensor."""
+    from onnx import TensorProto, numpy_helper
+
+    if item.external_data or item.data_location != TensorProto.DEFAULT:
+        raise ValueError("external tensor data is forbidden")
+    if item.data_type not in allowed_types:
+        raise ValueError("unsupported initializer type")
+    if len(item.dims) > max_rank or any(dim <= 0 for dim in item.dims) or prod(item.dims) > max_elements:
+        raise ValueError("unsupported or oversized initializer shape")
+    try:
+        return numpy_helper.to_array(item)
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError(f"invalid initializer payload: {item.name}") from error
+
+
 def quantized_shift(scales, zeros):
     exponents = []
     for tensor in scales:
@@ -28,7 +44,7 @@ def quantized_shift(scales, zeros):
 def import_model(path):
     import onnx
     from google.protobuf.message import DecodeError
-    from onnx import TensorProto, numpy_helper
+    from onnx import TensorProto
 
     with path.open("rb") as stream:
         raw = stream.read(INPUT_LIMIT + 1)
@@ -42,7 +58,8 @@ def import_model(path):
         raise ValueError("FaultCC requires ONNX default-domain opset 13")
     graph = model.graph
     if (model.functions or model.training_info or graph.sparse_initializer or
-            not 0 < len(graph.node) <= NODE_LIMIT or len(graph.input) != 1 or not graph.output):
+            not 0 < len(graph.node) <= NODE_LIMIT or len(graph.input) != 1 or not graph.output
+            or len(graph.initializer) > NODE_LIMIT or len(graph.output) > NODE_LIMIT):
         raise ValueError("unsupported ONNX graph structure")
     formats = {TensorProto.INT8: "i8", TensorProto.INT32: "i32", TensorProto.INT64: "i64",
                TensorProto.FLOAT: "f32"}
@@ -87,7 +104,7 @@ def import_model(path):
     for item in graph.initializer:
         if item.name in tensors:
             raise ValueError(f"initializer redefines {item.name}")
-        values = numpy_helper.to_array(item).reshape(-1).tolist()
+        values = checked_initializer(item, {TensorProto.INT8, TensorProto.INT32, TensorProto.FLOAT}, 2).reshape(-1).tolist()
         if item.data_type == TensorProto.FLOAT and not all(map(isfinite, values)):
             raise ValueError("nonfinite FLOAT initializer")
         tensors[item.name] = {"dtype": formats[item.data_type], "shape": list(item.dims), "constant": values}

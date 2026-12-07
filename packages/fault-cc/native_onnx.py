@@ -3,6 +3,7 @@ from hashlib import sha256
 import json
 
 from native import lower, parse
+from importer import checked_initializer
 
 OPSET = 13
 
@@ -75,7 +76,7 @@ def export_model(ir):
 def import_model(path):
     import onnx
     from google.protobuf.message import DecodeError
-    from onnx import numpy_helper
+    from onnx import TensorProto
 
     with path.open("rb") as stream:
         raw = stream.read((1 << 20) + 1)
@@ -84,14 +85,24 @@ def import_model(path):
     try:
         model = onnx.load_model_from_string(raw)
         graph = model.graph
-        if (model.functions or model.training_info or graph.sparse_initializer or len(graph.node) > 128
-                or len(graph.initializer) > 64 or [(x.domain, x.version) for x in model.opset_import] != [("", OPSET)]
-                or any(x.external_data or x.data_location for x in graph.initializer)):
+        if (model.functions or model.training_info or graph.sparse_initializer or not 0 < len(graph.node) <= 128
+                or len(graph.input) != 1 or len(graph.output) != 2 or len(graph.initializer) > 64
+                or [(x.domain, x.version) for x in model.opset_import] != [("", OPSET)]):
             raise ValueError("unsupported native ONNX container")
         nodes = {node.name: node for node in graph.node}
-        tensors = {item.name: numpy_helper.to_array(item) for item in graph.initializer}
+        if len(nodes) != len(graph.node) or len({item.name for item in graph.initializer}) != len(graph.initializer):
+            raise ValueError("duplicate native ONNX node or initializer")
+        input_type = graph.input[0].type.tensor_type
+        shape = input_type.shape.dim
+        if (input_type.elem_type != TensorProto.INT8 or len(shape) != 3
+                or any(not dim.HasField("dim_value") for dim in shape)
+                or [dim.dim_value for dim in shape[:2]] != [1, 1]
+                or not 1 <= shape[2].dim_value <= 16384):
+            raise ValueError("native ONNX input requires a fixed INT8 [1, 1, window] shape")
+        tensors = {item.name: checked_initializer(item, {TensorProto.INT8, TensorProto.INT32, TensorProto.INT64},
+                                                   3, max_elements=1 << 20)
+                   for item in graph.initializer}
         labels = json.loads(next(item.value for item in model.metadata_props if item.key == "faultv.classes"))
-        shape = graph.input[0].type.tensor_type.shape.dim
         head = "gap" if nodes["fc1_dot"].op_type == "MatMul" else "flat"
 
         def quantization(name):

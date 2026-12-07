@@ -71,11 +71,45 @@ def main():
                 pass
             else:
                 raise ValueError("canonical importer accepted a conflicting rounding parameter")
+            rejected = {}
+            for case, diagnostic in (
+                ("external", "external tensor data"), ("huge-shape", "oversized initializer shape"),
+                ("wrong-type", "unsupported initializer type"), ("short-payload", "invalid initializer payload"),
+                ("duplicate-initializer", "duplicate native ONNX"),
+                ("dynamic-input", "requires a fixed INT8"),
+            ):
+                candidate = onnx.ModelProto()
+                candidate.CopyFrom(encoded)
+                tensor = candidate.graph.initializer[0]
+                if case == "external":
+                    tensor.external_data.add(key="location", value="../external.bin")
+                    tensor.data_location = onnx.TensorProto.EXTERNAL
+                elif case == "huge-shape":
+                    tensor.dims.extend([1 << 30])
+                elif case == "wrong-type":
+                    tensor.data_type = onnx.TensorProto.STRING
+                elif case == "short-payload":
+                    tensor.raw_data = b"\x01"
+                elif case == "duplicate-initializer":
+                    candidate.graph.initializer.append(tensor)
+                else:
+                    candidate.graph.input[0].type.tensor_type.shape.dim[2].dim_param = "window"
+                malformed = work / (case + ".onnx")
+                malformed.write_bytes(candidate.SerializeToString())
+                try:
+                    native_onnx.import_model(malformed)
+                except ValueError as error:
+                    if diagnostic not in str(error):
+                        raise
+                    rejected[case] = str(error)
+                else:
+                    raise ValueError(f"canonical importer accepted {case}")
             result["models"][name] = {"native_model_sha256": sha(raw), "onnx_sha256": sha(graph.read_bytes()),
                                       "portable_node_count": len(encoded.graph.node), "expected_logits": expected["logits"],
                                       "expected_class": expected["class"], "input_sha256": sha(sample),
                                       "external_codegen_sha256": sha(emitted.encode("ascii")),
-                                      "external_parameter_sha256": sha(parameters), "rounding_mutation_rejected": True}
+                                      "external_parameter_sha256": sha(parameters), "rounding_mutation_rejected": True,
+                                      "rejected_initializers": rejected}
         result["exit"] = 0
     except (OSError, ValueError, RuntimeError, KeyError, onnx.checker.ValidationError) as exc:
         result["error"] = str(exc)

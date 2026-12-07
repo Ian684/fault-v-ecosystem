@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+FaultCC 的 CC01 已通過。ONNX opset 13 分類頭與固定三層 Conv1D 匯入均重新驗證。凍結語音與軸承模型的輸出符合 ONNX 參考，兩個模型都拒絕外部資料、超大張量、錯誤型別、截短資料、重複張量和動態輸入。 [完整模型收據](evidence/k8-scenario-b-onnx-20261207T122233Z-462bcac8/receipt.json)
+
 FaultNN 的 NN04 已通過。v1 ASIC 的 DMA 暫存與點積在兩次 RTL 開機均得到相同的輸出和交易序列。規劃器仍依現有 scalar／packed 實測選擇，DMA 保留手動使用。 [DMA 驗收](evidence/k2-nn-v1-20261207T121257Z-379c21fa/receipt.json)
 
 結案條件為原規範的 80 項必驗全部通過。FaultNN 的 NN01 已通過主機 UBSan 與獨立整數比對。新版範例在兩次 v1 ASIC RTL 啟動均與 FaultSim 一致。 [張量 API 驗收](evidence/k2-nn-scalar-20261207T120546Z-44feeae2/receipt.json) · [RTL 收據](evidence/k2-nn-v1-20261207T120544Z-75c51056/receipt.json)

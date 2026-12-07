@@ -1,0 +1,97 @@
+{
+  "run_id": "k8-scenario-b-onnx-20261207T122233Z-462bcac8",
+  "exit": 0,
+  "scope": "Standard ONNX, pinned cold tune windows, host reference and deterministic C",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "models": {
+    "kws10_primary_flat": {
+      "native_model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+      "onnx_sha256": "3a0b7d07ff892290d8af9a4b0cb996ad88c722de40cb3938b19aede3b717d4ad",
+      "portable_node_count": 41,
+      "expected_logits": [
+        2955,
+        2366,
+        -4197,
+        1637,
+        1713,
+        1606,
+        -1705,
+        -3465,
+        -1638,
+        1283
+      ],
+      "expected_class": 0,
+      "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+      "external_codegen_sha256": "0ee2d1a72069de9cd81d36703b25bc739d6dfea86d61f628edf7be97917f4bdd",
+      "external_parameter_sha256": "2db1cfb8e601632ea21f28118a3e78d37be3bd60cb7e513a326e4607fff9c11e",
+      "rounding_mutation_rejected": true,
+      "rejected_initializers": {
+        "external": "external tensor data is forbidden",
+        "huge-shape": "unsupported or oversized initializer shape",
+        "wrong-type": "unsupported initializer type",
+        "short-payload": "invalid initializer payload: zero",
+        "duplicate-initializer": "duplicate native ONNX node or initializer",
+        "dynamic-input": "native ONNX input requires a fixed INT8 [1, 1, window] shape"
+      }
+    },
+    "pu3_gap": {
+      "native_model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "onnx_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+      "portable_node_count": 42,
+      "expected_logits": [
+        789,
+        -3094,
+        291
+      ],
+      "expected_class": 0,
+      "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+      "external_codegen_sha256": "4fb27d5fb1eba873e85fb3535b17d20d2a7870b3fa9d6deae7579be0a836b288",
+      "external_parameter_sha256": "d6072742181dea1776d1c007edcb693820826ac92234597477a9f861decdda48",
+      "rounding_mutation_rejected": true,
+      "rejected_initializers": {
+        "external": "external tensor data is forbidden",
+        "huge-shape": "unsupported or oversized initializer shape",
+        "wrong-type": "unsupported initializer type",
+        "short-payload": "invalid initializer payload: zero",
+        "duplicate-initializer": "duplicate native ONNX node or initializer",
+        "dynamic-input": "native ONNX input requires a fixed INT8 [1, 1, window] shape"
+      }
+    }
+  },
+  "files_sha256": {
+    "kws10_primary_flat/duplicate-initializer.onnx": "ee73fa7914ef4793068fb46b8735eb310b1d2d4610399ab403ac22ea161563db",
+    "kws10_primary_flat/dynamic-input.onnx": "62c931ccb7e5dc686dca481fecfaf00dbc16c587da70702c9116304ad280182c",
+    "kws10_primary_flat/external.onnx": "0291a3d2e108e0cdf0d62f6c8e152c1518099766b930f58363cf2920adce633f",
+    "kws10_primary_flat/huge-shape.onnx": "c91fd00a0033919078847afaff26e01be47e94860a2f8a03ebb719aa988fff0c",
+    "kws10_primary_flat/lowered.c": "a34c6265610fccca35a0d228b3f8f8872865a68e2ae199ee6e64df847d09c933",
+    "kws10_primary_flat/model.c": "0ee2d1a72069de9cd81d36703b25bc739d6dfea86d61f628edf7be97917f4bdd",
+    "kws10_primary_flat/model.onnx": "3a0b7d07ff892290d8af9a4b0cb996ad88c722de40cb3938b19aede3b717d4ad",
+    "kws10_primary_flat/onnx-export.json": "005124362b68126a33249c0c3ffef4e2407e52916003c608f21549d94c3841a7",
+    "kws10_primary_flat/onnx-export.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat/onnx-export.stdout": "9052ed95f78a11f5c503e1212106605aa6229cce2e444c2e5f90110711c3647c",
+    "kws10_primary_flat/onnx-lower.json": "f49d059b8928ad838ca412910eb64a7a5892f69a9445b245bfe4cacd9db45e71",
+    "kws10_primary_flat/onnx-lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat/onnx-lower.stdout": "db026ab2812dc9100ba4060097d574e7bf2812186c6aabe4c284d5b1e3c00a1f",
+    "kws10_primary_flat/scenario_input.h": "9ac0bd060f7d60309bda657c96166a41e79c527738dbc5a787b0d42f4213e31a",
+    "kws10_primary_flat/short-payload.onnx": "76beae191080031212dee288d680e61e2bc5e79bc3d7b35aac7ea15ac073ec6e",
+    "kws10_primary_flat/wrong-rounding.onnx": "6da56adb9280c54533bd336f006bf961068287bdb67b655053313ec4d49ad9e3",
+    "kws10_primary_flat/wrong-type.onnx": "01db2224b9ea4b91eeecbb0c7360fce7546b8767642a4b6c9583e8297d259895",
+    "pu3_gap/duplicate-initializer.onnx": "5f0f0ec54354b30e1c5197f1cdc291e9e5e317069906226a8467b921aec99606",
+    "pu3_gap/dynamic-input.onnx": "8864a0ec22fb7d693802824d01bc6fba0a9671ad1228b2788d60becd53215e47",
+    "pu3_gap/external.onnx": "dc45df79776c49501d65f0700005a4b6c5c1e9412674cac4b2eb5a32e3b68ee7",
+    "pu3_gap/huge-shape.onnx": "01846249fc636d27f6bfac1c4f16d0d7e37dbfc3b70c6cc201fa942f1ad849d3",
+    "pu3_gap/lowered.c": "5fddc08af276cb8c1fd34c3f6b4744536dc09d71b20a9373d39ea0644c338e46",
+    "pu3_gap/model.c": "4fb27d5fb1eba873e85fb3535b17d20d2a7870b3fa9d6deae7579be0a836b288",
+    "pu3_gap/model.onnx": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+    "pu3_gap/onnx-export.json": "fdd8ccb233081aa19cb50c06a686034ed6d9588951d369c131e98c626a4f28e7",
+    "pu3_gap/onnx-export.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/onnx-export.stdout": "7452804317dfe6b82c3ad2dd56a5341d758b8cf8827bba7e06c1f1e8330dbd54",
+    "pu3_gap/onnx-lower.json": "a5d61f422eca00e2647de78ee3cc38c4faa2a9092c9fa04e661fa77c78480a6e",
+    "pu3_gap/onnx-lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/onnx-lower.stdout": "07d37adebe81a79df2299552c14bf8d82ba106e2684af9a54a38ea5560e2a05b",
+    "pu3_gap/scenario_input.h": "efe9b49fd9940c9c38792f71c55562e4d8d7c5f3d6457b9c80bf27a1459bb3bd",
+    "pu3_gap/short-payload.onnx": "25c4971a29d18e84ed8ef14f08c8b31380154133b4d8e45e2fd1ab23bfee2185",
+    "pu3_gap/wrong-rounding.onnx": "a50e981d59b6084d6eed24aad2a4bc76424ee6d81b256d214b83208a13902ef8",
+    "pu3_gap/wrong-type.onnx": "92a32474358c2aa47051c9173fd3c57916a7f41af4b0003779ab895e13693639"
+  }
+}
