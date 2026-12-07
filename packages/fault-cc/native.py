@@ -103,6 +103,28 @@ def lower_external(ir, scratch_bytes):
     return emit_model(ir, scratch_bytes)
 
 
+def check_target_memory(plan, scratch_bytes, dmem_bytes, *, strict=True):
+    """Reject a model that cannot fit even before linking the application."""
+    scratch_weights = plan.get("scratch_weight_bytes", 0)
+    scratch_used = scratch_weights + plan["workspace_bytes"]
+    parameter_bytes = plan.get("parameter_dmem_bytes", plan["weight_and_bias_bytes"])
+    # On the v1 ABI, logits and the class index are 32-bit objects.
+    model_dmem = parameter_bytes + 4 * (plan["output_elements"] + 1)
+    reserved_stack = 1024
+    if strict and scratch_used > scratch_bytes:
+        raise ValueError("native model rings and staged weights exceed target scratch SRAM")
+    if strict and model_dmem + reserved_stack > dmem_bytes:
+        raise ValueError("native model parameters, outputs and reserved stack exceed target DMEM")
+    return {"scratch": {"capacity": scratch_bytes, "staged_weights": scratch_weights,
+                        "rings": plan["workspace_bytes"], "ring_base_offset": scratch_weights,
+                        "remaining": scratch_bytes - scratch_used},
+            "dmem": {"capacity": dmem_bytes, "parameter_bytes": parameter_bytes,
+                     "result_bytes": 4 * (plan["output_elements"] + 1), "reserved_stack": reserved_stack,
+                     "unassigned_bytes": dmem_bytes - reserved_stack - model_dmem},
+            "minimum_fits": scratch_used <= scratch_bytes and model_dmem + reserved_stack <= dmem_bytes,
+            "final_link_required": True}
+
+
 def emit_model(ir, external_scratch=None):
     convs = ir["convs"]
     frames = ir["frames"]
@@ -183,7 +205,8 @@ typedef struct {
         lines.extend(("int fv_native_read_block(uint8_t *, size_t);", "int fv_native_load_parameters(void)", "{",
                       *loads, "    return 1;", "}", ""))
     lines.append((Path(__file__).with_name("native_kernel.c")).read_text(encoding="ascii"))
-    plan = {"workspace_bytes": work, "ring_offsets": offsets, "weight_and_bias_bytes": weight_bytes,
+    plan = {"workspace_bytes": work, "ring_offsets": offsets, "ring_sizes": sizes,
+            "weight_and_bias_bytes": weight_bytes,
             "output_elements": len(ir["classes"]),
             "abi": "fv_native_run: stream, caller scratch, final-window logits and class"}
     if external_scratch is not None:

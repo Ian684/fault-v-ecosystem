@@ -2,7 +2,7 @@
 from hashlib import sha256
 import json
 
-from native import lower, parse
+from native import check_target_memory, lower, parse
 from importer import checked_initializer
 
 OPSET = 13

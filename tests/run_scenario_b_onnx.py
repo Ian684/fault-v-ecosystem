@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import subprocess
 import sys
 from uuid import uuid4
 
@@ -27,6 +28,7 @@ def main():
     folder.mkdir()
     profile, lock = load_profile("fv1-asic-core")
     scratch_size = next(row["size"] for row in profile["memory_map"] if row["name"] == "scratch")
+    dmem_size = next(row["size"] for row in profile["memory_map"] if row["name"] == "DMEM")
     result = {"run_id": run_id, "exit": 1, "scope": "Standard ONNX, pinned cold tune windows, host reference and deterministic C",
               "contract_sha256": lock["contract_sha256"], "models": {}}
     try:
@@ -59,6 +61,32 @@ def main():
                     or (work / "model.c").read_bytes() != emitted.encode("ascii")
                     or plan != decoded_plan or decoded_parameters != parameters):
                 raise ValueError("canonical ONNX round trip changed native code, parameters or memory plan")
+            if not stdout["lowering"]["target_memory"]["minimum_fits"]:
+                rejected_output = work / "over-budget.c"
+                strict_command = [*cli_command[:-1], str(rejected_output), "--enforce-target-memory"]
+                proc = subprocess.run(strict_command, capture_output=True, timeout=30)
+                (work / "over-budget.stderr").write_bytes(proc.stderr)
+                if proc.returncode != 1 or b"exceed target" not in proc.stderr or rejected_output.exists():
+                    raise ValueError("strict native lowering accepted a target capacity violation")
+            memory = native.check_target_memory(decoded_plan, scratch_size, dmem_size)
+            sizes = [layer["taps"] * layer["input_channels"] for layer in ir["convs"]]
+            sizes.append(ir["frames"] * ir["convs"][-1]["channels"])
+            if (decoded_plan["ring_sizes"] != sizes
+                    or decoded_plan["ring_offsets"] != [sum(sizes[:i]) for i in range(len(sizes))]
+                    or memory["scratch"]["rings"] != sum(sizes)
+                    or memory["dmem"]["parameter_bytes"] + memory["scratch"]["staged_weights"] != len(parameters)):
+                raise ValueError("target memory map differs from independent shape and payload counts")
+            for scratch_limit, dmem_limit, diagnostic in (
+                (sum(sizes) + memory["scratch"]["staged_weights"] - 1, dmem_size, "scratch SRAM"),
+                (scratch_size, dmem_size - memory["dmem"]["unassigned_bytes"] - 1, "target DMEM"),
+            ):
+                try:
+                    native.check_target_memory(decoded_plan, scratch_limit, dmem_limit)
+                except ValueError as error:
+                    if diagnostic not in str(error):
+                        raise
+                else:
+                    raise ValueError("model accepted above target memory capacity")
             mutated = onnx.ModelProto()
             mutated.CopyFrom(encoded)
             target = next(item for item in mutated.graph.initializer if item.name == "conv0_half")
@@ -109,7 +137,8 @@ def main():
                                       "expected_class": expected["class"], "input_sha256": sha(sample),
                                       "external_codegen_sha256": sha(emitted.encode("ascii")),
                                       "external_parameter_sha256": sha(parameters), "rounding_mutation_rejected": True,
-                                      "rejected_initializers": rejected}
+                                      "rejected_initializers": rejected, "target_memory": memory,
+                                      "memory_limit_rejections": ["scratch SRAM", "target DMEM"]}
         result["exit"] = 0
     except (OSError, ValueError, RuntimeError, KeyError, onnx.checker.ValidationError) as exc:
         result["error"] = str(exc)

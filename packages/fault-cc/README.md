@@ -28,6 +28,8 @@ python -B fv.py cc lower model.json --format native --target fv1-asic-core --out
 ```
 
 The native C host harness verifies the four frozen speech and bearing networks through the CLI with tune inputs and the pinned reference oracle. [Native lowering and evidence](../../docs/adr/0012-native-causal-conv1d-lowering.md)
+
+Native lowering reports ring offsets and sizes plus minimum target memory. Use `--enforce-target-memory` to reject an over-capacity target before writing C. The report accounts for scratch rings, staged weights where applicable, parameters, output words and the SDK stack reservation. The final SDK link checks alignment, application data and executable size.
 # Exact causal ONNX
 
 Export a frozen native causal Conv1D network to standard ONNX opset 13, then import or lower the validated graph through FaultCC.

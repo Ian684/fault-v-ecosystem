@@ -280,6 +280,8 @@ def main():
     lower_cc.add_argument("--output", required=True, type=Path)
     lower_cc.add_argument("--format", choices=("onnx", "native", "native-onnx"), default="onnx")
     lower_cc.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
+    lower_cc.add_argument("--enforce-target-memory", action="store_true",
+                          help="reject native C whose minimum deployment memory exceeds the target")
     export_cc = cc.add_parser("export-onnx")
     export_cc.add_argument("model", type=Path)
     export_cc.add_argument("--output", type=Path, required=True)
@@ -395,7 +397,12 @@ def main():
                     if args.storage != "reuse":
                         raise ValueError("native models require ring storage")
                     source, abi = compiler.lower(result)
+                    capacity = {region["name"]: region["size"] for region in profile["memory_map"]}
+                    abi["target_memory"] = compiler.check_target_memory(
+                        abi, capacity["scratch"], capacity["DMEM"], strict=args.enforce_target_memory)
                 else:
+                    if args.enforce_target_memory:
+                        raise ValueError("--enforce-target-memory requires native lowering")
                     sys.path.insert(0, str(ROOT / "packages/fault-cc"))
                     spec = importlib.util.spec_from_file_location("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
                     lower = importlib.util.module_from_spec(spec)
