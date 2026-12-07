@@ -19,6 +19,8 @@ The compiler panel can build the pinned complete speech and Paderborn GAP ONNX n
 
 Select **情境 A 的 C 韌體** to build the pinned C example with the local SDK and download its source, ELF, map and firmware package.
 
+For local API calls that start work or cancel a job, fetch the current token from `GET /api/health` and send it in the `X-FaultStudio-Session` header. Use the same loopback origin. Restarting the service invalidates the token.
+
 ```powershell
 python -B packages/fault-studio/serve.py --port 8766 --compiler-python .tooling/fault-cc-env/Scripts/python.exe --hardware ../Fault_V2_Diamond/fault-v
 ```

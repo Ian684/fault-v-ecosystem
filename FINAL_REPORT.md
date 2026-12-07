@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 45 項必驗通過、29 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 221 份收據，並拒絕缺少實板原始紀錄及把 RTL 標成實板的測試。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T130903Z-86201a36/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 46 項必驗通過、28 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 226 份收據，並拒絕缺少實板原始紀錄及把 RTL 標成實板的測試。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T131257Z-71fa2148/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 

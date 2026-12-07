@@ -5,8 +5,7 @@ if (location.protocol === "http:") {
 }
 
 async function initBuild() {
-  const health = await fetch("/api/health");
-  if (!health.ok || !(await health.json()).compiler_jobs) return;
+  if (!(await studioSession())?.compiler_jobs) return;
   const get = (id) => document.getElementById(id);
   const panel = get("build-panel");
   const start = get("start-build");
@@ -26,7 +25,7 @@ async function initBuild() {
     tools.disabled = true;
     toolsStatus.textContent = "正在檢查本機工具";
     try {
-      const response = await fetch("/api/doctor", { method: "POST" });
+      const response = await studioPost("/api/doctor");
       if (!response.ok) throw new Error();
       const { gcc, git, compiler_requirements: requirements } = await response.json();
       toolsStatus.textContent = [gcc ? "RISC-V GCC 可用" : "找不到 RISC-V GCC", git ? "Git 可用" : "找不到 Git",
@@ -49,7 +48,7 @@ async function initBuild() {
     links.replaceChildren();
     status.textContent = "FaultCC 編譯中";
     try {
-      const queued = await fetch("/api/build/" + model.value, { method: "POST" });
+      const queued = await studioPost("/api/build/" + model.value);
       if (queued.status === 409) {
         status.textContent = "已有編譯工作正在執行";
         return;
@@ -120,7 +119,7 @@ async function initBuild() {
   cancel.addEventListener("click", async () => {
     cancel.disabled = true;
     try {
-      const response = await fetch(prefix + "/cancel", { method: "POST" });
+      const response = await studioPost(prefix + "/cancel");
       if (!response.ok && response.status !== 409) throw new Error();
     } catch {
       cancel.disabled = false;

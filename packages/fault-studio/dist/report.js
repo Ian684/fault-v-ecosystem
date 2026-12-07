@@ -58,7 +58,7 @@ async function initReport() {
     transportResult.hidden = true;
     transportStatus.textContent = "正在生成 UART 封包並核對原始 RTL 紀錄";
     try {
-      const response = await fetch("/api/rtl-transport", { method: "POST" });
+      const response = await studioPost("/api/rtl-transport");
       if (!response.ok) throw new Error();
       const receipt = await response.json();
       transportResult.textContent = [
@@ -219,7 +219,7 @@ async function initReport() {
     result.hidden = true;
     status.textContent = "正在重算原始 RTL 紀錄";
     try {
-      const response = await fetch("/api/rtl-report", { method: "POST" });
+      const response = await studioPost("/api/rtl-report");
       if (!response.ok) throw new Error();
       const { tasks, profile } = await response.json();
       result.textContent = [
@@ -247,7 +247,7 @@ async function initReport() {
     ppaResult.hidden = true;
     ppaStatus.textContent = "正在核對釘選報表";
     try {
-      const response = await fetch("/api/ppa", { method: "POST" });
+      const response = await studioPost("/api/ppa");
       if (response.status === 409) {
         ppaStatus.textContent = "本機服務未指定硬體儲存庫";
         return;

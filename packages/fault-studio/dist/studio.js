@@ -1,5 +1,16 @@
 "use strict";
 
+let studioHealth;
+function studioSession() {
+  studioHealth ??= fetch("/api/health").then((response) => response.ok && response.json());
+  return studioHealth;
+}
+
+async function studioPost(route) {
+  const session = await studioSession();
+  return fetch(route, { method: "POST", headers: { "X-FaultStudio-Session": session.session_token } });
+}
+
 const data = window.FAULT_V_DEMO;
 const archive = { wave: data.wave, runtime: data.runtime_receipt, compile: data.compile_receipt,
   models: data.model_integration_receipt, workload: data.workload_integration_receipt };
@@ -200,7 +211,7 @@ if (document.body.dataset.page === "showcase") {
   new ResizeObserver(() => seek(current)).observe(canvas);
   seek(0);
   if (location.protocol === "http:") {
-    fetch("/api/health").then((response) => response.ok && response.json()).then((service) => {
+    studioSession().then((service) => {
       if (service?.service === "faultstudio-local" && service.waveform_check) {
         reparse.hidden = false;
         simPanel.hidden = false;
@@ -211,7 +222,7 @@ if (document.body.dataset.page === "showcase") {
     reparse.disabled = true;
     reparseState.textContent = "驗證中";
     try {
-      const response = await fetch("/api/verify-waveform", { method: "POST" });
+      const response = await studioPost("/api/verify-waveform");
       reparseState.textContent = response.ok && (await response.json()).verified ? "FaultDebug 驗證通過" : "波形驗證失敗";
     } catch {
       reparseState.textContent = "無法連線到本機服務";
@@ -223,7 +234,7 @@ if (document.body.dataset.page === "showcase") {
     simulate.disabled = true;
     simResult.textContent = "FaultSim 執行中";
     try {
-      const response = await fetch("/api/run-simulator", { method: "POST" });
+      const response = await studioPost("/api/run-simulator");
       const result = await response.json();
       simResult.textContent = response.ok && result.verified
         ? `FaultSim 完成 · ${result.retirements} 條退休指令 · ${result.dma_transactions} 筆 DMA 交易`

@@ -22,6 +22,8 @@ async function main() {
     const errors = [];
     page.on("pageerror", (error) => errors.push(String(error)));
     await page.goto(service);
+    const session = await (await page.request.get(new URL("api/health", service).href)).json();
+    const authorized = { headers: { "X-FaultStudio-Session": session.session_token } };
     const diagnosed = page.waitForResponse((reply) => reply.url().endsWith("/api/doctor"));
     await page.getByRole("button", { name: "檢查本機工具" }).click();
     const doctor = await (await diagnosed).json();
@@ -46,7 +48,7 @@ async function main() {
     assert.equal(stopped.status, "cancelled");
     assert.ok(Number.isInteger(stopped.compiler_exit) && stopped.compiler_exit !== 0);
     assert.equal((await page.request.get(cancelledURL + "/app/firmware.fvp")).status(), 409);
-    assert.equal((await page.request.post(cancelledURL + "/cancel")).status(), 409);
+    assert.equal((await page.request.post(cancelledURL + "/cancel", authorized)).status(), 409);
     await fs.writeFile(path.join(output, "cancelled.json"), JSON.stringify(stopped, null, 2) + "\n");
     receipt.verified.push("cancelled actual build before allowing a fresh compile");
     for (const model of ["speech", "paderborn"]) {
@@ -57,7 +59,7 @@ async function main() {
       const accepted = await response;
       assert.equal(accepted.status(), 202);
       const prefix = "api/builds/" + (await accepted.json()).id;
-      const concurrent = await page.request.post(new URL("api/build/" + model, service).href);
+      const concurrent = await page.request.post(new URL("api/build/" + model, service).href, authorized);
       assert.equal(concurrent.status(), 409);
       await page.getByText("FaultSim 驗證通過", { exact: true }).waitFor({ timeout: 120000 });
       const job = await (await page.request.get(new URL(prefix, service).href)).json();

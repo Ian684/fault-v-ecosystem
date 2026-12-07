@@ -139,11 +139,16 @@ async function main() {
         ["C01", "9745", "322.4", "C02", "9745", "322.4", "C06", "9456", "332.0"]);
       assert.match(await live.locator("#scenario-d-result").textContent(), /正式配對消融待完成/);
       await live.locator("#scenario-d-result").screenshot({ path: path.join(folder, "scenario-d.png") });
+      const health = await (await live.request.get(new URL("api/health", service).href)).json();
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
         ["POST", "api/verify-waveform", { data: "unexpected" }, 400],
         ["POST", "api/verify-waveform", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
+        ["POST", "api/verify-waveform", {}, 403],
+        ["POST", "api/verify-waveform", { headers: { "X-FaultStudio-Session": "incorrect" } }, 403],
+        ["POST", "api/verify-waveform",
+          { headers: { Origin: "http://example.invalid", "X-FaultStudio-Session": health.session_token } }, 403],
         ["GET", "api/verify-waveform", {}, 404],
         ["GET", "evidence/unknown/receipt.json", {}, 404],
         ["GET", "serve.py", {}, 404],

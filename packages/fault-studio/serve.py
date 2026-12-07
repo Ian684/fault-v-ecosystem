@@ -4,6 +4,7 @@ from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+from secrets import compare_digest, token_urlsafe
 import subprocess
 import sys
 import re
@@ -167,7 +168,8 @@ class Studio(SimpleHTTPRequestHandler):
         route = urlsplit(self.path).path
         if route == "/api/health":
             self.respond({"service": "faultstudio-local", "waveform_check": True, "compiler_jobs": True,
-                          "rtl_report": True, "ppa_available": self.server.hardware is not None})
+                          "rtl_report": True, "ppa_available": self.server.hardware is not None,
+                          "session_token": self.server.session_token})
         elif route == "/api/target":
             self.respond(self.server.target)
         elif route == "/api/archived-board-report":
@@ -236,8 +238,15 @@ class Studio(SimpleHTTPRequestHandler):
         if ((not is_build and not is_report and not is_ppa and not is_doctor and not is_transport and not cancel
              and self.path not in self.server.commands)
                 or self.headers.get("Content-Length", "0") != "0"
+                or self.headers.get("Transfer-Encoding") is not None
                 or self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")):
             self.send_error(400)
+            return
+        origin = self.headers.get("Origin")
+        token = self.headers.get("X-FaultStudio-Session", "")
+        if ((origin is not None and origin != f"http://{self.headers['Host']}")
+                or not token.isascii() or not compare_digest(token, self.server.session_token)):
+            self.send_error(403)
             return
         if is_build:
             result = self.server.builds.start(model)
@@ -357,6 +366,7 @@ def main():
     target = run_cli(cli_command("contract", "inspect", "--target", TARGET))
     runtime = read(RUNTIME)[0] / "receipt.json"
     with ThreadingHTTPServer(("127.0.0.1", args.port), Studio) as server:
+        server.session_token = token_urlsafe(32)
         server.wave = committed_wave
         server.hardware = args.hardware.resolve() if args.hardware else None
         server.report = (runtime, sha256(runtime.read_bytes()).hexdigest())
