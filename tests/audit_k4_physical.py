@@ -14,10 +14,13 @@ def main():
     cli.add_argument("raw", type=Path)
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--telemetry", action="store_true")
+    mode.add_argument("--cooperative", action="store_true")
     mode.add_argument("--model", choices=("pu3_gap", "kws10_primary_flat"))
     args = cli.parse_args()
     model_bundles = {"pu3_gap": "K4_75-scenario-b-pu3-gap", "kws10_primary_flat": "K4_75-scenario-b-speech-flat"}
-    if args.model:
+    if args.cooperative:
+        bundle = ROOT / ".tooling/K4_75-scenario-c"
+    elif args.model:
         bundle = ROOT / ".tooling" / model_bundles[args.model]
     else:
         variant = "telemetry" if args.telemetry else "execution"
@@ -29,7 +32,7 @@ def main():
     if not raw or len(raw) > 65536:
         raise ValueError("unexpected board receipt size")
     events = [json.loads(line) for line in raw.splitlines()]
-    records_fifo = args.telemetry or args.model
+    records_fifo = args.telemetry or args.model or args.cooperative
     per_boot = ["input", "fifo", "boot"] if args.model else (["fifo", "boot"] if records_fifo else ["boot"])
     boot_events = per_boot * 2
     if [event["event"] for event in events] != ["begin", "identity", *boot_events, "end"]:
@@ -58,6 +61,13 @@ def main():
             for index, sample in enumerate(row for row in results if row["event"] == "input"):
                 if (sample["boot"], sample["pushed"], sample["consumed"]) != (index, count, count):
                     raise ValueError("board input count differs from the RTL model receipt")
+        elif args.cooperative:
+            rtl = json.loads(sim)
+            if rtl["exit"] or rtl["scenario"] != "C" or rtl["models_sha256"] != manifest["models_sha256"]:
+                raise ValueError("incorrect cooperative RTL source")
+            words = rtl["expected_counts"]
+            if words != [8, 12, 128, 128, 1024]:
+                raise ValueError("cooperative workload counters changed")
         else:
             words = [0x04030201, 0x0403FEFF, 14, 2]
         crc = zlib.crc32(b"".join(word.to_bytes(4, "little") for word in words))
@@ -66,7 +76,7 @@ def main():
             if (sample["boot"] != index or list(observed) != words or sample["crc"] != crc
                     or not all(first < second for first, second in zip(ticks, ticks[1:]))):
                 raise ValueError("FIFO words, clock stamps or CRC differ from the Scenario A oracle")
-    scenario = "b" if args.model else "a"
+    scenario = "c" if args.cooperative else ("b" if args.model else "a")
     run = datetime.now(timezone.utc).strftime(f"k8-k4-physical-{scenario}-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     output = ROOT / "evidence" / run
     output.mkdir()
@@ -76,6 +86,8 @@ def main():
               "board": identity, "boots": [first, second], "files_sha256": {"physical.jsonl": sha(raw)}}
     if fifo:
         report["fifo"] = fifo
+    if args.cooperative:
+        report.update(models_sha256=manifest["models_sha256"], workload_counts=words)
     if args.model:
         report.update(model=args.model, model_sha256=manifest["model_sha256"], input_sha256=manifest["input_sha256"])
     (output / "receipt.json").write_text(json.dumps(report, indent=2) + "\n", encoding="ascii", newline="\n")

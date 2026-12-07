@@ -11,6 +11,8 @@ CTRL, STAT, ADDR, DATA = 0, 4, 8, 12
 PSTAT, ID, CAND, PARAMS = 0x38, 0x3C, 0x40, 0x44
 TELEMETRY_ID = "k8-k4-sdk-boot-20261207T061029Z-17bf27e4"
 TELEMETRY_SHA = "31aee7f548c553adf960fc23dd89a9efc0fa64f0cbabb90b56f9320f474222c1"
+COOPERATIVE_ID = "k8-k4-sdk-boot-20261207T064324Z-9b47e883"
+COOPERATIVE_SHA = "0a808cdb0d73bbba065b58d011e889223ab2996280243e80e43145232cd9d059"
 MODELS = {
     "k8-k4-sdk-boot-20261207T062957Z-0403b9ae": ({'sdk.hex': 'a11fcc5d87b06cdb95fefff8e8cde006ef083e228b1d421e759aedbba4dcbde5', 'stream.bin': '20f6dee8b6cafa6d1fdeea31d26f290493ea1ec607c6fd44c1af21076c6ea6db'}, 12),
     "k8-k4-sdk-boot-20261207T062608Z-93459e5f": ({'sdk.hex': '045c824fefc006809c670d8fd261bb486bec4fc9b73128c6a79efaded0bf8646', 'stream.bin': '145f941b4db655162a51a52acb321cd6eb8954b31a8411cb43be761e0be254dc'}, 5),
@@ -29,6 +31,8 @@ def bundle(root):
     if model:
         payload_hashes, results = model
         wanted = {**EXPECTED, **payload_hashes}
+    elif manifest["rtl_receipt"] == COOPERATIVE_ID:
+        wanted, results = {**EXPECTED, "sdk.hex": COOPERATIVE_SHA}, 5
     elif telemetry:
         wanted, results = {**EXPECTED, "sdk.hex": TELEMETRY_SHA}, 4
     elif manifest["rtl_receipt"] == "k8-k4-sdk-boot-20261207T060253Z-448148d7":
@@ -98,7 +102,7 @@ def main():
                             if not status & 2:
                                 break
                     mmio.write(CTRL, 1)
-                    deadline = time.monotonic() + (20 if inputs else 2)
+                    deadline = time.monotonic() + (20 if inputs or results == 5 else 2)
                     sent = 0
                     while True:
                         if sent < len(inputs):

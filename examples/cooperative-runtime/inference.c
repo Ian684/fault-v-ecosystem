@@ -155,6 +155,13 @@ int main(void)
         return 4;
     REG32(GPIO_OUT) = 2;
     REG32(GPIO_OUT) = 7;
+#if defined(FV_K4_FIFO)
+    REG32(0x20002008u) = models[0].samples;
+    REG32(0x20002008u) = models[1].samples;
+    REG32(0x20002008u) = FV_OS_SPEECH_INPUTS;
+    REG32(0x20002008u) = FV_OS_BEARING_INPUTS;
+    REG32(0x20002008u) = monitor_dispatches;
+#endif
     REG32(UART_DATA) = 'I';
     return 1;
 }

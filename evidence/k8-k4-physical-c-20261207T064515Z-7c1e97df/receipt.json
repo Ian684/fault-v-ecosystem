@@ -1,0 +1,101 @@
+{
+  "run_id": "k8-k4-physical-c-20261207T064515Z-7c1e97df",
+  "exit": 0,
+  "evidence_level": "BOARD_MEASURED",
+  "scope": "Scenario C cooperative inference and non-AI monitor",
+  "upstream_commit": "6ac09b8be99bc274d81e01d0cca7c3265d91eb29",
+  "rtl_receipt_sha256": "cad20dbafc21ef778e42152bc605a6abb25643e3f9b3096fdd3df02e17abf3bf",
+  "board": {
+    "event": "identity",
+    "utc": "2026-09-21T01:58:26.287843+00:00",
+    "id": 4071620864,
+    "candidate": 4,
+    "params": 2416455976,
+    "clock_mhz": 76.923077
+  },
+  "boots": [
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:58:26.546121+00:00",
+      "boot": 0,
+      "status": 590089,
+      "pstat": 1
+    },
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:58:26.801650+00:00",
+      "boot": 1,
+      "status": 590089,
+      "pstat": 1
+    }
+  ],
+  "files_sha256": {
+    "physical.jsonl": "8e2913b24594784ea9bb6ee9301f190a40629b2e80802d06c724c96bc2858d0f"
+  },
+  "fifo": [
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:58:26.545722+00:00",
+      "boot": 0,
+      "entries": [
+        [
+          9080786,
+          8
+        ],
+        [
+          9080801,
+          12
+        ],
+        [
+          9080816,
+          128
+        ],
+        [
+          9080825,
+          128
+        ],
+        [
+          9080851,
+          1024
+        ]
+      ],
+      "crc": 31054865
+    },
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:58:26.801308+00:00",
+      "boot": 1,
+      "entries": [
+        [
+          9080786,
+          8
+        ],
+        [
+          9080801,
+          12
+        ],
+        [
+          9080816,
+          128
+        ],
+        [
+          9080825,
+          128
+        ],
+        [
+          9080851,
+          1024
+        ]
+      ],
+      "crc": 31054865
+    }
+  ],
+  "models_sha256": "5b5918daf035cbbe1531a851c533328cebb6873c851ed35528fc46fb45ed4285",
+  "workload_counts": [
+    8,
+    12,
+    128,
+    128,
+    1024
+  ]
+}

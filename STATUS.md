@@ -89,3 +89,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 情境 B 的語音與軸承完整模型各完成兩次 K4 RTL 開機、兩次 PYNQ-Z2 實板開機，兩邊 logits、分類、FIFO 輸入數與 CRC 一致。 [語音實板](evidence/k8-k4-physical-b-20261207T063605Z-1ae4f8dd/receipt.json)
 
 - FaultStudio 已串接情境 B 的兩份實板收據。Chromium 驗證模型名稱、帶符號 logits、CRC 與讀取端點。 [瀏覽器證據](evidence/k6-studio-demo-20261207T064339Z-a8df2d1d/receipt.json)
+
+情境 C 在 K4_75 實板成功開機兩次。每次先跑 8 筆語音、12 筆軸承的單模型推論，再跑兩種模型各 128 筆交錯推論與 1,024 次非 AI 派發。FIFO 計數與 CRC 均獨立核對。 [實板收據](evidence/k8-k4-physical-c-20261207T064515Z-7c1e97df/receipt.json)

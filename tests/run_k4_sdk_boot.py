@@ -22,6 +22,7 @@ def main():
     tools.add_argument("--verilator-wsl")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--telemetry", action="store_true", help="Build the Scenario A K4 result FIFO variant")
+    mode.add_argument("--cooperative", action="store_true", help="Compile and run Scenario C cooperative inference")
     mode.add_argument("--model", choices=("kws10_primary_flat", "pu3_gap"),
                       help="Compile a frozen Scenario B model for the K4 input and result FIFOs")
     args = cli.parse_args()
@@ -46,7 +47,7 @@ def main():
             raise ValueError("SDK ROM identity differs from Scenario A")
         inputs = b""
         expected = ()
-        if args.telemetry or args.model:
+        if args.telemetry or args.model or args.cooperative:
             from run_rtl import load_profile
             from run_sdk_smoke import module_at
             profile, _ = load_profile("fv1-asic-core")
@@ -70,6 +71,19 @@ def main():
                 (scratch / "stream.hex").write_text("".join(f"{int.from_bytes(inputs[i:i+4], 'little'):08x}\n"
                                                           for i in range(0, len(inputs), 4)), encoding="ascii")
                 (scratch / "stream.bin").write_bytes(inputs)
+            if args.cooperative:
+                from run_os_v1 import MIXES, prepare_inference
+                model_receipt = ROOT / "evidence/k4-os-model-fit-20261204T100125Z-30784f6b/receipt.json"
+                models, digest = prepare_inference(model_receipt, scratch)
+                speech, bearing = MIXES["balanced"]
+                expected = (len(models[0]["vectors"]), len(models[1]["vectors"]), speech, bearing, 1024)
+                report.update(scenario="C", models_sha256=digest, expected_counts=expected)
+                source_file = ROOT / "examples/cooperative-runtime/inference.c"
+                package = ROOT / "packages/fault-os"
+                includes = (scratch / "models.h", package / "fault_os.c", package / "fault_os.h",
+                            package / "fault_os_job.c", package / "fault_os_job.h",
+                            ROOT / "packages/fault-sdk/fault_v_job.h")
+                flags = ("-DFV_K4_FIFO", f"-DFV_OS_SPEECH_INPUTS={speech}", f"-DFV_OS_BEARING_INPUTS={bearing}")
             rom, _ = builder.build(ROOT, scratch, execute, "riscv64-unknown-elf", profile,
                                    application=source_file, extra_sources=(*includes, ROOT / "packages/fault-sdk/fault_v_isa.h"),
                                    compiler_runtime=True, cflags=(*flags, "-save-temps=obj"))
@@ -131,7 +145,7 @@ def main():
                         sent++;
                     end
                 end
-                if (INPUT_WORDS > 0) repeat (256) @(posedge clk);
+                if (TELEMETRY) repeat (256) @(posedge clk);
                 axr(8'h04, status);
                 if (status[0]) break;
             end
