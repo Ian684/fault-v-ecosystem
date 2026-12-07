@@ -1,0 +1,145 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /tmp/ccbTFlqW.o
+ .data          0x00000000        0x0 /tmp/ccbTFlqW.o
+ .bss           0x00000000        0x0 /tmp/ccbTFlqW.o
+ .text          0x00000000        0x0 /tmp/ccseEEUQ.o
+ .data          0x00000000        0x0 /tmp/ccseEEUQ.o
+ .bss           0x00000000        0x0 /tmp/ccseEEUQ.o
+ .text          0x00000000        0x0 /tmp/ccHIFlov.o
+ .data          0x00000000        0x0 /tmp/ccHIFlov.o
+ .bss           0x00000000        0x0 /tmp/ccHIFlov.o
+ .text          0x00000000        0x0 /tmp/cczRKcbC.o
+ .data          0x00000000        0x0 /tmp/cczRKcbC.o
+ .bss           0x00000000        0x0 /tmp/cczRKcbC.o
+ .text.fv_os_cancel
+                0x00000000       0x74 /tmp/cczRKcbC.o
+ .text.fv_os_release
+                0x00000000       0x68 /tmp/cczRKcbC.o
+ .text.fv_os_send
+                0x00000000       0xb8 /tmp/cczRKcbC.o
+ .text.fv_os_receive
+                0x00000000       0xac /tmp/cczRKcbC.o
+ .text          0x00000000        0x0 /tmp/ccQnnvz9.o
+ .data          0x00000000        0x0 /tmp/ccQnnvz9.o
+ .bss           0x00000000        0x0 /tmp/ccQnnvz9.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccbTFlqW.o
+LOAD /tmp/ccseEEUQ.o
+LOAD /tmp/ccHIFlov.o
+LOAD /tmp/cczRKcbC.o
+LOAD /tmp/ccQnnvz9.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000     0x1294
+ *(.text.start)
+ .text.start    0x00000000       0x3c /tmp/ccbTFlqW.o
+                0x00000000                _start
+                0x00000038                halt
+ *(.text.init .text .text.*)
+ .text.init     0x0000003c        0x4 /tmp/ccseEEUQ.o
+                0x0000003c                init_data
+ .text.park     0x00000040       0x10 /tmp/ccHIFlov.o
+ .text.drain    0x00000050       0x70 /tmp/ccHIFlov.o
+ .text.startup.main
+                0x000000c0      0x74c /tmp/ccHIFlov.o
+                0x000000c0                main
+ .text.valid    0x0000080c       0x4c /tmp/cczRKcbC.o
+ .text.fv_os_init
+                0x00000858       0x48 /tmp/cczRKcbC.o
+                0x00000858                fv_os_init
+ .text.fv_os_reset
+                0x000008a0       0x38 /tmp/cczRKcbC.o
+                0x000008a0                fv_os_reset
+ .text.fv_os_start
+                0x000008d8      0x100 /tmp/cczRKcbC.o
+                0x000008d8                fv_os_start
+ .text.fv_os_get_state
+                0x000009d8       0x6c /tmp/cczRKcbC.o
+                0x000009d8                fv_os_get_state
+ .text.fv_os_dispatch
+                0x00000a44      0x200 /tmp/cczRKcbC.o
+                0x00000a44                fv_os_dispatch
+ .text.fv_os_wake
+                0x00000c44       0x64 /tmp/cczRKcbC.o
+                0x00000c44                fv_os_wake
+ .text.runnable
+                0x00000ca8       0x38 /tmp/ccQnnvz9.o
+ .text.job_buffer
+                0x00000ce0       0x54 /tmp/ccQnnvz9.o
+ .text.fv_job_wait.constprop.0
+                0x00000d34       0x74 /tmp/ccQnnvz9.o
+ .text.fv_os_job_init
+                0x00000da8       0x78 /tmp/ccQnnvz9.o
+                0x00000da8                fv_os_job_init
+ .text.fv_os_job_submit
+                0x00000e20      0x1e8 /tmp/ccQnnvz9.o
+                0x00000e20                fv_os_job_submit
+ .text.fv_os_job_cancel
+                0x00001008       0x80 /tmp/ccQnnvz9.o
+                0x00001008                fv_os_job_cancel
+ .text.fv_os_job_service
+                0x00001088      0x150 /tmp/ccQnnvz9.o
+                0x00001088                fv_os_job_service
+ .text.fv_os_job_take
+                0x000011d8       0xbc /tmp/ccQnnvz9.o
+                0x000011d8                fv_os_job_take
+                0x00001294                        . = ALIGN (0x4)
+
+.data           0x10000000       0x10
+                0x10000000                        __data_start = .
+ *(.data .data.* .sdata .sdata.* .rodata .rodata.* .srodata .srodata.*)
+ .rodata.right  0x10000000        0x8 /tmp/ccHIFlov.o
+                0x10000000                right
+ .rodata.left   0x10000008        0x8 /tmp/ccHIFlov.o
+                0x10000008                left
+                0x10000010                        . = ALIGN (0x10)
+                0x10000010                        __data_end = .
+
+.rela.dyn       0x10000010        0x0
+ .rela.text.start
+                0x10000010        0x0 /tmp/ccbTFlqW.o
+
+.bss            0x10000010      0x310
+                0x10000010                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss.jobs      0x10000010       0x28 /tmp/ccHIFlov.o
+ *fill*         0x10000038        0x8 
+ .bss.runtime   0x10000040      0x2e0 /tmp/ccHIFlov.o
+                0x10000320                        . = ALIGN (0x4)
+                0x10000320                        __bss_end = .
+
+/DISCARD/
+ *(.eh_frame .eh_frame.*)
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), DMEM exceeds static budget)
+OUTPUT(layout.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x1c
+ .riscv.attributes
+                0x00000000       0x1a /tmp/ccbTFlqW.o
+ .riscv.attributes
+                0x0000001a       0x1a /tmp/ccseEEUQ.o
+ .riscv.attributes
+                0x00000034       0x1c /tmp/ccHIFlov.o
+ .riscv.attributes
+                0x00000050       0x1c /tmp/cczRKcbC.o
+ .riscv.attributes
+                0x0000006c       0x1c /tmp/ccQnnvz9.o
+
+.comment        0x00000000       0x22
+ .comment       0x00000000       0x22 /tmp/ccHIFlov.o
+                                 0x23 (size before relaxing)
+ .comment       0x00000022       0x23 /tmp/cczRKcbC.o
+ .comment       0x00000022       0x23 /tmp/ccQnnvz9.o

@@ -29,15 +29,19 @@ def main():
             raise ValueError("unexpected count or order of RTL snapshots")
         actual = json.loads(execute([sys.executable, "-B", str(ROOT / "fv.py"), "debug", "profile",
                                      str(args.source.absolute())], folder, "profile"))
+        sizes = []
         for start, stop, observed in zip(samples[::2], samples[1::2], actual["boots"], strict=True):
             cycles, retired, issued = (end - begin for begin, end in zip(start[2:], stop[2:], strict=True))
-            if (retired, issued, cycles) != (3949, 4, 27669):
+            if cycles != base["kernel_cycles"][0] or issued != 4 or not 0 < retired <= cycles:
                 raise ValueError("unexpected workload counter values")
+            sizes.append((cycles, retired, issued))
             if (observed["marker_interval_retired"] != retired or observed["marker_interval_dot4_issues"] != issued
                     or observed["marker_interval_cycles"] != cycles or observed["cpi"] != cycles / retired
                     or observed["dot4_issue_cycle_fraction"] != issued / cycles
                     or observed["mac_active_utilization"] is not None):
                 raise ValueError("reported metrics differ from independent snapshot arithmetic")
+        if sizes[0] != sizes[1]:
+            raise ValueError("repeated boots yielded different profile counters")
         report.update(exit=0, source_run=base["run_id"], hardware_commit=base["hardware_commit"],
                       contract_sha256=base["contract_sha256"], snapshots=samples, profiled_boots=2)
     except (OSError, RuntimeError, ValueError, KeyError) as error:

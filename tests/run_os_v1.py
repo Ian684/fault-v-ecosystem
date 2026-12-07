@@ -99,10 +99,14 @@ def main():
     live = cli.add_mutually_exclusive_group()
     live.add_argument("--live-timeout", action="store_true", help="Require an actual busy job during a single RTL poll")
     live.add_argument("--live-error", action="store_true", help="Exercise a real cross-engine RTL job conflict")
+    cli.add_argument("--timeout-words", type=int, choices=(160, 192, 224, 256))
     cli.add_argument("--trace-profile", action="store_true", help="Capture cycle-aligned retirement and DOT4 issue events")
     cli.add_argument("--trace-schedule", action="store_true", help="Capture joint ready masks and selected slots")
     cli.add_argument("--mix", choices=MIXES, default="balanced")
     args = cli.parse_args()
+    if args.timeout_words is not None and not args.live_timeout:
+        cli.error("--timeout-words requires --live-timeout")
+    words = args.timeout_words or 256
     rtl_only = args.live_timeout or args.live_error
     if rtl_only and not args.jobs:
         cli.error("--live-timeout and --live-error require --jobs")
@@ -126,7 +130,9 @@ def main():
               "contract_sha256": lock["contract_sha256"], "scope": "Three bounded counter tasks and directed IPC checks."}
     try:
         policy = "-DFV_OS_TEST_POLICY=FV_OS_" + args.policy.upper()
-        flags = (policy, "-DFV_OS_LIVE_TIMEOUT") if args.live_timeout else (policy,)
+        flags = (policy,)
+        if args.live_timeout:
+            flags += ("-DFV_OS_LIVE_TIMEOUT", f"-DFV_OS_TIMEOUT_WORDS={words}")
         if args.live_error:
             status = profile["mmio"]["job_status_bits"]
             flags += ("-DFV_OS_LIVE_ERROR", f"-DFV_OS_CONFLICT_STATUS={5 << status['cause_lsb']}u")
@@ -194,11 +200,11 @@ def main():
                 dma.extend([["read", a], ["write", base, 0x01020304],
                             ["read", a + 4], ["write", base + 4, 0xFF01FE02]])
             if rtl_only:
-                for offset in range(0, 1024, 4):
+                for offset in range(0, 4 * (words if args.live_timeout else 256), 4):
                     dma.extend([["read", scratch + 0x400 + offset], ["write", scratch + 0x800 + offset, 0x01020304]])
             if args.live_timeout:
                 result["scope"] += " RTL-only single-poll timeout followed by original-ticket cancellation and recovery."
-                result["live_timeout_words_per_boot"] = 256
+                result["live_timeout_words_per_boot"] = words
             destinations = [scratch + 32, scratch + 36]
             if args.live_error:
                 result["scope"] += " RTL-only cross-engine conflict, error delivery and successful resubmission."

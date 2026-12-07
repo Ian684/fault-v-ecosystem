@@ -1,0 +1,57 @@
+{
+  "source": "v1_rtl_simulation",
+  "run_id": "k4-os-v1-20261207T054406Z-e050c737",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "raw_log_sha256": "19e08c516b1a0fb12b5d25cb5967e52ca8816bae374d57114f20cb80bb784e22",
+  "scope": "SDK DMA/DOT4 ownership, completion, cancellation drain and stale tickets after reset. RTL-only single-poll timeout followed by original-ticket cancellation and recovery.",
+  "boots": [
+    {
+      "marker_interval_retired": 6582,
+      "marker_interval_dot4_issues": 4,
+      "dot4_issue_cycle_fraction": 8.63800289373097e-05,
+      "retired_full_firmware": 9515,
+      "marker_interval_cycles": 46307,
+      "word_transactions_full_firmware": {
+        "dma_reads": 260,
+        "dma_writes": 260,
+        "dot4_reads": 8,
+        "dot4_writes": 2
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 1040,
+        "dma_writes": 1040,
+        "dot4_reads": 32,
+        "dot4_writes": 8
+      },
+      "cpi": 7.0353995745973865,
+      "mac_active_utilization": null
+    },
+    {
+      "marker_interval_retired": 6582,
+      "marker_interval_dot4_issues": 4,
+      "dot4_issue_cycle_fraction": 8.63800289373097e-05,
+      "retired_full_firmware": 9515,
+      "marker_interval_cycles": 46307,
+      "word_transactions_full_firmware": {
+        "dma_reads": 260,
+        "dma_writes": 260,
+        "dot4_reads": 8,
+        "dot4_writes": 2
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 1040,
+        "dma_writes": 1040,
+        "dot4_reads": 32,
+        "dot4_writes": 8
+      },
+      "cpi": 7.0353995745973865,
+      "mac_active_utilization": null
+    }
+  ],
+  "denominators": {
+    "retired": "full firmware",
+    "cycles": "GPIO 1 to 2 when present",
+    "cpi": "retired count and cycles in the same GPIO interval when captured",
+    "mac_active_utilization": "requires active cycles in the intended interval"
+  }
+}

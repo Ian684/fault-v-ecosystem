@@ -69,3 +69,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultOS 的兩次 XSim 開機均觀測到 DMA 與 DOT4 的硬體資源衝突。錯誤回報一次，目的地資料保持原值，清除後重新提交成功。OS05 通過。 [衝突與復原](evidence/k4-os-v1-20261207T053735Z-5cd36a6c/receipt.json)
 
 - 以本機提交 `1758be8` 做乾淨 checkout 重驗。Windows 和 WSL Ubuntu 各通過 30 項測試，兩份 checkout 各兩次 XSim 開機，ROM、FVP、UART 封包與結果相符。同一提交的 247 檔來源 ZIP 兩次重建逐位元組相同。 [重現收據](evidence/k9-scenario-a-repro-20261207T054149Z-da90cbfd/receipt.json) · [封存收據](evidence/k9-local-packaging-20261207T054215Z-dd2cc5e9/receipt.json)
+
+- FaultDebug 完成五種工作負載、十次 XSim 開機的同區間 CPI 與 DOT4 發送核對。128 字探索測試保留失敗紀錄，另完成 224 字測試。 [計數核對](docs/acceptance/K5_REPORT.md)
