@@ -33,10 +33,15 @@ def main():
             or report["blockers"]["target"] != "APPROVED_V2_CONTRACT_REQUIRED"
             or report["blockers"]["board"] != "PHYSICAL_ATTESTATION_REQUIRED"):
         raise ValueError("the live release check did not block the incomplete release")
+    wrong_target = subprocess.run([*command[:-4], "--target", "fv2-unregistered", *command[-2:]],
+                                  cwd=ROOT, capture_output=True, timeout=45)
+    (folder / "unknown-target.stderr").write_bytes(wrong_target.stderr)
+    if wrong_target.returncode != 1 or b"unknown release target" not in wrong_target.stderr:
+        raise ValueError("unregistered release target was accepted")
     expected = locked_requirements(args.spec.read_bytes())
     rows = ledger_rows(ROOT / "docs/acceptance/ACCEPTANCE.csv", expected)
 
-    rejected = {}
+    rejected = {"unregistered-release-target": "unknown release target"}
 
     def reject(label, action):
         try:
@@ -84,6 +89,7 @@ def main():
         ("false-pass-blocked-status", {"status": "BLOCKED"}, "UNSUCCESSFUL_RECEIPT"),
         ("false-pass-old-pin", {"hardware_commit": "older"}, "STALE_TARGET_RECEIPT"),
         ("false-pass-other-contract", {"contract_sha256": "other"}, "STALE_TARGET_RECEIPT"),
+        ("false-pass-unknown-target", {"target": "fv2-unregistered"}, "UNKNOWN_TARGET_RECEIPT"),
         ("false-pass-empty-artifacts", {"files_sha256": {}, "logs_sha256": {}}, "MISSING_RAW_EVIDENCE"),
     ):
         status = pass_receipt_issue({**candidate, **changes}, locks)

@@ -85,6 +85,8 @@ def pass_receipt_issue(receipt, target_contracts):
     if "pass" in receipt and receipt["pass"] is not True:
         return "FAILED_RECEIPT"
     target = receipt.get("target")
+    if target is not None and (not isinstance(target, str) or target not in target_contracts):
+        return "UNKNOWN_TARGET_RECEIPT"
     if target in target_contracts:
         locked = target_contracts[target]
         for field in ("hardware_commit", "contract_sha256"):
@@ -106,6 +108,8 @@ def preflight(root, specification, target, sha, read_json):
     target_contracts = {profile["id"]: {"hardware_commit": lock["hardware_commit"],
                                        "contract_sha256": profile["contract_sha256"]}
                         for profile in lock["targets"]}
+    if target not in target_contracts:
+        raise ValueError(f"unknown release target: {target}")
     blockers = {}
     for row in rows:
         if row["tier"] != "E":
