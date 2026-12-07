@@ -34,7 +34,7 @@ The separate Scenario A telemetry binary emits the two copied words, DOT4 score 
 
 The owner authorized the telemetry run. Both physical boots returned the expected four FIFO words, the XSim cycle stamps and CRC `b27929a1`. Native UART and GPIO pins remain outside this capture. [Verified board receipt](../../evidence/k8-k4-physical-a-20261207T061638Z-3625f0ff/receipt.json)
 
-For the next run, use `packages/fault-sdk/run_k4_board_once.sh` from an interactive Ubuntu-D terminal with the staged bundle directory, a new receipt directory and the pinned Windows known_hosts file as arguments. The script opens a single SSH master and reuses it for upload, execution and receipt download. The board can still require a separate sudo prompt. Zero prompts requires a working board account key and an owner-managed way to authorize the board operation. No account settings were changed.
+For the next approved run, use `packages/fault-sdk/run_k4_board_once.sh` from Ubuntu-D with the staged bundle directory, a new receipt directory, the pinned Windows known_hosts file and `--program`. The script opens one noninteractive SSH master for upload, execution and receipt download. It requires a working board account key and preauthorized noninteractive privilege.
 
 - The Scenario B Paderborn GAP bundle has two matching staged K4 RTL boots. It is staged under .tooling/K4_75-scenario-b-pu3-gap and uses the same overlay. Both frozen payload and full results are checked. The Verilator adapter removes two input default expressions from a staging copy because the board wrapper wires both ports explicitly. [K4 RTL receipt](../../evidence/k8-k4-sdk-boot-20261207T062608Z-93459e5f/receipt.json)
 
@@ -47,3 +47,5 @@ Scenario C ran twice through the same shared SSH session, reusing the K4_75 over
 Scenario C recovery completed two physical K4_75 boots. The firmware checks that the conflict delivers exactly one error, the destination sentinel remains intact, DMA drains all 256 words, and DOT4 retry returns 10. Both result words and CRC were independently checked. [Board receipt](../../evidence/k8-k4-physical-c-20261207T064802Z-21ba805b/receipt.json)
 
 The owner requested zero further password prompts. The next-run helper now uses BatchMode for all SSH connections and sudo -n for the board runner. If approved noninteractive privileges are unavailable, it will exit and leave the board workload unexecuted. Existing board and account policy were left intact.
+
+Pass `--prepare` to build and inspect the local transfer archive. The archive takes its runner from the SDK checkout so an older copy inside a staged bundle cannot be selected. The separate owner-approved execution path uses `--program` and uploads the same archive format. The device-side runner holds the exclusive board lock and applies the established boot and runtime deadlines. [Local transfer verification](../../evidence/k1-k4-transport-prepare-20261207T130230Z-8957b651/receipt.json)
