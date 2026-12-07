@@ -36,12 +36,11 @@ remote="/home/xilinx/faultv_mux_$(date -u +%Y%m%dT%H%M%SZ)_${socket_dir##*.}"
 ssh "${reuse[@]}" "$host" "mkdir -m 700 $remote"
 files=(fv2.bit fv2.hwh sdk.hex manifest.json k4_board_smoke.py)
 if [[ -f "$bundle/stream.bin" ]]; then files+=(stream.bin); fi
-for i in "${!files[@]}"; do files[$i]=$bundle/${files[$i]}; done
-scp "${reuse[@]}" "${files[@]}" "$host:$remote/"
+tar -C "$bundle" -cf - "${files[@]}" | ssh "${reuse[@]}" "$host" "tar -m -xf - -C $remote"
 
 set +e
-ssh "${reuse[@]}" -t "$host" "cd $remote && sudo python3 k4_board_smoke.py . physical.jsonl --program"
+ssh "${reuse[@]}" -tt "$host" "cd $remote && sudo python3 k4_board_smoke.py . physical.jsonl --program"
 test_status=$?
 set -e
-scp "${reuse[@]}" "$host:$remote/physical.jsonl" "$output/"
+ssh "${reuse[@]}" "$host" "cat $remote/physical.jsonl" > "$output/physical.jsonl"
 exit "$test_status"
