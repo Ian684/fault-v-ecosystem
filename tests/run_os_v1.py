@@ -96,10 +96,13 @@ def main():
     app.add_argument("--negative", action="store_true", help="Run directed FaultOS API rejection and recovery checks")
     app.add_argument("--jobs", action="store_true", help="Run the SDK DMA/DOT4 ownership and drain exercise")
     app.add_argument("--inference", type=Path, help="Run two trained models from this model-fit receipt")
+    cli.add_argument("--live-timeout", action="store_true", help="Require an actual busy job during a single RTL poll")
     cli.add_argument("--trace-profile", action="store_true", help="Capture cycle-aligned retirement and DOT4 issue events")
     cli.add_argument("--trace-schedule", action="store_true", help="Capture joint ready masks and selected slots")
     cli.add_argument("--mix", choices=MIXES, default="balanced")
     args = cli.parse_args()
+    if args.live_timeout and not args.jobs:
+        cli.error("--live-timeout requires --jobs")
     if args.trace_profile and not args.jobs:
         cli.error("--trace-profile requires --jobs for a bounded capture")
     if args.trace_schedule and not args.inference:
@@ -120,7 +123,7 @@ def main():
               "contract_sha256": lock["contract_sha256"], "scope": "Three bounded counter tasks and directed IPC checks."}
     try:
         policy = "-DFV_OS_TEST_POLICY=FV_OS_" + args.policy.upper()
-        flags = (policy,)
+        flags = (policy, "-DFV_OS_LIVE_TIMEOUT") if args.live_timeout else (policy,)
         sources = (package / "fault_os.c", package / "fault_os.h")
         if args.jobs or args.inference:
             result["scope"] = "SDK DMA/DOT4 ownership, completion, cancellation drain and stale tickets after reset."
@@ -168,8 +171,11 @@ def main():
                     schedule.append(value)
 
         bus = ScheduleBus(profile) if args.trace_schedule else soc.WordBus(profile)
-        trace, halt = core.run([int.from_bytes(rom[i:i + 4], "little") for i in range(0, len(rom), 4)],
-                               bus=bus, max_steps=2_000_000 if args.inference else 500000)
+        trace = []
+        halt = (9, symbols["halt"], 0)
+        if not args.live_timeout:
+            trace, halt = core.run([int.from_bytes(rom[i:i + 4], "little") for i in range(0, len(rom), 4)],
+                                   bus=bus, max_steps=2_000_000 if args.inference else 500000)
         uart_character = "I" if args.inference else ("J" if args.jobs else ("N" if args.negative else "O"))
         output = {"gpio_out": 7, "uart_data": ord(uart_character), "program_status": 1}
         dma, accelerator = [], []
@@ -181,6 +187,11 @@ def main():
             for base in (scratch, scratch + 16):
                 dma.extend([["read", a], ["write", base, 0x01020304],
                             ["read", a + 4], ["write", base + 4, 0xFF01FE02]])
+            if args.live_timeout:
+                for offset in range(0, 1024, 4):
+                    dma.extend([["read", scratch + 0x400 + offset], ["write", scratch + 0x800 + offset, 0x01020304]])
+                result["scope"] += " RTL-only single-poll timeout followed by original-ticket cancellation and recovery."
+                result["live_timeout_words_per_boot"] = 256
             for destination in (scratch + 32, scratch + 36):
                 accelerator.extend([["read", a], ["read", b], ["read", a + 4], ["read", b + 4],
                                     ["write", destination, 10]])
@@ -192,17 +203,18 @@ def main():
                           independently_checked_dot_jobs=len(accelerator) // 5)
         elif not args.negative:
             result["checked_dispatches_per_boot"] = 1152
-        if halt != (9, symbols["halt"], 0) or bus.output != output or sim_dma != dma or sim_accel != accelerator:
+        if not args.live_timeout and (halt != (9, symbols["halt"], 0) or bus.output != output
+                                      or sim_dma != dma or sim_accel != accelerator):
             raise ValueError(f"cooperative scheduler firmware failed FaultSim: {halt} {bus.output}")
         stack = [(address & ~3, value << (8 * (address & 3))) for address, value in bus.stack_writes]
-        result.update(sim_retires=len(trace),
-                      stack_write_depth=symbols["__stack_top"] - min(address for address, _ in stack),
+        result.update(sim_retires=len(trace) if trace else None,
+                      stack_write_depth=symbols["__stack_top"] - min(address for address, _ in stack) if stack else None,
                       firmware_sha256=sha(rom), package_sha256=sha(firmware),
                       elf_sections={item["name"]: item["size"] for item in manifest["segments"]})
         modeled = {"halt": halt, "output": output, "dma": dma, "accelerator": accelerator,
                    "stack_writes": None if args.jobs or args.inference else stack}
         run_rtl(args, folder, profile, lock, uart.encode_packet(rom, profile), [modeled] * 2, result,
-                uart_clks=16, run_clks=20 * len(trace), timing_cases=0 if args.negative else 1, sim_timeout=480,
+                uart_clks=16, run_clks=100000 if args.live_timeout else 20 * len(trace), timing_cases=0 if args.negative else 1, sim_timeout=480,
                 verilator_wsl=args.verilator_wsl, schedule=schedule, trace_profile=args.trace_profile)
         if schedule is not None:
             (folder / "faultsim-schedule.json").write_text(json.dumps(schedule) + "\n", encoding="ascii")

@@ -70,6 +70,26 @@ int main(void)
             || completion.cancelled || completion.hardware_result != FV_JOB_OK
             || REG32(SCRATCH_BASE + 36) != 10)
         return 8;
+#if defined(FV_OS_LIVE_TIMEOUT)
+    volatile uint32_t *const input = (volatile uint32_t *)(SCRATCH_BASE + 0x400);
+    const uint32_t destination = SCRATCH_BASE + 0x800;
+    for (unsigned i = 0; i < 256; ++i)
+        input[i] = UINT32_C(0x01020304);
+    if (fv_os_job_submit(&jobs, &runtime, replacement, FV_JOB_DMA, SCRATCH_BASE + 0x400, 0,
+                         destination, 256, &ticket) != FV_OS_OK
+            || fv_os_job_service(&jobs, &runtime) != FV_OS_BUSY
+            || fv_os_job_take(&jobs, &runtime, replacement, ticket, &completion) != FV_OS_EMPTY
+            || fv_os_job_cancel(&jobs, &runtime, replacement, ticket) != FV_OS_OK
+            || !drain()
+            || fv_os_job_take(&jobs, &runtime, replacement, ticket, &completion) != FV_OS_OK
+            || !completion.cancelled || completion.hardware_result != FV_JOB_OK
+            || completion.observation.progress != 256)
+        return 10;
+    volatile const uint32_t *const output = (volatile const uint32_t *)destination;
+    for (unsigned i = 0; i < 256; ++i)
+        if (output[i] != UINT32_C(0x01020304))
+            return 11;
+#endif
     REG32(GPIO_OUT) = 2;
     REG32(GPIO_OUT) = 7;
     REG32(UART_DATA) = 'J';

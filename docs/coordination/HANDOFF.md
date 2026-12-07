@@ -42,3 +42,5 @@
 - The read-only H2 snapshot at HEAD `9247097` independently counted 160, 229, 84 and 26 end-of-snapshot DRC markers. Two iterations of one snapshot have no exported marker rows. The snapshots are working data and the definitive route, STA, area, LVS and energy evidence is still pending. [H2 marker audit](../../evidence/k5-h2-marker-audit-20261207T052321Z-f664b551/receipt.json)
 
 - The v1 SDK runtime probe checked five soft arithmetic helpers, startup and two UART RTL boots. None of these results changes the hardware pin or expands the physical scope. [SDK runtime receipt](../../evidence/k8-scenario-a-v1-20261207T053257Z-b079ef51/receipt.json)
+
+- The latest read-only checkpoint still observes Claude HEAD `9247097` and unchanged digests across 293 watched files. [Checkpoint](../../evidence/handoff-20261207T053409Z-b8fbf825/receipt.json)

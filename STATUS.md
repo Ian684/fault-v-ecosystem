@@ -63,3 +63,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultSDK 已重打包並重播十個不同 ELF，並核對兩個完整 ONNX 模型的韌體套件、ROM、區段與各兩次 RTL 開機收據，SDK03 通過。 [SDK 套件驗證](evidence/k2-replay-20261207T053143Z-46d05b99/receipt.json)
 
 - SDK02 通過。新增 SDK 啟動測試，驗證 RV32I 的五個軟體算術輔助函式，FaultSim 重播及兩次 XSim 開機皆通過。 [SDK 啟動驗證](evidence/k8-scenario-a-v1-20261207T053257Z-b079ef51/receipt.json)
+
+- FaultOS 在兩次 v1 XSim 開機都觀測到 DMA 單次輪詢逾時。取消後以原工作編號回收完成結果，逐筆核對 256 個資料字。 [逾時與復原收據](evidence/k4-os-v1-20261207T053451Z-25a12cd0/receipt.json)
