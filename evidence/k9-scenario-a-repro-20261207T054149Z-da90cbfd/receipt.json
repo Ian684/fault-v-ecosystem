@@ -1,0 +1,149 @@
+{
+  "run_id": "k9-scenario-a-repro-20261207T054149Z-da90cbfd",
+  "exit": 0,
+  "scope": "v1 scenario A clean checkout, Windows and WSL host tests",
+  "commands": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\repro-1758be8",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\repro-1758be8",
+      "exit": 0
+    },
+    "windows-host": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\repro-1758be8",
+      "exit": 0
+    },
+    "wsl-path": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "wslpath",
+        "-a",
+        "E:/Codex/fault-v-ecosystem/.tooling/repro-1758be8"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "linux-host": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/repro-1758be8",
+        "--",
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "main-run": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_scenario_a.py",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "clean-run": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_scenario_a.py",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\repro-1758be8",
+      "exit": 0
+    }
+  },
+  "commit": "1758be85202912b958e597cf72c5971cc76555de",
+  "host_test_counts": {
+    "windows": 30,
+    "wsl": 30
+  },
+  "runs": [
+    "k8-scenario-a-v1-20261207T054152Z-712a095e",
+    "k8-scenario-a-v1-20261207T054209Z-e772d5ba"
+  ],
+  "matching": {
+    "source_sha256": "2d5d7977095f247f4cae37713ce00f4cf95fcdc86a3e44d4d7924bb56a5bf31d",
+    "firmware_sha256": "c9bd41adfd83f7c122422212d041a4259a807d0e7e52766bc7a345a8c1ca4125",
+    "package_sha256": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2",
+    "uart_sha256": "afd964749ff740179874be8d0aad14f28d1b3db15be6de844a5229af92f5cba9",
+    "expected_io": {
+      "gpio_out": 14,
+      "uart_data": 65,
+      "program_status": 1
+    },
+    "custom_dot4_results": [
+      10,
+      4
+    ]
+  },
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "617c64e3caee1fe9d4a117b10259bac32e9a2606bd78374185ca147f8829dc5a",
+    "clean-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clean-run.stdout": "763fd42b0b9db9159a54f8a361a41cb21264f3cdfe88d1b3d06d478d7719c728",
+    "linux-host.stderr": "8cad3755a4bf4170f200fae6bd9eb2ef279c0e91d86d864e2b56815c5e5eb4ec",
+    "linux-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "617c64e3caee1fe9d4a117b10259bac32e9a2606bd78374185ca147f8829dc5a",
+    "main-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-run.stdout": "cff7282444e0a29bc090e9cc5d4e770a4ad05cc9cf658de418466fe80d769687",
+    "windows-host.stderr": "9455eaf0cb77399d5eb60a0efb7711fa78160f86aefb467a3abe0a4685b15c48",
+    "windows-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stdout": "27f5c36e6987159ccbf621b6f56cd04957de59a6fa2d225aefe5eb0168d0cfde"
+  }
+}
