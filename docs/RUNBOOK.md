@@ -38,6 +38,11 @@ python -B fv.py lab release-check --target fv1-asic-core --spec $spec
 
 A board run follows a separate approved hardware handoff. The archived G8 verification reads local frozen data and outputs. [Board handoff](coordination/BOARD_HANDOFF.md)
 
+To regenerate the bounded G3 reachability witnesses on Windows, supply the local WSL checkout that contains the pinned riscv-formal commit and use WSL Yosys. The runner stages the committed harness in the ecosystem and saves fresh SAT logs and VCDs by probe.
+
+```powershell
+python -B tests/run_rvfi_reach.py --hardware $hw --riscv-formal /home/anton/fv2_tools/riscv-formal
+```
 
 ## Local source review archive
 

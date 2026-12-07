@@ -1,0 +1,94 @@
+{
+  "run_id": "k5-rvfi-reach-20261207T104334Z-41172eef",
+  "exit": 0,
+  "source_commit": "7df80bbfef9c479bd633a5d7c765559ef9a9c103",
+  "riscv_formal": "c992aa61fdfe0846c5ed90324c596202a1c69b76",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "evidence_level": "FORMAL_REACHABILITY",
+  "scope": "Fresh Yosys SAT witnesses; no instruction correctness or ABC witness replay",
+  "source_sha256": {
+    "rvfi_macros.vh": "d96c7d468c3bcc3e3c5bfc6637246886dfe2633b734210a4c639ea1f5f183ed7",
+    "reach.sv": "10cba68fdce071686da6e3119eb76e273ef90261f273a7733268ab896b473f38",
+    "rvfi_wrapper.sv": "80abc72eb88c369692918e772dba860703955de9ae66ece29ac1d86541657d3b",
+    "fv2_cpu_tap_flat.v": "248370a7f2f8424d638d854f5a34b0f3612836bb5cfb47fc3d814d0259a2cfa7"
+  },
+  "results": [
+    {
+      "probe": "ADDI",
+      "index": 1,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T104334Z-41172eef",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 1 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-01.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 7,
+          "rvfi_insn": 1017875,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "MULHSU",
+      "index": 17,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T104334Z-41172eef",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 17 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-17.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 10,
+          "rvfi_insn": 36642995,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        }
+      ]
+    }
+  ],
+  "failed": [],
+  "files_sha256": {
+    "reach-01.log": "47745d2682c1e15fde1670a1606e1606ec1628d0afa5f912e9a21d5ce68ccb63",
+    "reach-01.vcd": "d8abf5c1e5a18857de9dcfbb8e88a239ef94c5057ab7e8c5ce094cbae2cd87c8",
+    "reach-17.log": "c2059ba66c6662659c6fc080108d72633e2c3915694ec63399034885c0eb0c23",
+    "reach-17.vcd": "c5c02cc97e4897698f50482256a74082f02e0d7178c95444f4283e8ec43550a5"
+  }
+}

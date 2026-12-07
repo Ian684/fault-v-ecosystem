@@ -1,0 +1,897 @@
+{
+  "run_id": "k5-rvfi-reach-20261207T103709Z-7737921b",
+  "exit": 0,
+  "source_commit": "7df80bbfef9c479bd633a5d7c765559ef9a9c103",
+  "riscv_formal": "c992aa61fdfe0846c5ed90324c596202a1c69b76",
+  "tool": "Yosys 0.33 (git sha1 2584903a060)",
+  "evidence_level": "FORMAL_REACHABILITY",
+  "scope": "Fresh Yosys SAT witnesses; no instruction correctness or ABC witness replay",
+  "source_sha256": {
+    "rvfi_macros.vh": "d96c7d468c3bcc3e3c5bfc6637246886dfe2633b734210a4c639ea1f5f183ed7",
+    "reach.sv": "10cba68fdce071686da6e3119eb76e273ef90261f273a7733268ab896b473f38",
+    "rvfi_wrapper.sv": "80abc72eb88c369692918e772dba860703955de9ae66ece29ac1d86541657d3b",
+    "fv2_cpu_tap_flat.v": "248370a7f2f8424d638d854f5a34b0f3612836bb5cfb47fc3d814d0259a2cfa7"
+  },
+  "results": [
+    {
+      "probe": "ADD",
+      "index": 0,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 0 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-00.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 7,
+          "rvfi_insn": 2064691,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 2,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "ADDI",
+      "index": 1,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 1 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-01.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 19,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 7,
+          "rvfi_insn": 1017875,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "LUI",
+      "index": 2,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 2 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-02.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 55,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 7,
+          "rvfi_insn": 2103,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "AUIPC",
+      "index": 3,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 3 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-03.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 23,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 7,
+          "rvfi_insn": 279,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 2,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "BEQ",
+      "index": 4,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 4 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-04.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 99,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 1,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4294967291,
+          "rvfi_rd_addr": 0,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 7,
+          "rvfi_insn": 99,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 0,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "JAL",
+      "index": 5,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 5 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-05.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 7,
+          "rvfi_insn": 33391,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 32768,
+          "rvfi_rd_addr": 4,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "JALR",
+      "index": 6,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 6 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-06.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 2279,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 7,
+          "rvfi_insn": 1016423,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 4,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "LB",
+      "index": 7,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 7 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-07.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 10,
+          "rvfi_insn": 2064643,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 2,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "LH",
+      "index": 8,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 8 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-08.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 4099,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 15,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 10,
+          "rvfi_insn": 269457411,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "LW",
+      "index": 9,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 9 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-09.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 10,
+          "rvfi_insn": 33562883,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 2,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "LBU",
+      "index": 10,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 10 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-10.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 10,
+          "rvfi_insn": 1032323,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "LHU",
+      "index": 11,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 11 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-11.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 20611,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 3,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 4,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 10,
+          "rvfi_insn": 1036803,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 4,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "SB",
+      "index": 12,
+      "archive_abc_frame": 9,
+      "yosys_steps": 10,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 12 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 10 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-12.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 9,
+          "rvfi_insn": 2064419,
+          "rvfi_mem_wmask": 1,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 0,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "SH",
+      "index": 13,
+      "archive_abc_frame": 9,
+      "yosys_steps": 10,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 13 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 10 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-13.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 9,
+          "rvfi_insn": 538385187,
+          "rvfi_mem_wmask": 12,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 0,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "SW",
+      "index": 14,
+      "archive_abc_frame": 9,
+      "yosys_steps": 10,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 14 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 10 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-14.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 8227,
+          "rvfi_mem_wmask": 4,
+          "rvfi_order": 31,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 0,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 9,
+          "rvfi_insn": 1075814435,
+          "rvfi_mem_wmask": 15,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 0,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "MUL",
+      "index": 15,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 15 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-15.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 10,
+          "rvfi_insn": 36636723,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "MULH",
+      "index": 16,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 16 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-16.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 10,
+          "rvfi_insn": 33558835,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 2,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "MULHSU",
+      "index": 17,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 17 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-17.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 33562675,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 3,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 10,
+          "rvfi_insn": 36642995,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 1,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "MULHU",
+      "index": 18,
+      "archive_abc_frame": 10,
+      "yosys_steps": 11,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 18 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 11 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-18.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 10,
+          "rvfi_insn": 36649011,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "SRA",
+      "index": 19,
+      "archive_abc_frame": 7,
+      "yosys_steps": 8,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 19 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 8 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-19.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 1,
+          "rvfi_insn": 1073762355,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 1,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 0,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        },
+        {
+          "step": 7,
+          "rvfi_insn": 1075828787,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 0,
+          "rvfi_pc_rdata": 0,
+          "rvfi_pc_wdata": 4,
+          "rvfi_rd_addr": 16,
+          "rvfi_valid": 1
+        }
+      ]
+    },
+    {
+      "probe": "three_retirements",
+      "index": 20,
+      "archive_abc_frame": 14,
+      "yosys_steps": 15,
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/k5-rvfi-reach-20261207T103709Z-7737921b",
+        "--",
+        "timeout",
+        "90",
+        "yosys",
+        "-Q",
+        "-T",
+        "-p",
+        "read -formal -sv reach.sv rvfi_wrapper.sv fv2_cpu_tap_flat.v; chparam -set K 20 reach; prep -flatten -nordff -top reach; memory_map; opt; sat -seq 15 -prove-asserts -set-assumes -show \\w.rvfi_valid -show \\w.rvfi_insn -show \\w.rvfi_rd_addr -show \\w.rvfi_pc_rdata -show \\w.rvfi_pc_wdata -show \\w.rvfi_mem_wmask -show \\w.rvfi_order -dump_vcd reach-20.vcd"
+      ],
+      "exit": 0,
+      "verified": true,
+      "hits": [
+        {
+          "step": 14,
+          "rvfi_insn": 2148011151,
+          "rvfi_mem_wmask": 0,
+          "rvfi_order": 2,
+          "rvfi_pc_rdata": 8,
+          "rvfi_pc_wdata": 12,
+          "rvfi_rd_addr": 0,
+          "rvfi_valid": 1
+        }
+      ]
+    }
+  ],
+  "failed": [],
+  "files_sha256": {
+    "reach-00.log": "d63ea4283f29880633f707c5bc1dacc4481c7846f3315da2d225a7394490df8b",
+    "reach-00.vcd": "fb9edf4251fc78103bb4fa78cef6f81a3aa700c739d7f145e9637a016c62365a",
+    "reach-01.log": "47745d2682c1e15fde1670a1606e1606ec1628d0afa5f912e9a21d5ce68ccb63",
+    "reach-01.vcd": "c92c1d9f562be6ccdac64150be108df3117c5996b4d97bdab27003393f80df86",
+    "reach-02.log": "07b25cf6d0e2628bcd6ec59e601a9cf78ff591e6942b2a9b16168868b1c2730d",
+    "reach-02.vcd": "2ca988457d2ec42f210d9ce2cec68b9e80c74dde9b00ebfe27ee68c6527b3bee",
+    "reach-03.log": "2ad67b11918373d40677c1a75305981fe2e6d8b94debe797a0b38c3725db14e5",
+    "reach-03.vcd": "83579c0406c29f91176a4192182fef96966c3ee18a9aff0eb6c4fef848fd9b22",
+    "reach-04.log": "05567a6dc6f8e422e1ee0d953c61977add74a1c5d1a64492e665e5fc441e888d",
+    "reach-04.vcd": "e8622d4fcacbb106112a5a130a7285096151f0180e7a32747ec0dca500fbdb0d",
+    "reach-05.log": "4abf1f30c1b8b621596044ad83ebd9332b35861c150467c46551475bb5ec20bb",
+    "reach-05.vcd": "83c55f160e5c309174222c466143d88e8d71e942f987d0ad7d9fd8933b8d5265",
+    "reach-06.log": "fdf5915f15bdeee54ee3dccf70bbbb773d405bfab2d641e01eac0b225d9833b7",
+    "reach-06.vcd": "aa80775f3f902e008e4173b1304bb0debc4ab40e48743a756a9b3b871b862be9",
+    "reach-07.log": "2cb3b71ac2ebe617149bfb4bb0f5ce0bf611c72726fdfb2c18d8755fab8017d3",
+    "reach-07.vcd": "115f5e8063a6e7959f9515d388150789c3f4ffc7f9c3af3b39902b6e42c43898",
+    "reach-08.log": "36fbc31a884d9e0ebc5ad7090a4bf3e288405f2db2b29ce651d9f25d0decefa7",
+    "reach-08.vcd": "c087b2bf318b73eac6bc8d17e6270a2b7b7a53b77d635d76ff14932ca0470650",
+    "reach-09.log": "41036cd50c25e84cae04f2235f3c3c91e61b50ef852935d958ce9cd35640117f",
+    "reach-09.vcd": "d94e9a098ef052b479c9ee0111676c6762dc05f900ede20809637d29bdd1aebd",
+    "reach-10.log": "44a5f140ab9ab9486052b933ebfdcc4667c3b13210144d080373c3d887fa6f2f",
+    "reach-10.vcd": "5b910658618cf19e1e7752354639625a23638ef7117cf3869d0726421154610d",
+    "reach-11.log": "bbd6dd582293d0681d83bc400ae32d2011d233126a86477dac8d54d046f31200",
+    "reach-11.vcd": "72e9fe704f1854ed1d342a0516d59bc1de68b6445cd823a67135b02d013a279d",
+    "reach-12.log": "c7d4e9e0524bd3fcff75f4fc4c8315eb175f8ffbbada97c0e08f8ff3f7efd484",
+    "reach-12.vcd": "eb279ee24e01c377220b013a46c8f5ed98bc890b572339bfbbbf3d7ea5648bdc",
+    "reach-13.log": "f2cf37bfa5d86e97e32d5eb9df677c9c46cbf816f4a8e07cc1b6afd99885cedc",
+    "reach-13.vcd": "78a3a62b68516054358bbe211238eebb23ea71d8a0f9964d4022d1e9baf1c740",
+    "reach-14.log": "cf8746b9b3044278ad080ea019f7e71a82f236964e282d5a7d3741d1fcf7a8ea",
+    "reach-14.vcd": "16cb3a0dfd18bc94294e960dbca1e38de90b08ed369ab101e5502795b3dde563",
+    "reach-15.log": "be2d69a7df00358d851365fbcf834cc5f90fe0729b12b43b861a4e090a0d299e",
+    "reach-15.vcd": "1d2d2669384d0489e7876981e23ec09a26275af8f05f608a8d330d73df24ec83",
+    "reach-16.log": "2f2a36f8dec3a87414ad3f56cbb5766c6dc76be90b366baa8b97b7223e20aeac",
+    "reach-16.vcd": "81875665f7f918c0357f0a61a5a879bf23b9b89915994a3a5e71b7792e5a0c96",
+    "reach-17.log": "c2059ba66c6662659c6fc080108d72633e2c3915694ec63399034885c0eb0c23",
+    "reach-17.vcd": "59d027d65dae747fb9bcaef8d7308f3e8517e584b4e160a6f84f285010527ff0",
+    "reach-18.log": "894889cf7f3b6780151c4d5ba05e6f67b5febbe0ca9fc3fae602d6f2f0d45377",
+    "reach-18.vcd": "9bbbea2ee5798ea5396f143e66d6561048c9dec9e01fb78ae65c7eaccf98c318",
+    "reach-19.log": "d63e04d8548decc38e12713afe9810d5382062e5ca9539c6703929a8b0d2236f",
+    "reach-19.vcd": "30a8a1bd20112fd7829dc4d60ea3cc0c48800bd7607403fbbe11469513a7fe97",
+    "reach-20.log": "848247f4fc8b2db85c65d596bf06ab6b306ac13ffa8e33397dcc944f8ad1f9c8",
+    "reach-20.vcd": "75f47630616fffba69cc498cc589578136ca49b598a5e941d698a62893c7e521"
+  }
+}
