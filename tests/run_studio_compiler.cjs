@@ -103,6 +103,34 @@ async function main() {
       }
       receipt.verified.push(model + " build, output checks, exports, breakpoint and CLI parity");
     }
+    for (const model of ["speech-network", "paderborn-network"]) {
+      await page.locator("#build-model").selectOption(model);
+      const created = page.waitForResponse((reply) => reply.url().endsWith("/api/build/" + model));
+      await page.getByRole("button", { name: "編譯並驗證" }).click();
+      const queued = await (await created).json();
+      const prefix = new URL("api/builds/" + queued.id, service).href;
+      await page.getByText("SDK 套件已建置並核對", { exact: true }).waitFor();
+      const job = await (await page.request.get(prefix)).json();
+      assert.equal(job.verification_scope, "SDK_BUILD");
+      assert.ok(job.workspace.rings > 0);
+      const afterBuild = await page.request.get(prefix + "/deployment.json");
+      assert.equal(afterBuild.status(), 200);
+      const manifest = await afterBuild.json();
+      const download = await page.request.get(prefix + "/firmware.fvp");
+      assert.equal(download.status(), 200);
+      assert.equal(hash(await download.body()), manifest.files_sha256["firmware.fvp"]);
+      const compilerPython = path.join(root, ".tooling/fault-cc-env/Scripts/python.exe");
+      const firmware = path.join(root, ".tooling", job.receipt, "firmware.fvp");
+      const explanation = JSON.parse(execFileSync(compilerPython, ["-B", "fv.py", "cc", "explain", firmware,
+        "--target", "fv1-asic-core"], { cwd: root, encoding: "utf8" }));
+      assert.deepEqual(manifest, explanation);
+      assert.equal((await page.request.get(prefix + "/debug")).status(), 404);
+      assert.equal((await page.request.get(prefix + "/gpio-input.bin")).status(), 404);
+      assert.equal(await page.getByRole("button", { name: "在 main 設斷點" }).isVisible(), false);
+      await fs.writeFile(path.join(output, model + ".json"), JSON.stringify(job, null, 2) + "\n");
+      await page.screenshot({ path: path.join(output, model + ".png"), fullPage: true });
+      receipt.verified.push(model + " full-model SDK build, manifest, firmware download, CLI parity and rejected private endpoints");
+    }
     const unsupported = await page.request.post(new URL("api/build/unknown", service).href);
     assert.equal(unsupported.status(), 400);
     assert.match(await page.locator("#report-target").textContent(), /此目標不支援任意韌體上板/);

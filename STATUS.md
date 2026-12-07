@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+FaultStudio 已能從瀏覽器編譯兩個釘選的完整 ONNX 模型。Chromium 核對兩份韌體雜湊與部署清單，並重跑取消、逾時和工具缺失等流程。 [本機瀏覽器收據](evidence/k6-studio-compiler-20261207T125208Z-ed25b515/receipt.json)
+
 從凍結語音及軸承 ONNX 產出 v1 SDK 套件的命令已可使用。`fv cc explain` 核對同一份套件與附件，並拒絕被竄改的 UART 資料。 [FaultCC 驗證](docs/acceptance/K3_REPORT.md)
 
 四個凍結模型的 ONNX 參考輸出、環形緩衝區及權重配置均完成核對。Paderborn 平坦與 GAP 模型各通過兩次新 RTL 啟動，在 1,024 bytes 的保留區內分別量到 288 與 336 bytes 的堆疊峰值。分類頭移除無用節點的前後 IR 通過 25 筆獨立比對，兩種韌體各跑兩次 RTL。 [FaultCC 驗證](docs/acceptance/K3_REPORT.md)

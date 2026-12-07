@@ -51,12 +51,12 @@
     </section>
     <section class="console build-panel" id="build-panel" hidden aria-label="FaultCC 編譯與除錯">
       <div class="panel-head">
-        <div><h2>編譯與除錯</h2><p class="secondary-text">使用釘選的 ONNX 分類輸出層，在 FaultSim 核對輸出。</p></div>
+        <div><h2>編譯與除錯</h2><p class="secondary-text">分類頭可在 FaultSim 驗證。完整模型會產出 v1 SDK 部署套件。</p></div>
         <span class="badge">fv1-asic-core</span>
       </div>
       <form id="build-form" class="controls">
         <label for="build-model">模型</label>
-        <select id="build-model"><option value="speech">語音分類頭</option><option value="paderborn">Paderborn 分類頭</option></select>
+        <select id="build-model"><option value="speech">語音分類頭</option><option value="paderborn">Paderborn 分類頭</option><option value="speech-network">語音完整模型</option><option value="paderborn-network">Paderborn GAP 完整模型</option></select>
         <button class="button primary" id="start-build">編譯並驗證</button>
         <button class="button secondary" type="button" id="cancel-build" hidden>取消編譯</button>
         <button class="button secondary" type="button" id="debug-build" hidden>在 main 設斷點</button>

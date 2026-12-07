@@ -15,6 +15,8 @@ The browser test covers desktop and mobile layouts, offline access, playback, zo
 
 For compiler and PPA workflows, use `--compiler-python` with the interpreter that has the [FaultCC requirements](../fault-cc/requirements.txt) installed. The builds use the local SDK cross-toolchain. `--hardware` enables the historical PPA audit through the hardware checkout.
 
+The compiler panel can build the pinned complete speech and Paderborn GAP ONNX networks. It displays the memory plan and links to the verified deployment manifest, C, ELF, map, firmware package and UART boot frame. Full-network builds require the hash-matching tune windows from the [native compiler run](../../docs/acceptance/K3_REPORT.md). The panel reports SDK build verification for these networks. Its main breakpoint and FaultSim controls apply to classifier-head jobs.
+
 ```powershell
 python -B packages/fault-studio/serve.py --port 8766 --compiler-python .tooling/fault-cc-env/Scripts/python.exe --hardware ../Fault_V2_Diamond/fault-v
 ```

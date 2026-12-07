@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 43 項必驗通過、31 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 206 份收據。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T124823Z-f60f64c8/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 43 項必驗通過、31 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 207 份收據。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T125307Z-6a1b2474/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -13,7 +13,7 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 | FaultOS | 兩種協作排程、三種負載的等候分位數、引擎所有權、分類器交錯執行與 52 項定向復原檢查 | 核准的實板執行與串流狀態復原 |
 | FaultDebug | 腳本、重播、五項執行故障定位、VCD 與 RTL profiler | 其餘計數器、跨系統錯誤與相容項目 |
 | FaultLab | 版本核對、歷史 PPA、RTL 配對、軟體突變、v1 有界證明、FPGA 設計探索 | 完整 B0–B11 比較、證明審查、H2、實板和研究統計 |
-| FaultStudio | 本機展示、RTL 操作動畫、分類頭編譯、取消工作、工具診斷、FaultSim 除錯和來源報表 | 通用工作區及裝置準備與收據回收 |
+| FaultStudio | 本機展示、RTL 操作動畫、兩個完整 ONNX 模型的 SDK 編譯、分類頭的 FaultSim 除錯與來源報表 | 通用工作區及裝置準備與收據回收 |
 
 各結果的執行命令、版本、輸出與雜湊可從驗收矩陣和階段紀錄重跑。 [開發狀態](STATUS.md) · [K5 證據](docs/acceptance/K5_REPORT.md) · [K6 瀏覽器證據](docs/acceptance/K6_REPORT.md)
 
@@ -37,3 +37,5 @@ Claude 的核心工程與研究判定由硬體專案正式交接。生態系這�
 
 - G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)
 - 情境 D 可在本機 FaultStudio 檢視兩項稽核。版面標註 G6 視窗分配與 G7 延遲估算口徑。 [瀏覽器收據](evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json)
+
+本機展示與波形操作已重新錄製。瀏覽器驗證套件包含實際編譯、取消及下載驗證。 [本機展示](packages/fault-studio/dist/showcase.html) · [操作動畫](evidence/k6-studio-animation-20261207T125233Z-359e71b1/operation.webp) · [瀏覽器收據](evidence/k6-studio-compiler-20261207T125208Z-ed25b515/receipt.json)

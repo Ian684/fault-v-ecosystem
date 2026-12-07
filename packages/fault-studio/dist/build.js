@@ -68,7 +68,8 @@ async function initBuild() {
       status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時", cancelled: "編譯已取消",
         failed: "編譯或驗證失敗" }[result.status];
       if (result.status !== "passed") return;
-      for (const node of result.graph) {
+      const sdkOnly = result.verification_scope === "SDK_BUILD";
+      for (const node of result.graph ?? []) {
         const stage = document.createElement("li");
         const title = document.createElement("strong");
         const edge = document.createElement("code");
@@ -77,17 +78,24 @@ async function initBuild() {
         stage.append(title, edge);
         graph.append(stage);
       }
-      graph.hidden = false;
-      summary.textContent = [
+      graph.hidden = sdkOnly;
+      const sections = "ELF  " + Object.entries(result.sections).map(([name, size]) => name + " " + size + " B").join(" / ");
+      if (sdkOnly) status.textContent = "SDK 套件已建置並核對";
+      summary.textContent = (sdkOnly ? [
+        "環形緩衝區  " + result.workspace.rings + " bytes",
+        "暫存權重  " + result.workspace.staged_weights + " bytes",
+        sections,
+        "套件 SHA-256  " + result.package_sha256,
+      ] : [
         "工作區  " + result.workspace.peak_bytes + " bytes",
         ...Object.entries(result.workspace.tensors).map(([name, tensor]) =>
           "  " + name + "  offset " + tensor.offset + " B  ·  " + tensor.bytes + " B" +
           "  ·  ops " + tensor.first_use + "–" + tensor.last_use),
-        "ELF  " + Object.entries(result.sections).map(([name, size]) => name + " " + size + " B").join(" / "),
+        sections,
         "核對輸出  " + result.comparisons,
         "退休指令  " + result.retired,
         "執行紀錄  " + result.receipt,
-      ].join("\n");
+      ]).join("\n");
       summary.hidden = false;
       for (const name of Object.keys(result.artifacts)) {
         const link = document.createElement("a");
@@ -96,7 +104,7 @@ async function initBuild() {
         link.download = "";
         links.append(link);
       }
-      debug.hidden = false;
+      debug.hidden = sdkOnly;
     } catch {
       status.textContent = "無法讀取本機編譯結果";
     } finally {

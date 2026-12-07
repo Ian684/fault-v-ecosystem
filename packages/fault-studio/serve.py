@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from refresh_demo import COMPILE, DIST, INTEGRATION_B, INTEGRATION_C, ROOT, RUNTIME, WAVE, read
-from compiler import MODELS, TARGET, BuildJobs, checked
+from compiler import MODELS, NETWORKS, TARGET, BuildJobs, checked
 from sweep_report import verified_sweep
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
@@ -227,7 +227,7 @@ class Studio(SimpleHTTPRequestHandler):
             self.send_error(403)
             return
         model = self.path.removeprefix("/api/build/")
-        is_build = self.path.startswith("/api/build/") and model in MODELS
+        is_build = self.path.startswith("/api/build/") and (model in MODELS or model in NETWORKS)
         is_report = self.path == "/api/rtl-report"
         is_ppa = self.path == "/api/ppa"
         is_transport = self.path == "/api/rtl-transport"
@@ -314,6 +314,9 @@ class Studio(SimpleHTTPRequestHandler):
             return
         try:
             if name == "debug":
+                if job["verification_scope"] != "FaultSim":
+                    self.send_error(404)
+                    return
                 self.respond(self.server.builds.debug(job))
             elif name in job["artifacts"]:
                 path = ROOT / "evidence" / job["receipt"] / name

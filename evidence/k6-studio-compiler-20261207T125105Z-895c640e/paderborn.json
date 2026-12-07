@@ -1,0 +1,733 @@
+{
+  "job": {
+    "id": "14181ca3df5a4ab192586bdfa185fa0c",
+    "model": "paderborn",
+    "status": "passed",
+    "receipt": "k3-cc-v1-20261207T125115Z-3688d3bc",
+    "verification_scope": "FaultSim",
+    "target": "fv1-asic-core",
+    "operators": [
+      "MatMulInteger",
+      "Add",
+      "ArgMax"
+    ],
+    "graph": [
+      {
+        "op": "MatMulInteger",
+        "inputs": [
+          "features",
+          "weights"
+        ],
+        "output": "products"
+      },
+      {
+        "op": "Add",
+        "inputs": [
+          "products",
+          "bias"
+        ],
+        "output": "logits"
+      },
+      {
+        "op": "ArgMax",
+        "inputs": [
+          "logits"
+        ],
+        "output": "class"
+      }
+    ],
+    "workspace": {
+      "mode": "reuse",
+      "peak_bytes": 24,
+      "tensors": {
+        "products": {
+          "offset": 0,
+          "bytes": 12,
+          "first_use": 0,
+          "last_use": 1
+        },
+        "logits": {
+          "offset": 12,
+          "bytes": 12,
+          "first_use": 1,
+          "last_use": 3
+        },
+        "class": {
+          "offset": 0,
+          "bytes": 4,
+          "first_use": 2,
+          "last_use": 3
+        }
+      }
+    },
+    "sections": {
+      ".data": 112,
+      ".text": 1704
+    },
+    "package_sha256": "6ad11b206c3ecd37285987c1425c0001352ebbe76089957636a5d6cf9f7df873",
+    "retired": 10599,
+    "comparisons": 8,
+    "artifacts": {
+      "app/firmware.elf": "4819d76201f51c77cbfe565afd24abc1149f900076d4fd339eff0cbd069b6333",
+      "app/firmware.fvp": "6ad11b206c3ecd37285987c1425c0001352ebbe76089957636a5d6cf9f7df873",
+      "app/firmware.map": "c2cf9c8a30337753024134e81a99a388d74090ba420129db063c3101338ff1ab",
+      "lowered.c": "c947df670788fd7598fedbf9d53d7c0f51293bd6276dde30f1674bed90ab4c87",
+      "receipt.json": "dff9d778429b79fe590ba61a473bce05ae5575a18950cb0bf39f63d1b610f2b6"
+    }
+  },
+  "debug": {
+    "source": "faultsim",
+    "target": "fv1-asic-core",
+    "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+    "package_sha256": "6ad11b206c3ecd37285987c1425c0001352ebbe76089957636a5d6cf9f7df873",
+    "results": [
+      {
+        "op": "break",
+        "address": 484
+      },
+      {
+        "op": "run",
+        "pc": 484,
+        "halt": null,
+        "retirements": 115,
+        "reason": "breakpoint"
+      },
+      {
+        "op": "registers",
+        "pc": 484,
+        "halt": null,
+        "retirements": 115,
+        "registers": [
+          0,
+          48,
+          268451840,
+          0,
+          0,
+          268435568,
+          268435568,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "disassemble",
+        "instructions": [
+          {
+            "pc": 484,
+            "word": 4227924243,
+            "from_listing": "addi\tsp,sp,-64 # 10003fc0 <__bss_end+0x3f50>"
+          },
+          {
+            "pc": 488,
+            "word": 43067939,
+            "from_listing": "sw\ts1,52(sp)"
+          },
+          {
+            "pc": 492,
+            "word": 52504611,
+            "from_listing": "sw\ts2,48(sp)"
+          },
+          {
+            "pc": 496,
+            "word": 53552675,
+            "from_listing": "sw\ts3,44(sp)"
+          }
+        ]
+      },
+      {
+        "op": "memory",
+        "address": 268435456,
+        "bytes": [
+          18,
+          0,
+          0,
+          0,
+          237,
+          255,
+          255,
+          255,
+          17,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "op": "step",
+        "pc": 488,
+        "halt": null,
+        "retirements": 116,
+        "reason": "step"
+      },
+      {
+        "op": "history",
+        "commits": [
+          {
+            "pc": 256,
+            "instruction": 2026234679,
+            "rd": 6,
+            "value": 2026233856,
+            "write": true,
+            "index": 52
+          },
+          {
+            "pc": 260,
+            "instruction": 3084059411,
+            "rd": 6,
+            "value": 2026232701,
+            "write": true,
+            "index": 53
+          },
+          {
+            "pc": 264,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 54
+          },
+          {
+            "pc": 268,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435516,
+            "write": true,
+            "index": 55
+          },
+          {
+            "pc": 272,
+            "instruction": 3381605175,
+            "rd": 6,
+            "value": 3381604352,
+            "write": true,
+            "index": 56
+          },
+          {
+            "pc": 276,
+            "instruction": 2897412883,
+            "rd": 6,
+            "value": 3381603019,
+            "write": true,
+            "index": 57
+          },
+          {
+            "pc": 280,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 58
+          },
+          {
+            "pc": 284,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435520,
+            "write": true,
+            "index": 59
+          },
+          {
+            "pc": 288,
+            "instruction": 268428087,
+            "rd": 6,
+            "value": 268427264,
+            "write": true,
+            "index": 60
+          },
+          {
+            "pc": 292,
+            "instruction": 1848836883,
+            "rd": 6,
+            "value": 268429027,
+            "write": true,
+            "index": 61
+          },
+          {
+            "pc": 296,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 62
+          },
+          {
+            "pc": 300,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435524,
+            "write": true,
+            "index": 63
+          },
+          {
+            "pc": 304,
+            "instruction": 4194501431,
+            "rd": 6,
+            "value": 4194500608,
+            "write": true,
+            "index": 64
+          },
+          {
+            "pc": 308,
+            "instruction": 1079182099,
+            "rd": 6,
+            "value": 4194501637,
+            "write": true,
+            "index": 65
+          },
+          {
+            "pc": 312,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 66
+          },
+          {
+            "pc": 316,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435528,
+            "write": true,
+            "index": 67
+          },
+          {
+            "pc": 320,
+            "instruction": 75563831,
+            "rd": 6,
+            "value": 75563008,
+            "write": true,
+            "index": 68
+          },
+          {
+            "pc": 324,
+            "instruction": 507708179,
+            "rd": 6,
+            "value": 75563492,
+            "write": true,
+            "index": 69
+          },
+          {
+            "pc": 328,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 70
+          },
+          {
+            "pc": 332,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435532,
+            "write": true,
+            "index": 71
+          },
+          {
+            "pc": 336,
+            "instruction": 101053239,
+            "rd": 6,
+            "value": 101052416,
+            "write": true,
+            "index": 72
+          },
+          {
+            "pc": 340,
+            "instruction": 1661141779,
+            "rd": 6,
+            "value": 101054000,
+            "write": true,
+            "index": 73
+          },
+          {
+            "pc": 344,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 74
+          },
+          {
+            "pc": 348,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435536,
+            "write": true,
+            "index": 75
+          },
+          {
+            "pc": 352,
+            "instruction": 3287884599,
+            "rd": 6,
+            "value": 3287883776,
+            "write": true,
+            "index": 76
+          },
+          {
+            "pc": 356,
+            "instruction": 300090131,
+            "rd": 6,
+            "value": 3287884062,
+            "write": true,
+            "index": 77
+          },
+          {
+            "pc": 360,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 78
+          },
+          {
+            "pc": 364,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435540,
+            "write": true,
+            "index": 79
+          },
+          {
+            "pc": 368,
+            "instruction": 332599,
+            "rd": 6,
+            "value": 331776,
+            "write": true,
+            "index": 80
+          },
+          {
+            "pc": 372,
+            "instruction": 2630026003,
+            "rd": 6,
+            "value": 330188,
+            "write": true,
+            "index": 81
+          },
+          {
+            "pc": 376,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 82
+          },
+          {
+            "pc": 380,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435544,
+            "write": true,
+            "index": 83
+          },
+          {
+            "pc": 384,
+            "instruction": 4127978295,
+            "rd": 6,
+            "value": 4127977472,
+            "write": true,
+            "index": 84
+          },
+          {
+            "pc": 388,
+            "instruction": 1359151891,
+            "rd": 6,
+            "value": 4127978768,
+            "write": true,
+            "index": 85
+          },
+          {
+            "pc": 392,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 86
+          },
+          {
+            "pc": 396,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435548,
+            "write": true,
+            "index": 87
+          },
+          {
+            "pc": 400,
+            "instruction": 4144034615,
+            "rd": 6,
+            "value": 4144033792,
+            "write": true,
+            "index": 88
+          },
+          {
+            "pc": 404,
+            "instruction": 2093155091,
+            "rd": 6,
+            "value": 4144035788,
+            "write": true,
+            "index": 89
+          },
+          {
+            "pc": 408,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 90
+          },
+          {
+            "pc": 412,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435552,
+            "write": true,
+            "index": 91
+          },
+          {
+            "pc": 416,
+            "instruction": 386528055,
+            "rd": 6,
+            "value": 386527232,
+            "write": true,
+            "index": 92
+          },
+          {
+            "pc": 420,
+            "instruction": 4272096019,
+            "rd": 6,
+            "value": 386527210,
+            "write": true,
+            "index": 93
+          },
+          {
+            "pc": 424,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 94
+          },
+          {
+            "pc": 428,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435556,
+            "write": true,
+            "index": 95
+          },
+          {
+            "pc": 432,
+            "instruction": 185144119,
+            "rd": 6,
+            "value": 185143296,
+            "write": true,
+            "index": 96
+          },
+          {
+            "pc": 436,
+            "instruction": 2151875347,
+            "rd": 6,
+            "value": 185141252,
+            "write": true,
+            "index": 97
+          },
+          {
+            "pc": 440,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 98
+          },
+          {
+            "pc": 444,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435560,
+            "write": true,
+            "index": 99
+          },
+          {
+            "pc": 448,
+            "instruction": 51385143,
+            "rd": 6,
+            "value": 51384320,
+            "write": true,
+            "index": 100
+          },
+          {
+            "pc": 452,
+            "instruction": 2148729619,
+            "rd": 6,
+            "value": 51382273,
+            "write": true,
+            "index": 101
+          },
+          {
+            "pc": 456,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 102
+          },
+          {
+            "pc": 460,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435564,
+            "write": true,
+            "index": 103
+          },
+          {
+            "pc": 464,
+            "instruction": 202052407,
+            "rd": 6,
+            "value": 202051584,
+            "write": true,
+            "index": 104
+          },
+          {
+            "pc": 468,
+            "instruction": 2653094675,
+            "rd": 6,
+            "value": 202050018,
+            "write": true,
+            "index": 105
+          },
+          {
+            "pc": 472,
+            "instruction": 6463523,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 106
+          },
+          {
+            "pc": 476,
+            "instruction": 4358803,
+            "rd": 5,
+            "value": 268435568,
+            "write": true,
+            "index": 107
+          },
+          {
+            "pc": 480,
+            "instruction": 32871,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 108
+          },
+          {
+            "pc": 12,
+            "instruction": 268436119,
+            "rd": 5,
+            "value": 268435468,
+            "write": true,
+            "index": 109
+          },
+          {
+            "pc": 16,
+            "instruction": 105022099,
+            "rd": 5,
+            "value": 268435568,
+            "write": true,
+            "index": 110
+          },
+          {
+            "pc": 20,
+            "instruction": 268436247,
+            "rd": 6,
+            "value": 268435476,
+            "write": true,
+            "index": 111
+          },
+          {
+            "pc": 24,
+            "instruction": 96666387,
+            "rd": 6,
+            "value": 268435568,
+            "write": true,
+            "index": 112
+          },
+          {
+            "pc": 28,
+            "instruction": 6457443,
+            "rd": 0,
+            "value": 0,
+            "write": false,
+            "index": 113
+          },
+          {
+            "pc": 44,
+            "instruction": 461373679,
+            "rd": 1,
+            "value": 48,
+            "write": true,
+            "index": 114
+          },
+          {
+            "pc": 484,
+            "instruction": 4227924243,
+            "rd": 2,
+            "value": 268451776,
+            "write": true,
+            "index": 115
+          }
+        ]
+      }
+    ]
+  },
+  "simulation": {
+    "type": "halt",
+    "schema": "fault-v-trace/1",
+    "target": "fv1-asic-core",
+    "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+    "package_sha256": "6ad11b206c3ecd37285987c1425c0001352ebbe76089957636a5d6cf9f7df873",
+    "seq": 10599,
+    "halt": [
+      9,
+      56,
+      0
+    ],
+    "output": {
+      "gpio_out": 7,
+      "uart_data": 67,
+      "program_status": 1
+    },
+    "retirements": 10599,
+    "dma_transactions": [],
+    "accelerator_transactions": [],
+    "timing": {
+      "model": "functional",
+      "cycles": null
+    }
+  }
+}

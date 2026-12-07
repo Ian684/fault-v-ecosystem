@@ -15,6 +15,10 @@ from uuid import uuid4
 from refresh_demo import ROOT, read
 
 MODELS = {"speech": "speech_flat_head.onnx", "paderborn": "paderborn_flat_head.onnx"}
+NETWORKS = {"speech-network": "kws10_primary_flat", "paderborn-network": "pu3_gap"}
+NETWORK_RUN = "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
+NETWORK_SHA256 = "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a72"
+NATIVE_INPUTS = "k3-cc-native-20261204T094530Z-81baa670"
 MODEL_RUN = "k3-cc-import-20261203T133248Z-5120b8e2"
 TARGET = "fv1-asic-core"
 ARTIFACTS = {"lowered.c", "app/firmware.elf", "app/firmware.map", "app/firmware.fvp"}
@@ -70,7 +74,7 @@ class BuildJobs:
         self.cancellation = None
 
     def start(self, model):
-        if model not in MODELS:
+        if model not in MODELS and model not in NETWORKS:
             raise ValueError("unknown model")
         with self.lock:
             if self.running is not None:
@@ -102,6 +106,9 @@ class BuildJobs:
     def build(self, job, model, cancelled):
         result = {"id": job, "model": model, "status": "failed", "error": "FaultCC build or verification failed"}
         try:
+            if model in NETWORKS:
+                self.build_network(job, model, cancelled, result)
+                return
             source, verified = read(MODEL_RUN)
             filename = MODELS[model]
             digest = verified["files_sha256"][filename]
@@ -146,6 +153,45 @@ class BuildJobs:
                 self.jobs[job] = result
                 self.running = None
                 self.cancellation = None
+
+    def build_network(self, job, model, cancelled, result):
+        name = NETWORKS[model]
+        folder = ROOT / "evidence" / NETWORK_RUN
+        pinned = json.loads(checked(folder / "receipt.json", NETWORK_SHA256))["models"][name]
+        graph = folder / name / "model.onnx"
+        sample = ROOT / ".tooling" / NATIVE_INPUTS / f"{name}.int8"
+        checked(graph, pinned["onnx_sha256"])
+        checked(sample, pinned["input_sha256"])
+        run = "studio-native-" + job
+        work = ROOT / ".tooling" / run
+        command = [self.python, "-B", str(ROOT / "fv.py"), "cc", "compile", str(graph), "--target", TARGET,
+                   "--mode", "full", "--input", str(sample), "--out", str(work)]
+        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, compiler_exit=exit_code,
+                          error="FaultCC cancelled" if stopped == "cancelled" else "FaultCC exceeded the configured time limit")
+            return
+        if exit_code:
+            raise ValueError("full-network compilation failed")
+        manifest = json.loads(stdout)
+        manifest_raw = (work / "deployment.json").read_bytes()
+        if (json.loads(manifest_raw) != manifest or manifest["ir"]["source_sha256"] != pinned["onnx_sha256"]
+                or manifest["gpio"]["input_sha256"] != pinned["input_sha256"]):
+            raise ValueError("full-network deployment identity differs")
+        artifacts = {name: manifest["files_sha256"][name] for name in
+                     ("model.c", "firmware.elf", "firmware.map", "firmware.fvp", "uart.bin")}
+        for filename, digest in artifacts.items():
+            checked(work / filename, digest)
+        artifacts["deployment.json"] = sha256(manifest_raw).hexdigest()
+        output = ROOT / "evidence" / run
+        output.mkdir()
+        for filename, digest in artifacts.items():
+            (output / filename).write_bytes(checked(work / filename, digest))
+        result.update(status="passed", verification_scope="SDK_BUILD", receipt=run,
+                      target=manifest["target"], workspace=manifest["memory"]["scratch"],
+                      sections={item["name"]: item["size"] for item in manifest["segments"]},
+                      package_sha256=artifacts["firmware.fvp"], artifacts=artifacts)
+        result.pop("error")
 
     def debug(self, result):
         folder = ROOT / "evidence" / result["receipt"]
