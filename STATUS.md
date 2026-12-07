@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+UI02 已通過。FaultStudio 可由情境 A 的 C 原始檔觸發 SDK 建置，並匯出 C、ELF、map 與 FVP。Chromium 核對檔案雜湊，且 FVP 與乾淨 checkout 的重跑一致。 [瀏覽器收據](evidence/k6-studio-compiler-20261207T130510Z-a7ecfdb7/receipt.json)
+
 CC03 已通過。四個凍結模型都完成 v1 套件分區核對及兩次 RTL 堆疊量測，峰值為 288–368 bytes，保留區為 1,024 bytes。情境 A 也在乾淨 checkout 重跑，Windows 與 WSL 各通過 32 項主機測試，兩份建置各通過兩次 RTL 開機。 [記憶體收據](evidence/k3-cc-linked-memory-20261207T125904Z-8368b125/receipt.json) · [乾淨重跑](evidence/k9-scenario-a-repro-20261207T125818Z-201008fc/receipt.json)
 
 公開 FaultCC 命令產出的 Paderborn GAP 韌體已通過 FaultSim 與兩次 Verilator 開機。三個 logits 和分類均符合凍結參考，兩次堆疊峰值皆為 368 bytes。 [RTL 收據](evidence/k8-scenario-b-gpio-20261207T124347Z-8447eeda/receipt.json)

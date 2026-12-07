@@ -68,7 +68,7 @@ async function initBuild() {
       status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時", cancelled: "編譯已取消",
         failed: "編譯或驗證失敗" }[result.status];
       if (result.status !== "passed") return;
-      const sdkOnly = result.verification_scope === "SDK_BUILD";
+      const sdkOnly = result.verification_scope !== "FaultSim";
       for (const node of result.graph ?? []) {
         const stage = document.createElement("li");
         const title = document.createElement("strong");
@@ -79,14 +79,18 @@ async function initBuild() {
         graph.append(stage);
       }
       graph.hidden = sdkOnly;
-      const sections = "ELF  " + Object.entries(result.sections).map(([name, size]) => name + " " + size + " B").join(" / ");
+      const sections = "ELF  " + Object.entries(result.sections ?? {}).map(([name, size]) => name + " " + size + " B").join(" / ");
       if (sdkOnly) status.textContent = "SDK 套件已建置並核對";
-      summary.textContent = (sdkOnly ? [
+      const sdkSummary = result.verification_scope === "SDK_SOURCE" ? [
+        "C 來源 SHA-256  " + result.source_sha256,
+        "套件 SHA-256  " + result.package_sha256,
+      ] : sdkOnly ? [
         "環形緩衝區  " + result.workspace.rings + " bytes",
         "暫存權重  " + result.workspace.staged_weights + " bytes",
         sections,
         "套件 SHA-256  " + result.package_sha256,
-      ] : [
+      ] : null;
+      summary.textContent = (sdkSummary ?? [
         "工作區  " + result.workspace.peak_bytes + " bytes",
         ...Object.entries(result.workspace.tensors).map(([name, tensor]) =>
           "  " + name + "  offset " + tensor.offset + " B  ·  " + tensor.bytes + " B" +

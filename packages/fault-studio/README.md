@@ -17,6 +17,8 @@ For compiler and PPA workflows, use `--compiler-python` with the interpreter tha
 
 The compiler panel can build the pinned complete speech and Paderborn GAP ONNX networks. It displays the memory plan and links to the verified deployment manifest, C, ELF, map, firmware package and UART boot frame. Full-network builds require the hash-matching tune windows from the [native compiler run](../../docs/acceptance/K3_REPORT.md). The panel reports SDK build verification for these networks. Its main breakpoint and FaultSim controls apply to classifier-head jobs.
 
+Select **情境 A 的 C 韌體** to build the pinned C example with the local SDK and download its source, ELF, map and firmware package.
+
 ```powershell
 python -B packages/fault-studio/serve.py --port 8766 --compiler-python .tooling/fault-cc-env/Scripts/python.exe --hardware ../Fault_V2_Diamond/fault-v
 ```

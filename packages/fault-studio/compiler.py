@@ -19,6 +19,8 @@ NETWORKS = {"speech-network": "kws10_primary_flat", "paderborn-network": "pu3_ga
 NETWORK_RUN = "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
 NETWORK_SHA256 = "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a72"
 NATIVE_INPUTS = "k3-cc-native-20261204T094530Z-81baa670"
+SOURCE_JOB = "scenario-a"
+SOURCE_SHA256 = "d55c46bec07c1996d29296580db58fec11fda36cca6fa3a96e8faaa902e2ff96"
 MODEL_RUN = "k3-cc-import-20261203T133248Z-5120b8e2"
 TARGET = "fv1-asic-core"
 ARTIFACTS = {"lowered.c", "app/firmware.elf", "app/firmware.map", "app/firmware.fvp"}
@@ -74,7 +76,7 @@ class BuildJobs:
         self.cancellation = None
 
     def start(self, model):
-        if model not in MODELS and model not in NETWORKS:
+        if model not in MODELS and model not in NETWORKS and model != SOURCE_JOB:
             raise ValueError("unknown model")
         with self.lock:
             if self.running is not None:
@@ -106,6 +108,9 @@ class BuildJobs:
     def build(self, job, model, cancelled):
         result = {"id": job, "model": model, "status": "failed", "error": "FaultCC build or verification failed"}
         try:
+            if model == SOURCE_JOB:
+                self.build_source(job, cancelled, result)
+                return
             if model in NETWORKS:
                 self.build_network(job, model, cancelled, result)
                 return
@@ -153,6 +158,37 @@ class BuildJobs:
                 self.jobs[job] = result
                 self.running = None
                 self.cancellation = None
+
+    def build_source(self, job, cancelled, result):
+        source = ROOT / "examples/scenario-a/main.c"
+        checked(source, SOURCE_SHA256)
+        run = "studio-source-" + job
+        work = ROOT / ".tooling" / run
+        command = [self.python, "-B", str(ROOT / "fv.py"), "firmware", "build", "--source", str(source),
+                   "--target", TARGET, "--output-dir", str(work)]
+        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, compiler_exit=exit_code)
+            return
+        if exit_code:
+            raise ValueError("SDK source compilation failed")
+        manifest = json.loads(stdout)
+        if manifest["source_sha256"] != SOURCE_SHA256:
+            raise ValueError("compiled C source identity differs")
+        files = ("application.c", "firmware.elf", "firmware.map", "firmware.fvp")
+        artifacts = {name: manifest["files_sha256"][name] for name in files}
+        if artifacts["firmware.fvp"] != manifest["package_sha256"]:
+            raise ValueError("built package identity differs")
+        output = ROOT / "evidence" / run
+        output.mkdir()
+        for filename, digest in artifacts.items():
+            (output / filename).write_bytes(checked(work / filename, digest))
+        (output / "build.json").write_bytes(stdout)
+        artifacts["build.json"] = sha256(stdout).hexdigest()
+        result.update(status="passed", verification_scope="SDK_SOURCE", receipt=run, target=manifest["target"],
+                      source_sha256=manifest["source_sha256"], package_sha256=manifest["package_sha256"],
+                      artifacts=artifacts)
+        result.pop("error")
 
     def build_network(self, job, model, cancelled, result):
         name = NETWORKS[model]

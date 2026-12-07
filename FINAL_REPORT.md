@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 44 項必驗通過、30 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 217 份收據。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T125933Z-42171b7b/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 45 項必驗通過、29 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 219 份收據。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T130603Z-380583b3/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -13,7 +13,7 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 | FaultOS | 兩種協作排程、三種負載的等候分位數、引擎所有權、分類器交錯執行與 52 項定向復原檢查 | 核准的實板執行與串流狀態復原 |
 | FaultDebug | 腳本、重播、五項執行故障定位、VCD 與 RTL profiler | 其餘計數器、跨系統錯誤與相容項目 |
 | FaultLab | 版本核對、歷史 PPA、RTL 配對、軟體突變、v1 有界證明、FPGA 設計探索 | 完整 B0–B11 比較、證明審查、H2、實板和研究統計 |
-| FaultStudio | 本機展示、RTL 操作動畫、兩個完整 ONNX 模型的 SDK 編譯、分類頭的 FaultSim 除錯與來源報表 | 通用工作區及裝置準備與收據回收 |
+| FaultStudio | 本機展示、RTL 操作動畫、C 韌體及兩個完整 ONNX 模型的 SDK 編譯與匯出、分類頭的 FaultSim 除錯 | 通用工作區及裝置準備與收據回收 |
 
 各結果的執行命令、版本、輸出與雜湊可從驗收矩陣和階段紀錄重跑。 [開發狀態](STATUS.md) · [K5 證據](docs/acceptance/K5_REPORT.md) · [K6 瀏覽器證據](docs/acceptance/K6_REPORT.md)
 

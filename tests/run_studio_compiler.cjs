@@ -51,7 +51,7 @@ async function main() {
     receipt.verified.push("cancelled actual build before allowing a fresh compile");
     for (const model of ["speech", "paderborn"]) {
       await page.goto(service);
-      await page.getByLabel("模型", { exact: true }).selectOption(model);
+      await page.getByLabel("建置項目", { exact: true }).selectOption(model);
       const response = page.waitForResponse((response) => response.url().endsWith("/api/build/" + model));
       await page.getByRole("button", { name: "編譯並驗證" }).click();
       const accepted = await response;
@@ -131,6 +131,27 @@ async function main() {
       await page.screenshot({ path: path.join(output, model + ".png"), fullPage: true });
       receipt.verified.push(model + " full-model SDK build, manifest, firmware download, CLI parity and rejected private endpoints");
     }
+    await page.locator("#build-model").selectOption("scenario-a");
+    const sourceCreated = page.waitForResponse((reply) => reply.url().endsWith("/api/build/scenario-a"));
+    await page.getByRole("button", { name: "編譯並驗證" }).click();
+    const sourceQueue = await (await sourceCreated).json();
+    const sourcePrefix = new URL("api/builds/" + sourceQueue.id, service).href;
+    await page.getByText("SDK 套件已建置並核對", { exact: true }).waitFor();
+    const sourceJob = await (await page.request.get(sourcePrefix)).json();
+    assert.equal(sourceJob.verification_scope, "SDK_SOURCE");
+    const fixture = JSON.parse(await fs.readFile(path.join(root, "evidence",
+      "k9-scenario-a-repro-20261207T125818Z-201008fc", "receipt.json")));
+    assert.equal(sourceJob.source_sha256, fixture.matching.source_sha256);
+    assert.equal(sourceJob.package_sha256, fixture.matching.package_sha256);
+    for (const [name, digest] of Object.entries(sourceJob.artifacts)) {
+      const downloaded = await page.request.get(sourcePrefix + "/" + name);
+      assert.equal(downloaded.status(), 200);
+      assert.equal(hash(await downloaded.body()), digest);
+    }
+    assert.equal((await page.request.get(sourcePrefix + "/debug")).status(), 404);
+    await fs.writeFile(path.join(output, "c-source.json"), JSON.stringify(sourceJob, null, 2) + "\n");
+    await page.screenshot({ path: path.join(output, "c-source.png"), fullPage: true });
+    receipt.verified.push("Scenario A C source, ELF, map and package match the independent clean-checkout build");
     const unsupported = await page.request.post(new URL("api/build/unknown", service).href);
     assert.equal(unsupported.status(), 400);
     assert.match(await page.locator("#report-target").textContent(), /此目標不支援任意韌體上板/);
