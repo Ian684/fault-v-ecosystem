@@ -15,3 +15,5 @@ python -B tests/run_os_v1.py --jobs --hardware ../Fault_V2_Diamond/fault-v --viv
 The dispatch example has three engineering counter tasks. It checks quotas, round-robin order, FIFO backpressure, the workspace guard and stale handles. The job exercise checks raw DMA and DOT4 transactions. The integrated example runs two trained INT8 feature classifiers alone and jointly with a counter task. [Training and RTL receipts](../../docs/adr/0013-v1-cooperative-runtime.md)
 
 Run `fv.py os status`, `fv.py os tasks` or `fv.py os memory` with the path to a completed run receipt for offline inspection. The v1 application uses UART TX for its completion marker. The monitor reads captured results.
+
+The three-mix engineering report includes completed work, throughput per million RTL cycles, logical ready-wait quantiles and code, static RAM and observed stack cost. It uses separate timing and dispatch-trace runs with matching workload identities. [Matched engineering report](../../evidence/k4-os-policy-20261207T115256Z-301608d5/receipt.json)
