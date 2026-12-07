@@ -20,5 +20,11 @@ int main(void)
     capture[0] = 0;
     REG32(GPIO_OUT) = (uint32_t)score;
     REG32(UART_DATA) = 'A';
+#if defined(FV_SCENARIO_A_K4_TELEMETRY)
+    REG32(0x20002008u) = copied[0];
+    REG32(0x20002008u) = copied[1];
+    REG32(0x20002008u) = (uint32_t)score;
+    REG32(0x20002008u) = observed.progress;
+#endif
     return 1;
 }

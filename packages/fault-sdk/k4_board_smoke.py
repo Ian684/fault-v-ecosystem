@@ -9,6 +9,8 @@ import time
 
 CTRL, STAT, ADDR, DATA = 0, 4, 8, 12
 PSTAT, ID, CAND, PARAMS = 0x38, 0x3C, 0x40, 0x44
+TELEMETRY_ID = "k8-k4-sdk-boot-20261207T061029Z-17bf27e4"
+TELEMETRY_SHA = "31aee7f548c553adf960fc23dd89a9efc0fa64f0cbabb90b56f9320f474222c1"
 EXPECTED = {
     "fv2.bit": "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf",
     "fv2.hwh": "c3b4206e5c43b5faf366aae66001de7398297c6b532d413b645aa9bd959d3024",
@@ -20,14 +22,16 @@ def bundle(root):
     manifest = json.loads((root / "manifest.json").read_bytes())
     paths = {name: root / name for name in EXPECTED}
     hashes = {name: sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
-    if (hashes != manifest["files_sha256"] or any(hashes[name] != value for name, value in EXPECTED.items())
-            or manifest["rtl_receipt"] != "k8-k4-sdk-boot-20261207T060253Z-448148d7"):
+    telemetry = manifest["rtl_receipt"] == TELEMETRY_ID
+    wanted = {**EXPECTED, "sdk.hex": TELEMETRY_SHA} if telemetry else EXPECTED
+    if (hashes != manifest["files_sha256"] or hashes != wanted
+            or manifest["rtl_receipt"] not in (TELEMETRY_ID, "k8-k4-sdk-boot-20261207T060253Z-448148d7")):
         raise ValueError("the bundle does not match the approved K4 test")
     encoded = paths["sdk.hex"].read_text(encoding="ascii").splitlines()
     words = [int(line, 16) for line in encoded]
     if not 1 <= len(words) <= 4096 or any(len(line) != 8 for line in encoded):
         raise ValueError("invalid IMEM image")
-    return paths["fv2.bit"], words, hashes
+    return paths["fv2.bit"], words, hashes, telemetry
 
 
 def main():
@@ -37,7 +41,7 @@ def main():
     cli.add_argument("--check-only", action="store_true")
     cli.add_argument("--program", action="store_true")
     args = cli.parse_args()
-    bit, words, hashes = bundle(args.bundle)
+    bit, words, hashes, telemetry = bundle(args.bundle)
     if args.check_only:
         print(json.dumps({"verified_words": len(words), "hashes": hashes}))
         return 0
@@ -85,6 +89,13 @@ def main():
                         if status & 1:
                             break
                     result = int(mmio.read(PSTAT))
+                    if telemetry:
+                        count = int(mmio.read(0x20))
+                        if count != 4 or int(mmio.read(0x30)) != 4:
+                            raise ValueError("unexpected output FIFO count")
+                        crc = int(mmio.read(0x2C))
+                        entries = [[int(mmio.read(0x18)), int(mmio.read(0x1C))] for _ in range(count)]
+                        log("fifo", boot=boot, entries=entries, crc=crc)
                     log("boot", boot=boot, status=status, pstat=result)
                     if ((status >> 16) & 255, result) != (9, 1):
                         raise ValueError("unexpected terminal state")
