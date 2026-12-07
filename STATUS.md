@@ -40,7 +40,7 @@
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **37 項 PASS、32 項 PARTIAL、11 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **37 項 PASS、34 項 PARTIAL、9 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -75,3 +75,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - 五種 v1 XSim 工作負載、共十次開機已重測 DOT4 管線佔用。每個量測區間四筆發送對應十二個佔用週期，與三階段管線的獨立計數一致。 [計數收據](evidence/k5-debug-cpi-20261207T054819Z-c025c1d9/receipt.json)
 
 - 情境 A 的 SDK 映像已通過 K4 AXI 載入器的兩次 XSim 開機。比對過的 bitstream、HWH 與 SDK 映像已包成本機交接 ZIP。板端 IP 有回應，尚待核准本次實板載入。 [驗證](evidence/k8-k4-sdk-boot-20261207T060253Z-448148d7/receipt.json)
+
+情境 A 的 SDK 韌體已在實體 PYNQ-Z2 上成功開機兩次。K4_75 實測 76.923077 MHz，兩次均為 halt cause 9 和 PSTAT 1。板端日期與主機有偏差，原始時間戳已保留。 [實板收據](evidence/k8-k4-physical-a-20261207T060841Z-cb5c3eb0/receipt.json)
