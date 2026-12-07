@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+CC03 已通過。四個凍結模型都完成 v1 套件分區核對及兩次 RTL 堆疊量測，峰值為 288–368 bytes，保留區為 1,024 bytes。情境 A 也在乾淨 checkout 重跑，Windows 與 WSL 各通過 32 項主機測試，兩份建置各通過兩次 RTL 開機。 [記憶體收據](evidence/k3-cc-linked-memory-20261207T125904Z-8368b125/receipt.json) · [乾淨重跑](evidence/k9-scenario-a-repro-20261207T125818Z-201008fc/receipt.json)
+
 公開 FaultCC 命令產出的 Paderborn GAP 韌體已通過 FaultSim 與兩次 Verilator 開機。三個 logits 和分類均符合凍結參考，兩次堆疊峰值皆為 368 bytes。 [RTL 收據](evidence/k8-scenario-b-gpio-20261207T124347Z-8447eeda/receipt.json)
 
 FaultStudio 已能從瀏覽器編譯兩個釘選的完整 ONNX 模型。Chromium 核對兩份韌體雜湊與部署清單，並重跑取消、逾時和工具缺失等流程。 [本機瀏覽器收據](evidence/k6-studio-compiler-20261207T125208Z-ed25b515/receipt.json)

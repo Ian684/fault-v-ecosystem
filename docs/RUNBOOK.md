@@ -47,6 +47,8 @@ python -B fv.py cc explain .tooling/cc-deploy/firmware.fvp --target fv1-asic-cor
 
 The output directory must be new. Use the K3 evidence to identify the graph, window and toolchain. The second command checks the deployment and companion files against their saved manifest. [K3 evidence](acceptance/K3_REPORT.md)
 
+Run Scenario A with the FaultDebug Python environment that provides pinned `pyvcd`. The integration verifies the captured waveform after the RTL boots.
+
 To regenerate the bounded G3 reachability witnesses on Windows, supply the local WSL checkout that contains the pinned riscv-formal commit and use WSL Yosys. The runner stages the committed harness in the ecosystem and saves fresh SAT logs and VCDs by probe.
 
 ```powershell

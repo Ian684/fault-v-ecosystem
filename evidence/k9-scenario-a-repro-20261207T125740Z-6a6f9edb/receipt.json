@@ -1,0 +1,116 @@
+{
+  "run_id": "k9-scenario-a-repro-20261207T125740Z-6a6f9edb",
+  "exit": 1,
+  "scope": "v1 scenario A clean checkout, Windows and WSL host tests",
+  "commands": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\anton\\.codex\\worktrees\\fault-v-release-289a93b\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "C:\\Users\\anton\\.codex\\worktrees\\fault-v-release-289a93b\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "windows-host": {
+      "argv": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "cwd": "C:\\Users\\anton\\.codex\\worktrees\\fault-v-release-289a93b\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "wsl-path": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "wslpath",
+        "-a",
+        "C:/Users/anton/.codex/worktrees/fault-v-release-289a93b/fault-v-ecosystem"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "linux-host": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/c/Users/anton/.codex/worktrees/fault-v-release-289a93b/fault-v-ecosystem",
+        "--",
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "main-run": {
+      "argv": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "tests/run_scenario_a.py",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 1
+    }
+  },
+  "commit": "289a93bbd4968f9656583050e76ed26d04362251",
+  "host_test_counts": {
+    "windows": 32,
+    "wsl": 32
+  },
+  "error": "main-run exited 1",
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "ae651b5756ae3e8adade91cb1d2e9a1ef350ad6a7e1cf880592f88b004947309",
+    "linux-host.stderr": "94e6b5a9aa974e81cc1866f233ecd6188abcfb4168456a122542f90f3c5af3fb",
+    "linux-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "ae651b5756ae3e8adade91cb1d2e9a1ef350ad6a7e1cf880592f88b004947309",
+    "main-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-run.stdout": "298f40534d4570840e260c8134dbb9fc9e32080fcd7dbad3f4fc4c8a37b67eb8",
+    "windows-host.stderr": "013d18a156db28346fdd8a4be30e15c6cebf4a28f6529ec6640095080c792c5d",
+    "windows-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stdout": "122cacab4a6747317ee16d026a02769862379e0302e3c35d73d1281894bc32e2"
+  }
+}

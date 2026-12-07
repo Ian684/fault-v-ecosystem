@@ -1,0 +1,3 @@
+module configured_soc_bench;
+  tb_soc_dma #(.CLKS(16), .RUN_CLKS(437065520), .TRACE_TIMING(1), .TRACE_SCHEDULE(0), .GPIO_BYTES(23528), .UART_BYTES(42), .TRACE_PROFILE(0)) test();
+endmodule

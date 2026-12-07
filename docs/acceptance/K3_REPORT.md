@@ -16,6 +16,15 @@ The public FaultCC CLI builds and explains fresh v1 SDK packages for the frozen 
 
 The public Paderborn GAP package passed FaultSim and two fresh Verilator boots. All three logits and the class matched the frozen oracle. Both boots used 368 bytes of the reserved stack and reproduced the same 72,561,202-cycle marker interval. The separate packed lab build uses a different backend and package identity. [Public package RTL](../../evidence/k8-scenario-b-gpio-20261207T124347Z-8447eeda/receipt.json)
 
+Speech GAP completed FaultSim and two matching Verilator boots, returning all ten frozen logits and the expected class. The packed speech flat package also completed two fresh instrumented boots. The linked audit read back all four SDK packages and checked raw x2 observations against the 1,024-byte stack reservation. [Speech GAP RTL](../../evidence/k8-scenario-b-gpio-20261207T123445Z-21ff7b94/receipt.json) · [Speech flat RTL](../../evidence/k3-cc-stack-rtl-20261207T123357Z-1d3dcd6c/receipt.json) · [Linked layout audit](../../evidence/k3-cc-linked-memory-20261207T125904Z-8368b125/receipt.json)
+
+| Pinned v1 network | Stack peak per boot | Static DMEM headroom after stack reservation |
+| --- | ---: | ---: |
+| Speech flat | 320 B | 2,944 B |
+| Speech GAP | 368 B | 10,880 B |
+| Paderborn flat | 288 B | 6,188 B |
+| Paderborn GAP | 336 B | 14,124 B |
+
 An opt-in pass removes internal all-zero INT32 biases while preserving named output tensors. The pre- and post-pass IR matched the independent ONNX reference on 25 vectors. Changing the internal bias to a nonzero vector changed the tie case, and the pass retained that node. Both builds passed two RTL boots. On this fixture, planned workspace was 20 bytes before and 12 bytes after, stack-write depth was 192 bytes in both builds, and each measured inference was 13 cycles shorter. [Independent reference](../../evidence/k3-cc-import-20261207T125434Z-758026dd/receipt.json) · [Baseline RTL](../../evidence/k3-cc-v1-20261207T125443Z-42f6843b/receipt.json) · [Pass RTL](../../evidence/k3-cc-v1-20261207T125443Z-2580e588/receipt.json)
 
 Reproduction from the repository root on Windows with the documented WSL toolchain:
