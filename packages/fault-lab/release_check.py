@@ -77,6 +77,24 @@ def audit(rows, evidence, sha, read_json):
     return {"rows": len(rows), "evidence_receipts_verified": len(checked), "status_counts": states}, checked
 
 
+def pass_receipt_issue(receipt, target_contracts):
+    if receipt.get("status") in {"FAIL", "FAILED", "STALE", "BLOCKED", "NOT_RUN", "PARTIAL"}:
+        return "UNSUCCESSFUL_RECEIPT"
+    if "exit" in receipt and (type(receipt["exit"]) is not int or receipt["exit"] != 0):
+        return "FAILED_RECEIPT"
+    if "pass" in receipt and receipt["pass"] is not True:
+        return "FAILED_RECEIPT"
+    target = receipt.get("target")
+    if target in target_contracts:
+        locked = target_contracts[target]
+        for field in ("hardware_commit", "contract_sha256"):
+            if field in receipt and receipt[field] != locked[field]:
+                return "STALE_TARGET_RECEIPT"
+    if not any(receipt.get(key) for key in ("files_sha256", "logs_sha256")):
+        return "MISSING_RAW_EVIDENCE"
+    return None
+
+
 def preflight(root, specification, target, sha, read_json):
     limits = read_json((root / "contracts/specs.lock.json").read_bytes())
     raw = specification.read_bytes()
@@ -84,6 +102,10 @@ def preflight(root, specification, target, sha, read_json):
         raise ValueError("specification hash mismatch")
     rows = ledger_rows(root / "docs/acceptance/ACCEPTANCE.csv", locked_requirements(raw))
     result, receipts = audit(rows, root / "evidence", sha, read_json)
+    lock = read_json((root / "contracts/target.lock.json").read_bytes())
+    target_contracts = {profile["id"]: {"hardware_commit": lock["hardware_commit"],
+                                       "contract_sha256": profile["contract_sha256"]}
+                        for profile in lock["targets"]}
     blockers = {}
     for row in rows:
         if row["tier"] != "E":
@@ -93,8 +115,12 @@ def preflight(root, specification, target, sha, read_json):
             blockers[ident] = row["status"]
             continue
         items = [receipts[key] for key in zip(row["evidence_ids"].split(), row["artifact_hashes"].split(), strict=True)]
-        if any(type(entry.get("exit")) is int and entry["exit"] != 0 for entry in items):
-            blockers[ident] = "FAILED_RECEIPT"
+        issues = [pass_receipt_issue(entry, target_contracts) for entry in items]
+        invalid = next((issue for issue in issues if issue not in {None, "MISSING_RAW_EVIDENCE"}), None)
+        if invalid:
+            blockers[ident] = invalid
+        elif None not in issues:
+            blockers[ident] = "MISSING_RAW_EVIDENCE"
     # The local registry only contains derived v1 profiles. The approved 2.0
     # linkage, physical witness and H2 identities are separate release inputs.
     blockers.update(target="APPROVED_V2_CONTRACT_REQUIRED", board="PHYSICAL_ATTESTATION_REQUIRED",

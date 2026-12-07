@@ -1,0 +1,561 @@
+SBY 12:23:38 [ext_prove_dual0] Removing directory '/w/v2/verify/formal/ext_prove_dual0'.
+SBY 12:23:38 [ext_prove_dual0] Copy '/w/v2/verify/formal/../../rtl/feed/fv2_dot_engine.sv' to '/w/v2/verify/formal/ext_prove_dual0/src/fv2_dot_engine.sv'.
+SBY 12:23:38 [ext_prove_dual0] Copy '/w/v2/verify/formal/fv2_dot_engine_formal.sv' to '/w/v2/verify/formal/ext_prove_dual0/src/fv2_dot_engine_formal.sv'.
+SBY 12:23:38 [ext_prove_dual0] engine_0: abc pdr
+SBY 12:23:38 [ext_prove_dual0] base: starting process "cd ext_prove_dual0/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 12:23:38 [ext_prove_dual0] base: Warning: Replacing memory \p2 with list of registers. See fv2_dot_engine.sv:150
+SBY 12:23:38 [ext_prove_dual0] base: finished (returncode=0)
+SBY 12:23:38 [ext_prove_dual0] prep: starting process "cd ext_prove_dual0/model; yosys -ql design_prep.log design_prep.ys"
+SBY 12:23:38 [ext_prove_dual0] prep: finished (returncode=0)
+SBY 12:23:38 [ext_prove_dual0] aig: starting process "cd ext_prove_dual0/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY 12:23:39 [ext_prove_dual0] aig: Warning: Treating undriven bit fv2_dot_engine_formal.\clk like $anyseq.
+SBY 12:23:39 [ext_prove_dual0] aig: Warning: Treating a total of 1 undriven bits in fv2_dot_engine_formal like $anyseq.
+SBY 12:23:39 [ext_prove_dual0] aig: finished (returncode=0)
+SBY 12:23:39 [ext_prove_dual0] engine_0: starting process "cd ext_prove_dual0; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw'"
+SBY 12:23:39 [ext_prove_dual0] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw"
+SBY 12:23:39 [ext_prove_dual0] engine_0: Warning: The last 3 outputs are interpreted as constraints.
+SBY 12:23:39 [ext_prove_dual0] engine_0: VarMax = 300. FrameMax = 10000. QueMax = 0. TimeMax = 299. MonoCNF = no. SkipGen = no. SolveAll = no.
+SBY 12:23:39 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:23:39 [ext_prove_dual0] engine_0: 1 : 0 11                                                                1    12      0.01 sec  T/O =  0  PRV =  0
+SBY 12:23:39 [ext_prove_dual0] engine_0: Proved output 2 in frame 1.
+SBY 12:23:39 [ext_prove_dual0] engine_0: 2 : 0 23 25 ~1                                                           5    31      0.02 sec  T/O =  0  PRV =  1
+SBY 12:23:39 [ext_prove_dual0] engine_0: 3 : 0 13 10 13 ~6                                                        2    31      0.04 sec  T/O =  0  PRV =  1
+SBY 12:23:39 [ext_prove_dual0] engine_0: Proved output 5 in frame 3.
+SBY 12:23:39 [ext_prove_dual0] engine_0: 4 : 0 14 11 16 26 ~7                                                     7    32      0.06 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 5 : 0 7 9 10 7 15 ~16                                                    1    32      0.07 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 6 : 0 7 9 11 11 17 31 ~16                                                7    38      0.09 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 7 : 0 7 11 11 16 18 19 50 ~31                                           16    56      0.15 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 8 : 0 7 11 12 16 11 20 24 36 ~44                                        15    62      0.19 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 8 : 0 7 11 12 16 11 20 24 86 ~44                                         2   125      0.23 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 8 : 0 7 11 12 16 11 20 24 136 ~44                                        2   144      0.26 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 8 : 0 7 11 12 16 11 20 24 186 ~44                                        2   168      0.28 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: 8 : 0 7 11 12 16 11 20 24 193 ~44                                        2   171      0.28 sec  T/O =  0  PRV =  2
+SBY 12:23:39 [ext_prove_dual0] engine_0: Proved output 4 in frame 8.
+SBY 12:23:39 [ext_prove_dual0] engine_0: 9 : 0 7 6 7 10 9 9 13 178 25 ~54                                         5   172      0.33 sec  T/O =  0  PRV =  3
+SBY 12:23:39 [ext_prove_dual0] engine_0: 10 : 0 7 6 7 10 9 11 14 175 14 28 ~54                                    15   184      0.39 sec  T/O =  0  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 6 7 10 9 11 14 177 20 59 ~54                                    16   194      0.44 sec  T/O =  0  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 6 7 10 9 11 14 177 20 70 ~54                                     2   194      0.44 sec  T/O =  0  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: Timing out on output 7 in frame 10 (retrying in next anytime pass).
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 6 7 10 9 14 22 192 40 79 ~54                                    18   196      0.51 sec  T/O =  1  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 6 7 10 9 16 27 200 57 109 ~54                                   20   198      0.57 sec  T/O =  1  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 6 7 12 9 16 32 205 69 120 ~54                                   22   199      0.61 sec  T/O =  1  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: Timing out on output 8 in frame 10 (retrying in next anytime pass).
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 6 8 15 14 26 44 220 79 125 ~54                                  17   200      0.68 sec  T/O =  2  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 6 8 15 16 30 49 230 97 150 ~54                                  22   201      0.74 sec  T/O =  2  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 7 8 16 17 35 59 241 111 170 ~54                                 11   203      0.81 sec  T/O =  2  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: Timing out on output 9 in frame 10 (retrying in next anytime pass).
+SBY 12:23:40 [ext_prove_dual0] engine_0: 10 : 0 7 7 8 16 17 35 59 241 111 170 ~54                                  0   203      0.81 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 11 : 0 7 7 8 11 14 29 44 224 92 105 66 ~73                                0   203      0.89 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 12 : 0 7 7 8 11 14 29 44 223 86 104 30 39 ~73                             1   203      0.95 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 13 : 0 7 7 8 11 14 29 44 223 86 104 31 15 33 ~73                          5   203      1.03 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 14 : 0 7 7 8 11 14 29 44 223 86 104 30 6 9 29 ~73                         0   203      1.09 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 15 : 0 7 7 8 11 14 29 44 223 86 104 30 6 11 15 36 ~73                     7   203      1.15 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 16 : 0 7 7 8 11 14 29 44 223 86 104 30 7 5 8 12 43 ~73                    7   203      1.23 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 17 : 0 7 7 8 11 14 29 44 223 86 104 30 6 2 2 2 1 45 ~73                   0   203      1.30 sec  T/O =  3  PRV =  3
+SBY 12:23:40 [ext_prove_dual0] engine_0: 18 : 0 7 7 8 11 14 29 44 223 86 104 30 6 2 2 2 1 1 44 ~73                 0   203      1.35 sec  T/O =  3  PRV =  3
+SBY 12:23:41 [ext_prove_dual0] engine_0: 19 : 0 7 7 8 11 14 29 44 223 86 104 30 6 2 2 2 1 1 1 43 ~73               0   203      1.41 sec  T/O =  3  PRV =  3
+SBY 12:23:41 [ext_prove_dual0] engine_0: 20 : 0 7 7 8 11 14 29 44 223 86 104 30 6 2 2 2 1 1 1 1 42 ~73             0   203      1.48 sec  T/O =  3  PRV =  3
+SBY 12:23:41 [ext_prove_dual0] engine_0: 21 : 0 7 7 8 11 14 29 44 223 86 104 30 6 2 2 2 1 1 1 1 1 41 ~73           0   203      1.54 sec  T/O =  3  PRV =  3
+SBY 12:23:41 [ext_prove_dual0] engine_0: 22 : ... 7 7 8 11 14 29 44 223 86 104 30 6 2 2 2 1 1 1 1 1 0 41 ~73       0   203      1.59 sec  T/O =  3  PRV =  3
+SBY 12:23:41 [ext_prove_dual0] engine_0: Proved output 0 in frame 10 (converged).
+SBY 12:23:41 [ext_prove_dual0] engine_0: Proved output 1 in frame 10 (converged).
+SBY 12:23:41 [ext_prove_dual0] engine_0: Proved output 3 in frame 10 (converged).
+SBY 12:23:41 [ext_prove_dual0] engine_0: Proved output 6 in frame 10 (converged).
+SBY 12:23:41 [ext_prove_dual0] engine_0: Starting new anytime pass, reusing clauses.
+SBY 12:23:41 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:23:41 [ext_prove_dual0] engine_0: 1 : 0 526 ~117                                                           0     0      0.09 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 2 : 0 6 520 ~117                                                         0     0      0.09 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 3 : 0 6 4 516 ~117                                                       0     0      0.09 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 4 : 0 6 4 7 509 ~117                                                     0     0      0.09 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 5 : 0 6 4 7 11 498 ~117                                                  0     0      0.10 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 6 : 0 6 4 7 11 10 488 ~117                                               0     0      0.10 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 7 : 0 6 4 7 11 10 19 469 ~117                                            0     0      0.10 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 8 : 0 6 4 7 11 10 19 37 432 ~117                                         0     0      0.11 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 9 : 0 6 4 7 11 10 19 37 204 228 ~117                                     0     0      0.13 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 4 7 11 10 19 37 206 97 184 ~117                                  5    68      0.23 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 4 7 11 10 19 37 206 130 218 ~117                                 2    92      0.26 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 4 7 11 10 19 37 206 163 251 ~117                                 2   106      0.28 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 4 7 11 10 19 37 206 197 284 ~117                                 2   113      0.31 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 4 7 11 10 19 37 206 230 318 ~117                                 2   122      0.33 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 4 7 11 10 21 42 210 239 337 ~117                                 9   142      0.38 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 4 7 11 10 24 46 212 242 355 ~117                                 9   151      0.41 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 6 7 11 10 31 61 224 252 369 ~117                                17   165      0.48 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 11 10 32 61 231 266 391 ~117                                13   174      0.52 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 11 12 34 65 236 273 405 ~117                                11   176      0.56 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 11 12 38 71 236 277 420 ~117                                 9   182      0.58 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 11 12 40 77 236 281 434 ~117                                 9   186      0.61 sec  T/O =  0  PRV =  7
+SBY 12:23:41 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 11 11 31 54 83 284 241 191 ~155                             12   190      0.79 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: Timing out on output 7 in frame 11 (retrying in next anytime pass).
+SBY 12:23:42 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 11 11 32 56 86 294 251 204 ~155                             11   194      0.83 sec  T/O =  1  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: Timing out on output 9 in frame 11 (retrying in next anytime pass).
+SBY 12:23:42 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 11 11 32 56 86 294 251 204 ~155                              0   194      0.83 sec  T/O =  2  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 199 163 96 162 ~162                          17   200      1.01 sec  T/O =  2  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: Timing out on output 8 in frame 12 (retrying in next anytime pass).
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 199 163 96 162 ~162                           0   200      1.01 sec  T/O =  3  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 11 11 32 56 86 194 149 90 137 37 ~162                        0   200      1.12 sec  T/O =  3  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: All outputs solved or timed out in frame 13.
+SBY 12:23:42 [ext_prove_dual0] engine_0: Starting new anytime pass, reusing clauses.
+SBY 12:23:42 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:23:42 [ext_prove_dual0] engine_0: 1 : 0 823 ~162                                                           0     0      0.12 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 2 : 0 6 817 ~162                                                         0     0      0.13 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 3 : 0 6 7 810 ~162                                                       0     0      0.13 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 4 : 0 6 7 7 803 ~162                                                     0     0      0.13 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 5 : 0 6 7 7 11 792 ~162                                                  0     0      0.13 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 6 : 0 6 7 7 11 11 781 ~162                                               0     0      0.14 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 7 : 0 6 7 7 11 11 32 749 ~162                                            0     0      0.15 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 8 : 0 6 7 7 11 11 32 56 693 ~162                                         0     0      0.16 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 9 : 0 6 7 7 11 11 32 56 86 607 ~162                                      0     0      0.17 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 11 11 32 56 86 194 413 ~162                                  0     0      0.21 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 11 11 32 56 86 194 182 297 ~162                              2    48      0.32 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 11 11 32 56 86 194 215 330 ~162                              2    78      0.34 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 11 11 32 56 86 194 222 338 ~162                              2    82      0.35 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 92 296 ~162                           2   107      0.53 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 105 338 ~162                          4   131      0.56 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 134 374 ~162                          2   141      0.59 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 155 413 ~162                          2   146      0.62 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 165 458 ~162                          2   148      0.64 sec  T/O =  0  PRV =  7
+SBY 12:23:42 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 177 502 ~162                          2   152      0.67 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 207 537 ~162                          2   159      0.70 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 86 194 221 238 572 ~162                          2   160      0.74 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 56 89 202 234 264 591 ~162                         17   184      0.83 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 59 93 210 244 282 613 ~162                         14   196      0.90 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 59 95 215 252 302 638 ~162                         12   203      0.97 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 11 11 32 60 98 220 263 320 660 ~162                          9   205      1.03 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 11 11 29 62 97 214 254 319 633 72 ~170                      17   205      1.34 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 11 11 29 62 97 214 254 319 635 72 ~170                      12   205      1.35 sec  T/O =  0  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: Timing out on output 7 in frame 13 (retrying in next anytime pass).
+SBY 12:23:43 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 11 11 29 62 97 215 259 338 657 86 ~170                      21   210      1.44 sec  T/O =  1  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 11 11 29 62 97 217 266 351 684 112 ~170                     12   212      1.53 sec  T/O =  1  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 11 11 29 62 99 219 270 358 709 136 ~170                     16   212      1.60 sec  T/O =  1  PRV =  7
+SBY 12:23:43 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 11 11 29 62 99 219 270 358 709 143 ~170                      0   212      1.61 sec  T/O =  1  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 178 201 312 378 115 ~175                  29   212      1.89 sec  T/O =  1  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 178 202 321 408 140 ~175                  35   212      1.98 sec  T/O =  1  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 179 203 324 420 150 ~175                  30   212      2.01 sec  T/O =  1  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: Timing out on output 8 in frame 14 (retrying in next anytime pass).
+SBY 12:23:44 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 179 204 334 433 165 ~175                   9   212      2.05 sec  T/O =  2  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: Timing out on output 9 in frame 14 (retrying in next anytime pass).
+SBY 12:23:44 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 179 204 334 433 165 ~175                   0   212      2.05 sec  T/O =  3  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 176 194 310 411 144 31 ~177                0   212      2.27 sec  T/O =  3  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: All outputs solved or timed out in frame 15.
+SBY 12:23:44 [ext_prove_dual0] engine_0: Starting new anytime pass, reusing clauses.
+SBY 12:23:44 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:23:44 [ext_prove_dual0] engine_0: 1 : 0 1706 ~177                                                          0     0      0.31 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 2 : 0 6 1700 ~177                                                        0     0      0.32 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 3 : 0 6 7 1693 ~177                                                      0     0      0.32 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 4 : 0 6 7 7 1686 ~177                                                    0     0      0.33 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 5 : 0 6 7 7 9 1677 ~177                                                  0     0      0.33 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 6 : 0 6 7 7 9 10 1667 ~177                                               0     0      0.34 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 7 : 0 6 7 7 9 10 29 1638 ~177                                            0     0      0.35 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 8 : 0 6 7 7 9 10 29 62 1576 ~177                                         0     0      0.36 sec  T/O =  0  PRV =  7
+SBY 12:23:44 [ext_prove_dual0] engine_0: 9 : 0 6 7 7 9 10 29 62 99 1477 ~177                                      0     0      0.38 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 9 10 29 62 99 216 1261 ~177                                  0     0      0.42 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 9 10 29 62 99 216 176 1085 ~177                              0     0      0.49 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 9 10 29 62 99 216 176 194 891 ~177                           0     0      0.58 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 9 10 29 62 99 216 176 194 310 581 ~177                       0     0      0.69 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 216 176 194 315 433 200 ~177                  10    28      0.90 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 216 176 194 315 456 239 ~177                   2    66      0.93 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 216 176 201 331 509 299 ~177                   9   128      1.06 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 216 177 206 349 522 315 ~177                  15   133      1.13 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 216 179 212 361 544 336 ~177                  14   135      1.21 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 216 179 214 368 566 369 ~177                  12   139      1.29 sec  T/O =  0  PRV =  7
+SBY 12:23:45 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 216 179 216 370 572 381 ~177                  11   140      1.31 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 174 194 229 534 329 131 ~185               6   159      1.65 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 174 194 229 534 329 181 ~185               2   178      1.69 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 174 194 229 534 329 231 ~185               2   199      1.71 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 174 194 229 534 329 281 ~185               2   221      1.74 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 174 194 229 534 329 331 ~185               2   242      1.76 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 175 202 244 563 337 360 ~185              31   254      1.86 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 177 204 252 582 360 367 ~185              43   254      1.97 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 177 205 254 599 394 380 ~185              63   254      2.08 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 216 177 205 255 603 408 424 ~185              57   254      2.17 sec  T/O =  0  PRV =  7
+SBY 12:23:46 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 217 177 206 261 612 430 470 ~185              23   255      2.29 sec  T/O =  0  PRV =  7
+SBY 12:23:47 [ext_prove_dual0] engine_0: 16 : 0 6 7 7 9 10 29 62 99 217 173 200 246 437 298 398 400 ~187          13   259      2.76 sec  T/O =  0  PRV =  7
+SBY 12:23:47 [ext_prove_dual0] engine_0: 16 : 0 6 7 7 9 10 29 62 99 217 174 203 249 441 307 414 419 ~187          11   259      2.85 sec  T/O =  0  PRV =  7
+SBY 12:23:47 [ext_prove_dual0] engine_0: 16 : 0 6 7 7 9 10 29 62 99 217 174 203 249 443 307 417 423 ~187           5   259      2.86 sec  T/O =  0  PRV =  7
+SBY 12:23:47 [ext_prove_dual0] engine_0: 17 : ... 6 7 7 9 10 29 62 99 217 172 193 233 438 298 239 553 78 ~197     29   262      3.29 sec  T/O =  0  PRV =  7
+SBY 12:23:47 [ext_prove_dual0] engine_0: 17 : ... 6 7 7 9 10 29 62 99 217 172 193 233 440 304 253 579 89 ~197     39   262      3.39 sec  T/O =  0  PRV =  7
+SBY 12:23:48 [ext_prove_dual0] engine_0: 17 : ... 6 7 7 9 10 29 62 99 217 172 193 233 443 321 270 589 91 ~197     50   262      3.47 sec  T/O =  0  PRV =  7
+SBY 12:23:48 [ext_prove_dual0] engine_0: 17 : ... 7 7 9 10 29 62 99 217 172 193 233 443 322 273 600 100 ~197      37   262      3.52 sec  T/O =  0  PRV =  7
+SBY 12:23:48 [ext_prove_dual0] engine_0: Timing out on output 8 in frame 17 (retrying in next anytime pass).
+SBY 12:23:48 [ext_prove_dual0] engine_0: 17 : ... 7 7 9 10 29 62 99 217 172 194 236 448 328 284 613 113 ~197      17   262      3.60 sec  T/O =  1  PRV =  7
+SBY 12:23:48 [ext_prove_dual0] engine_0: 17 : ... 7 7 9 10 29 62 99 217 172 194 236 449 330 288 617 121 ~197      12   262      3.63 sec  T/O =  1  PRV =  7
+SBY 12:23:48 [ext_prove_dual0] engine_0: 18 : ... 7 9 10 29 62 99 217 172 194 233 442 304 221 628 101 78 ~210     21   288      4.13 sec  T/O =  1  PRV =  7
+SBY 12:23:48 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 172 194 233 442 304 221 631 117 119 ~210      19   307      4.31 sec  T/O =  1  PRV =  7
+SBY 12:23:49 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 172 194 233 442 304 221 633 120 127 ~210      17   310      4.43 sec  T/O =  1  PRV =  7
+SBY 12:23:49 [ext_prove_dual0] engine_0: Timing out on output 7 in frame 18 (retrying in next anytime pass).
+SBY 12:23:49 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 172 194 233 442 305 225 641 138 133 ~210      23   310      4.53 sec  T/O =  2  PRV =  7
+SBY 12:23:49 [ext_prove_dual0] engine_0: Timing out on output 9 in frame 18 (retrying in next anytime pass).
+SBY 12:23:49 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 172 194 233 442 305 225 641 138 133 ~210       0   310      4.53 sec  T/O =  3  PRV =  7
+SBY 12:23:49 [ext_prove_dual0] engine_0: 19 : ... 10 29 62 99 217 170 196 233 441 306 208 311 308 212 28 ~261      0   310      5.00 sec  T/O =  3  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: All outputs solved or timed out in frame 19.
+SBY 12:23:50 [ext_prove_dual0] engine_0: Starting new anytime pass, reusing clauses.
+SBY 12:23:50 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:23:50 [ext_prove_dual0] engine_0: 1 : 0 2851 ~260                                                          0     0      0.59 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 2 : 0 6 2845 ~260                                                        0     0      0.60 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 3 : 0 6 7 2838 ~260                                                      0     0      0.61 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 4 : 0 6 7 7 2831 ~260                                                    0     0      0.62 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 5 : 0 6 7 7 9 2822 ~260                                                  0     0      0.64 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 6 : 0 6 7 7 9 10 2812 ~260                                               0     0      0.65 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 7 : 0 6 7 7 9 10 29 2783 ~260                                            0     0      0.66 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 8 : 0 6 7 7 9 10 29 62 2721 ~260                                         0     0      0.68 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 9 : 0 6 7 7 9 10 29 62 99 2622 ~260                                      0     0      0.71 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 9 10 29 62 99 217 2405 ~260                                  0     0      0.76 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 9 10 29 62 99 217 170 2235 ~260                              0     0      0.83 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 9 10 29 62 99 217 170 196 2039 ~260                          0     0      0.92 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 9 10 29 62 99 217 170 196 232 1807 ~260                      0     0      1.03 sec  T/O =  0  PRV =  7
+SBY 12:23:50 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 170 196 232 440 1367 ~260                  0     0      1.19 sec  T/O =  0  PRV =  7
+SBY 12:23:51 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 217 170 196 232 440 306 1061 ~260              0     0      1.40 sec  T/O =  0  PRV =  7
+SBY 12:23:51 [ext_prove_dual0] engine_0: 16 : 0 6 7 7 9 10 29 62 99 217 170 196 232 440 306 206 855 ~260           0     0      1.62 sec  T/O =  0  PRV =  7
+SBY 12:23:51 [ext_prove_dual0] engine_0: 17 : ... 7 7 9 10 29 62 99 217 170 196 232 440 306 206 308 546 ~260       0     0      1.88 sec  T/O =  0  PRV =  7
+SBY 12:23:51 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 232 440 306 210 321 330 256 ~260      19    26      2.23 sec  T/O =  0  PRV =  7
+SBY 12:23:51 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 232 441 307 213 327 340 285 ~260      15    41      2.29 sec  T/O =  0  PRV =  7
+SBY 12:23:51 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 232 441 307 213 327 340 335 ~260       2    89      2.33 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 232 441 307 228 351 365 353 ~260      30   125      2.46 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 232 441 307 228 358 396 378 ~260      37   127      2.58 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 232 441 308 232 363 413 402 ~260      35   127      2.66 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 232 442 317 246 383 437 423 ~260      24   138      2.79 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 197 233 445 320 247 388 463 441 ~260      29   140      2.89 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 197 233 446 329 257 399 475 450 ~260      31   140      2.99 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 197 233 446 329 258 408 489 477 ~260      29   141      3.09 sec  T/O =  0  PRV =  7
+SBY 12:23:52 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 197 233 446 330 259 408 489 488 ~260      19   146      3.11 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 428 303 216 241 247 191 557 ~270       23   146      3.62 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 428 304 220 253 264 210 559 ~270       42   146      3.72 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 430 307 224 257 267 223 588 ~270       39   146      3.82 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 430 309 228 273 287 245 590 ~270       29   146      3.94 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 430 309 232 277 303 278 650 ~270       36   149      4.11 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 431 312 240 290 324 292 657 ~270       21   149      4.23 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 431 314 245 294 333 309 678 ~270       14   150      4.33 sec  T/O =  0  PRV =  7
+SBY 12:23:53 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 431 314 245 294 334 311 688 ~270        7   150      4.35 sec  T/O =  0  PRV =  7
+SBY 12:23:54 [ext_prove_dual0] engine_0: Proved output 7 in frame 19.
+SBY 12:23:54 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 423 308 219 247 295 262 138 115 ~760      16   151      4.83 sec  T/O =  0  PRV =  8
+SBY 12:23:54 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 423 308 219 258 323 291 140 115 ~760      41   151      4.96 sec  T/O =  0  PRV =  8
+SBY 12:23:54 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 423 308 221 263 334 315 161 121 ~760      58   151      5.08 sec  T/O =  0  PRV =  8
+SBY 12:23:54 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 423 308 221 266 341 330 192 127 ~760      60   151      5.18 sec  T/O =  0  PRV =  8
+SBY 12:23:54 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 423 308 222 271 352 349 213 139 ~760      78   151      5.30 sec  T/O =  0  PRV =  8
+SBY 12:23:54 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 423 310 226 273 354 357 222 154 ~760      79   151      5.36 sec  T/O =  0  PRV =  8
+SBY 12:23:55 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 424 313 226 274 356 360 229 185 ~760      78   151      5.46 sec  T/O =  0  PRV =  8
+SBY 12:23:55 [ext_prove_dual0] engine_0: Timing out on output 8 in frame 20 (retrying in next anytime pass).
+SBY 12:23:55 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 424 313 227 276 360 371 251 209 ~760      11   152      5.59 sec  T/O =  1  PRV =  8
+SBY 12:23:55 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 424 313 227 279 370 383 265 228 ~760      11   152      5.69 sec  T/O =  1  PRV =  8
+SBY 12:23:55 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 424 313 227 279 370 385 277 241 ~760       9   152      5.74 sec  T/O =  1  PRV =  8
+SBY 12:23:55 [ext_prove_dual0] engine_0: 21 : ... 99 217 170 195 234 423 311 222 254 295 312 229 217 113 ~742      9   152      6.26 sec  T/O =  1  PRV =  8
+SBY 12:23:55 [ext_prove_dual0] engine_0: 21 : ... 99 217 170 195 234 423 311 222 254 295 312 230 217 120 ~742      9   152      6.27 sec  T/O =  1  PRV =  8
+SBY 12:23:56 [ext_prove_dual0] engine_0: 22 : ... 217 170 195 234 419 307 221 255 290 304 229 201 101 56 ~743     18   153      6.71 sec  T/O =  1  PRV =  8
+SBY 12:23:56 [ext_prove_dual0] engine_0: 22 : ... 217 170 195 234 419 307 221 255 290 306 232 211 125 72 ~743     21   153      6.80 sec  T/O =  1  PRV =  8
+SBY 12:23:56 [ext_prove_dual0] engine_0: 22 : ... 217 170 195 234 419 307 221 256 291 306 232 211 129 86 ~743     17   153      6.83 sec  T/O =  1  PRV =  8
+SBY 12:23:56 [ext_prove_dual0] engine_0: 23 : ... 170 195 234 419 307 221 256 291 284 222 193 122 80 51 ~749      19   153      7.35 sec  T/O =  1  PRV =  8
+SBY 12:23:57 [ext_prove_dual0] engine_0: 23 : ... 170 195 234 419 307 221 256 291 285 226 198 130 97 72 ~749      22   153      7.46 sec  T/O =  1  PRV =  8
+SBY 12:23:57 [ext_prove_dual0] engine_0: 23 : ... 170 195 234 419 307 221 256 291 286 231 204 147 111 83 ~749     15   153      7.55 sec  T/O =  1  PRV =  8
+SBY 12:23:57 [ext_prove_dual0] engine_0: Timing out on output 9 in frame 23 (retrying in next anytime pass).
+SBY 12:23:57 [ext_prove_dual0] engine_0: 23 : ... 170 195 234 419 307 221 256 291 286 231 204 147 111 83 ~749      0   153      7.55 sec  T/O =  2  PRV =  8
+SBY 12:23:57 [ext_prove_dual0] engine_0: 24 : ... 195 234 419 307 221 255 284 277 218 194 125 91 56 60 ~749        0   153      7.96 sec  T/O =  2  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: All outputs solved or timed out in frame 24.
+SBY 12:23:58 [ext_prove_dual0] engine_0: Starting new anytime pass, reusing clauses.
+SBY 12:23:58 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:23:58 [ext_prove_dual0] engine_0: 1 : 0 3541 ~749                                                          0     0      0.86 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 2 : 0 6 3535 ~749                                                        0     0      0.88 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 3 : 0 6 7 3528 ~749                                                      0     0      0.89 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 4 : 0 6 7 7 3521 ~749                                                    0     0      0.91 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 5 : 0 6 7 7 9 3512 ~749                                                  0     0      0.93 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 6 : 0 6 7 7 9 10 3502 ~749                                               0     0      0.95 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 7 : 0 6 7 7 9 10 29 3473 ~749                                            0     0      0.97 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 8 : 0 6 7 7 9 10 29 62 3411 ~749                                         0     0      1.00 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 9 : 0 6 7 7 9 10 29 62 99 3312 ~749                                      0     0      1.04 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 9 10 29 62 99 217 3095 ~749                                  0     0      1.09 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 9 10 29 62 99 217 170 2925 ~749                              0     0      1.18 sec  T/O =  0  PRV =  8
+SBY 12:23:58 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 9 10 29 62 99 217 170 195 2730 ~749                          0     0      1.28 sec  T/O =  0  PRV =  8
+SBY 12:23:59 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 9 10 29 62 99 217 170 195 234 2496 ~749                      0     0      1.40 sec  T/O =  0  PRV =  8
+SBY 12:23:59 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 170 195 234 419 2077 ~749                  0     0      1.58 sec  T/O =  0  PRV =  8
+SBY 12:23:59 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 217 170 195 234 419 307 1770 ~749              0     0      1.78 sec  T/O =  0  PRV =  8
+SBY 12:23:59 [ext_prove_dual0] engine_0: 16 : 0 6 7 7 9 10 29 62 99 217 170 195 234 419 307 221 1549 ~749          0     0      2.01 sec  T/O =  0  PRV =  8
+SBY 12:23:59 [ext_prove_dual0] engine_0: 17 : ... 7 7 9 10 29 62 99 217 170 195 234 419 307 221 255 1294 ~749      0     0      2.27 sec  T/O =  0  PRV =  8
+SBY 12:24:00 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 195 234 419 307 221 255 283 1011 ~749      0     0      2.55 sec  T/O =  0  PRV =  8
+SBY 12:24:00 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 195 234 419 307 221 255 283 275 736 ~749        0     0      2.86 sec  T/O =  0  PRV =  8
+SBY 12:24:00 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 195 234 419 307 221 255 283 275 218 518 ~749       0     0      3.19 sec  T/O =  0  PRV =  8
+SBY 12:24:01 [ext_prove_dual0] engine_0: 21 : ... 99 217 170 195 234 419 307 221 255 283 275 218 189 329 ~749      0     0      3.52 sec  T/O =  0  PRV =  8
+SBY 12:24:01 [ext_prove_dual0] engine_0: 22 : ... 170 195 234 419 307 221 255 283 275 218 205 152 220 ~749        21    38      4.00 sec  T/O =  0  PRV =  8
+SBY 12:24:01 [ext_prove_dual0] engine_0: 22 : ... 170 195 234 419 307 221 256 285 276 221 211 170 250 ~749        15    38      4.11 sec  T/O =  0  PRV =  8
+SBY 12:24:01 [ext_prove_dual0] engine_0: 22 : ... 170 195 234 419 307 221 256 285 277 224 224 194 273 ~749        17    41      4.22 sec  T/O =  0  PRV =  8
+SBY 12:24:01 [ext_prove_dual0] engine_0: 22 : ... 170 195 234 419 307 222 259 290 284 233 237 211 280 ~749        21    44      4.34 sec  T/O =  0  PRV =  8
+SBY 12:24:01 [ext_prove_dual0] engine_0: 22 : ... 170 195 234 419 307 222 259 290 284 233 237 215 299 ~749        18    46      4.38 sec  T/O =  0  PRV =  8
+SBY 12:24:02 [ext_prove_dual0] engine_0: 23 : ... 195 234 419 307 222 254 282 270 211 200 191 188 185 ~749        24    49      4.94 sec  T/O =  0  PRV =  8
+SBY 12:24:02 [ext_prove_dual0] engine_0: 23 : ... 195 234 419 307 222 254 282 270 211 200 193 213 221 ~749        26    50      5.06 sec  T/O =  0  PRV =  8
+SBY 12:24:02 [ext_prove_dual0] engine_0: 23 : ... 195 234 419 307 222 254 284 272 218 208 208 232 258 ~749        14    57      5.24 sec  T/O =  0  PRV =  8
+SBY 12:24:02 [ext_prove_dual0] engine_0: 23 : ... 195 234 420 307 223 256 289 281 232 231 221 235 258 ~749        26    57      5.37 sec  T/O =  0  PRV =  8
+SBY 12:24:03 [ext_prove_dual0] engine_0: 23 : ... 195 234 420 307 223 256 289 281 232 231 222 247 282 ~749        24    58      5.44 sec  T/O =  0  PRV =  8
+SBY 12:24:03 [ext_prove_dual0] engine_0: 24 : ... 234 415 303 219 255 285 265 221 191 183 173 172 245 ~749        15    62      5.99 sec  T/O =  0  PRV =  8
+SBY 12:24:03 [ext_prove_dual0] engine_0: 24 : ... 234 415 303 219 257 290 268 226 196 190 183 184 262 ~749        18    63      6.13 sec  T/O =  0  PRV =  8
+SBY 12:24:03 [ext_prove_dual0] engine_0: 24 : ... 234 415 303 219 257 290 268 226 199 198 196 199 280 ~749        15    63      6.24 sec  T/O =  0  PRV =  8
+SBY 12:24:04 [ext_prove_dual0] engine_0: 25 : ... 415 303 219 256 288 266 221 190 178 197 196 183 144 ~749        27    64      6.80 sec  T/O =  0  PRV =  8
+SBY 12:24:04 [ext_prove_dual0] engine_0: 25 : ... 415 303 219 256 288 266 221 190 185 206 210 209 150 ~749        42    64      6.91 sec  T/O =  0  PRV =  8
+SBY 12:24:04 [ext_prove_dual0] engine_0: 25 : ... 415 303 219 256 288 266 222 193 195 217 226 229 183 ~749        37    67      7.08 sec  T/O =  0  PRV =  8
+SBY 12:24:04 [ext_prove_dual0] engine_0: 25 : ... 418 306 221 258 291 271 223 193 197 220 230 236 184 ~749        40    67      7.18 sec  T/O =  0  PRV =  8
+SBY 12:24:04 [ext_prove_dual0] engine_0: 25 : ... 418 306 221 258 291 273 230 201 204 226 239 249 205 ~749        36    67      7.34 sec  T/O =  0  PRV =  8
+SBY 12:24:05 [ext_prove_dual0] engine_0: 25 : ... 418 306 221 258 291 273 231 205 208 233 251 260 221 ~749        18    67      7.45 sec  T/O =  0  PRV =  8
+SBY 12:24:05 [ext_prove_dual0] engine_0: 25 : ... 418 306 222 260 293 274 233 206 211 243 263 275 238 ~749        16    67      7.60 sec  T/O =  0  PRV =  8
+SBY 12:24:05 [ext_prove_dual0] engine_0: 25 : ... 418 306 222 260 293 274 233 208 213 245 268 292 269 ~749        19    67      7.71 sec  T/O =  0  PRV =  8
+SBY 12:24:05 [ext_prove_dual0] engine_0: 26 : ... 304 222 260 293 271 231 198 170 159 131 216 242 241 ~749        27    67      8.36 sec  T/O =  0  PRV =  8
+SBY 12:24:06 [ext_prove_dual0] engine_0: 26 : ... 304 222 260 293 271 231 199 173 164 139 236 259 244 ~749        41    67      8.47 sec  T/O =  0  PRV =  8
+SBY 12:24:06 [ext_prove_dual0] engine_0: 26 : ... 304 222 260 293 271 231 199 174 167 142 243 278 272 ~749        39    67      8.57 sec  T/O =  0  PRV =  8
+SBY 12:24:06 [ext_prove_dual0] engine_0: 26 : ... 304 222 260 293 272 234 203 179 172 150 258 300 304 ~749        24    68      8.75 sec  T/O =  0  PRV =  8
+SBY 12:24:06 [ext_prove_dual0] engine_0: 26 : ... 304 222 260 293 273 235 203 180 174 151 260 302 315 ~749         9    68      8.79 sec  T/O =  0  PRV =  8
+SBY 12:24:06 [ext_prove_dual0] engine_0: 27 : ... 222 260 292 273 236 197 161 138 106 201 235 285 181 ~749        15    71      9.38 sec  T/O =  0  PRV =  8
+SBY 12:24:07 [ext_prove_dual0] engine_0: 28 : ... 260 292 273 236 196 160 137 103 128 111 168 221 263 ~749        24    71      9.98 sec  T/O =  0  PRV =  8
+SBY 12:24:07 [ext_prove_dual0] engine_0: 28 : ... 260 292 273 236 196 161 138 104 128 111 170 233 287 ~749        22    73     10.05 sec  T/O =  0  PRV =  8
+SBY 12:24:07 [ext_prove_dual0] engine_0: 28 : ... 260 292 273 237 197 161 140 108 135 116 184 245 306 ~749        17    73     10.18 sec  T/O =  0  PRV =  8
+SBY 12:24:07 [ext_prove_dual0] engine_0: 28 : ... 260 292 273 237 197 161 140 108 135 116 185 248 314 ~749        13    73     10.20 sec  T/O =  0  PRV =  8
+SBY 12:24:08 [ext_prove_dual0] engine_0: 29 : ... 259 290 268 233 193 163 138 105 126 88 137 179 256 184 ~751     21    73     10.84 sec  T/O =  0  PRV =  8
+SBY 12:24:08 [ext_prove_dual0] engine_0: 29 : ... 259 290 268 233 193 163 139 107 127 90 139 190 275 196 ~751     26    73     10.96 sec  T/O =  0  PRV =  8
+SBY 12:24:08 [ext_prove_dual0] engine_0: 29 : ... 259 290 268 233 193 163 139 107 127 90 141 195 292 220 ~751     16    73     11.04 sec  T/O =  0  PRV =  8
+SBY 12:24:08 [ext_prove_dual0] engine_0: 29 : ... 259 290 268 233 193 163 139 107 127 90 152 203 308 237 ~751     20    73     11.13 sec  T/O =  0  PRV =  8
+SBY 12:24:08 [ext_prove_dual0] engine_0: 29 : ... 259 290 268 233 193 163 139 109 130 90 157 214 322 261 ~751     17    73     11.23 sec  T/O =  0  PRV =  8
+SBY 12:24:08 [ext_prove_dual0] engine_0: 29 : ... 259 290 268 233 193 163 139 111 131 95 161 216 329 279 ~751     12    73     11.30 sec  T/O =  0  PRV =  8
+SBY 12:24:09 [ext_prove_dual0] engine_0: 30 : ... 290 268 233 193 156 140 109 115 78 72 55 100 206 456 ~751       22    73     11.98 sec  T/O =  0  PRV =  8
+SBY 12:24:09 [ext_prove_dual0] engine_0: 30 : ... 290 268 233 193 156 140 109 115 78 72 67 115 223 484 ~751       18    73     12.11 sec  T/O =  0  PRV =  8
+SBY 12:24:10 [ext_prove_dual0] engine_0: 31 : ... 268 233 192 156 139 110 106 63 56 39 78 102 198 443 ~751        18    73     12.76 sec  T/O =  0  PRV =  8
+SBY 12:24:10 [ext_prove_dual0] engine_0: 31 : ... 268 233 192 156 141 111 108 64 57 46 82 108 209 453 ~751        20    73     12.85 sec  T/O =  0  PRV =  8
+SBY 12:24:10 [ext_prove_dual0] engine_0: 31 : ... 268 233 192 156 141 111 108 64 57 46 82 108 211 466 ~751         3    73     12.86 sec  T/O =  0  PRV =  8
+SBY 12:24:11 [ext_prove_dual0] engine_0: 32 : ... 268 232 192 156 139 108 101 50 42 33 72 99 191 298 232 ~751     17    73     13.47 sec  T/O =  0  PRV =  8
+SBY 12:24:11 [ext_prove_dual0] engine_0: 32 : ... 268 232 192 156 139 108 101 50 42 33 72 99 191 300 239 ~751     10    74     13.48 sec  T/O =  0  PRV =  8
+SBY 12:24:11 [ext_prove_dual0] engine_0: 33 : ... 231 189 156 138 106 101 53 40 33 71 91 178 278 174 75 ~751      34    74     14.09 sec  T/O =  0  PRV =  8
+SBY 12:24:11 [ext_prove_dual0] engine_0: 33 : ... 231 191 158 141 108 104 54 43 34 73 94 184 281 178 76 ~751      35    74     14.18 sec  T/O =  0  PRV =  8
+SBY 12:24:11 [ext_prove_dual0] engine_0: 33 : ... 231 193 161 145 117 111 58 46 36 74 95 186 286 185 77 ~751      32    74     14.29 sec  T/O =  0  PRV =  8
+SBY 12:24:12 [ext_prove_dual0] engine_0: 33 : ... 231 193 161 145 117 113 64 52 43 80 100 192 293 189 80 ~751     32    74     14.41 sec  T/O =  0  PRV =  8
+SBY 12:24:12 [ext_prove_dual0] engine_0: 33 : ... 194 161 147 120 116 65 53 43 80 100 193 296 203 101 ~751        27    74     14.52 sec  T/O =  0  PRV =  8
+SBY 12:24:12 [ext_prove_dual0] engine_0: 33 : ... 194 161 149 123 119 70 56 46 80 102 196 300 208 103 ~751        46    74     14.56 sec  T/O =  0  PRV =  8
+SBY 12:24:12 [ext_prove_dual0] engine_0: 33 : ... 196 163 151 123 119 70 56 46 81 102 196 301 220 125 ~751        20    74     14.65 sec  T/O =  0  PRV =  8
+SBY 12:24:12 [ext_prove_dual0] engine_0: 33 : ... 196 163 151 125 121 73 60 54 91 113 206 306 223 126 ~751        26    74     14.79 sec  T/O =  0  PRV =  8
+SBY 12:24:12 [ext_prove_dual0] engine_0: 33 : ... 196 163 151 125 121 74 61 54 92 114 209 313 239 147 ~751        30    74     14.89 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 196 160 145 113 95 65 42 41 64 84 120 113 179 128 345 ~751      23    74     15.54 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 197 160 145 113 95 65 43 41 65 84 122 116 184 141 357 ~751      31    74     15.63 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 197 160 145 113 95 65 43 42 65 85 122 118 189 151 379 ~751      25    74     15.71 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 198 160 145 113 95 65 43 42 65 85 124 119 193 161 402 ~751      27    74     15.80 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 198 162 147 115 96 65 46 46 67 87 126 125 208 178 432 ~751      20    74     15.97 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 201 163 148 118 97 66 47 48 69 88 129 135 219 187 443 ~751      24    74     16.09 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 202 164 148 120 100 66 47 48 71 91 132 141 228 193 459 ~751     19    74     16.20 sec  T/O =  0  PRV =  8
+SBY 12:24:13 [ext_prove_dual0] engine_0: Timing out on output 9 in frame 34 (retrying in next anytime pass).
+SBY 12:24:13 [ext_prove_dual0] engine_0: 34 : ... 202 164 148 120 100 66 47 48 71 91 132 141 228 193 459 ~751      0    74     16.20 sec  T/O =  1  PRV =  8
+SBY 12:24:14 [ext_prove_dual0] engine_0: 35 : ... 166 145 119 96 71 41 36 51 73 96 87 145 135 207 346 ~751         0    74     16.84 sec  T/O =  1  PRV =  8
+SBY 12:24:14 [ext_prove_dual0] engine_0: 36 : ... 145 119 96 71 41 36 50 73 93 86 138 133 195 148 197 ~751         0    74     17.39 sec  T/O =  1  PRV =  8
+SBY 12:24:15 [ext_prove_dual0] engine_0: 37 : ... 145 119 96 71 41 36 50 73 93 87 141 136 199 156 136 94 ~751     16    74     18.01 sec  T/O =  1  PRV =  8
+SBY 12:24:16 [ext_prove_dual0] engine_0: 38 : ... 119 96 71 41 36 50 73 92 81 137 134 197 159 145 100 32 ~751     20    74     18.68 sec  T/O =  1  PRV =  8
+SBY 12:24:16 [ext_prove_dual0] engine_0: 38 : ... 119 96 72 42 36 50 73 93 81 137 134 199 162 149 113 62 ~751     22    74     18.78 sec  T/O =  1  PRV =  8
+SBY 12:24:16 [ext_prove_dual0] engine_0: Timing out on output 8 in frame 38 (retrying in next anytime pass).
+SBY 12:24:16 [ext_prove_dual0] engine_0: 38 : ... 119 96 72 42 36 50 73 93 81 137 134 199 162 149 113 62 ~751      0    74     18.78 sec  T/O =  2  PRV =  8
+SBY 12:24:16 [ext_prove_dual0] engine_0: 39 : ... 96 72 42 36 50 73 91 82 133 128 182 108 61 40 59 160 ~753        0    74     19.36 sec  T/O =  2  PRV =  8
+SBY 12:24:18 [ext_prove_dual0] engine_0: All outputs solved or timed out in frame 39.
+SBY 12:24:18 [ext_prove_dual0] engine_0: Starting new anytime pass, reusing clauses.
+SBY 12:24:18 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:24:18 [ext_prove_dual0] engine_0: 1 : 0 5067 ~753                                                          0     0      1.83 sec  T/O =  0  PRV =  8
+SBY 12:24:18 [ext_prove_dual0] engine_0: 2 : 0 6 5061 ~753                                                        0     0      1.87 sec  T/O =  0  PRV =  8
+SBY 12:24:18 [ext_prove_dual0] engine_0: 3 : 0 6 7 5054 ~753                                                      0     0      1.91 sec  T/O =  0  PRV =  8
+SBY 12:24:18 [ext_prove_dual0] engine_0: 4 : 0 6 7 7 5047 ~753                                                    0     0      1.95 sec  T/O =  0  PRV =  8
+SBY 12:24:18 [ext_prove_dual0] engine_0: 5 : 0 6 7 7 9 5038 ~753                                                  0     0      1.99 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 6 : 0 6 7 7 9 10 5028 ~753                                               0     0      2.03 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 7 : 0 6 7 7 9 10 29 4999 ~753                                            0     0      2.07 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 8 : 0 6 7 7 9 10 29 62 4937 ~753                                         0     0      2.12 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 9 : 0 6 7 7 9 10 29 62 99 4838 ~753                                      0     0      2.17 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 9 10 29 62 99 217 4621 ~753                                  0     0      2.25 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 9 10 29 62 99 217 170 4451 ~753                              0     0      2.34 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 9 10 29 62 99 217 170 196 4255 ~753                          0     0      2.47 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 9 10 29 62 99 217 170 196 235 4020 ~753                      0     0      2.62 sec  T/O =  0  PRV =  8
+SBY 12:24:19 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 99 217 170 196 235 416 3604 ~753                  0     0      2.81 sec  T/O =  0  PRV =  8
+SBY 12:24:20 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 99 217 170 196 235 416 302 3302 ~753              0     0      3.03 sec  T/O =  0  PRV =  8
+SBY 12:24:20 [ext_prove_dual0] engine_0: 16 : 0 6 7 7 9 10 29 62 99 217 170 196 235 416 302 222 3080 ~753          0     0      3.28 sec  T/O =  0  PRV =  8
+SBY 12:24:20 [ext_prove_dual0] engine_0: 17 : ... 7 7 9 10 29 62 99 217 170 196 235 416 302 222 258 2822 ~753      0     0      3.56 sec  T/O =  0  PRV =  8
+SBY 12:24:20 [ext_prove_dual0] engine_0: 18 : ... 9 10 29 62 99 217 170 196 235 416 302 222 258 289 2533 ~753      0     0      3.87 sec  T/O =  0  PRV =  8
+SBY 12:24:21 [ext_prove_dual0] engine_0: 19 : ... 29 62 99 217 170 196 235 416 302 222 258 289 267 2266 ~753       0     0      4.21 sec  T/O =  0  PRV =  8
+SBY 12:24:21 [ext_prove_dual0] engine_0: 20 : ... 62 99 217 170 196 235 416 302 222 258 289 267 227 2039 ~753      0     0      4.58 sec  T/O =  0  PRV =  8
+SBY 12:24:21 [ext_prove_dual0] engine_0: 21 : ... 217 170 196 235 416 302 222 258 289 267 227 202 1837 ~753        0     0      4.96 sec  T/O =  0  PRV =  8
+SBY 12:24:22 [ext_prove_dual0] engine_0: 22 : ... 170 196 235 416 302 222 258 289 267 227 202 165 1672 ~753        0     0      5.36 sec  T/O =  0  PRV =  8
+SBY 12:24:22 [ext_prove_dual0] engine_0: 23 : ... 196 235 416 302 222 258 289 267 227 202 165 144 1528 ~753        0     0      5.76 sec  T/O =  0  PRV =  8
+SBY 12:24:23 [ext_prove_dual0] engine_0: 24 : ... 235 416 302 222 258 289 267 227 202 165 144 118 1410 ~753        0     0      6.16 sec  T/O =  0  PRV =  8
+SBY 12:24:23 [ext_prove_dual0] engine_0: 25 : ... 416 302 222 258 289 267 227 202 165 144 118 96 1314 ~753         0     0      6.60 sec  T/O =  0  PRV =  8
+SBY 12:24:24 [ext_prove_dual0] engine_0: 26 : ... 416 302 222 258 289 267 227 202 165 144 118 96 72 1242 ~753      0     0      7.03 sec  T/O =  0  PRV =  8
+SBY 12:24:24 [ext_prove_dual0] engine_0: 27 : ... 302 222 258 289 267 227 202 165 144 118 96 72 42 1200 ~753       0     0      7.49 sec  T/O =  0  PRV =  8
+SBY 12:24:24 [ext_prove_dual0] engine_0: 28 : ... 222 258 289 267 227 202 165 144 118 96 72 42 36 1164 ~753        0     0      7.94 sec  T/O =  0  PRV =  8
+SBY 12:24:25 [ext_prove_dual0] engine_0: 29 : ... 258 289 267 227 202 165 144 118 96 72 42 36 50 1114 ~753         0     0      8.37 sec  T/O =  0  PRV =  8
+SBY 12:24:25 [ext_prove_dual0] engine_0: 30 : ... 258 289 267 227 202 165 144 118 96 72 42 36 50 73 1041 ~753      0     0      8.82 sec  T/O =  0  PRV =  8
+SBY 12:24:26 [ext_prove_dual0] engine_0: 31 : ... 289 267 227 202 165 144 118 96 72 42 36 50 73 91 950 ~753        0     0      9.26 sec  T/O =  0  PRV =  8
+SBY 12:24:26 [ext_prove_dual0] engine_0: 32 : ... 267 227 202 165 144 118 96 72 42 36 50 73 91 82 868 ~753         0     0      9.73 sec  T/O =  0  PRV =  8
+SBY 12:24:27 [ext_prove_dual0] engine_0: 33 : ... 227 202 165 144 118 96 72 42 36 50 73 91 82 133 735 ~753         0     0     10.21 sec  T/O =  0  PRV =  8
+SBY 12:24:27 [ext_prove_dual0] engine_0: 34 : ... 203 166 145 120 98 76 48 40 55 79 97 86 137 129 607 ~753        26    37     10.81 sec  T/O =  0  PRV =  8
+SBY 12:24:27 [ext_prove_dual0] engine_0: 34 : ... 203 166 145 120 99 76 48 42 59 82 103 92 149 139 622 ~753       23    41     10.93 sec  T/O =  0  PRV =  8
+SBY 12:24:28 [ext_prove_dual0] engine_0: 34 : ... 206 171 151 125 103 82 54 46 65 89 111 98 152 140 622 ~753      30    44     11.10 sec  T/O =  0  PRV =  8
+SBY 12:24:28 [ext_prove_dual0] engine_0: 34 : ... 206 172 152 126 105 86 56 49 68 95 115 105 161 152 636 ~753     32    44     11.25 sec  T/O =  0  PRV =  8
+SBY 12:24:28 [ext_prove_dual0] engine_0: 34 : ... 207 174 152 128 109 88 60 54 71 98 121 111 162 152 646 ~753     28    45     11.36 sec  T/O =  0  PRV =  8
+SBY 12:24:28 [ext_prove_dual0] engine_0: 34 : ... 176 154 131 113 92 66 58 79 103 125 117 166 152 648 ~753        31    45     11.49 sec  T/O =  0  PRV =  8
+SBY 12:24:28 [ext_prove_dual0] engine_0: 34 : ... 180 157 133 113 93 68 59 82 105 131 121 174 159 648 ~753        36    45     11.59 sec  T/O =  0  PRV =  8
+SBY 12:24:28 [ext_prove_dual0] engine_0: 34 : ... 180 157 133 113 93 68 59 82 105 131 121 175 162 658 ~753        23    47     11.62 sec  T/O =  0  PRV =  8
+SBY 12:24:29 [ext_prove_dual0] engine_0: 35 : ... 171 140 117 100 80 47 46 43 77 80 82 137 119 210 528 ~753       33    52     12.37 sec  T/O =  0  PRV =  8
+SBY 12:24:29 [ext_prove_dual0] engine_0: 35 : ... 174 146 122 104 83 51 48 46 79 85 86 142 124 217 536 ~753       34    52     12.51 sec  T/O =  0  PRV =  8
+SBY 12:24:29 [ext_prove_dual0] engine_0: 35 : ... 174 146 122 104 83 51 48 46 79 85 86 142 124 217 545 ~753        0    52     12.52 sec  T/O =  0  PRV =  8
+SBY 12:24:30 [ext_prove_dual0] engine_0: 36 : ... 145 121 100 78 49 45 43 76 78 77 75 122 134 203 455 ~754         3    53     13.17 sec  T/O =  0  PRV =  8
+SBY 12:24:30 [ext_prove_dual0] engine_0: 37 : ... 121 100 80 54 50 48 81 82 78 76 123 134 204 121 337 ~754        31    55     13.89 sec  T/O =  0  PRV =  8
+SBY 12:24:30 [ext_prove_dual0] engine_0: 37 : ... 121 100 80 54 50 49 82 86 85 83 125 135 204 121 337 ~754        52    56     13.98 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 128 107 84 55 52 50 84 87 87 84 127 136 205 121 337 ~754        47    56     14.10 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 128 107 87 62 55 52 86 89 88 86 134 144 208 121 337 ~754        47    56     14.22 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 132 110 88 64 58 54 88 90 89 87 136 146 214 124 337 ~754        42    56     14.31 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 132 110 88 64 58 54 89 91 91 90 138 148 220 145 352 ~754        24    58     14.42 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 132 111 90 65 59 55 90 92 92 92 140 150 221 152 368 ~754        24    59     14.53 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 132 111 90 65 60 55 91 93 95 98 144 159 232 162 374 ~754        18    59     14.65 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 132 111 92 68 62 55 94 95 101 104 151 163 237 162 375 ~754      30    59     14.75 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 137 112 94 70 64 56 94 95 101 104 153 168 242 164 376 ~754      50    59     14.86 sec  T/O =  0  PRV =  8
+SBY 12:24:31 [ext_prove_dual0] engine_0: 37 : ... 137 112 94 72 67 59 99 100 106 109 157 172 245 165 376 ~754     64    59     14.99 sec  T/O =  0  PRV =  8
+SBY 12:24:32 [ext_prove_dual0] engine_0: 37 : ... 119 99 75 70 65 102 103 109 113 158 172 245 165 376 ~754        59    59     15.15 sec  T/O =  0  PRV =  8
+SBY 12:24:32 [ext_prove_dual0] engine_0: 37 : ... 119 100 78 71 68 105 106 114 117 166 181 250 172 383 ~754       50    59     15.27 sec  T/O =  0  PRV =  8
+SBY 12:24:32 [ext_prove_dual0] engine_0: 37 : ... 120 101 78 71 68 105 106 114 119 169 188 255 179 386 ~754       63    59     15.37 sec  T/O =  0  PRV =  8
+SBY 12:24:32 [ext_prove_dual0] engine_0: 37 : ... 122 104 80 79 74 109 110 117 122 171 192 261 191 394 ~754       58    60     15.51 sec  T/O =  0  PRV =  8
+SBY 12:24:32 [ext_prove_dual0] engine_0: 37 : ... 122 104 80 79 74 109 110 117 122 171 192 261 193 426 ~754       35    60     15.57 sec  T/O =  0  PRV =  8
+SBY 12:24:33 [ext_prove_dual0] engine_0: 38 : ... 108 89 54 54 49 80 79 62 60 109 110 185 177 139 427 ~754        36    61     16.36 sec  T/O =  0  PRV =  8
+SBY 12:24:33 [ext_prove_dual0] engine_0: 38 : ... 108 89 54 54 49 80 79 62 60 109 110 189 184 150 429 ~754        39    62     16.44 sec  T/O =  0  PRV =  8
+SBY 12:24:33 [ext_prove_dual0] engine_0: 38 : ... 108 89 54 54 49 80 79 62 60 109 110 189 185 150 429 ~754        44    64     16.52 sec  T/O =  0  PRV =  8
+SBY 12:24:33 [ext_prove_dual0] engine_0: 38 : ... 108 89 54 54 49 80 79 62 60 110 112 190 188 151 430 ~754        43    64     16.62 sec  T/O =  0  PRV =  8
+SBY 12:24:33 [ext_prove_dual0] engine_0: 38 : ... 108 89 54 54 49 80 79 62 60 110 112 190 188 165 461 ~754        45    64     16.70 sec  T/O =  0  PRV =  8
+SBY 12:24:33 [ext_prove_dual0] engine_0: 38 : ... 108 89 54 54 49 80 79 62 63 114 119 201 213 188 489 ~754        18    66     16.87 sec  T/O =  0  PRV =  8
+SBY 12:24:33 [ext_prove_dual0] engine_0: 38 : ... 108 89 54 55 50 81 79 62 64 118 121 207 215 195 499 ~754        24    66     16.93 sec  T/O =  0  PRV =  8
+SBY 12:24:34 [ext_prove_dual0] engine_0: 38 : ... 110 90 55 56 51 83 82 69 71 125 130 216 223 197 499 ~754        30    66     17.08 sec  T/O =  0  PRV =  8
+SBY 12:24:34 [ext_prove_dual0] engine_0: 38 : ... 111 90 55 57 51 83 82 69 71 125 131 217 223 197 500 ~754        53    66     17.18 sec  T/O =  0  PRV =  8
+SBY 12:24:34 [ext_prove_dual0] engine_0: 38 : ... 112 91 57 61 54 85 86 72 75 130 135 218 224 197 500 ~754        45    66     17.32 sec  T/O =  0  PRV =  8
+SBY 12:24:34 [ext_prove_dual0] engine_0: 38 : ... 115 91 57 62 54 85 87 75 76 133 139 225 236 199 500 ~754        47    66     17.41 sec  T/O =  0  PRV =  8
+SBY 12:24:34 [ext_prove_dual0] engine_0: 38 : ... 115 91 57 62 54 85 87 75 76 133 139 225 241 221 518 ~754        38    66     17.53 sec  T/O =  0  PRV =  8
+SBY 12:24:34 [ext_prove_dual0] engine_0: 38 : ... 117 92 60 64 57 88 91 80 80 137 141 225 241 221 518 ~754        37    66     17.65 sec  T/O =  0  PRV =  8
+SBY 12:24:34 [ext_prove_dual0] engine_0: 38 : ... 117 92 60 64 57 88 91 80 80 138 144 230 248 233 549 ~754        20    66     17.77 sec  T/O =  0  PRV =  8
+SBY 12:24:35 [ext_prove_dual0] engine_0: 39 : ... 100 83 50 49 45 73 73 55 40 93 78 118 131 162 201 490 ~755       6    67     18.54 sec  T/O =  0  PRV =  8
+SBY 12:24:36 [ext_prove_dual0] engine_0: 40 : ... 83 50 48 45 73 73 55 40 92 77 112 130 160 210 234 280 ~755      20    67     19.30 sec  T/O =  0  PRV =  8
+SBY 12:24:36 [ext_prove_dual0] engine_0: 40 : ... 83 50 48 45 73 73 55 40 92 77 113 131 163 220 252 322 ~755      20    67     19.43 sec  T/O =  0  PRV =  8
+SBY 12:24:37 [ext_prove_dual0] engine_0: 41 : ... 50 48 45 73 73 55 38 90 73 100 117 134 159 245 214 179 ~755      3    67     20.10 sec  T/O =  0  PRV =  8
+SBY 12:24:37 [ext_prove_dual0] engine_0: 42 : ... 48 45 73 73 55 38 90 73 101 121 137 161 241 230 120 66 ~755     30    68     20.88 sec  T/O =  0  PRV =  8
+SBY 12:24:37 [ext_prove_dual0] engine_0: 42 : ... 48 45 73 73 55 38 90 73 101 121 137 161 241 255 143 70 ~755     51    68     20.99 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 48 45 73 73 55 38 90 73 102 124 144 163 246 262 151 74 ~755     61    68     21.03 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 48 45 73 73 55 38 90 73 102 124 144 163 247 272 177 98 ~755     59    68     21.16 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 45 73 73 55 38 90 73 102 124 144 163 247 272 194 141 ~755       42    68     21.26 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 45 73 73 55 38 90 73 103 126 145 164 249 292 222 148 ~755       27    68     21.38 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 45 73 73 55 38 90 73 103 126 145 164 249 299 243 185 ~755       28    68     21.51 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 45 73 73 55 38 91 74 105 131 150 175 260 312 260 220 ~755       25    68     21.70 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 45 73 73 55 38 91 74 105 131 150 175 264 325 283 243 ~755       27    68     21.85 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 45 73 73 55 38 91 74 107 134 152 177 268 334 293 267 ~755       15    68     21.98 sec  T/O =  0  PRV =  8
+SBY 12:24:38 [ext_prove_dual0] engine_0: 42 : ... 45 73 73 55 38 91 74 107 134 152 177 268 334 293 269 ~755        0    68     21.98 sec  T/O =  0  PRV =  8
+SBY 12:24:39 [ext_prove_dual0] engine_0: 43 : ... 48 45 73 73 52 33 86 68 90 103 112 73 59 54 44 57 808 ~757      12    68     22.84 sec  T/O =  0  PRV =  8
+SBY 12:24:39 [ext_prove_dual0] engine_0: 43 : ... 48 45 73 73 52 33 86 68 90 103 113 77 62 58 57 64 830 ~757      10    68     22.94 sec  T/O =  0  PRV =  8
+SBY 12:24:39 [ext_prove_dual0] engine_0: 43 : ... 48 45 73 73 52 33 86 68 90 103 113 77 62 58 57 67 837 ~757       9    68     22.95 sec  T/O =  0  PRV =  8
+SBY 12:24:40 [ext_prove_dual0] engine_0: 44 : ... 45 73 72 53 33 86 68 90 99 103 72 49 47 47 65 184 696 ~757      22    68     23.85 sec  T/O =  0  PRV =  8
+SBY 12:24:40 [ext_prove_dual0] engine_0: 44 : ... 45 73 72 53 33 86 68 90 99 103 73 53 51 50 71 192 714 ~757      15    68     23.94 sec  T/O =  0  PRV =  8
+SBY 12:24:41 [ext_prove_dual0] engine_0: 45 : ... 73 72 53 33 86 66 88 98 96 56 42 37 36 56 160 281 460 ~757       3    68     24.67 sec  T/O =  0  PRV =  8
+SBY 12:24:42 [ext_prove_dual0] engine_0: 46 : ... 72 53 33 86 66 88 98 96 54 42 41 38 60 163 285 266 212 ~757     22    68     25.42 sec  T/O =  0  PRV =  8
+SBY 12:24:42 [ext_prove_dual0] engine_0: 46 : ... 72 53 33 86 66 88 98 96 54 43 44 42 67 168 290 279 232 ~757     28    68     25.54 sec  T/O =  0  PRV =  8
+SBY 12:24:42 [ext_prove_dual0] engine_0: 46 : ... 72 53 33 86 66 88 98 96 54 43 44 42 67 168 291 280 237 ~757      5    68     25.55 sec  T/O =  0  PRV =  8
+SBY 12:24:43 [ext_prove_dual0] engine_0: 47 : ... 33 86 66 88 84 70 46 31 37 35 53 153 254 257 134 198 ~757        3    68     26.23 sec  T/O =  0  PRV =  8
+SBY 12:24:43 [ext_prove_dual0] engine_0: 48 : ... 33 86 66 88 84 70 46 31 37 35 53 153 260 277 152 73 47 ~841     32    68     26.99 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 33 86 66 88 84 70 46 31 37 35 53 153 260 285 176 99 48 ~841     61    68     27.11 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 153 260 289 192 131 53 ~841       74    68     27.21 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 154 261 292 205 159 69 ~841       87    68     27.32 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 154 261 293 219 182 95 ~841       97    68     27.44 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 154 261 296 225 201 126 ~841      87    68     27.54 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 154 261 297 237 222 152 ~841      90    68     27.65 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 154 261 297 238 229 187 ~841      76    68     27.72 sec  T/O =  0  PRV =  8
+SBY 12:24:44 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 155 265 314 262 249 230 ~841      17    68     27.90 sec  T/O =  0  PRV =  8
+SBY 12:24:45 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 155 266 317 278 262 258 ~841      15    68     28.02 sec  T/O =  0  PRV =  8
+SBY 12:24:45 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 155 270 329 290 276 282 ~841      16    68     28.15 sec  T/O =  0  PRV =  8
+SBY 12:24:45 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 35 53 155 271 333 301 282 309 ~841      13    68     28.23 sec  T/O =  0  PRV =  8
+SBY 12:24:45 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 37 56 158 278 343 317 297 324 ~841      19    68     28.38 sec  T/O =  0  PRV =  8
+SBY 12:24:45 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 37 56 158 278 345 330 312 354 ~841      13    68     28.50 sec  T/O =  0  PRV =  8
+SBY 12:24:45 [ext_prove_dual0] engine_0: 48 : ... 86 66 88 84 70 46 31 37 37 56 159 279 346 333 313 366 ~841       9    68     28.53 sec  T/O =  0  PRV =  8
+SBY 12:24:46 [ext_prove_dual0] engine_0: 49 : ... 33 86 66 88 83 68 44 28 38 29 21 14 9 9 14 12 14 1066 ~835       9    68     29.39 sec  T/O =  0  PRV =  8
+SBY 12:24:47 [ext_prove_dual0] engine_0: 50 : ... 86 66 88 83 68 44 28 38 29 19 14 9 9 11 9 13 118 902 ~835        7    68     30.21 sec  T/O =  0  PRV =  8
+SBY 12:24:48 [ext_prove_dual0] engine_0: 51 : ... 88 83 68 44 28 38 30 20 16 10 10 11 20 18 123 238 670 ~835      35    68     31.05 sec  T/O =  0  PRV =  8
+SBY 12:24:48 [ext_prove_dual0] engine_0: 51 : ... 88 83 68 44 28 38 33 24 17 11 16 19 26 24 126 238 670 ~835      46    68     31.10 sec  T/O =  0  PRV =  8
+SBY 12:24:48 [ext_prove_dual0] engine_0: 51 : ... 88 83 68 44 28 38 33 24 17 11 16 19 27 28 132 247 687 ~835      29    68     31.15 sec  T/O =  0  PRV =  8
+SBY 12:24:48 [ext_prove_dual0] engine_0: 52 : ... 66 88 83 68 44 28 38 25 16 10 9 10 8 7 7 6 131 250 605 ~835      0    68     31.87 sec  T/O =  0  PRV =  8
+SBY 12:24:49 [ext_prove_dual0] engine_0: 53 : ... 83 68 44 28 38 25 16 10 9 10 8 7 7 5 131 248 302 303 ~835        0    68     32.52 sec  T/O =  0  PRV =  8
+SBY 12:24:50 [ext_prove_dual0] engine_0: 54 : ... 68 44 28 38 25 16 10 9 10 8 7 7 5 131 247 302 158 145 ~835       0    68     33.17 sec  T/O =  0  PRV =  8
+SBY 12:24:50 [ext_prove_dual0] engine_0: 55 : ... 44 28 38 25 16 10 9 10 8 7 7 5 131 247 302 158 76 69 ~835        0    68     33.83 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 28 38 25 16 10 9 10 8 7 7 5 132 249 316 174 90 48 28 ~835       25    68     34.57 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 28 38 25 16 10 9 10 8 7 7 5 132 250 322 187 113 65 29 ~835      47    68     34.71 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 38 26 20 14 16 12 10 7 7 6 137 251 322 187 113 71 30 ~835       73    69     34.77 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 38 26 20 14 16 12 10 7 7 6 137 251 322 187 114 71 30 ~835      114    69     34.82 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 38 26 20 14 16 12 10 7 7 6 137 255 327 191 116 71 30 ~835       49    69     34.84 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 38 26 23 17 17 12 12 18 13 8 137 255 327 191 116 71 30 ~835     88    69     34.89 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 38 26 23 17 17 12 12 18 13 8 137 255 327 191 116 72 30 ~835    123    69     34.94 sec  T/O =  0  PRV =  8
+SBY 12:24:51 [ext_prove_dual0] engine_0: 56 : ... 38 26 23 17 17 12 12 18 13 8 137 255 327 195 119 78 35 ~835     41    69     34.97 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 38 26 23 17 17 12 12 18 13 8 137 255 327 195 124 91 74 ~835     40    69     35.06 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 333 210 145 102 79 ~835       39    69     35.18 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 333 214 161 127 96 ~835       47    69     35.29 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 335 215 162 142 133 ~835      41    69     35.40 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 338 226 173 156 158 ~835      18    69     35.52 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 342 230 182 175 184 ~835      21    69     35.63 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 348 239 200 186 200 ~835      20    70     35.73 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 353 247 211 203 221 ~835      23    70     35.84 sec  T/O =  0  PRV =  8
+SBY 12:24:52 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 356 249 221 212 251 ~835      13    71     35.93 sec  T/O =  0  PRV =  8
+SBY 12:24:53 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 255 364 262 240 223 265 ~835      22    71     36.04 sec  T/O =  0  PRV =  8
+SBY 12:24:53 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 257 372 275 259 245 299 ~835      18    71     36.22 sec  T/O =  0  PRV =  8
+SBY 12:24:53 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 257 372 282 272 255 326 ~835      17    71     36.32 sec  T/O =  0  PRV =  8
+SBY 12:24:53 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 258 378 298 290 268 338 ~835      24    71     36.45 sec  T/O =  0  PRV =  8
+SBY 12:24:53 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 258 378 298 290 275 350 ~835      23    71     36.49 sec  T/O =  0  PRV =  8
+SBY 12:24:53 [ext_prove_dual0] engine_0: Timing out on output 9 in frame 56 (retrying in next anytime pass).
+SBY 12:24:53 [ext_prove_dual0] engine_0: 56 : ... 26 23 17 17 12 12 18 13 8 137 258 378 298 290 275 350 ~835       0    71     36.49 sec  T/O =  1  PRV =  8
+SBY 12:24:54 [ext_prove_dual0] engine_0: 57 : ... 42 31 38 27 21 13 10 10 8 10 7 6 6 6 7 6 5 6 121 1023 ~838       0    71     37.38 sec  T/O =  1  PRV =  8
+SBY 12:24:55 [ext_prove_dual0] engine_0: 58 : ... 31 38 27 21 13 10 10 8 10 7 6 6 6 7 6 5 6 106 119 859 ~838       0    71     38.04 sec  T/O =  1  PRV =  8
+SBY 12:24:55 [ext_prove_dual0] engine_0: 59 : ... 38 27 21 13 10 10 8 10 7 6 6 6 7 6 5 6 102 117 169 690 ~838      0    71     38.69 sec  T/O =  1  PRV =  8
+SBY 12:24:56 [ext_prove_dual0] engine_0: 60 : ... 21 13 10 10 8 10 7 6 6 6 7 6 5 6 102 117 169 199 491 ~838        0    71     39.36 sec  T/O =  1  PRV =  8
+SBY 12:24:57 [ext_prove_dual0] engine_0: 61 : ... 13 10 10 8 10 7 6 6 6 7 6 5 6 102 117 169 199 181 310 ~838       0    71     40.04 sec  T/O =  1  PRV =  8
+SBY 12:24:57 [ext_prove_dual0] engine_0: 62 : ... 10 11 9 10 7 6 6 7 7 6 5 6 104 118 170 199 182 175 135 ~838     45    71     40.77 sec  T/O =  1  PRV =  8
+SBY 12:24:57 [ext_prove_dual0] engine_0: 62 : ... 11 11 11 7 6 6 7 8 6 5 6 104 119 176 202 183 175 135 ~838       48    71     40.82 sec  T/O =  1  PRV =  8
+SBY 12:24:57 [ext_prove_dual0] engine_0: 62 : ... 11 11 11 7 6 6 7 8 6 5 6 104 119 176 202 184 175 135 ~838       57    71     40.90 sec  T/O =  1  PRV =  8
+SBY 12:24:57 [ext_prove_dual0] engine_0: 62 : ... 17 14 12 9 7 6 7 8 7 5 6 104 119 176 206 191 175 135 ~838       50    71     40.99 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 17 14 12 9 7 6 7 8 7 5 6 104 119 176 207 195 178 136 ~838       64    71     41.04 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 17 15 12 9 7 8 7 8 7 6 6 104 119 176 207 196 178 136 ~838       75    71     41.11 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 17 15 13 9 7 8 8 10 7 6 7 104 119 176 207 197 180 136 ~838      76    71     41.16 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 17 15 13 9 7 8 8 10 7 6 7 104 119 176 207 198 195 146 ~838      76    71     41.22 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 17 15 13 10 7 8 8 10 9 7 8 105 119 177 211 202 209 170 ~838     27    71     41.33 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 18 15 15 13 8 9 8 10 9 7 8 105 119 177 211 204 212 170 ~838     54    71     41.39 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 18 15 15 13 8 9 8 10 9 7 8 105 119 177 214 213 244 189 ~838     26    71     41.48 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 18 15 15 13 9 9 8 10 9 7 8 106 121 178 214 214 253 211 ~838     56    72     41.58 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 18 15 15 13 9 9 8 10 9 7 8 106 121 178 215 218 262 217 ~838     64    72     41.64 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 15 15 13 9 10 8 10 9 7 8 106 121 181 222 226 276 236 ~838       31    72     41.74 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 19 19 16 10 13 9 11 9 7 8 106 121 181 223 226 276 236 ~838      61    72     41.83 sec  T/O =  1  PRV =  8
+SBY 12:24:58 [ext_prove_dual0] engine_0: 62 : ... 19 19 16 10 13 9 11 9 7 8 106 121 181 225 229 294 261 ~838      20    72     41.92 sec  T/O =  1  PRV =  8
+SBY 12:24:59 [ext_prove_dual0] engine_0: 62 : ... 19 16 10 14 10 11 10 9 8 106 121 181 226 230 294 262 ~838       59    72     42.01 sec  T/O =  1  PRV =  8
+SBY 12:24:59 [ext_prove_dual0] engine_0: 62 : ... 19 16 10 14 10 11 10 9 8 106 121 181 226 231 294 273 ~838        5    72     42.02 sec  T/O =  1  PRV =  8
+SBY 12:24:59 [ext_prove_dual0] engine_0: 63 : ... 16 13 8 8 10 11 9 10 10 11 7 6 7 5 3 3 3 2 2 117 1001 ~838       0    72     42.86 sec  T/O =  1  PRV =  8
+SBY 12:25:00 [ext_prove_dual0] engine_0: 64 : ... 13 8 8 10 11 9 10 10 11 7 6 7 5 3 3 3 2 2 108 225 761 ~838       0    72     43.51 sec  T/O =  1  PRV =  8
+SBY 12:25:01 [ext_prove_dual0] engine_0: 65 : ... 8 8 10 11 9 10 10 11 7 6 7 5 3 3 3 2 2 106 224 321 440 ~838      0    72     44.17 sec  T/O =  1  PRV =  8
+SBY 12:25:01 [ext_prove_dual0] engine_0: 66 : ... 10 11 9 10 10 11 7 6 7 5 3 3 3 2 2 106 224 321 235 205 ~838      0    72     44.82 sec  T/O =  1  PRV =  8
+SBY 12:25:02 [ext_prove_dual0] engine_0: 67 : ... 11 9 10 10 11 7 6 7 5 3 3 3 2 2 106 224 321 235 113 92 ~838      0    72     45.51 sec  T/O =  1  PRV =  8
+SBY 12:25:03 [ext_prove_dual0] engine_0: 68 : ... 9 10 10 11 7 6 7 5 3 3 3 2 2 106 224 321 235 113 59 33 ~838      0    72     46.22 sec  T/O =  1  PRV =  8
+SBY 12:25:03 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 330 240 116 60 21 12 ~838       29    72     46.95 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 334 256 144 76 22 12 ~838       38    72     47.07 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 335 262 159 102 36 13 ~838      52    72     47.18 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 335 262 161 108 62 44 ~838      51    72     47.30 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 335 265 171 120 71 62 ~838      31    72     47.40 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 335 270 185 134 91 69 ~838      23    72     47.49 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 338 280 198 138 97 89 ~838      23    72     47.60 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 341 294 227 154 97 90 ~838      48    72     47.73 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 343 299 245 179 106 90 ~838     63    73     47.83 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 344 302 252 182 106 91 ~838     68    73     47.86 sec  T/O =  1  PRV =  8
+SBY 12:25:04 [ext_prove_dual0] engine_0: Timing out on output 8 in frame 69 (retrying in next anytime pass).
+SBY 12:25:04 [ext_prove_dual0] engine_0: 69 : ... 10 11 7 6 7 5 3 3 3 5 8 108 231 344 302 252 182 106 91 ~838      0    73     47.86 sec  T/O =  2  PRV =  8
+SBY 12:25:05 [ext_prove_dual0] engine_0: 70 : ... 10 11 7 6 7 5 3 3 3 5 8 4 90 100 143 80 69 73 79 581 ~836        0    73     48.67 sec  T/O =  2  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: All outputs solved or timed out in frame 70.
+SBY 12:25:09 [ext_prove_dual0] engine_0: Starting new anytime pass, reusing clauses.
+SBY 12:25:09 [ext_prove_dual0] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 12:25:09 [ext_prove_dual0] engine_0: 1 : 0 6262 ~836                                                          0     0      3.54 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 2 : 0 6 6256 ~836                                                        0     0      3.61 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 3 : 0 6 7 6249 ~836                                                      0     0      3.69 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 4 : 0 6 7 7 6242 ~836                                                    0     0      3.76 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 5 : 0 6 7 7 9 6233 ~836                                                  0     0      3.83 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 6 : 0 6 7 7 9 10 6223 ~836                                               0     0      3.91 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 7 : 0 6 7 7 9 10 29 6194 ~836                                            0     0      3.98 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 8 : 0 6 7 7 9 10 29 62 6132 ~836                                         0     0      4.06 sec  T/O =  0  PRV =  8
+SBY 12:25:09 [ext_prove_dual0] engine_0: 9 : 0 6 7 7 9 10 29 62 100 6032 ~836                                     0     0      4.15 sec  T/O =  0  PRV =  8
+SBY 12:25:10 [ext_prove_dual0] engine_0: 10 : 0 6 7 7 9 10 29 62 100 216 5816 ~836                                 0     0      4.26 sec  T/O =  0  PRV =  8
+SBY 12:25:10 [ext_prove_dual0] engine_0: 11 : 0 6 7 7 9 10 29 62 100 216 174 5642 ~836                             0     0      4.39 sec  T/O =  0  PRV =  8
+SBY 12:25:10 [ext_prove_dual0] engine_0: 12 : 0 6 7 7 9 10 29 62 100 216 174 198 5444 ~836                         0     0      4.55 sec  T/O =  0  PRV =  8
+SBY 12:25:10 [ext_prove_dual0] engine_0: 13 : 0 6 7 7 9 10 29 62 100 216 174 198 237 5207 ~836                     0     0      4.72 sec  T/O =  0  PRV =  8
+SBY 12:25:10 [ext_prove_dual0] engine_0: 14 : 0 6 7 7 9 10 29 62 100 216 174 198 237 416 4791 ~836                 0     0      4.94 sec  T/O =  0  PRV =  8
+SBY 12:25:10 [ext_prove_dual0] engine_0: 15 : 0 6 7 7 9 10 29 62 100 216 174 198 237 416 309 4482 ~836             0     0      5.20 sec  T/O =  0  PRV =  8
+SBY 12:25:11 [ext_prove_dual0] engine_0: 16 : ... 6 7 7 9 10 29 62 100 216 174 198 237 416 309 225 4257 ~836       0     0      5.47 sec  T/O =  0  PRV =  8
+SBY 12:25:11 [ext_prove_dual0] engine_0: 17 : ... 7 9 10 29 62 100 216 174 198 237 416 309 225 264 3993 ~836       0     0      5.77 sec  T/O =  0  PRV =  8
+SBY 12:25:11 [ext_prove_dual0] engine_0: 18 : ... 10 29 62 100 216 174 198 237 416 309 225 264 289 3704 ~836       0     0      6.10 sec  T/O =  0  PRV =  8
+SBY 12:25:12 [ext_prove_dual0] engine_0: 19 : ... 29 62 100 216 174 198 237 416 309 225 264 289 300 3404 ~836      0     0      6.47 sec  T/O =  0  PRV =  8
+SBY 12:25:12 [ext_prove_dual0] engine_0: 20 : ... 100 216 174 198 237 416 309 225 264 289 300 259 3145 ~836        0     0      6.86 sec  T/O =  0  PRV =  8

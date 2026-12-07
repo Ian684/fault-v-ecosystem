@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DIST = Path(__file__).resolve().parent / "dist"
 WAVE = "k5-debug-vcd-20261204T102105Z-27ed8677"
 RUNTIME = "k4-os-v1-20261204T100346Z-5c0809f7"
+INTEGRATION_B = "k8-scenario-b-audit-20261207T033622Z-0be05637"
+INTEGRATION_C = "k8-scenario-c-audit-20261204T125335Z-43cc6499"
 COMPILE = "k3-cc-native-v1-20261204T094743Z-c9345544"
 
 
@@ -32,11 +34,18 @@ def main():
         raise ValueError("incomplete waveform")
     _, runtime = read(RUNTIME)
     _, compile_run = read(COMPILE)
+    _, models = read(INTEGRATION_B)
+    _, workload = read(INTEGRATION_C)
     data = {
         "wave": rtl_id, "target": rtl["target"], "hardware": rtl["hardware_commit"],
         "wave_hash": audit["actual_rtl"]["waveform_sha256"], "boots": len(rtl["rtl_observations"]),
         "snapshot": signal, "runtime_receipt": RUNTIME, "compile_receipt": COMPILE,
         "runtime_tasks": runtime["checked_non_ai_dispatches"], "runtime_dots": runtime["independently_checked_dot_jobs"],
+        "model_integration_receipt": INTEGRATION_B, "workload_integration_receipt": INTEGRATION_C,
+        "full_models": len(models["models"]),
+        "model_boots": sum(len(model["rtl_boots"]) for model in models["models"].values()),
+        "joint_inputs": sum(task["joint_inputs"] for task in workload["tasks"]["classifier_tasks"]),
+        "non_ai_dispatches": workload["tasks"]["non_ai_dispatches_per_boot"],
         "runtime_cycles": runtime["kernel_cycles"][0], "compile_cycles": compile_run["kernel_cycles"][0],
     }
     payload = "window.FAULT_V_DEMO = " + json.dumps(data, ensure_ascii=True, indent=2) + ";\n"

@@ -260,13 +260,16 @@ def main():
     inspect_cc = cc.add_parser("inspect")
     inspect_cc.add_argument("model", type=Path)
     inspect_cc.add_argument("--target", required=True)
-    inspect_cc.add_argument("--format", choices=("onnx", "native"), default="onnx")
+    inspect_cc.add_argument("--format", choices=("onnx", "native", "native-onnx"), default="onnx")
     lower_cc = cc.add_parser("lower")
     lower_cc.add_argument("model", type=Path)
     lower_cc.add_argument("--target", required=True)
     lower_cc.add_argument("--output", required=True, type=Path)
-    lower_cc.add_argument("--format", choices=("onnx", "native"), default="onnx")
+    lower_cc.add_argument("--format", choices=("onnx", "native", "native-onnx"), default="onnx")
     lower_cc.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
+    export_cc = cc.add_parser("export-onnx")
+    export_cc.add_argument("model", type=Path)
+    export_cc.add_argument("--output", type=Path, required=True)
     os_commands = commands.add_parser("os").add_subparsers(dest="action", required=True)
     for view in ("status", "tasks", "memory"):
         os_commands.add_parser(view).add_argument("receipt", type=Path)
@@ -332,9 +335,23 @@ def main():
             spec.loader.exec_module(planner)
             receipt = read_json(args.evidence.read_bytes()) if args.evidence else None
             result = planner.select(profile, lock, args.operator, args.shape, receipt)
+        elif args.command == "cc" and args.action == "export-onnx":
+            import onnx
+            sys.path.insert(0, str(ROOT / "packages/fault-cc"))
+            from native import import_model
+            from native_onnx import export_model
+            ir = import_model(args.model)
+            graph = export_model(ir)
+            onnx.checker.check_model(graph, full_check=True)
+            raw = graph.SerializeToString()
+            with args.output.open("xb") as stream:
+                stream.write(raw)
+            result = {"model_sha256": ir["source_sha256"], "onnx_sha256": sha(raw), "nodes": len(graph.graph.node)}
         elif args.command == "cc":
             profile, lock = load_profile(args.target)
-            importer = "native.py" if args.format == "native" else "importer.py"
+            importer = {"native": "native.py", "native-onnx": "native_onnx.py", "onnx": "importer.py"}[args.format]
+            if args.format == "native-onnx":
+                sys.path.insert(0, str(ROOT / "packages/fault-cc"))
             spec = importlib.util.spec_from_file_location("fault_cc_importer", ROOT / "packages/fault-cc" / importer)
             compiler = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(compiler)
@@ -343,7 +360,7 @@ def main():
             if args.action == "lower":
                 if profile["id"] != "fv1-asic-core":
                     raise ValueError("FaultCC lowering requires the v1 ASIC firmware target")
-                if args.format == "native":
+                if args.format in ("native", "native-onnx"):
                     if args.storage != "reuse":
                         raise ValueError("native models require ring storage")
                     source, abi = compiler.lower(result)

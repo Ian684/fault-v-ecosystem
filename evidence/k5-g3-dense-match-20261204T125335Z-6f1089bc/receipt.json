@@ -1,0 +1,39 @@
+{
+  "run_id": "k5-g3-dense-match-20261204T125335Z-6f1089bc",
+  "exit": 0,
+  "hardware_commit": "788d5617d3a6107545e23705ba46391ffbecb407",
+  "evidence_level": "SIM",
+  "scope": "Upstream compressed summaries compared to the earlier isolated local simulations",
+  "results": {
+    "flat": {
+      "independent_rtl_run": "k5-b3-dense-20261204T112731Z-102ff72c",
+      "source_sha256": "d8b0af4408f98604331643bfd5afbaf3d7cbe2d08da73be2bea447334a1a1706",
+      "verdict": "PASS",
+      "timeout": false,
+      "planned_windows": 16,
+      "completed_windows": 16,
+      "completed_label_agreement": 16,
+      "cold_cycles": 6967539,
+      "median_warm_completed_cycles": 7045130,
+      "total_cycles": 112545466,
+      "retired": 17439087
+    },
+    "gap": {
+      "independent_rtl_run": "k5-b3-dense-20261204T112731Z-53b79740",
+      "source_sha256": "1625d9d8505af9c48f66892746b910bd57a422bfbd5a48da3219b29575508870",
+      "verdict": "PASS",
+      "timeout": false,
+      "planned_windows": 16,
+      "completed_windows": 16,
+      "completed_label_agreement": 16,
+      "cold_cycles": 6625105,
+      "median_warm_completed_cycles": 6702363,
+      "total_cycles": 107063275,
+      "retired": 16606386
+    }
+  },
+  "files_sha256": {
+    "flat-upstream.json": "d8b0af4408f98604331643bfd5afbaf3d7cbe2d08da73be2bea447334a1a1706",
+    "gap-upstream.json": "1625d9d8505af9c48f66892746b910bd57a422bfbd5a48da3219b29575508870"
+  }
+}

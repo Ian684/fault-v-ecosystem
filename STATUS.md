@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 開發狀態
 
-2026-12-04。K0、K1 已完成，K2 至 K6 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
+2026-12-07。K0、K1 已完成，K2 至 K6 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
 
 - Fault-V 1.0 依 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8` 維護分離的 ASIC UART 與 FPGA 固定 ROM 契約。K1 的 SDK→FaultSim→ASIC SoC RTL 路徑與 B0–B2 回歸已重跑，B4／B5 真 RTL 起跑測試已通過。
 - 194 組 CPU 定向案例在 ASIC／FPGA 凍結 RTL 均通過，比對提交、寫入與終止欄位。釘選的 Spike 標準指令差分比對 104,995 筆有效退休，零差異。
@@ -35,7 +35,12 @@
 
 - 修正 GNU 工具鏈的隨機物件檔名進入 ELF。乾淨 checkout 已重現相同的 ROM、FVP 和 UART 封包，工作區與乾淨 checkout 都各跑兩次 RTL 開機。Windows 和 WSL Ubuntu 各通過 29 項主機測試。 [重現收據](evidence/k9-scenario-a-repro-20261204T121244Z-fcdff729/receipt.json)
 
-80 項必驗目前 **30 項 PASS、31 項 PARTIAL、19 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+- 情境 B 的語音 flat 與 Paderborn GAP 均使用凍結的完整模型與各一筆 tune 輸入。ONNX、FaultSim 和每個模型兩次 v1 RTL 開機的全部 logits 一致。 [情境 B](evidence/k8-scenario-b-audit-20261207T033622Z-0be05637/receipt.json)
+- 情境 C 的兩次 v1 RTL 開機各核對 256 筆交錯分類與 1,024 次非 AI 排程，復原路徑另外跑了兩次。情境 D 已核對 B3 的逐窗結果和既有設計探索。 [情境 C](evidence/k8-scenario-c-audit-20261204T125335Z-43cc6499/receipt.json) · [情境 D](docs/acceptance/K8_REPORT.md)
+
+- 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
+
+80 項必驗目前 **31 項 PASS、35 項 PARTIAL、14 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

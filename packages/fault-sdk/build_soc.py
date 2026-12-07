@@ -13,7 +13,7 @@ def build(root, work, execute, gcc_prefix, profile, *, application=None,
     dmem = next(row for row in profile["memory_map"] if row["name"] == "DMEM")
     scratch = next(row for row in profile["memory_map"] if row["name"] == "scratch")
     constants = {"DMA_BASE": mmio["dma_base"], "ACC_BASE": mmio["accelerator_base"], "UART_DATA": mmio["uart_data"],
-                 "GPIO_OUT": mmio["gpio_out"],
+                 "GPIO_OUT": mmio["gpio_out"], "GPIO_IN": mmio["gpio_in"],
                  "DMEM_BASE": dmem["base"], "DMEM_SIZE": dmem["size"],
                  "SCRATCH_BASE": scratch["base"], "SCRATCH_SIZE": scratch["size"],
                  "JOB_OVERLAP_STATUS": 4 << mmio["job_status_bits"]["cause_lsb"]}

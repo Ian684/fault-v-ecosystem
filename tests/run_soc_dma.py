@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 import sys
 from uuid import uuid4
 
@@ -39,11 +40,14 @@ def check_model(payload, symbols, profile):
 
 
 def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000,
-            timing_cases=0, sim_timeout=120, waveform=False):
+            timing_cases=0, sim_timeout=120, waveform=False, gpio_payload=None, verilator_wsl=None, uart_bytes=1):
     work = work / "rtl"
     work.mkdir()
     (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
     (work / "packet_size.txt").write_text(f"{len(packet)}\n", encoding="ascii")
+    gpio_bytes = len(gpio_payload) if gpio_payload is not None else 0
+    if gpio_bytes:
+        (work / "gpio_payload.hex").write_text("".join(f"{byte:02x}\n" for byte in gpio_payload), encoding="ascii")
     rtl_keys = sorted(key for key in lock["source_sha256"] if key.startswith("final/design/rtl/"))
     model_key = "final/design/macros/model.v"
     rtl_hashes = {}
@@ -63,29 +67,51 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
 
     top = "tb_soc_dma"
     wrapper = []
-    if (uart_clks, run_clks, timing_cases) != (217, 25000, 0):
+    if (uart_clks, run_clks, timing_cases, gpio_bytes, uart_bytes) != (217, 25000, 0, 0, 1):
         top = "configured_soc_bench"
         wrapper = [f"{top}.sv"]
         (work / wrapper[0]).write_text(
             f"module {top};\n"
             f"  tb_soc_dma #(.CLKS({uart_clks:d}), .RUN_CLKS({run_clks:d}), "
-            f".TRACE_TIMING({int(bool(timing_cases))})) test();\n"
+            f".TRACE_TIMING({int(bool(timing_cases))}), .GPIO_BYTES({gpio_bytes:d}), .UART_BYTES({uart_bytes:d})) test();\n"
             "endmodule\n", encoding="ascii",
         )
-    execute([tool("xvlog"), "--sv", *libs, *units, "model.v", bench.name, *wrapper], work, "xvlog")
-    visibility = ["-debug", "typical"] if waveform else []
-    execute([tool("xelab"), top, "-s", "soc_dma", "--mt", "off", *visibility], work, "xelab")
-    command = [tool("xsim"), "soc_dma"]
-    if waveform:
-        scope = f"/{top}" + ("/test" if wrapper else "")
-        paths = " ".join(f"{scope}/{signal}" for signal in ("gpio_out", "debug_status", "running", "boot_error"))
-        script = work.parent / "capture-vcd.tcl"
-        script.write_text(f"open_vcd waveform.vcd\nlog_vcd {{ {paths} }}\nrun all\nclose_vcd\nquit\n",
-                          encoding="ascii", newline="\n")
-        command.extend(("-tclbatch", "../capture-vcd.tcl"))
+    sources = [*libs, *units, "model.v", bench.name, *wrapper]
+    if verilator_wsl:
+        if waveform:
+            raise ValueError("the WSL Verilator adapter does not capture a VCD")
+        wsl = ["wsl", "-d", verilator_wsl]
+        path = execute([*wsl, "--", "wslpath", "-a", work.as_posix()], work, "wslpath").strip()
+        command = [*wsl, "--cd", path, "--"]
+        result["rtl_tool"] = execute([*command, "verilator", "--version"], work, "verilator-version").strip()
+        execute([*command, "verilator", "--binary", "--timing", "-Wno-fatal", "-j", "4", "--top-module",
+                 top, *sources], work, "verilator-build", timeout=240)
+        output = execute([*command, f"./obj_dir/V{top}"], work, "verilator-run", timeout=sim_timeout)
     else:
-        command.append("-runall")
-    output = execute(command, work, "xsim", timeout=sim_timeout)
+        execute([tool("xvlog"), "--sv", *sources], work, "xvlog")
+        visibility = ["-debug", "typical"] if waveform else []
+        execute([tool("xelab"), top, "-s", "soc_dma", "--mt", "off", *visibility], work, "xelab")
+        command = [tool("xsim"), "soc_dma"]
+        if waveform:
+            scope = f"/{top}" + ("/test" if wrapper else "")
+            paths = " ".join(f"{scope}/{signal}" for signal in ("gpio_out", "debug_status", "running", "boot_error"))
+            script = work.parent / "capture-vcd.tcl"
+            script.write_text(f"open_vcd waveform.vcd\nlog_vcd {{ {paths} }}\nrun all\nclose_vcd\nquit\n",
+                              encoding="ascii", newline="\n")
+            command.extend(("-tclbatch", "../capture-vcd.tcl"))
+        else:
+            command.append("-runall")
+        output = execute(command, work, "xsim", timeout=sim_timeout)
+    if gpio_bytes:
+        lines = output.splitlines()
+        reports = [line for line in lines if line.startswith("FV_GPIO_FEED ")]
+        wanted = [f"FV_GPIO_FEED {index} {8 * gpio_bytes}" for index in range(len(modeled))]
+        if reports != wanted:
+            raise ValueError("RTL did not consume the complete GPIO stream on each boot")
+        result["rtl_gpio_bits_per_boot"] = 8 * gpio_bytes
+        output = "\n".join(line for line in lines if not line.startswith("FV_GPIO_FEED "))
+    if verilator_wsl:
+        output = normalize_verilator_boots(output)
     verify_output(output, modeled, result, timing_cases)
     if waveform:
         (work.parent / "waveform.vcd").write_bytes((work / "waveform.vcd").read_bytes())
@@ -116,6 +142,28 @@ def verify_output(output, modeled, result, timing_cases):
     result["rtl_observations"] = compare(output, modeled)
 
 
+def normalize_verilator_boots(output):
+    """Attribute early asynchronous records by their checked terminal delimiter."""
+    normalized = []
+    lines = output.splitlines()
+    boot = 0
+    crc_seen = False
+    for line in lines:
+        if line == "FV_BAD_CRC":
+            crc_seen = True
+        elif line.startswith("FV_FINAL "):
+            if int(line.split()[1]) != boot:
+                raise ValueError("inconsistent RTL terminal boot delimiter")
+            boot += 1
+        elif match := re.match(r"(FV_(?:UART|TIMING|STACK|DMA_READ|DMA_WRITE|ACC_READ|ACC_WRITE)) (-?\d+) (.+)", line):
+            reported = int(match[2])
+            if not crc_seen or (reported != boot and (boot, reported) != (0, -1)):
+                raise ValueError("asynchronous RTL observation has an inconsistent boot identity")
+            line = f"{match[1]} {boot} {match[3]}"
+        normalized.append(line)
+    return "\n".join(normalized)
+
+
 def compare(output, modeled):
     records = [line.split() for line in output.splitlines() if line.startswith("FV_")]
     if (records.count(["FV_BAD_CRC"]) != 1 or records.count(["FV_SOC_DONE"]) != 1
@@ -141,7 +189,7 @@ def compare(output, modeled):
                  expected["output"]["gpio_out"]]
         expected_stack = expected["stack_writes"]
         if (len(final) != 1 or [int(x, 16) for x in final[0][2:6]] != state
-                or uart != [expected["output"]["uart_data"]] or dma != expected["dma"]
+                or uart != expected.get("uart", [expected["output"]["uart_data"]]) or dma != expected["dma"]
                 or accelerator != expected.get("accelerator", [])):
             raise ValueError(f"RTL terminal or I/O observables mismatch in run {index}")
         if expected_stack is not None and stack != expected_stack:

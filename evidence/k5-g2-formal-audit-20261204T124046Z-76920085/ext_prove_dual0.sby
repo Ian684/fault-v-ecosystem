@@ -1,0 +1,17 @@
+[options]
+mode prove
+depth 40
+aigsmt none
+
+[engines]
+abc pdr
+
+[script]
+read_verilog -sv -formal fv2_dot_engine.sv
+read_verilog -sv -formal fv2_dot_engine_formal.sv
+chparam -set DUAL 0 fv2_dot_engine_formal
+prep -top fv2_dot_engine_formal
+
+[files]
+../../rtl/feed/fv2_dot_engine.sv
+fv2_dot_engine_formal.sv

@@ -1,0 +1,33 @@
+SBY 11:32:44 [mut_f8_abort_issues] Removing directory '/w/v2/verify/formal/mut_f8_abort_issues'.
+SBY 11:32:44 [mut_f8_abort_issues] Copy '/w/v2/verify/formal/../feed/mutants/f8_abort_issues.sv' to '/w/v2/verify/formal/mut_f8_abort_issues/src/f8_abort_issues.sv'.
+SBY 11:32:44 [mut_f8_abort_issues] Copy '/w/v2/verify/formal/fv2_dot_engine_formal.sv' to '/w/v2/verify/formal/mut_f8_abort_issues/src/fv2_dot_engine_formal.sv'.
+SBY 11:32:44 [mut_f8_abort_issues] engine_0: abc bmc3
+SBY 11:32:44 [mut_f8_abort_issues] base: starting process "cd mut_f8_abort_issues/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 11:32:44 [mut_f8_abort_issues] base: Warning: Replacing memory \p2 with list of registers. See f8_abort_issues.sv:150
+SBY 11:32:44 [mut_f8_abort_issues] base: finished (returncode=0)
+SBY 11:32:44 [mut_f8_abort_issues] prep: starting process "cd mut_f8_abort_issues/model; yosys -ql design_prep.log design_prep.ys"
+SBY 11:32:44 [mut_f8_abort_issues] prep: finished (returncode=0)
+SBY 11:32:44 [mut_f8_abort_issues] aig: starting process "cd mut_f8_abort_issues/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY 11:32:45 [mut_f8_abort_issues] aig: Warning: Treating undriven bit fv2_dot_engine_formal.\clk like $anyseq.
+SBY 11:32:45 [mut_f8_abort_issues] aig: Warning: Treating a total of 1 undriven bits in fv2_dot_engine_formal like $anyseq.
+SBY 11:32:45 [mut_f8_abort_issues] aig: finished (returncode=0)
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: starting process "cd mut_f8_abort_issues; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw'"
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw"
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: Warning: The last 3 outputs are interpreted as constraints.
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: Running "bmc3". PI/PO/Reg = 782/10/472. And =  11696. Lev =    71. ObjNums =  5970.
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: Params: FramesMax = 40. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: 2 + : Var =    1177. Cla =     4423. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: 3 + : Var =    2376. Cla =     9005. Conf =      7. Learn =      6.    0 MB   4 MB     0.02 sec
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: Runtime:  CNF = 0.0 sec (3.7 %)  UNSAT = 0.0 sec (0.1 %)  SAT = 0.0 sec (0.9 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 2376  Used = 2376 (100.00 %)
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: Buffs = 85. Dups = 0.   Hash hits = 1.  Hash misses = 2188.  UniProps = 0.
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: Output 4 of miter "model/design_aiger" was asserted in frame 3. Time =     0.02 sec
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: finished (returncode=0)
+SBY 11:32:45 [mut_f8_abort_issues] engine_0: Status returned by engine: FAIL
+SBY 11:32:45 [mut_f8_abort_issues] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 11:32:45 [mut_f8_abort_issues] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 11:32:45 [mut_f8_abort_issues] summary: engine_0 (abc bmc3) returned FAIL
+SBY 11:32:45 [mut_f8_abort_issues] summary: engine_0 did not produce any traces
+SBY 11:32:45 [mut_f8_abort_issues] DONE (FAIL, rc=2)

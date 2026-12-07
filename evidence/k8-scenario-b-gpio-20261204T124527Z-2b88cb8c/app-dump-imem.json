@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/k8-scenario-b-gpio-20261204T124527Z-2b88cb8c/app",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".text",
+    "firmware.elf",
+    "firmware.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.07899999999790452
+}

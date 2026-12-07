@@ -28,3 +28,14 @@ python -B fv.py cc lower model.json --format native --target fv1-asic-core --out
 ```
 
 The native C host harness verifies the four frozen speech and bearing networks through the CLI with tune inputs and the pinned reference oracle. [Native lowering and evidence](../../docs/adr/0012-native-causal-conv1d-lowering.md)
+# Exact causal ONNX
+
+Export a frozen native causal Conv1D network to standard ONNX opset 13, then import or lower the validated graph through FaultCC.
+
+```sh
+python -B fv.py cc export-onnx model.json --output model.onnx
+python -B fv.py cc inspect model.onnx --format native-onnx --target fv1-asic-core
+python -B fv.py cc lower model.onnx --format native-onnx --target fv1-asic-core --output model.c
+```
+
+This path covers a fixed-window, three-layer causal INT8 graph with flat or sum-pooling heads. The graph expresses stride-aware padding, exact fixed-point requantization and stable first-index argmax using standard ONNX operators. The importer reconstructs the parameters and verifies the complete graph against its canonical equivalent. The existing `onnx` format remains the general integer classification-head subset. [Scenario B evidence](../../docs/acceptance/K8_REPORT.md)

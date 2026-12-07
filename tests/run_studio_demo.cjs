@@ -49,6 +49,15 @@ async function main() {
     assert.equal(await page.locator("#debug").textContent(), "0x1205");
     await page.getByRole("link", { name: "專案展示" }).click();
     await page.getByRole("heading", { name: "面向邊緣 AI 推論的 RISC‑V 自訂指令 SoC" }).waitFor();
+    const modelLedger = await page.request.get(await page.getByRole("link", { name: "查看完整模型收據" }).evaluate((link) => link.href));
+    assert.equal(modelLedger.status(), 200);
+    const models = Object.values((await modelLedger.json()).models);
+    assert.equal(models.length, 2);
+    assert.equal(await page.locator('[data-value="model_boots"]').textContent(), String(models.reduce((a, m) => a + m.rtl_boots.length, 0)));
+    const workloadLedger = await page.request.get(await page.getByRole("link", { name: "查看排程與復原收據" }).evaluate((link) => link.href));
+    assert.equal(workloadLedger.status(), 200);
+    const { tasks } = await workloadLedger.json();
+    assert.equal(await page.locator('[data-value="joint_inputs"]').textContent(), String(tasks.classifier_tasks.reduce((a, t) => a + t.joint_inputs, 0)));
     await page.screenshot({ path: path.join(folder, "showcase.png"), fullPage: true });
     await page.getByRole("link", { name: "開啟操作展示" }).click();
     await page.getByRole("heading", { name: "韌體啟動回放" }).waitFor();
@@ -108,9 +117,9 @@ async function main() {
       const file = "packages/fault-studio/" + item;
       sources[file] = createHash("sha256").update(await fs.readFile(path.join(root, file))).digest("hex");
     }
-    const receipt = { run_id: run, exit: 0, browser: "Microsoft Edge via Playwright",
+    const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
-        "mobile width", "offline file playback", "no page errors",
+        "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
         ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");

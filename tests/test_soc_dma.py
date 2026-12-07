@@ -2,7 +2,7 @@ import unittest
 
 from run_rtl import GOLDEN, HALT, PROGRAM, ROOT, load_profile
 from run_sdk_smoke import module_at
-from run_soc_dma import compare
+from run_soc_dma import compare, normalize_verilator_boots
 
 
 class SocCompareTests(unittest.TestCase):
@@ -47,3 +47,13 @@ FV_SOC_DONE"""
                          ("FV_BAD_CRC\n", ""), ("FV_SOC_DONE", "FV_UART 9 44\nFV_SOC_DONE")]:
             with self.subTest(old=old), self.assertRaises(ValueError):
                 compare(raw.replace(old, new), modeled)
+
+    def test_verilator_first_boot_labels_use_only_explicit_delimiters(self):
+        raw = "FV_BAD_CRC\nFV_TIMING -1 1 20\nFV_UART -1 4e\nFV_FINAL 0 x\nFV_UART 1 4e\nFV_FINAL 1 y\nFV_SOC_DONE"
+        corrected = normalize_verilator_boots(raw)
+        self.assertIn("FV_TIMING 0 1 20", corrected)
+        self.assertIn("FV_UART 0 4e\nFV_FINAL 0 x\nFV_UART 1 4e", corrected)
+        for broken in (raw.replace("FV_BAD_CRC\n", ""), raw.replace("FV_FINAL 0", "FV_FINAL 1"),
+                       raw.replace("FV_UART 1", "FV_UART -1")):
+            with self.assertRaisesRegex(ValueError, "RTL"):
+                normalize_verilator_boots(broken)

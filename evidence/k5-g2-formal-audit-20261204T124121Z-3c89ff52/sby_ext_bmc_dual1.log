@@ -1,0 +1,70 @@
+SBY 11:32:46 [ext_bmc_dual1] Removing directory '/w/v2/verify/formal/ext_bmc_dual1'.
+SBY 11:32:46 [ext_bmc_dual1] Copy '/w/v2/verify/formal/../../rtl/feed/fv2_dot_engine.sv' to '/w/v2/verify/formal/ext_bmc_dual1/src/fv2_dot_engine.sv'.
+SBY 11:32:46 [ext_bmc_dual1] Copy '/w/v2/verify/formal/fv2_dot_engine_formal.sv' to '/w/v2/verify/formal/ext_bmc_dual1/src/fv2_dot_engine_formal.sv'.
+SBY 11:32:46 [ext_bmc_dual1] engine_0: abc bmc3
+SBY 11:32:46 [ext_bmc_dual1] base: starting process "cd ext_bmc_dual1/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 11:32:46 [ext_bmc_dual1] base: Warning: Replacing memory \p2 with list of registers. See fv2_dot_engine.sv:150
+SBY 11:32:46 [ext_bmc_dual1] base: finished (returncode=0)
+SBY 11:32:46 [ext_bmc_dual1] prep: starting process "cd ext_bmc_dual1/model; yosys -ql design_prep.log design_prep.ys"
+SBY 11:32:46 [ext_bmc_dual1] prep: finished (returncode=0)
+SBY 11:32:46 [ext_bmc_dual1] aig: starting process "cd ext_bmc_dual1/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY 11:32:47 [ext_bmc_dual1] aig: Warning: Treating undriven bit fv2_dot_engine_formal.\clk like $anyseq.
+SBY 11:32:47 [ext_bmc_dual1] aig: Warning: Treating a total of 1 undriven bits in fv2_dot_engine_formal like $anyseq.
+SBY 11:32:47 [ext_bmc_dual1] aig: finished (returncode=0)
+SBY 11:32:47 [ext_bmc_dual1] engine_0: starting process "cd ext_bmc_dual1; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw'"
+SBY 11:32:47 [ext_bmc_dual1] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw"
+SBY 11:32:47 [ext_bmc_dual1] engine_0: Warning: The last 3 outputs are interpreted as constraints.
+SBY 11:32:47 [ext_bmc_dual1] engine_0: Running "bmc3". PI/PO/Reg = 782/10/472. And =  11697. Lev =    72. ObjNums =  5970.
+SBY 11:32:47 [ext_bmc_dual1] engine_0: Params: FramesMax = 40. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 2 + : Var =    1177. Cla =     4423. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 3 + : Var =    2388. Cla =     9031. Conf =      4. Learn =      2.    0 MB   4 MB     0.02 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 4 + : Var =    3874. Cla =    14398. Conf =     14. Learn =      8.    0 MB   4 MB     0.02 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 5 + : Var =    5294. Cla =    19748. Conf =     26. Learn =     15.    0 MB   4 MB     0.02 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 6 + : Var =    6741. Cla =    25188. Conf =     53. Learn =     36.    0 MB   4 MB     0.03 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 7 + : Var =    8216. Cla =    30727. Conf =     98. Learn =     75.    0 MB   5 MB     0.03 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 8 + : Var =   22618. Cla =    74753. Conf =    262. Learn =    231.    0 MB   6 MB     0.03 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 9 + : Var =   26900. Cla =    89469. Conf =    591. Learn =    550.    0 MB   7 MB     0.04 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 10 + : Var =   31235. Cla =   104467. Conf =   1024. Learn =    974.    0 MB   8 MB     0.06 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 11 + : Var =   35589. Cla =   119541. Conf =   1627. Learn =   1567.    0 MB   9 MB     0.07 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 12 + : Var =   39960. Cla =   134687. Conf =   2301. Learn =   2232.    0 MB   9 MB     0.11 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 13 + : Var =   44346. Cla =   149891. Conf =   3112. Learn =   3033.    0 MB   9 MB     0.14 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 14 + : Var =   48746. Cla =   165151. Conf =   4260. Learn =   4172.    0 MB  11 MB     0.20 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 15 + : Var =   53153. Cla =   180443. Conf =   5491. Learn =   5393.    0 MB  13 MB     0.27 sec
+SBY 11:32:47 [ext_bmc_dual1] engine_0: 16 + : Var =   57560. Cla =   195735. Conf =   6874. Learn =   6766.    0 MB  15 MB     0.35 sec
+SBY 11:32:48 [ext_bmc_dual1] engine_0: 17 + : Var =   61967. Cla =   211030. Conf =   8859. Learn =   8741.    0 MB  16 MB     0.47 sec
+SBY 11:32:48 [ext_bmc_dual1] engine_0: 18 + : Var =   66374. Cla =   226325. Conf =  11101. Learn =   8991.    0 MB  16 MB     0.61 sec
+SBY 11:32:48 [ext_bmc_dual1] engine_0: 19 + : Var =   70781. Cla =   241620. Conf =  14594. Learn =  10444.    0 MB  18 MB     0.85 sec
+SBY 11:32:48 [ext_bmc_dual1] engine_0: 20 + : Var =   75188. Cla =   256915. Conf =  17048. Learn =  12887.    0 MB  18 MB     1.02 sec
+SBY 11:32:48 [ext_bmc_dual1] engine_0: 21 + : Var =   79595. Cla =   272210. Conf =  19830. Learn =  13076.    1 MB  19 MB     1.25 sec
+SBY 11:32:49 [ext_bmc_dual1] engine_0: 22 + : Var =   84002. Cla =   287505. Conf =  23212. Learn =  13874.    1 MB  19 MB     1.53 sec
+SBY 11:32:49 [ext_bmc_dual1] engine_0: 23 + : Var =   88409. Cla =   302800. Conf =  27083. Learn =  17736.    1 MB  21 MB     1.85 sec
+SBY 11:32:49 [ext_bmc_dual1] engine_0: 24 + : Var =   92816. Cla =   318095. Conf =  32379. Learn =  19976.    1 MB  23 MB     2.32 sec
+SBY 11:32:50 [ext_bmc_dual1] engine_0: 25 + : Var =   97223. Cla =   333390. Conf =  41633. Learn =  21988.    1 MB  23 MB     2.96 sec
+SBY 11:32:51 [ext_bmc_dual1] engine_0: 26 + : Var =  101630. Cla =   348685. Conf =  48402. Learn =  24322.    1 MB  30 MB     3.58 sec
+SBY 11:32:51 [ext_bmc_dual1] engine_0: 27 + : Var =  106037. Cla =   363980. Conf =  55843. Learn =  26856.    1 MB  31 MB     4.26 sec
+SBY 11:32:52 [ext_bmc_dual1] engine_0: 28 + : Var =  110444. Cla =   379275. Conf =  63690. Learn =  29577.    1 MB  32 MB     4.99 sec
+SBY 11:32:53 [ext_bmc_dual1] engine_0: 29 + : Var =  114851. Cla =   394570. Conf =  71065. Learn =  31532.    1 MB  34 MB     5.70 sec
+SBY 11:32:54 [ext_bmc_dual1] engine_0: 30 + : Var =  119258. Cla =   409865. Conf =  78990. Learn =  33651.    1 MB  34 MB     6.45 sec
+SBY 11:32:54 [ext_bmc_dual1] engine_0: 31 + : Var =  123665. Cla =   425160. Conf =  87486. Learn =  35861.    1 MB  37 MB     7.35 sec
+SBY 11:32:56 [ext_bmc_dual1] engine_0: 32 + : Var =  128072. Cla =   440455. Conf =  97913. Learn =  32400.    1 MB  36 MB     8.45 sec
+SBY 11:32:57 [ext_bmc_dual1] engine_0: 33 + : Var =  132479. Cla =   455750. Conf = 111588. Learn =  38112.    1 MB  37 MB    10.07 sec
+SBY 11:32:59 [ext_bmc_dual1] engine_0: 34 + : Var =  136886. Cla =   471045. Conf = 125314. Learn =  43668.    1 MB  40 MB    11.53 sec
+SBY 11:33:01 [ext_bmc_dual1] engine_0: 35 + : Var =  141293. Cla =   486340. Conf = 143382. Learn =  43797.    1 MB  40 MB    13.72 sec
+SBY 11:33:03 [ext_bmc_dual1] engine_0: 36 + : Var =  145700. Cla =   501635. Conf = 160501. Learn =  41401.    1 MB  40 MB    15.87 sec
+SBY 11:33:06 [ext_bmc_dual1] engine_0: 37 + : Var =  150107. Cla =   516930. Conf = 182380. Learn =  53047.    1 MB  45 MB    18.53 sec
+SBY 11:33:10 [ext_bmc_dual1] engine_0: 38 + : Var =  154514. Cla =   532225. Conf = 212239. Learn =  49197.    1 MB  43 MB    22.81 sec
+SBY 11:33:14 [ext_bmc_dual1] engine_0: 39 + : Var =  158921. Cla =   547520. Conf = 245613. Learn =  59121.    1 MB  47 MB    27.13 sec
+SBY 11:33:14 [ext_bmc_dual1] engine_0: Runtime:  CNF = 0.1 sec (0.4 %)  UNSAT = 27.0 sec (99.5 %)  SAT = 0.0 sec (0.0 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 11:33:14 [ext_bmc_dual1] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 27  Vars = 158921  Used = 157232 (98.94 %)
+SBY 11:33:14 [ext_bmc_dual1] engine_0: Buffs = 23796. Dups = 0.   Hash hits = 374.  Hash misses = 130288.  UniProps = 0.
+SBY 11:33:14 [ext_bmc_dual1] engine_0: No output asserted in 40 frames. Resource limit reached (conf limit 0). Time =    27.14 sec
+SBY 11:33:14 [ext_bmc_dual1] engine_0: Counter-example is not available.
+SBY 11:33:14 [ext_bmc_dual1] engine_0: finished (returncode=0)
+SBY 11:33:14 [ext_bmc_dual1] engine_0: Status returned by engine: PASS
+SBY 11:33:14 [ext_bmc_dual1] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:28 (28)
+SBY 11:33:14 [ext_bmc_dual1] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:28 (28)
+SBY 11:33:14 [ext_bmc_dual1] summary: engine_0 (abc bmc3) returned PASS
+SBY 11:33:14 [ext_bmc_dual1] summary: engine_0 did not produce any traces
+SBY 11:33:14 [ext_bmc_dual1] DONE (PASS, rc=0)

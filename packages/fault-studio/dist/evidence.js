@@ -128,6 +128,12 @@ window.FAULT_V_DEMO = {
   "compile_receipt": "k3-cc-native-v1-20261204T094743Z-c9345544",
   "runtime_tasks": 1024,
   "runtime_dots": 692,
+  "model_integration_receipt": "k8-scenario-b-audit-20261207T033622Z-0be05637",
+  "workload_integration_receipt": "k8-scenario-c-audit-20261204T125335Z-43cc6499",
+  "full_models": 2,
+  "model_boots": 4,
+  "joint_inputs": 256,
+  "non_ai_dispatches": 1024,
   "runtime_cycles": 8297196,
   "compile_cycles": 9733378
 };

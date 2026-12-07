@@ -1,0 +1,183 @@
+{
+  "run_id": "k8-scenario-b-gpio-replay-20261204T125028Z-9c773228",
+  "exit": 0,
+  "model": "pu3_gap",
+  "evidence_level": "SIM",
+  "scope": "Frozen native INT8 model, tune input, UART boot and GPIO streaming lab harness",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+  "frozen_commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+  "lowering": {
+    "workspace_bytes": 616,
+    "ring_offsets": [
+      0,
+      8,
+      40,
+      104
+    ],
+    "weight_and_bias_bytes": 2140,
+    "output_elements": 3,
+    "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+    "scratch_weight": "conv2_weight",
+    "scratch_weight_bytes": 1024,
+    "parameter_dmem_bytes": 1116
+  },
+  "parameter_sha256": "d6072742181dea1776d1c007edcb693820826ac92234597477a9f861decdda48",
+  "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+  "expected_logits": [
+    789,
+    -3094,
+    291
+  ],
+  "expected_class": 0,
+  "independent_host_receipt": "k3-cc-native-20261204T094530Z-81baa670",
+  "package_sha256": "3e200e8cb069e183487ef2be53de9c038259586f6c6406ed40fe9f562a94a611",
+  "firmware_sha256": "4283adde083e499293256df2cc3cc436da607428f2f04ed5a8ca9d7e25ec88c9",
+  "uart_sha256": "37a6640e7aa7ff0dbe3c1d0083d153cf9ce8d87b61c349a792791f3bd3c6b7e5",
+  "elf_sections": {
+    ".bss": 1124,
+    ".data": 112,
+    ".text": 3380
+  },
+  "faultsim": {
+    "halt": [
+      9,
+      56,
+      0
+    ],
+    "output": {
+      "gpio_out": 7,
+      "uart_data": 78,
+      "program_status": 1
+    },
+    "retired": 2044441,
+    "gpio_bits": 25312,
+    "uart": [
+      21,
+      3,
+      0,
+      0,
+      234,
+      243,
+      255,
+      255,
+      35,
+      1,
+      0,
+      0,
+      0,
+      78
+    ]
+  },
+  "corrupted_parameter_control": {
+    "halt": [
+      9,
+      56,
+      0
+    ],
+    "output": {
+      "gpio_out": 8,
+      "program_status": 2
+    },
+    "retired": 453057,
+    "gpio_bits": 17120,
+    "uart": []
+  },
+  "rtl_sha256": {
+    "final/design/rtl/a_stream_pkg.sv": "bdbe9b4fff93d1fff2e5f186388c260edb3b5164eeefe5f2396a6688c0fc477b",
+    "final/design/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+    "final/design/rtl/branch_compare.sv": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257",
+    "final/design/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+    "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+    "final/design/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+    "final/design/rtl/fault_v_accelerator.sv": "b8ce5bd8b03636a8cd2b31592b1285679d85ad6c51a0b80db86f7512cad4b635",
+    "final/design/rtl/fault_v_asic_top.sv": "3467f0dbcc9047f1a4142bb8cfd0ca6b3f892a785cab789036a09ad85adf1e27",
+    "final/design/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+    "final/design/rtl/fault_v_dma.sv": "3bc95580b727d35b657eb2773e9db7ef7bf9cfe65591f24c1eeb16a10c23b158",
+    "final/design/rtl/fault_v_dot_pipeline.sv": "3d5d59177b97169d68f50600b2f25bd830ba57dcd8bfbbe366e8a14847a0f6a2",
+    "final/design/rtl/fault_v_io.sv": "1aa4d3388c73e4add74b4adfeeebf2fbe137f6cb97be607daf9dc7bdd09b5f04",
+    "final/design/rtl/fault_v_job_regs.sv": "4f8b60edf6df72b6598b18b88a119587ae46af3ef5b0cd77d9fdb6978a2a6f02",
+    "final/design/rtl/fault_v_loader.sv": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e",
+    "final/design/rtl/fault_v_mem_arbiter.sv": "d24859db62410bd37176ce8b50c57741a0f70c4242ae1bff49e474a467cf0cdb",
+    "final/design/rtl/fault_v_memory.sv": "191a7ee8d702076d0dc0864fd1e376ca03afda798e865315cc7e454aed1acc75",
+    "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+    "final/design/rtl/fault_v_soc.sv": "8eff8e2b16218e55aa2e60bd2e1be1934fffdab636cc88a42b5974241f17cc18",
+    "final/design/rtl/fault_v_uart_rx.sv": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b",
+    "final/design/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+    "final/design/rtl/load_extract.sv": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f",
+    "final/design/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+    "final/design/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+    "final/design/rtl/store_align.sv": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044",
+    "final/design/rtl/uart_tx.sv": "651f51e212d4fa02e391b6a54ae236a152e887197c1246bda3cc216c89ce0d69",
+    "final/design/macros/model.v": "7ac78a401f144ef19c165f82a75d7cba287bd678a69f50dd6afcfbc2ec6335ae"
+  },
+  "rtl_tool": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "rtl_gpio_bits_per_boot": 25312,
+  "files_sha256": {
+    "rtl-normalized.stdout": "7ba81a9baa56c5acdc32fa73a9a65adf9f17609babef7ba00840e0fff59fe157",
+    "rtl-original.json": "0c440f546eba598f447c0bb0f88d2cdce7e71ab082f6df2c0f765043e876f8fe",
+    "rtl-original.stdout": "f87dfd0cc5faa925b80bc7ad803b1e863c1ad35909c6eefcab97db255cc85036"
+  },
+  "bound_work": "k8-scenario-b-gpio-20261204T124527Z-2b88cb8c",
+  "original_receipt_sha256": "dae65821c45ca745e1922cc0d8957e563aa19329f3be50cd1fc3f8c96de14486",
+  "replay_scope": "First boot identified by CRC boundary and explicit terminal delimiter; no new RTL execution.",
+  "kernel_cycles": [
+    11181481
+  ],
+  "rtl_observations": [
+    {
+      "debug_status": 4613,
+      "halt_pc": 56,
+      "fault_addr": 0,
+      "gpio": 7,
+      "uart": [
+        21,
+        3,
+        0,
+        0,
+        234,
+        243,
+        255,
+        255,
+        35,
+        1,
+        0,
+        0,
+        0,
+        78
+      ],
+      "dma": [],
+      "accelerator": [],
+      "stack_writes": [],
+      "retirements": 2044441
+    },
+    {
+      "debug_status": 4613,
+      "halt_pc": 56,
+      "fault_addr": 0,
+      "gpio": 7,
+      "uart": [
+        21,
+        3,
+        0,
+        0,
+        234,
+        243,
+        255,
+        255,
+        35,
+        1,
+        0,
+        0,
+        0,
+        78
+      ],
+      "dma": [],
+      "accelerator": [],
+      "stack_writes": [],
+      "retirements": 2044441
+    }
+  ],
+  "compared_rtl_boots": 2
+}

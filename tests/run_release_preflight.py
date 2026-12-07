@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fv import ROOT, read_json, sha
 
 sys.path.insert(0, str(ROOT / "packages/fault-lab"))
-from release_check import ledger_rows, locked_requirements, verified_receipt
+from release_check import ledger_rows, locked_requirements, pass_receipt_issue, verified_receipt
 
 
 def main():
@@ -66,13 +66,30 @@ def main():
     shutil.copytree(ROOT / "evidence" / source, copy)
     original = (copy / "receipt.json").read_bytes()
     digest = sha(original)
-    verified_receipt(work, source, digest, sha, read_json)
+    genuine = verified_receipt(work, source, digest, sha, read_json)
     reject("receipt-hash", lambda: verified_receipt(work, source, "0" * 64, sha, read_json))
     artifact = copy / "compare.stdout"
     artifact.write_bytes(artifact.read_bytes() + b"changed bytes\n")
     reject("tampered-raw", lambda: verified_receipt(work, source, digest, sha, read_json))
     artifact.unlink()
     reject("missing-raw", lambda: verified_receipt(work, source, digest, sha, read_json))
+    candidate = {**genuine, "target": "fv1-asic-core", "hardware_commit": "pinned", "contract_sha256": "expected"}
+    locks = {"fv1-asic-core": {"hardware_commit": "pinned", "contract_sha256": "expected"}}
+    if pass_receipt_issue(candidate, locks) is not None:
+        raise ValueError("verified baseline receipt failed its control")
+    for label, changes, wanted in (
+        ("false-pass-failed-command", {"exit": 1}, "FAILED_RECEIPT"),
+        ("false-pass-string-exit", {"exit": "0"}, "FAILED_RECEIPT"),
+        ("false-pass-stale-status", {"status": "STALE"}, "UNSUCCESSFUL_RECEIPT"),
+        ("false-pass-blocked-status", {"status": "BLOCKED"}, "UNSUCCESSFUL_RECEIPT"),
+        ("false-pass-old-pin", {"hardware_commit": "older"}, "STALE_TARGET_RECEIPT"),
+        ("false-pass-other-contract", {"contract_sha256": "other"}, "STALE_TARGET_RECEIPT"),
+        ("false-pass-empty-artifacts", {"files_sha256": {}, "logs_sha256": {}}, "MISSING_RAW_EVIDENCE"),
+    ):
+        status = pass_receipt_issue({**candidate, **changes}, locks)
+        if status != wanted:
+            raise ValueError(f"false PASS control {label} yielded {status!r}, expected {wanted}")
+        rejected[label] = status
     result = {"run_id": run_id, "exit": 0, "release_exit": actual.returncode, "rejected": rejected,
               "files_sha256": {path.name: sha(path.read_bytes()) for path in folder.iterdir()}}
     (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")

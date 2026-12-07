@@ -1,6 +1,7 @@
 """Read the frozen native causal Conv1D format and lower it to freestanding C."""
 from hashlib import sha256
 from pathlib import Path
+from struct import pack
 
 from fv import read_json
 
@@ -94,6 +95,15 @@ def parse(model, identity):
 
 
 def lower(ir):
+    code, plan, _ = emit_model(ir)
+    return code, plan
+
+
+def lower_external(ir, scratch_bytes):
+    return emit_model(ir, scratch_bytes)
+
+
+def emit_model(ir, external_scratch=None):
     convs = ir["convs"]
     frames = ir["frames"]
     channels = convs[-1]["channels"]
@@ -103,8 +113,31 @@ def lower(ir):
     offsets = [sum(sizes[:i]) for i in range(len(sizes))]
     work = sum(sizes)
     lines = ['#include "fault_nn.h"', ""]
+    payload = bytearray()
+    loads = []
+    scratch_weight = None
+    scratch_weight_bytes = 0
+    if external_scratch is not None:
+        room = external_scratch - work
+        if room < 0:
+            raise ValueError("native workspace exceeds scratch SRAM")
+        networks = zip(("conv0", "conv1", "conv2", "fc1", "fc2"), (*convs, ir["fc1"], ir["fc2"]), strict=True)
+        for name, layer in networks:
+            size = sum(map(len, layer["weights"]))
+            if scratch_weight_bytes < size <= room:
+                scratch_weight, scratch_weight_bytes = f"{name}_weight", size
+        lines.extend(('#include "mmio.h"', "#define FV_NATIVE_STREAM_INPUT 1", ""))
 
     def emit(ctype, name, values):
+        if external_scratch is not None:
+            raw = bytes(value & 255 for value in values) if ctype == "int8_t" else pack(f"<{len(values)}i", *values)
+            if name == scratch_weight:
+                lines.append(f"#define {name} (({ctype} *)SCRATCH_BASE)")
+            else:
+                lines.append(f"static {ctype} {name}[{len(values)}];")
+            loads.append(f"    if (!fv_native_read_block((uint8_t *){name}, {len(raw)})) return 0;")
+            payload.extend(raw)
+            return
         lines.append(f"static const {ctype} {name}[{len(values)}] = {{")
         for first in range(0, len(values), 24):
             lines.append("    " + ", ".join(map(str, values[first:first + 24])) + ",")
@@ -146,7 +179,15 @@ typedef struct {
     lines.extend(("};", "static const size_t ring_offsets[4] = { " + ", ".join(map(str, offsets)) + " };",
                   f"static const fv_nn_q8 hidden_quant = {{ {ir['fc1']['multiplier']}, {ir['fc1']['shift']}, 0 }};",
                   ""))
+    if external_scratch is not None:
+        lines.extend(("int fv_native_read_block(uint8_t *, size_t);", "int fv_native_load_parameters(void)", "{",
+                      *loads, "    return 1;", "}", ""))
     lines.append((Path(__file__).with_name("native_kernel.c")).read_text(encoding="ascii"))
-    return "\n".join(lines), {"workspace_bytes": work, "ring_offsets": offsets, "weight_and_bias_bytes": weight_bytes,
-                              "output_elements": len(ir["classes"]),
-                              "abi": "fv_native_run: stream, caller scratch, final-window logits and class"}
+    plan = {"workspace_bytes": work, "ring_offsets": offsets, "weight_and_bias_bytes": weight_bytes,
+            "output_elements": len(ir["classes"]),
+            "abi": "fv_native_run: stream, caller scratch, final-window logits and class"}
+    if external_scratch is not None:
+        plan.update(scratch_weight=scratch_weight, scratch_weight_bytes=scratch_weight_bytes,
+                    parameter_dmem_bytes=weight_bytes - scratch_weight_bytes,
+                    abi="fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class")
+    return "\n".join(lines), plan, bytes(payload)

@@ -85,7 +85,9 @@ def check_inference_transactions(models, limits, symbols, scratch, observed):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--hardware", type=Path, required=True)
-    cli.add_argument("--vivado", type=Path, required=True)
+    tools = cli.add_mutually_exclusive_group(required=True)
+    tools.add_argument("--vivado", type=Path)
+    tools.add_argument("--verilator-wsl")
     cli.add_argument("--gcc-prefix", default="riscv64-unknown-elf")
     cli.add_argument("--gcc", default="gcc")
     cli.add_argument("--policy", choices=("round_robin", "priority_aging"), default="round_robin")
@@ -175,7 +177,8 @@ def main():
         modeled = {"halt": halt, "output": output, "dma": dma, "accelerator": accelerator,
                    "stack_writes": None if args.jobs or args.inference else stack}
         run_rtl(args, folder, profile, lock, uart.encode_packet(rom, profile), [modeled] * 2, result,
-                uart_clks=16, run_clks=20 * len(trace), timing_cases=1, sim_timeout=240)
+                uart_clks=16, run_clks=20 * len(trace), timing_cases=1, sim_timeout=480,
+                verilator_wsl=args.verilator_wsl)
         for boot in result["rtl_observations"]:
             writes = boot.pop("stack_writes")
             boot.update(stack_writes=len(writes), stack_writes_sha256=sha(json.dumps(writes).encode("ascii")))

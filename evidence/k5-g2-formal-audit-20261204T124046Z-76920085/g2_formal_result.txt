@@ -1,0 +1,10 @@
+mut_f6_stale_done exit=2 secs=1 SBY 11:32:42 [mut_f6_stale_done] summary: engine_0 did not produce any traces SBY 11:32:42 [mut_f6_stale_done] DONE (FAIL, rc=2) 
+mut_f7_err_issues exit=2 secs=2 SBY 11:32:44 [mut_f7_err_issues] summary: engine_0 did not produce any traces SBY 11:32:44 [mut_f7_err_issues] DONE (FAIL, rc=2) 
+mut_f8_abort_issues exit=2 secs=1 SBY 11:32:45 [mut_f8_abort_issues] summary: engine_0 did not produce any traces SBY 11:32:45 [mut_f8_abort_issues] DONE (FAIL, rc=2) 
+ext_bmc_dual1 exit=0 secs=29 SBY 11:33:14 [ext_bmc_dual1] summary: engine_0 did not produce any traces SBY 11:33:14 [ext_bmc_dual1] DONE (PASS, rc=0) 
+ext_bmc_dual0 exit=0 secs=23 SBY 11:33:37 [ext_bmc_dual0] summary: engine_0 did not produce any traces SBY 11:33:37 [ext_bmc_dual0] DONE (PASS, rc=0) 
+ext_prove_dual1 exit=124 secs=3001 
+ext_prove_dual0 STOPPED by operator after ~5 min (M2 PDR inconclusive at 3000 s; same datapath cone). Not a result.
+replay mut_f6_stale_done: ERROR: Assertion fv2_dot_engine_formal._witness_.check_assert_fv2_dot_engine_formal_sv_67_296 (fv2_dot_engine_formal.sv:67.21-67.42) failed.
+replay mut_f7_err_issues: ERROR: Assertion fv2_dot_engine_formal._witness_.check_assert_fv2_dot_engine_formal_sv_65_288 (fv2_dot_engine_formal.sv:65.20-65.57) failed.
+replay mut_f8_abort_issues: ERROR: Assertion fv2_dot_engine_formal._witness_.check_assert_fv2_dot_engine_formal_sv_66_294 (fv2_dot_engine_formal.sv:66.25-66.62) failed.

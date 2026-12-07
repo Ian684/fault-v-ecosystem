@@ -35,14 +35,14 @@
       <article>
         <p class="eyebrow">FaultCC · FaultNN</p>
         <h2>從凍結模型產生韌體</h2>
-        <p>語音與軸承共四個 Conv1D 網路已在主機 C 核對。Paderborn GAP 另通過 v1 ASIC RTL 的兩次 UART 開機。</p>
-        <a data-link="compile" href="#">查看完整模型收據</a>
+        <p><span data-value="full_models"></span> 個完整凍結模型涵蓋語音與軸承。合計 <span data-value="model_boots"></span> 次 v1 ASIC RTL 開機，所有 logits 都與 ONNX 參考執行一致。</p>
+        <a data-link="models" href="#">查看完整模型收據</a>
       </article>
       <article>
         <p class="eyebrow">FaultOS · FaultSDK</p>
         <h2>共享一個 DOT4 引擎</h2>
-        <p>語音與軸承小型分類器與非 AI 任務交錯執行，獨立計算核對每次開機的 <span data-value="runtime_dots"></span> 筆 DOT4 作業。</p>
-        <a data-link="runtime" href="#">查看任務與交易</a>
+        <p>每次 v1 RTL 開機都核對 <span data-value="joint_inputs"></span> 筆交錯分類與 <span data-value="non_ai_dispatches"></span> 次非 AI 排程。錯誤復原另以獨立韌體測試。</p>
+        <a data-link="workload" href="#">查看排程與復原收據</a>
       </article>
       <article>
         <p class="eyebrow">FaultSim · FaultDebug · FaultLab</p>

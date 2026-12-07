@@ -1,0 +1,47 @@
+{
+  "run_id": "k8-scenario-b-gpio-20261204T123838Z-a359b792",
+  "exit": 1,
+  "model": "pu3_gap",
+  "evidence_level": "SIM",
+  "scope": "Frozen native INT8 model, tune input, UART boot and GPIO streaming lab harness",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+  "frozen_commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+  "lowering": {
+    "workspace_bytes": 616,
+    "ring_offsets": [
+      0,
+      8,
+      40,
+      104
+    ],
+    "weight_and_bias_bytes": 2140,
+    "output_elements": 3,
+    "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+    "scratch_weight": "conv2_weight",
+    "scratch_weight_bytes": 1024,
+    "parameter_dmem_bytes": 1116
+  },
+  "parameter_sha256": "d6072742181dea1776d1c007edcb693820826ac92234597477a9f861decdda48",
+  "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+  "expected_logits": [
+    789,
+    -3094,
+    291
+  ],
+  "expected_class": 0,
+  "independent_host_receipt": "k3-cc-native-20261204T094530Z-81baa670",
+  "error": "link-layout exited 1. See E:\\Codex\\fault-v-ecosystem\\.tooling\\k8-scenario-b-gpio-20261204T123838Z-a359b792\\app",
+  "files_sha256": {
+    "app-gcc-version.json": "96e9d5d5d9a8d7fb164526927990e93dec74ba1e07d2cf81ef6838ffb76dd8db",
+    "app-gcc-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+    "app-link-layout.json": "2efc0ddae977c4d8c7c71b6859ed38ec383c2b41b5681011f0ea4a5355a7b6a5",
+    "app-link-layout.stderr": "9fe8b4ab10c241aff5f4dcf2268e42622e534f42193008e689793d812a87b7d5",
+    "app-link-layout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-wslpath.json": "b6d00960fc18042a3b106f800928a01c579d07aff20f1983d8b9578d2e3bffdb",
+    "app-wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-wslpath.stdout": "7eeffeeb13d7225665f3b488f34feac05be39f6ca679ea15e194b14181f60d9c"
+  }
+}

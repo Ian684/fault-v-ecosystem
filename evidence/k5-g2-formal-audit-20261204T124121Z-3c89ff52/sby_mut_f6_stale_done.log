@@ -1,0 +1,33 @@
+SBY 11:32:41 [mut_f6_stale_done] Removing directory '/w/v2/verify/formal/mut_f6_stale_done'.
+SBY 11:32:41 [mut_f6_stale_done] Copy '/w/v2/verify/formal/../feed/mutants/f6_stale_done.sv' to '/w/v2/verify/formal/mut_f6_stale_done/src/f6_stale_done.sv'.
+SBY 11:32:41 [mut_f6_stale_done] Copy '/w/v2/verify/formal/fv2_dot_engine_formal.sv' to '/w/v2/verify/formal/mut_f6_stale_done/src/fv2_dot_engine_formal.sv'.
+SBY 11:32:41 [mut_f6_stale_done] engine_0: abc bmc3
+SBY 11:32:41 [mut_f6_stale_done] base: starting process "cd mut_f6_stale_done/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 11:32:41 [mut_f6_stale_done] base: Warning: Replacing memory \p2 with list of registers. See f6_stale_done.sv:150
+SBY 11:32:41 [mut_f6_stale_done] base: finished (returncode=0)
+SBY 11:32:41 [mut_f6_stale_done] prep: starting process "cd mut_f6_stale_done/model; yosys -ql design_prep.log design_prep.ys"
+SBY 11:32:41 [mut_f6_stale_done] prep: finished (returncode=0)
+SBY 11:32:41 [mut_f6_stale_done] aig: starting process "cd mut_f6_stale_done/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY 11:32:42 [mut_f6_stale_done] aig: Warning: Treating undriven bit fv2_dot_engine_formal.\clk like $anyseq.
+SBY 11:32:42 [mut_f6_stale_done] aig: Warning: Treating a total of 1 undriven bits in fv2_dot_engine_formal like $anyseq.
+SBY 11:32:42 [mut_f6_stale_done] aig: finished (returncode=0)
+SBY 11:32:42 [mut_f6_stale_done] engine_0: starting process "cd mut_f6_stale_done; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw'"
+SBY 11:32:42 [mut_f6_stale_done] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw"
+SBY 11:32:42 [mut_f6_stale_done] engine_0: Warning: The last 3 outputs are interpreted as constraints.
+SBY 11:32:42 [mut_f6_stale_done] engine_0: Running "bmc3". PI/PO/Reg = 782/10/472. And =  11695. Lev =    72. ObjNums =  5968.
+SBY 11:32:42 [mut_f6_stale_done] engine_0: Params: FramesMax = 40. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 11:32:42 [mut_f6_stale_done] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:42 [mut_f6_stale_done] engine_0: 1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:42 [mut_f6_stale_done] engine_0: 2 + : Var =    1175. Cla =     4428. Conf =      0. Learn =      0.    0 MB   4 MB     0.02 sec
+SBY 11:32:42 [mut_f6_stale_done] engine_0: 3 + : Var =    2381. Cla =     9035. Conf =      4. Learn =      3.    0 MB   4 MB     0.02 sec
+SBY 11:32:42 [mut_f6_stale_done] engine_0: Runtime:  CNF = 0.0 sec (3.8 %)  UNSAT = 0.0 sec (0.2 %)  SAT = 0.0 sec (0.6 %)  UNDEC = 0.0 sec (0.0 %)
+SBY 11:32:42 [mut_f6_stale_done] engine_0: LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 2381  Used = 2381 (100.00 %)
+SBY 11:32:42 [mut_f6_stale_done] engine_0: Buffs = 86. Dups = 0.   Hash hits = 1.  Hash misses = 2190.  UniProps = 0.
+SBY 11:32:42 [mut_f6_stale_done] engine_0: Output 5 of miter "model/design_aiger" was asserted in frame 3. Time =     0.02 sec
+SBY 11:32:42 [mut_f6_stale_done] engine_0: finished (returncode=0)
+SBY 11:32:42 [mut_f6_stale_done] engine_0: Status returned by engine: FAIL
+SBY 11:32:42 [mut_f6_stale_done] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 11:32:42 [mut_f6_stale_done] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:01 (1)
+SBY 11:32:42 [mut_f6_stale_done] summary: engine_0 (abc bmc3) returned FAIL
+SBY 11:32:42 [mut_f6_stale_done] summary: engine_0 did not produce any traces
+SBY 11:32:42 [mut_f6_stale_done] DONE (FAIL, rc=2)

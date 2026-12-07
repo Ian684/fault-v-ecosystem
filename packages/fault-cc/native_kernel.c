@@ -22,10 +22,20 @@ static void convolution(const conv_layer *layer, const int8_t *ring, size_t newe
 }
 
 /* A call starts at cold state. The caller owns non-overlapping input, scratch and outputs. */
+#ifdef FV_NATIVE_STREAM_INPUT
+int fv_native_read_sample(int8_t *);
+fv_nn_status fv_native_run_stream(size_t count, int8_t *scratch, size_t capacity,
+                                  int32_t *logits, size_t class_count, size_t *prediction)
+#else
 fv_nn_status fv_native_run(const int8_t *input, size_t count, int8_t *scratch, size_t capacity,
                            int32_t *logits, size_t class_count, size_t *prediction)
+#endif
 {
-    if (!input || !scratch || !logits || !prediction || capacity < SCRATCH || class_count != CLASSES
+#ifndef FV_NATIVE_STREAM_INPUT
+    if (!input)
+        return FV_NN_INVALID;
+#endif
+    if (!scratch || !logits || !prediction || capacity < SCRATCH || class_count != CLASSES
             || count < WINDOW || count % STRIDE)
         return FV_NN_INVALID;
     for (size_t i = 0; i < SCRATCH; ++i)
@@ -33,7 +43,12 @@ fv_nn_status fv_native_run(const int8_t *input, size_t count, int8_t *scratch, s
     size_t cursor[4] = {0};
     size_t phase[3] = {0};
     for (size_t i = 0; i < count; ++i) {
+#ifdef FV_NATIVE_STREAM_INPUT
+        if (!fv_native_read_sample(&scratch[cursor[0]]))
+            return FV_NN_INVALID;
+#else
         scratch[cursor[0]] = input[i];
+#endif
         for (size_t j = 0; j < 3; ++j) {
             const conv_layer *layer = layers + j;
             size_t newest = cursor[j]++;

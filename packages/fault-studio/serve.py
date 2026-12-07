@@ -9,7 +9,7 @@ import sys
 import re
 from urllib.parse import urlsplit
 
-from refresh_demo import COMPILE, DIST, ROOT, RUNTIME, WAVE, read
+from refresh_demo import COMPILE, DIST, INTEGRATION_B, INTEGRATION_C, ROOT, RUNTIME, WAVE, read
 from compiler import MODELS, TARGET, BuildJobs, checked
 from sweep_report import verified_sweep
 
@@ -210,7 +210,7 @@ def main():
         server.builds = BuildJobs(str(args.compiler_python.resolve()), args.compile_timeout)
         server.commands = {"/api/verify-waveform": (command, vcd, audit["actual_rtl"]["waveform_sha256"]),
                            "/api/run-simulator": (sim, package, debug["files_sha256"]["firmware.fvp"])}
-        server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE)}
+        server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE, INTEGRATION_B, INTEGRATION_C)}
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
 

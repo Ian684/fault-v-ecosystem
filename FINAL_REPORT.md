@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-04 的驗收矩陣有 30 項必驗通過、31 項部分完成、19 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261204T121356Z-aac3fb13/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 31 項必驗通過、35 項部分完成、14 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T035930Z-765e3503/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -17,6 +17,8 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 
 各結果的執行命令、版本、輸出與雜湊可從驗收矩陣和階段紀錄重跑。 [開發狀態](STATUS.md) · [K5 證據](docs/acceptance/K5_REPORT.md) · [K6 瀏覽器證據](docs/acceptance/K6_REPORT.md)
 
-四個整合情境 A–D 仍在驗收。A 已從一般 C 串接到兩次 v1 RTL 啟動，仍需 2.0 實板收據。B 需要兩種真實應用領域的部署和板上正確性。C 需要兩個 AI 任務與非 AI 任務於相同 RAM 限制下上板。D 需要完整共同比較、H2 和可重算的研究資料。主要語音模型的正式 INT8 結果比 FP32 低 3.51 個百分點。Paderborn 的留出軸承泛化仍不足。 [模型與資料交接](docs/coordination/HANDOFF.md)
+四個整合情境 A–D 仍在驗收。A 已從一般 C 串接到兩次 v1 RTL 啟動，仍需 2.0 實板收據。B 已比對凍結語音及軸承模型的 ONNX、FaultSim 與 v1 RTL 全部 logits。C 已透過 v1 RTL 驗證雙 AI 與非 AI 交錯負載及獨立復原韌體。B、C 的實板驗收待完成。D 已比對 B3 實際執行與 FPGA 設計探索，仍需完整共同比較、消融與 H2。 [整合紀錄](docs/acceptance/K8_REPORT.md)主要語音模型的正式 INT8 結果比 FP32 低 3.51 個百分點。Paderborn 的留出軸承泛化仍不足。 [模型與資料交接](docs/coordination/HANDOFF.md)
 
 Claude 的核心工程與研究判定由硬體專案正式交接。生態系這批 v1 結果只涵蓋上表範圍。競賽資格維持 `UNKNOWN`。本機資料、展示和報告均留在工作區，最終審核與結案核准仍待完成。 [本機展示](packages/fault-studio/dist/showcase.html)
+
+共享 G8 實板紀錄通過獨立重算。12,000 個不同的語音留出視窗來自正式測試清單，1,801.8 秒壓力期間 1,420,000 次輸出均一致，其中 1,408,000 次是重播。這筆結果已列入 INT06。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)

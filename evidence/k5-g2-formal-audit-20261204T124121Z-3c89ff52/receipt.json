@@ -1,0 +1,72 @@
+{
+  "run_id": "k5-g2-formal-audit-20261204T124121Z-3c89ff52",
+  "exit": 0,
+  "source_commit": "788d5617d3a6107545e23705ba46391ffbecb407",
+  "evidence_level": "FORMAL_BOUNDED",
+  "scope": "Read-only audit of upstream formal configuration, outcomes and mutant replay summaries",
+  "assumptions": [
+    "groups <= 3",
+    "outputs <= 3"
+  ],
+  "bounded": {
+    "DUAL=0": {
+      "backend": "abc bmc3",
+      "depth": 40,
+      "status": "FORMAL_BOUNDED"
+    },
+    "DUAL=1": {
+      "backend": "abc bmc3",
+      "depth": 40,
+      "status": "FORMAL_BOUNDED"
+    }
+  },
+  "controls": {
+    "mut_f6_stale_done": {
+      "status": "MUTANT_DETECTED",
+      "frame": 3,
+      "assertion": "P8a",
+      "source_line": 67
+    },
+    "mut_f7_err_issues": {
+      "status": "MUTANT_DETECTED",
+      "frame": 2,
+      "assertion": "P6",
+      "source_line": 65
+    },
+    "mut_f8_abort_issues": {
+      "status": "MUTANT_DETECTED",
+      "frame": 3,
+      "assertion": "P7",
+      "source_line": 66
+    }
+  },
+  "unbounded": {
+    "DUAL=0": {
+      "status": "ABORTED",
+      "termination_in_raw_log": false
+    },
+    "DUAL=1": {
+      "status": "TIMED_OUT",
+      "termination_in_raw_log": true
+    }
+  },
+  "limitation": "No explicit cover in the committed harness. Logs and replay summaries were audited, not re-executed.",
+  "files_sha256": {
+    "ext_bmc_dual0.sby": "918257ce5a612ca99bbb6e9f7042d92549dbd0cb0e952534bc08b8452de872ab",
+    "ext_bmc_dual1.sby": "dc2f9d7bbed65d894b73d6d1c4f93bc58bc21558e4bb8ff655b22fd56a89413f",
+    "ext_prove_dual0.sby": "c3b746917645a4828ab43ff0761322213720a639fbdb20087718fe7969b62cee",
+    "ext_prove_dual1.sby": "d091558914ae1a40db896f518eea44bd15333f45e4907921aae3ef32ed2b2b30",
+    "fv2_dot_engine_formal.sv": "78154c3d269edaf35711100ff7c3af3582eb59f3377b3e745deb02cc1dd02ad8",
+    "g2_formal_result.txt": "aa6b80cb0235ecbe17d98ae88c8da133a1f31ca354424f374cd01967428a8dba",
+    "mut_f6_stale_done.sby": "b961367c0f1b39064432fe3186240fafd6e2e119aae4a093d78254969bb30cc7",
+    "mut_f7_err_issues.sby": "2a19cba3d7301c7d5e5d8295f333fcea30a4f7373b6c61c28368bd9234bab701",
+    "mut_f8_abort_issues.sby": "0576b50a98d05a936d925cd226710064692c632a604514d00787f377418b352b",
+    "sby_ext_bmc_dual0.log": "39339d6f7e20a46b30774ad216ac14970bfa0c31f960cb8e30f57d7cfa9834ef",
+    "sby_ext_bmc_dual1.log": "89077772d5188a08d063dd9c7124c3efa3551f7fa602b657ceb751eb9d370e76",
+    "sby_ext_prove_dual0.log": "ee6c73100b23261a2be5cd167196a85de1a8ef419b2db28775575c8010154cfd",
+    "sby_ext_prove_dual1.log": "14cd8a8f3aab3287aa75184742d1395497be57333b84b869895d991713831041",
+    "sby_mut_f6_stale_done.log": "3902f489d5c968305a92cf9e8603478f70cf049c6965a3b69a6ccbc36d7de2f3",
+    "sby_mut_f7_err_issues.log": "94488c4b732c8661e6302b139da320fc3df5d5b9be08a6083e7687c20cf2ce1c",
+    "sby_mut_f8_abort_issues.log": "64206f5ad433cf67e25562e518c559ce39a4fd19ac8521ff96c4d594b1b2c15e"
+  }
+}

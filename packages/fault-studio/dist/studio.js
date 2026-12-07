@@ -1,7 +1,8 @@
 "use strict";
 
 const data = window.FAULT_V_DEMO;
-const archive = { wave: data.wave, runtime: data.runtime_receipt, compile: data.compile_receipt };
+const archive = { wave: data.wave, runtime: data.runtime_receipt, compile: data.compile_receipt,
+  models: data.model_integration_receipt, workload: data.workload_integration_receipt };
 for (const node of document.querySelectorAll("[data-link]")) {
   node.href = "../../../evidence/" + archive[node.dataset.link] + "/receipt.json";
 }
