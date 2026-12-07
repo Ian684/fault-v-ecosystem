@@ -32,6 +32,22 @@ def archived_board_report():
                                           "sustained", "replays", "class_mismatches", "logit_mismatches")}
 
 
+def physical_scenario_report():
+    run = "k8-k4-physical-a-20261207T061638Z-3625f0ff"
+    root = ROOT / "evidence" / run
+    receipt = json.loads(checked(root / "receipt.json",
+                                 "1ca195a9cadbd9d9aa188d8811d1c67b358d72b0c30e9f393411d99e7c91f02f"))
+    raw = checked(root / "physical.jsonl", receipt["files_sha256"]["physical.jsonl"])
+    events = [json.loads(line) for line in raw.splitlines()]
+    if (receipt["exit"] != 0 or receipt["evidence_level"] != "BOARD_MEASURED"
+            or [row["event"] for row in events] != ["begin", "identity", "fifo", "boot", "fifo", "boot", "end"]
+            or events[1] != receipt["board"] or events[-1]["ok"] is not True
+            or [events[2], events[4]] != receipt["fifo"] or [events[3], events[5]] != receipt["boots"]):
+        raise ValueError("physical Scenario A receipt does not match board records")
+    return {**{key: receipt[key] for key in ("run_id", "evidence_level", "board", "boots", "fifo")},
+            "rom_sha256": events[0]["hashes"]["sdk.hex"]}
+
+
 def cli_command(*args):
     return [sys.executable, "-B", str(ROOT / "fv.py"), *args]
 
@@ -102,6 +118,11 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/archived-board-report":
             try:
                 self.respond(archived_board_report())
+            except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/physical-scenario-a":
+            try:
+                self.respond(physical_scenario_report())
             except (OSError, ValueError, KeyError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/benchmark":

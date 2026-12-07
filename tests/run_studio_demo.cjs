@@ -108,6 +108,12 @@ async function main() {
       assert.match(benchmark, /8,297,196/);
       assert.match(benchmark, /8,331,417/);
       assert.match(benchmark, /有效配對 2 \/ 2/);
+      await live.getByRole("button", { name: "核對情境 A 實板輸出" }).click();
+      await live.getByRole("status").filter({ hasText: "情境 A 實板輸出核對通過" }).waitFor();
+      const physical = await live.locator("#physical-a-result").textContent();
+      assert.match(physical, /BOARD_MEASURED/);
+      assert.equal((physical.match(/b27929a1/g) || []).length, 2);
+      assert.match(physical, /04030201@688.*0403feff@708.*0000000e@717.*00000002@726/);
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -122,6 +128,7 @@ async function main() {
         ["HEAD", "serve.py", {}, 404],
         ["POST", "api/archived-board-report", {}, 400],
         ["POST", "api/benchmark", {}, 400],
+        ["POST", "api/physical-scenario-a", {}, 400],
         ["POST", "api/rtl-transport", { data: "unexpected" }, 400],
         ["POST", "api/rtl-transport", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
       ];
@@ -148,7 +155,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);

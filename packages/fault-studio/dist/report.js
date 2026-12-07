@@ -73,6 +73,33 @@ async function initReport() {
       transport.disabled = false;
     }
   });
+  const physical = document.getElementById("verify-physical-a");
+  const physicalStatus = document.getElementById("physical-a-status");
+  const physicalResult = document.getElementById("physical-a-result");
+  physical.addEventListener("click", async () => {
+    physical.disabled = true;
+    physicalResult.hidden = true;
+    physicalStatus.textContent = "正在核對情境 A 原始板端收據";
+    try {
+      const response = await fetch("/api/physical-scenario-a");
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      const hex = (word) => word.toString(16).padStart(8, "0");
+      physicalResult.textContent = [
+        "PYNQ-Z2 K4_75 · " + data.evidence_level + " · " + data.board.clock_mhz.toFixed(6) + " MHz",
+        ...data.fifo.map((row) => "開機 " + (row.boot + 1) + "： " +
+          row.entries.map(([tick, word]) => hex(word) + "@" + tick).join(" · ") + " · CRC " + hex(row.crc)),
+        "FIFO 依序為兩個 DMA 資料字、DOT4 分數、DMA 完成數。",
+        data.run_id,
+      ].join("\n");
+      physicalResult.hidden = false;
+      physicalStatus.textContent = "情境 A 實板輸出核對通過";
+    } catch {
+      physicalStatus.textContent = "無法核對情境 A 實板收據";
+    } finally {
+      physical.disabled = false;
+    }
+  });
   const board = document.getElementById("load-board-archive");
   const boardStatus = document.getElementById("board-archive-status");
   const boardResult = document.getElementById("board-archive-result");
