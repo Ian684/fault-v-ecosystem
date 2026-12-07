@@ -11,6 +11,19 @@ from run_rtl import ROOT, load_profile, sha
 from run_scenario_b_gpio import verify_stack
 
 
+def raw_stack(path, receipt, filename):
+    log = (path.parent / filename).read_bytes()
+    if sha(log) != receipt["files_sha256"][filename]:
+        raise ValueError(f"stack observation log changed: {path}")
+    markers = [line.split() for line in log.decode().splitlines() if line.startswith("FV_STACK_RANGE ")]
+    if [record[1] for record in markers] != ["0", "1"]:
+        raise ValueError(f"missing or out-of-order raw stack range: {path}")
+    ranges = [[int(value, 16) for value in record[2:]] for record in markers]
+    if ranges != receipt["rtl_stack_ranges"]:
+        raise ValueError(f"raw stack range differs from the receipt: {path}")
+    return ranges
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("memory", type=Path)
@@ -27,13 +40,14 @@ def main():
     result = {}
     models = {name: (build, args.integration.parent / (name + ".fvp"))
               for name, build in integration["models"].items()}
+    measurements = {}
     for path in args.deployment:
         build = json.loads(path.read_bytes())
         name = build["model"]
         if build["exit"] or name in models or name not in memory["models"]:
             raise ValueError(f"unexpected or unsuccessful deployment: {name}")
         models[name] = build, path.parent / "firmware.fvp"
-    measurements = {}
+        measurements[name] = raw_stack(path, build, "rtl-verilator-run.stdout")
     for path in args.stack:
         raw = path.read_bytes()
         measure = json.loads(raw)
@@ -44,14 +58,7 @@ def main():
                 or measure["package_sha256"] != models[name][0]["package_sha256"]
                 or measure["integration_sha256"] != sha(args.integration.read_bytes())):
             raise ValueError(f"stack observation differs from the linked run: {name}")
-        log = (path.parent / "verilator-run.stdout").read_bytes()
-        if sha(log) != measure["files_sha256"]["verilator-run.stdout"]:
-            raise ValueError(f"stack observation log changed: {name}")
-        raw_ranges = [[int(value, 16) for value in line.split()[2:]] for line in log.decode().splitlines()
-                      if line.startswith("FV_STACK_RANGE ")]
-        if raw_ranges != measure["rtl_stack_ranges"]:
-            raise ValueError(f"raw stack range differs from the receipt: {name}")
-        measurements[name] = raw_ranges
+        measurements[name] = raw_stack(path, measure, "verilator-run.stdout")
     for name, (build, package) in models.items():
         bound = memory["models"][name]
         digest = sha(package.read_bytes())
@@ -80,7 +87,7 @@ def main():
                 or data["address"] < dmem["base"] or data["address"] + data["size"] != bss["address"]
                 or end > limit):
             raise ValueError(f"linked model range exceeds its partition: {name}")
-        ranges = measurements.get(name, build.get("rtl_stack_ranges"))
+        ranges = measurements.get(name)
         stack_peak = verify_stack(profile, manifest, ranges)["observed_stack_peak"] if ranges else None
         result[name] = {"package_sha256": digest, "commands": argv, "segments": manifest["segments"],
                         "dmem_static_headroom": limit - end, "observed_stack_peak": stack_peak}

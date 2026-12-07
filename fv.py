@@ -287,6 +287,15 @@ def main():
     export_cc = cc.add_parser("export-onnx")
     export_cc.add_argument("model", type=Path)
     export_cc.add_argument("--output", type=Path, required=True)
+    compile_cc = cc.add_parser("compile")
+    compile_cc.add_argument("model", type=Path)
+    compile_cc.add_argument("--target", required=True)
+    compile_cc.add_argument("--mode", choices=("full", "reuse", "certified", "joint", "adaptive"), required=True)
+    compile_cc.add_argument("--input", required=True, type=Path)
+    compile_cc.add_argument("--out", required=True, type=Path)
+    explain_cc = cc.add_parser("explain")
+    explain_cc.add_argument("package", type=Path)
+    explain_cc.add_argument("--target", required=True)
     os_commands = commands.add_parser("os").add_subparsers(dest="action", required=True)
     for view in ("status", "tasks", "memory"):
         os_commands.add_parser(view).add_argument("receipt", type=Path)
@@ -382,6 +391,18 @@ def main():
             with args.output.open("xb") as stream:
                 stream.write(raw)
             result = {"model_sha256": ir["source_sha256"], "onnx_sha256": sha(raw), "nodes": len(graph.graph.node)}
+        elif args.command == "cc" and args.action in ("compile", "explain"):
+            profile, lock = load_profile(args.target)
+            sys.path[:0] = [str(ROOT / "packages" / name) for name in ("fault-cc", "fault-sdk", "fault-nn")]
+            from deploy import compile_model, explain
+            if args.action == "explain":
+                result = explain(args.package, profile, lock, read_json, sha)
+            else:
+                if args.mode != "full":
+                    raise ValueError(f"unsupported compiler deployment mode for v1: {args.mode}")
+                result = compile_model(ROOT, args.model, args.input, args.out, profile, lock, sha)
+                (args.out / "deployment.json").write_text(json.dumps(result, indent=2) + "\n",
+                                                          encoding="utf-8", newline="\n")
         elif args.command == "cc":
             profile, lock = load_profile(args.target)
             importer = {"native": "native.py", "native-onnx": "native_onnx.py", "onnx": "importer.py"}[args.format]

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from struct import pack
 import subprocess
+import sys
 from uuid import uuid4
 from zlib import crc32
 
@@ -31,7 +32,7 @@ def embedded_parameters(code):
 def verify_stack(profile, manifest, ranges):
     dmem = next(region for region in profile["memory_map"] if region["name"] == "DMEM")
     stack_top = dmem["base"] + dmem["size"]
-    reserve = 1024  # Fixed by examples/soc-dma/asic.ld for this firmware.
+    reserve = module_at("stack_sdk_firmware", ROOT / "packages/fault-sdk/firmware.py").STACK_RESERVE
     bss = next(item for item in manifest["segments"] if item["name"] == ".bss")
     first, second = ranges
     low, high = first
@@ -124,6 +125,7 @@ def main():
     cli.add_argument("--vivado", type=Path)
     cli.add_argument("--verilator-wsl")
     cli.add_argument("--sim-only", action="store_true")
+    cli.add_argument("--onnx", type=Path, help="build through the public FaultCC compile command")
     args = cli.parse_args()
     if not args.sim_only and args.vivado is None and args.verilator_wsl is None:
         cli.error("--vivado or --verilator-wsl is required when running RTL")
@@ -145,22 +147,38 @@ def main():
         packager = module_at("stream_pack", ROOT / "packages/fault-sdk/firmware.py")
         uart = module_at("stream_uart", ROOT / "packages/fault-sdk/uart_boot.py")
         work = local / "app"
-        work.mkdir()
-        nn = ROOT / "packages/fault-nn"
-        rom, symbols = sdk.build(ROOT, work, execute, "riscv64-unknown-elf", profile,
-                                 application=ROOT / "examples/scenario-b/gpio_model.c",
-                                 extra_sources=(local / "model.c", local / "scenario_input.h", nn / "fault_nn.c",
-                                                nn / "fault_nn.h", ROOT / "packages/fault-sdk/fault_v_isa.h"),
-                                 compiler_runtime=True, cflags=("-DFAULT_NN_V1_PACKED", "-save-temps=obj"))
-        package = packager.pack((work / "firmware.elf").read_bytes(), profile, lock)
-        (work / "firmware.fvp").write_bytes(package)
+        stream = params + sample
+        if args.onnx:
+            command = [sys.executable, "-B", str(ROOT / "fv.py"), "cc", "compile", str(args.onnx.resolve()),
+                       "--target", profile["id"], "--mode", "full", "--out", str(work), "--input",
+                       str(ROOT / ".tooling" / HOST / f"{args.model}.int8")]
+            deployment = json.loads(execute(command, local, "cc-deploy"))
+            symbols = deployment["symbols"]
+            if ((work / "gpio-input.bin").read_bytes() != stream
+                    or (work / "model.c").read_bytes() != (local / "model.c").read_bytes()):
+                raise ValueError("public compiler output differs from independent native parameter and source checks")
+            rom = (work / "firmware.bin").read_bytes()
+            package = (work / "firmware.fvp").read_bytes()
+            receipt.update(deployment_command=command, onnx_sha256=deployment["ir"]["source_sha256"],
+                           kernel_decision=deployment["kernel"])
+        else:
+            work.mkdir()
+            nn = ROOT / "packages/fault-nn"
+            rom, symbols = sdk.build(ROOT, work, execute, "riscv64-unknown-elf", profile,
+                                     application=ROOT / "examples/scenario-b/gpio_model.c",
+                                     extra_sources=(local / "model.c", local / "scenario_input.h", nn / "fault_nn.c",
+                                                    nn / "fault_nn.h", ROOT / "packages/fault-sdk/fault_v_isa.h"),
+                                     compiler_runtime=True, cflags=("-DFAULT_NN_V1_PACKED", "-save-temps=obj"))
+            package = packager.pack((work / "firmware.elf").read_bytes(), profile, lock)
+            (work / "firmware.fvp").write_bytes(package)
         compiled, image = packager.inspect(package, profile, lock)
         if rom != image:
             raise ValueError("GPIO firmware package changed the ROM")
         packet = uart.encode_packet(rom, profile)
         receipt.update(package_sha256=sha(package), firmware_sha256=sha(rom), uart_sha256=sha(packet),
                        elf_sections={item["name"]: item["size"] for item in compiled["segments"]})
-        stream = params + sample
+        if args.onnx and (work / "uart.bin").read_bytes() != packet:
+            raise ValueError("public compiler emitted a different UART frame")
         golden = {"gpio_out": 7, "uart_data": ord("N"), "program_status": 1}
         expected_uart = list(pack(f"<{len(expected['logits'])}iBB", *expected["logits"], expected["class"], ord("N")))
         sim = simulate(stream, rom, profile)
@@ -183,12 +201,12 @@ def main():
     except (ImportError, KeyError, OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         receipt["error"] = str(exc)
     # The input files remain in the local tooling directory. Track every tool observation's exact bytes.
-    for dirname in ("app", "rtl"):
+    for dirname in ("", "app", "rtl"):
         src = local / dirname
         if src.exists():
             for path in src.iterdir():
                 if path.is_file() and path.suffix in (".json", ".stdout", ".stderr"):
-                    (evidence / f"{dirname}-{path.name}").write_bytes(path.read_bytes())
+                    (evidence / (f"{dirname}-{path.name}" if dirname else path.name)).write_bytes(path.read_bytes())
     receipt["files_sha256"] = {path.name: sha(path.read_bytes()) for path in evidence.iterdir()}
     (evidence / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({key: value for key, value in receipt.items() if key not in ("files_sha256", "rtl_sha256")}))

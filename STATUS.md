@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+從凍結語音及軸承 ONNX 產出 v1 SDK 套件的命令已可使用。`fv cc explain` 核對同一份套件與附件，並拒絕被竄改的 UART 資料。 [FaultCC 驗證](docs/acceptance/K3_REPORT.md)
+
 四個凍結模型的 ONNX 參考輸出、環形緩衝區及權重配置均完成核對。Paderborn 平坦與 GAP 模型各通過兩次新 RTL 啟動，在 1,024 bytes 的保留區內分別量到 288 與 336 bytes 的堆疊峰值。分類頭移除無用節點的前後 IR 通過 25 筆獨立比對，兩種韌體各跑兩次 RTL。 [FaultCC 驗證](docs/acceptance/K3_REPORT.md)
 
 FaultCC 可在產出 C 前檢查 v1 目標容量。兩個凍結串流模型的環形緩衝區、暫存權重與 DMEM 最低用量皆已獨立核對。語音 flat 模型的內嵌版本超出 DMEM，嚴格模式拒絕並未產出 C。CC03 仍需完整連結後的配置與堆疊證據。 [容量驗證](evidence/k8-scenario-b-onnx-20261207T122754Z-3138f944/receipt.json)

@@ -12,6 +12,8 @@ The classifier graph's dead-node pass can be disabled. Both IR stages matched th
 
 Bearing flat also passed FaultSim and two fresh RTL boots, including rejection of a corrupt parameter payload before inference in FaultSim. Its peak was 288 bytes on both RTL boots. The linked package has 6,188 bytes of static DMEM headroom after stack reservation. [Bearing flat RTL](../../evidence/k8-scenario-b-gpio-20261207T123445Z-95329b69/receipt.json) · [Linked layout and stack audit](../../evidence/k3-cc-linked-memory-20261207T124101Z-298b74eb/receipt.json)
 
+The public FaultCC CLI builds and explains fresh v1 SDK packages for the frozen primary speech and bearing GAP networks. Both runs verified the ONNX and sample hashes and rejected a modified UART frame, an oversized sample, an unsupported mode and an unsupported target. The build records scalar fallback for the ring dot widths without exact-shape cost measurements. [Speech CLI](../../evidence/k3-cc-deploy-cli-20261207T124750Z-326c118f/receipt.json) · [Bearing CLI](../../evidence/k3-cc-deploy-cli-20261207T124750Z-57a480ef/receipt.json)
+
 Reproduction from the repository root on Windows with the documented WSL toolchain:
 
 ```powershell

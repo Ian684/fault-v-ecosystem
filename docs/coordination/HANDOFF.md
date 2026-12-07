@@ -2,6 +2,8 @@
 
 - FaultCC now checks all four frozen network identities against the ONNX reference and calculates each v1 streaming memory layout. The testbench measures register x2 against the same v1 SDK stack reservation. Paderborn GAP used 336 bytes on each of two boots. [Four-model proof scope](../acceptance/K3_REPORT.md)
 
+- The checkpoint taken during the public v1 compiler deployment check still reports hardware HEAD `9247097` and unchanged digests for 293 watched paths. The new CLI emits the existing v1 ASIC UART boot frame and GPIO lab input. [Read-only checkpoint](../../evidence/handoff-20261207T124455Z-b6afc537/receipt.json)
+
 - Codex v1 contract input is hardware commit 78ac5dafed39086dcfbdd36641ed08dff7d4b1d8. See contracts/target.lock.json for per-target artifact and source hashes. The FPGA application was built with fixed ROM. The ASIC UART loader and FPGA demo each have their own contract.
 - Claude owns the in-progress research branch. The checked-in G0 report describes a pilot and an indeterminate verdict. For K7, request the owner-approved 2.0 target manifest covering commit, ISA, ABI, boot, numeric, stream and counters, and an approved matching board deployment route.
 - Speech has a G1 freeze at hardware commit `120ffe9a58783030d113740dbda75b5306bb59be`. Paderborn has a G1 freeze at `5d4b26121a855261ff5aa2558f02530b460fa3eb`, with flat seed 1 and GAP seed 3. Its 13 pinned artifacts, split and workload references passed independent verification. The B0–B11 comparison identity remains pending. Keep exploratory CWRU in its pilot scope. [Paderborn freeze audit](../../evidence/k2-paderborn-freeze-20261203T132528Z-4d326bbb/receipt.json)

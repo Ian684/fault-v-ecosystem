@@ -70,11 +70,16 @@ int main(void)
     fv_nn_status status = fv_native_run_stream(INPUT_COUNT, (int8_t *)(SCRATCH_BASE + PARAMETER_SCRATCH),
                                              WORKSPACE_BYTES, logits, CLASS_COUNT, &prediction);
     REG32(GPIO_OUT) = 2;
+#ifdef EXPECTED_CLASS
     if (status != FV_NN_OK || ~crc != INPUT_CRC || prediction != EXPECTED_CLASS)
         return 3;
     for (size_t i = 0; i < CLASS_COUNT; ++i)
         if (logits[i] != expected_logits[i])
             return 4;
+#else
+    if (status != FV_NN_OK || ~crc != INPUT_CRC)
+        return 3;
+#endif
     for (size_t i = 0; i < CLASS_COUNT; ++i) {
         uint32_t word = (uint32_t)logits[i];
 #if defined(FV_K4_FIFO)

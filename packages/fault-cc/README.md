@@ -43,3 +43,12 @@ python -B fv.py cc lower model.onnx --format native-onnx --target fv1-asic-core 
 This path covers a fixed-window, three-layer causal INT8 graph with flat or sum-pooling heads. The graph expresses stride-aware padding, exact fixed-point requantization and stable first-index argmax using standard ONNX operators. The importer checks the fixed input shape and bounds initializer type, rank and size before decoding. It rejects external data and duplicate entries, reconstructs the parameters and verifies the complete graph against its canonical equivalent. The `onnx` format handles the separate integer classification-head subset. [Scenario B evidence](../../docs/acceptance/K8_REPORT.md)
 
 For integer classification graphs, pass `--keep-dead-nodes` to `fv cc lower` to disable dead-node elimination. The lowering manifest records the pass setting and the number of removed nodes. The usual intermediate stack budget applies in either mode.
+
+Deploy one canonical Conv1D ONNX network with the v1 simulator's GPIO lab harness:
+
+```text
+python fv.py cc compile model.onnx --target fv1-asic-core --mode full --input window.int8 --out build
+python fv.py cc explain build/firmware.fvp --target fv1-asic-core
+```
+
+The input is one exact window of raw signed INT8 bytes in model order. Use a new output directory. The SDK writes `firmware.fvp`, the UART boot frame `uart.bin`, and `gpio-input.bin` containing parameters followed by the window. The running firmware validates both CRCs and sends signed little-endian INT32 logits, a class byte and an `N` terminal marker over UART. `deployment.json` records the input identity, IR, kernel decisions, memory plan, linker segments and artifact hashes. The explain command checks the target, package identity and companion files before returning that manifest. The v1 deployment command accepts the full mode for the pinned ASIC target.
