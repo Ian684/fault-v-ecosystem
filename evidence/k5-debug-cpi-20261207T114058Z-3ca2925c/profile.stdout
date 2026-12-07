@@ -1,0 +1,76 @@
+{
+  "source": "v1_rtl_simulation",
+  "run_id": "k4-os-v1-20261207T054733Z-75479b07",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "raw_log_sha256": "6cf1847e017726e07b1b11bf6c8841306ec56fe2110f4c6db4cc76533fb8c4a3",
+  "scope": "SDK DMA/DOT4 ownership, completion, cancellation drain and stale tickets after reset. RTL-only single-poll timeout followed by original-ticket cancellation and recovery.",
+  "boots": [
+    {
+      "marker_interval_retired": 5913,
+      "marker_interval_dot4_issues": 4,
+      "dot4_issue_cycle_fraction": 9.618390362372857e-05,
+      "marker_interval_dot4_occupied_cycles": 12,
+      "dot4_pipeline_occupied_cycle_fraction": 0.0002885517108711857,
+      "retired_full_firmware": 8846,
+      "marker_interval_cycles": 41587,
+      "word_transactions_full_firmware": {
+        "dma_reads": 164,
+        "dma_writes": 164,
+        "dot4_reads": 8,
+        "dot4_writes": 2
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 656,
+        "dma_writes": 656,
+        "dot4_reads": 32,
+        "dot4_writes": 8
+      },
+      "cpi": 7.0331473025536955,
+      "mac_active_utilization": null,
+      "fetch_stall_cycles": null,
+      "load_stall_cycles": null,
+      "custom_stall_cycles": null,
+      "state_hits": null,
+      "state_invalidations": null,
+      "bounds_fallbacks": null
+    },
+    {
+      "marker_interval_retired": 5913,
+      "marker_interval_dot4_issues": 4,
+      "dot4_issue_cycle_fraction": 9.618390362372857e-05,
+      "marker_interval_dot4_occupied_cycles": 12,
+      "dot4_pipeline_occupied_cycle_fraction": 0.0002885517108711857,
+      "retired_full_firmware": 8846,
+      "marker_interval_cycles": 41587,
+      "word_transactions_full_firmware": {
+        "dma_reads": 164,
+        "dma_writes": 164,
+        "dot4_reads": 8,
+        "dot4_writes": 2
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 656,
+        "dma_writes": 656,
+        "dot4_reads": 32,
+        "dot4_writes": 8
+      },
+      "cpi": 7.0331473025536955,
+      "mac_active_utilization": null,
+      "fetch_stall_cycles": null,
+      "load_stall_cycles": null,
+      "custom_stall_cycles": null,
+      "state_hits": null,
+      "state_invalidations": null,
+      "bounds_fallbacks": null
+    }
+  ],
+  "denominators": {
+    "retired": "full firmware",
+    "cycles": "GPIO 1 to 2 when present",
+    "measurement_boundary": "instrumented GPIO interval; no L0\u2013L4 classification inferred",
+    "traffic": "full firmware; excluded from the GPIO interval ratios",
+    "cpi": "retired count and cycles in the same GPIO interval when captured",
+    "dot4_pipeline_occupied_cycle_fraction": "at least one valid accelerator DOT4 pipeline stage in the same interval",
+    "mac_active_utilization": "unavailable without per-lane physical activity"
+  }
+}

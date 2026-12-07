@@ -103,10 +103,15 @@ def summarize(receipt_path):
                              "marker_interval_cycles": cycles,
                              "word_transactions_full_firmware": traffic,
                              "transaction_bytes_full_firmware": {key: 4 * value for key, value in traffic.items()},
-                             "cpi": cpi, "mac_active_utilization": None})
+                             "cpi": cpi, "mac_active_utilization": None,
+                             "fetch_stall_cycles": None, "load_stall_cycles": None,
+                             "custom_stall_cycles": None, "state_hits": None,
+                             "state_invalidations": None, "bounds_fallbacks": None})
     return {"source": "v1_rtl_simulation", "run_id": run["run_id"], "hardware_commit": run["hardware_commit"],
             "raw_log_sha256": expected, "scope": run.get("scope"), "boots": observations,
             "denominators": {"retired": "full firmware", "cycles": "GPIO 1 to 2 when present",
+                             "measurement_boundary": "instrumented GPIO interval; no L0–L4 classification inferred",
+                             "traffic": "full firmware; excluded from the GPIO interval ratios",
                              "cpi": "retired count and cycles in the same GPIO interval when captured",
                              "dot4_pipeline_occupied_cycle_fraction": "at least one valid accelerator DOT4 pipeline stage in the same interval",
                              "mac_active_utilization": "unavailable without per-lane physical activity"}}

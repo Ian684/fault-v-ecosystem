@@ -30,7 +30,13 @@ def main():
         actual = json.loads(execute([sys.executable, "-B", str(ROOT / "fv.py"), "debug", "profile",
                                      str(args.source.absolute())], folder, "profile"))
         sizes = []
-        for start, stop, observed in zip(samples[::2], samples[1::2], actual["boots"], strict=True):
+        # Read the transaction markers independently of the profiler's line parser.
+        categories = {"DMA_READ": "dma_reads", "DMA_WRITE": "dma_writes",
+                      "ACC_READ": "dot4_reads", "ACC_WRITE": "dot4_writes"}
+        transfers = [{key: 0 for key in categories.values()} for _ in samples[::2]]
+        for marker, boot in re.findall(rb"^FV_(DMA_READ|DMA_WRITE|ACC_READ|ACC_WRITE) (\d+) ", raw, re.MULTILINE):
+            transfers[int(boot)][categories[marker.decode("ascii")]] += 1
+        for start, stop, observed, traffic in zip(samples[::2], samples[1::2], actual["boots"], transfers, strict=True):
             cycles, retired, issued, *occupancy = (end - begin for begin, end in zip(start[2:], stop[2:], strict=True))
             if cycles != base["kernel_cycles"][0] or issued != 4 or not 0 < retired <= cycles:
                 raise ValueError("unexpected workload counter values")
@@ -43,12 +49,16 @@ def main():
             if (observed["marker_interval_retired"] != retired or observed["marker_interval_dot4_issues"] != issued
                     or observed["marker_interval_cycles"] != cycles or observed["cpi"] != cycles / retired
                     or observed["dot4_issue_cycle_fraction"] != issued / cycles
-                    or observed["mac_active_utilization"] is not None):
+                    or observed["word_transactions_full_firmware"] != traffic
+                    or observed["transaction_bytes_full_firmware"] != {key: 4 * value for key, value in traffic.items()}
+                    or any(observed[key] is not None for key in ("mac_active_utilization", "fetch_stall_cycles",
+                           "load_stall_cycles", "custom_stall_cycles", "state_hits", "state_invalidations", "bounds_fallbacks"))):
                 raise ValueError("reported metrics differ from independent snapshot arithmetic")
         if sizes[0] != sizes[1]:
             raise ValueError("repeated boots yielded different profile counters")
         report.update(exit=0, source_run=base["run_id"], hardware_commit=base["hardware_commit"],
-                      contract_sha256=base["contract_sha256"], snapshots=samples, profiled_boots=2)
+                      contract_sha256=base["contract_sha256"], snapshots=samples, profiled_boots=2,
+                      full_firmware_traffic=transfers, measurement_boundary=actual["denominators"]["measurement_boundary"])
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         report["error"] = str(error)
     report["files_sha256"] = {item.name: sha(item.read_bytes()) for item in sorted(folder.iterdir())}

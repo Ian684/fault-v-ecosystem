@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+FaultDebug 的 DBG04 已通過。五份釘選 v1 RTL 紀錄共十次開機，均由獨立程式核對 CPI、DOT4 管線占用、DMA／DOT4 流量及各自的量測區間。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv)
+
 2026-12-07。K0、K1 已完成，K2 至 K6 進行中。成果、測試收據與展示素材留在 `E:\Codex\fault-v-ecosystem`。指定 GitHub 名稱仍為 `Ian684/fault-v-ecosystem`。
 
 - Fault-V 1.0 依 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8` 維護分離的 ASIC UART 與 FPGA 固定 ROM 契約。K1 的 SDK→FaultSim→ASIC SoC RTL 路徑與 B0–B2 回歸已重跑，B4／B5 真 RTL 起跑測試已通過。
