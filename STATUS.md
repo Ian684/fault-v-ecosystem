@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 開發狀態
 
-結案條件為原規範的 80 項必驗全部通過。FaultNN 的 NN01 已通過主機 UBSan 與獨立整數比對，並保留 RV32I 整合紀錄供後續核對。 [張量 API 驗收](evidence/k2-nn-scalar-20261207T120546Z-44feeae2/receipt.json)
+結案條件為原規範的 80 項必驗全部通過。FaultNN 的 NN01 已通過主機 UBSan 與獨立整數比對。新版範例在兩次 v1 ASIC RTL 啟動均與 FaultSim 一致。 [張量 API 驗收](evidence/k2-nn-scalar-20261207T120546Z-44feeae2/receipt.json) · [RTL 收據](evidence/k2-nn-v1-20261207T120544Z-75c51056/receipt.json)
 
 FaultDebug 的 DBG04 已通過。五份釘選 v1 RTL 紀錄共十次開機，均由獨立程式核對 CPI、DOT4 管線占用、DMA／DOT4 流量及各自的量測區間。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv)
 
