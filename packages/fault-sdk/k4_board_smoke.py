@@ -11,6 +11,8 @@ CTRL, STAT, ADDR, DATA = 0, 4, 8, 12
 PSTAT, ID, CAND, PARAMS = 0x38, 0x3C, 0x40, 0x44
 TELEMETRY_ID = "k8-k4-sdk-boot-20261207T061029Z-17bf27e4"
 TELEMETRY_SHA = "31aee7f548c553adf960fc23dd89a9efc0fa64f0cbabb90b56f9320f474222c1"
+RECOVERY_ID = "k8-k4-sdk-boot-20261207T064614Z-a624433f"
+RECOVERY_SHA = "0ee63502d5fed08c9b4e8b9b491984f9abc635fd8fc9e517f418b42300a85e35"
 COOPERATIVE_ID = "k8-k4-sdk-boot-20261207T064324Z-9b47e883"
 COOPERATIVE_SHA = "0a808cdb0d73bbba065b58d011e889223ab2996280243e80e43145232cd9d059"
 MODELS = {
@@ -33,6 +35,8 @@ def bundle(root):
         wanted = {**EXPECTED, **payload_hashes}
     elif manifest["rtl_receipt"] == COOPERATIVE_ID:
         wanted, results = {**EXPECTED, "sdk.hex": COOPERATIVE_SHA}, 5
+    elif manifest["rtl_receipt"] == RECOVERY_ID:
+        wanted, results = {**EXPECTED, "sdk.hex": RECOVERY_SHA}, 2
     elif telemetry:
         wanted, results = {**EXPECTED, "sdk.hex": TELEMETRY_SHA}, 4
     elif manifest["rtl_receipt"] == "k8-k4-sdk-boot-20261207T060253Z-448148d7":

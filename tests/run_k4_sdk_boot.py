@@ -22,6 +22,7 @@ def main():
     tools.add_argument("--verilator-wsl")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--telemetry", action="store_true", help="Build the Scenario A K4 result FIFO variant")
+    mode.add_argument("--recovery", action="store_true", help="Run the Scenario C fault and recovery workload")
     mode.add_argument("--cooperative", action="store_true", help="Compile and run Scenario C cooperative inference")
     mode.add_argument("--model", choices=("kws10_primary_flat", "pu3_gap"),
                       help="Compile a frozen Scenario B model for the K4 input and result FIFOs")
@@ -47,7 +48,7 @@ def main():
             raise ValueError("SDK ROM identity differs from Scenario A")
         inputs = b""
         expected = ()
-        if args.telemetry or args.model or args.cooperative:
+        if args.telemetry or args.model or args.cooperative or args.recovery:
             from run_rtl import load_profile
             from run_sdk_smoke import module_at
             profile, _ = load_profile("fv1-asic-core")
@@ -71,7 +72,7 @@ def main():
                 (scratch / "stream.hex").write_text("".join(f"{int.from_bytes(inputs[i:i+4], 'little'):08x}\n"
                                                           for i in range(0, len(inputs), 4)), encoding="ascii")
                 (scratch / "stream.bin").write_bytes(inputs)
-            if args.cooperative:
+            if args.cooperative or args.recovery:
                 from run_os_v1 import MIXES, prepare_inference
                 model_receipt = ROOT / "evidence/k4-os-model-fit-20261204T100125Z-30784f6b/receipt.json"
                 models, digest = prepare_inference(model_receipt, scratch)
@@ -84,6 +85,13 @@ def main():
                             package / "fault_os_job.c", package / "fault_os_job.h",
                             ROOT / "packages/fault-sdk/fault_v_job.h")
                 flags = ("-DFV_K4_FIFO", f"-DFV_OS_SPEECH_INPUTS={speech}", f"-DFV_OS_BEARING_INPUTS={bearing}")
+                if args.recovery:
+                    source_file = ROOT / "examples/cooperative-runtime/jobs.c"
+                    includes = tuple(item for item in includes if item != scratch / "models.h")
+                    flags = ("-DFV_K4_FIFO", "-DFV_OS_LIVE_ERROR",
+                             f"-DFV_OS_CONFLICT_STATUS={5 << profile['mmio']['job_status_bits']['cause_lsb']}u")
+                    expected = (256, 10)
+                    report.update(scenario="C-recovery", expected_counts=expected)
             rom, _ = builder.build(ROOT, scratch, execute, "riscv64-unknown-elf", profile,
                                    application=source_file, extra_sources=(*includes, ROOT / "packages/fault-sdk/fault_v_isa.h"),
                                    compiler_runtime=True, cflags=(*flags, "-save-temps=obj"))

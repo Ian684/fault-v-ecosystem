@@ -121,6 +121,10 @@ int main(void)
 #endif
     REG32(GPIO_OUT) = 2;
     REG32(GPIO_OUT) = 7;
+#if defined(FV_K4_FIFO)
+    REG32(0x20002008u) = external.progress;
+    REG32(0x20002008u) = REG32(SCRATCH_BASE + 40);
+#endif
     REG32(UART_DATA) = 'J';
     return 1;
 }
