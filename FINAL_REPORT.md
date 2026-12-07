@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 37 項必驗通過、34 項部分完成、9 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T060904Z-3cecfb9c/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 37 項必驗通過、34 項部分完成、9 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T061954Z-227fb541/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -26,3 +26,5 @@ Claude 的核心工程與研究判定由硬體專案正式交接。生態系這�
 共享 G8 實板紀錄通過獨立重算。12,000 個不同的語音留出視窗來自正式測試清單，1,801.8 秒壓力期間 1,420,000 次輸出均一致，其中 1,408,000 次是重播。這筆結果已列入 INT06。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
 研究主張索引現有七項可核對的主張。索引驗證拒絕把 G8 封存重算標為新實板執行。 [主張索引](docs/research/CLAIMS.csv) · [核對收據](evidence/k5-evidence-index-20261207T053921Z-3a1fbde7/receipt.json)
+
+情境 A 新增兩次 K4_75 實板 FIFO 遙測。兩個 DMA 資料字、DOT4 結果、進度、時間戳與 CRC 均符合 XSim。 [實板遙測](evidence/k8-k4-physical-a-20261207T061638Z-3625f0ff/receipt.json)
