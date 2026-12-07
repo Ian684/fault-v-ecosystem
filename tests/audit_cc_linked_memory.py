@@ -96,7 +96,9 @@ def main():
     folder.mkdir()
     raw = (json.dumps(result, indent=2) + "\n").encode()
     (folder / "segments.json").write_bytes(raw)
-    receipt = {"run_id": run, "exit": 0, "model_count": len(result),
+    receipt = {"run_id": run, "exit": 0, "model_count": len(result), "evidence_level": "SIM",
+               "target": profile["id"], "hardware_commit": profile["hardware_commit"],
+               "contract_sha256": lock["contract_sha256"],
                "input_receipts_sha256": [sha(path.read_bytes())
                                          for path in (args.memory, args.integration, *args.deployment, *args.stack)],
                "files_sha256": {"segments.json": sha(raw)}}
