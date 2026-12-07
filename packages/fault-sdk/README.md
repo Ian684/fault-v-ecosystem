@@ -18,3 +18,14 @@ The example initializes data, moves two words with DMA, computes two custom DOT4
 The UART-loaded job example checks idle, zero poll budget, invalid count, a hardware overlap error, completion status, progress, copied words and the DOT4 result. [FaultSim and pinned ASIC RTL receipt](../../evidence/k2-job-hal-20261203T131121Z-21919347/receipt.json)
 
 Run `tests/run_job_hal.py --busy` with the usual hardware and Vivado options to check a one-poll timeout with live work on each engine. While busy, submit and clear return `FV_JOB_BUSY`. Further polls recover completion on the original job. [Pinned ASIC RTL receipt](../../evidence/k2-job-hal-20261203T131813Z-74a3c135/receipt.json)
+
+## Offline UART transport for v1 RTL
+
+`fv board capability --target fv1-asic-core` reports `BLOCKED_BOARD` for physical deployment. `fv1-fpga-demo` reports `FIXED_ROM` and rejects generated firmware. The ASIC RTL verifier prepares a packet from a validated FVP in a new directory and checks recorded XSim output offline.
+
+```sh
+python -B fv.py board prepare --target fv1-asic-core --firmware PATH_TO_FVP --bundle NEW_DIRECTORY
+python -B fv.py board ingest --target fv1-asic-core --bundle DIRECTORY --manifest-sha256 MANIFEST_DIGEST --receipt PATH_TO_RECEIPT --receipt-sha256 RECEIPT_DIGEST --raw-log PATH_TO_XSIM_STDOUT
+```
+
+Store the manifest digest from `prepare` and obtain the original receipt digest from the evidence ledger. Ingest verifies the package and ROM identity, exact UART framing, raw log, CRC rejection and per-boot terminal observations. A missing terminal marker produces a failure. If local preparation is interrupted, retain the incomplete directory and prepare in a fresh location. The local verifier requires no network credentials.

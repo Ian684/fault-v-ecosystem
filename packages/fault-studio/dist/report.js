@@ -19,6 +19,30 @@ async function initReport() {
   targetText.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
     (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
   document.getElementById("report-panel").hidden = false;
+  const transport = document.getElementById("verify-transport");
+  const transportStatus = document.getElementById("transport-status");
+  const transportResult = document.getElementById("transport-result");
+  transport.addEventListener("click", async () => {
+    transport.disabled = true;
+    transportResult.hidden = true;
+    transportStatus.textContent = "正在生成 UART 封包並核對原始 RTL 紀錄";
+    try {
+      const response = await fetch("/api/rtl-transport", { method: "POST" });
+      if (!response.ok) throw new Error();
+      const receipt = await response.json();
+      transportResult.textContent = [
+        receipt.target + " · " + receipt.boots + " 次 RTL 開機",
+        "UART 封包 SHA-256  " + receipt.uart_sha256,
+        "實板部署狀態  " + receipt.board_status,
+      ].join("\n");
+      transportResult.hidden = false;
+      transportStatus.textContent = "RTL UART 封包與收據核對通過";
+    } catch {
+      transportStatus.textContent = "無法核對 RTL UART 封包與收據";
+    } finally {
+      transport.disabled = false;
+    }
+  });
   const board = document.getElementById("load-board-archive");
   const boardStatus = document.getElementById("board-archive-status");
   const boardResult = document.getElementById("board-archive-result");

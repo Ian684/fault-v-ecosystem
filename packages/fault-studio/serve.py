@@ -8,12 +8,15 @@ import subprocess
 import sys
 import re
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 from refresh_demo import COMPILE, DIST, INTEGRATION_B, INTEGRATION_C, ROOT, RUNTIME, WAVE, read
 from compiler import MODELS, TARGET, BuildJobs, checked
 from sweep_report import verified_sweep
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
+TRANSPORT_RUN = "k8-scenario-a-v1-20261204T121247Z-724fc8bf"
+TRANSPORT_RECEIPT_HASH = "dde7c426546054ea61cfd0e56ceda82f23d8b0654f0277a1eb0fe263ec66641f"
 G8_RUN = "k8-g8-board-audit-20261207T035848Z-d94c4f0d"
 G8_RECEIPT_SHA256 = "807d728f56ed0044d41ca316116ce9cbaeb7999ab2561192433dd89fbae60726"
 
@@ -35,6 +38,22 @@ def cli_command(*args):
 
 def run_cli(command):
     return json.loads(subprocess.run(command, capture_output=True, check=True, timeout=12).stdout)
+
+
+def exercise_transport():
+    source = ROOT / "evidence" / TRANSPORT_RUN
+    receipt = source / "receipt.json"
+    recorded = json.loads(checked(receipt, TRANSPORT_RECEIPT_HASH))
+    firmware = source / "app/firmware.fvp"
+    checked(firmware, recorded["package_sha256"])
+    work = ROOT / ".tooling" / "studio-transport"
+    work.mkdir(parents=True, exist_ok=True)
+    bundle = work / uuid4().hex
+    prepare = run_cli(cli_command("board", "prepare", "--target", TARGET,
+                                  "--firmware", str(firmware), "--bundle", str(bundle)))
+    return run_cli(cli_command("board", "ingest", "--target", TARGET, "--bundle", str(bundle),
+                               "--manifest-sha256", prepare["manifest_sha256"], "--receipt", str(receipt),
+                               "--receipt-sha256", TRANSPORT_RECEIPT_HASH, "--raw-log", str(source / "rtl/xsim.stdout")))
 
 
 class Studio(SimpleHTTPRequestHandler):
@@ -101,9 +120,10 @@ class Studio(SimpleHTTPRequestHandler):
         is_build = self.path.startswith("/api/build/") and model in MODELS
         is_report = self.path == "/api/rtl-report"
         is_ppa = self.path == "/api/ppa"
+        is_transport = self.path == "/api/rtl-transport"
         is_doctor = self.path == "/api/doctor"
         cancel = re.fullmatch(r"/api/builds/([0-9a-f]{32})/cancel", self.path)
-        if ((not is_build and not is_report and not is_ppa and not is_doctor and not cancel
+        if ((not is_build and not is_report and not is_ppa and not is_doctor and not is_transport and not cancel
              and self.path not in self.server.commands)
                 or self.headers.get("Content-Length", "0") != "0"
                 or self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")):
@@ -121,6 +141,9 @@ class Studio(SimpleHTTPRequestHandler):
             self.respond({"accepted": accepted is True}, 404 if accepted is None else 202 if accepted else 409)
             return
         try:
+            if is_transport:
+                self.respond(exercise_transport())
+                return
             if is_doctor:
                 host = run_cli(cli_command("doctor", "--json"))
                 tools = host["tools"]["wsl_tools"] if host["host"] == "win32" else host["tools"]

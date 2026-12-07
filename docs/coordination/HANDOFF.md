@@ -36,3 +36,5 @@
 - The 2026-12-07 checkpoint kept HEAD at `9247097` and added G3, G8 and H2 working metadata to the read-only watch scope. The expanded checkpoint verified access to 293 files. [Hardware checkpoint](../../evidence/handoff-20261207T041541Z-70bac677/receipt.json)
 
 - FaultOS now has two independently run v1 policy receipts for the 52 directed API and recovery checks. Local packaging carries a 241-file source manifest and environment SBOM. Shared hardware HEAD was checked again and remained at `9247097`. [FaultOS](../acceptance/K4_REPORT.md) · [Local packaging](../../evidence/k9-local-packaging-20261207T043035Z-e11abdb8/receipt.json)
+
+- The next checkpoint again saw `9247097` with the same 293 observed files and no content changes. The SDK and Studio offline transport now package and verify the existing Scenario A RTL record. [Hardware checkpoint](../../evidence/handoff-20261207T043653Z-be80ce98/receipt.json) · [Transport receipt](../../evidence/k6-sdk-transport-20261207T043510Z-aedec6bd/receipt.json)

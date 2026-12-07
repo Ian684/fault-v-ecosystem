@@ -95,6 +95,12 @@ async function main() {
       assert.equal(archived.replays, 1408000);
       assert.equal(archived.logit_mismatches + archived.class_mismatches, 0);
       assert.match(await live.locator("#board-archive-result").textContent(), /1,420,000/);
+      await live.getByRole("button", { name: "封裝並核對 RTL UART 紀錄" }).click();
+      await live.getByRole("status").filter({ hasText: "RTL UART 封包與收據核對通過" }).waitFor();
+      const transport = await live.locator("#transport-result").textContent();
+      assert.match(transport, /2 次 RTL 開機/);
+      assert.match(transport, /afd964749ff740179874be8d0aad14f28d1b3db15be6de844a5229af92f5cba9/);
+      assert.match(transport, /BLOCKED_BOARD/);
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -108,6 +114,8 @@ async function main() {
         ["GET", "api/health", { headers: { Host: "example.invalid" } }, 403],
         ["HEAD", "serve.py", {}, 404],
         ["POST", "api/archived-board-report", {}, 400],
+        ["POST", "api/rtl-transport", { data: "unexpected" }, 400],
+        ["POST", "api/rtl-transport", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
       ];
       for (const [method, route, options, status] of negatives) {
         const rejected = await live.request.fetch(new URL(route, service).href, { ...options, method });

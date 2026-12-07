@@ -243,6 +243,19 @@ def main():
     inspect_firmware = firmware.add_parser("inspect")
     inspect_firmware.add_argument("package", type=Path)
     inspect_firmware.add_argument("--target", required=True)
+    board = commands.add_parser("board").add_subparsers(dest="action", required=True)
+    for action in ("capability", "prepare", "ingest"):
+        command = board.add_parser(action)
+        command.add_argument("--target", required=True)
+        if action != "capability":
+            command.add_argument("--bundle", type=Path, required=True)
+        if action == "prepare":
+            command.add_argument("--firmware", type=Path, required=True)
+        if action == "ingest":
+            command.add_argument("--manifest-sha256", required=True)
+            command.add_argument("--receipt", type=Path, required=True)
+            command.add_argument("--receipt-sha256", required=True)
+            command.add_argument("--raw-log", type=Path, required=True)
     sim = commands.add_parser("sim").add_subparsers(dest="action", required=True)
     for action in ("run", "replay"):
         command = sim.add_parser(action)
@@ -311,6 +324,17 @@ def main():
     try:
         if args.command in ("firmware", "sim"):
             result, code = run_firmware(args)
+        elif args.command == "board":
+            sys.path.insert(0, str(ROOT / "packages/fault-sdk"))
+            from transport import capabilities, ingest_rtl, write_bundle
+            profile, lock = load_profile(args.target)
+            if args.action == "capability":
+                result = capabilities(profile)
+            elif args.action == "prepare":
+                result = write_bundle(args.bundle, args.firmware, profile, lock, sha)
+            else:
+                result = ingest_rtl(args.bundle, args.manifest_sha256, args.receipt, args.receipt_sha256,
+                                    args.raw_log, profile, lock, sha, read_json)
         elif args.command == "debug":
             if args.action == "script":
                 result = run_debug(args)
