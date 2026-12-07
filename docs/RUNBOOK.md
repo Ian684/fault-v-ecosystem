@@ -23,7 +23,7 @@ Use the listed package entry points, then read the matching stage evidence if an
 | FaultSim | `python -B fv.py sim --help` for run, trace and replay |
 | FaultSDK | `python -B fv.py firmware --help` for build, package and inspection |
 | FaultNN | `python -B fv.py nn --help` for kernel selection |
-| FaultCC | `python -B fv.py cc --help` for ONNX inspection, lowering and export |
+| FaultCC | `python -B fv.py cc --help` for ONNX inspection, lowering, export, v1 SDK deployment and artifact verification |
 | FaultOS | `python -B fv.py os --help` for status, task and memory views of a receipt |
 | FaultDebug | `python -B fv.py debug --help` for scripts, trace differences, waveforms and profiling |
 | FaultLab | `python -B fv.py lab --help` for comparisons, PPA, design exploration and release checks |
@@ -37,6 +37,15 @@ python -B fv.py lab release-check --target fv1-asic-core --spec $spec
 ```
 
 A board run follows a separate approved hardware handoff. The archived G8 verification reads local frozen data and outputs. [Board handoff](coordination/BOARD_HANDOFF.md)
+
+To reproduce the v1 full-model build from a canonical ONNX graph and its pinned raw INT8 tune window, activate the FaultCC Python environment and run:
+
+```powershell
+python -B fv.py cc compile $onnx --input $window --mode full --target fv1-asic-core --out .tooling/cc-deploy
+python -B fv.py cc explain .tooling/cc-deploy/firmware.fvp --target fv1-asic-core
+```
+
+The output directory must be new. Use the K3 evidence to identify the graph, window and toolchain. The second command checks the deployment and companion files against their saved manifest. [K3 evidence](acceptance/K3_REPORT.md)
 
 To regenerate the bounded G3 reachability witnesses on Windows, supply the local WSL checkout that contains the pinned riscv-formal commit and use WSL Yosys. The runner stages the committed harness in the ecosystem and saves fresh SAT logs and VCDs by probe.
 

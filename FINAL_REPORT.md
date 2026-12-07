@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 43 項必驗通過、31 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 207 份收據。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T125307Z-6a1b2474/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 43 項必驗通過、31 項部分完成、6 項尚未執行。八項選配尚未執行。最新預檢核對 211 份收據。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T125628Z-d062960b/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -9,7 +9,7 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 | FaultSim | 194 組 CPU 案例、Spike 差分、UART/DMEM/DMA/DOT4 行為 | 對應核准的 2.0 契約重新驗證 |
 | FaultSDK | SDK 韌體套件、v1 UART 啟動、12 個 custom wrapper、引擎介面與離線封包核對 | 實板 transport 的鎖定、逾時與復原 |
 | FaultNN | 可攜整數算子及串流 Conv1D，25,507 個 UBSan 與獨立整數參考案例 | 完整算子選擇、共同負載與 2.0 路徑 |
-| FaultCC | 四個凍結完整模型與 ONNX 參考一致。語音 flat 和 Paderborn 平坦與 GAP 模型通過 v1 RTL。公開 CLI 已產出並核對兩個 v1 部署套件 | 其餘語音 RTL 堆疊量測、公開 CLI 封包的 RTL 比對與正式 2.0 驗證 |
+| FaultCC | 四個凍結完整模型與 ONNX 參考一致。語音 flat 和 Paderborn 平坦與 GAP 模型通過 v1 RTL。公開 CLI 產出的 Paderborn GAP 套件也通過兩次新 RTL 開機 | 其餘語音 RTL 堆疊量測、公開 CLI 語音封包的 RTL 比對與正式 2.0 驗證 |
 | FaultOS | 兩種協作排程、三種負載的等候分位數、引擎所有權、分類器交錯執行與 52 項定向復原檢查 | 核准的實板執行與串流狀態復原 |
 | FaultDebug | 腳本、重播、五項執行故障定位、VCD 與 RTL profiler | 其餘計數器、跨系統錯誤與相容項目 |
 | FaultLab | 版本核對、歷史 PPA、RTL 配對、軟體突變、v1 有界證明、FPGA 設計探索 | 完整 B0–B11 比較、證明審查、H2、實板和研究統計 |
