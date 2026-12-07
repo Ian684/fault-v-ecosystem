@@ -40,7 +40,7 @@ def check_model(payload, symbols, profile):
 
 
 def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000,
-            timing_cases=0, sim_timeout=120, waveform=False, gpio_payload=None, verilator_wsl=None, uart_bytes=1):
+            timing_cases=0, sim_timeout=120, waveform=False, gpio_payload=None, verilator_wsl=None, uart_bytes=1, schedule=None):
     work = work / "rtl"
     work.mkdir()
     (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
@@ -67,13 +67,14 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
 
     top = "tb_soc_dma"
     wrapper = []
-    if (uart_clks, run_clks, timing_cases, gpio_bytes, uart_bytes) != (217, 25000, 0, 0, 1):
+    if (uart_clks, run_clks, timing_cases, gpio_bytes, uart_bytes, schedule is not None) != (217, 25000, 0, 0, 1, False):
         top = "configured_soc_bench"
         wrapper = [f"{top}.sv"]
         (work / wrapper[0]).write_text(
             f"module {top};\n"
             f"  tb_soc_dma #(.CLKS({uart_clks:d}), .RUN_CLKS({run_clks:d}), "
-            f".TRACE_TIMING({int(bool(timing_cases))}), .GPIO_BYTES({gpio_bytes:d}), .UART_BYTES({uart_bytes:d})) test();\n"
+            f".TRACE_TIMING({int(bool(timing_cases))}), .TRACE_SCHEDULE({int(schedule is not None)}), "
+            f".GPIO_BYTES({gpio_bytes:d}), .UART_BYTES({uart_bytes:d})) test();\n"
             "endmodule\n", encoding="ascii",
         )
     sources = [*libs, *units, "model.v", bench.name, *wrapper]
@@ -112,6 +113,21 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
         output = "\n".join(line for line in lines if not line.startswith("FV_GPIO_FEED "))
     if verilator_wsl:
         output = normalize_verilator_boots(output)
+    if schedule is not None:
+        observed = [[] for _ in modeled]
+        remainder = []
+        for line in output.splitlines():
+            if line.startswith("FV_SCHEDULE "):
+                _, boot, marker = line.split()
+                boot = int(boot)
+                if not 0 <= boot < len(modeled):
+                    raise ValueError("scheduler event boot is out of range")
+                observed[boot].append(int(marker))
+            else:
+                remainder.append(line)
+        if any(markers != schedule for markers in observed):
+            raise ValueError("RTL scheduler observations differ from FaultSim")
+        output = "\n".join(remainder)
     verify_output(output, modeled, result, timing_cases)
     if waveform:
         (work.parent / "waveform.vcd").write_bytes((work / "waveform.vcd").read_bytes())
@@ -155,7 +171,7 @@ def normalize_verilator_boots(output):
             if int(line.split()[1]) != boot:
                 raise ValueError("inconsistent RTL terminal boot delimiter")
             boot += 1
-        elif match := re.match(r"(FV_(?:UART|TIMING|STACK|DMA_READ|DMA_WRITE|ACC_READ|ACC_WRITE)) (-?\d+) (.+)", line):
+        elif match := re.match(r"(FV_(?:UART|TIMING|SCHEDULE|STACK|DMA_READ|DMA_WRITE|ACC_READ|ACC_WRITE)) (-?\d+) (.+)", line):
             reported = int(match[2])
             if not crc_seen or (reported != boot and (boot, reported) != (0, -1)):
                 raise ValueError("asynchronous RTL observation has an inconsistent boot identity")

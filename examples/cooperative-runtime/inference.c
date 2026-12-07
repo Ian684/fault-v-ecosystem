@@ -105,7 +105,29 @@ static int run(unsigned mode)
     unsigned dispatches = 0;
     for (unsigned turn = 0; turn < 12000; ++turn) {
         fv_os_status job = fv_os_job_service(&manager, &runtime);
+#ifdef FV_OS_TRACE_SCHEDULE
+        unsigned ready = 0;
+        if (mode == 2) {
+            for (unsigned index = 0; index < end; ++index) {
+                fv_os_state current;
+                if (fv_os_get_state(&runtime, ids[index], &current) != FV_OS_OK)
+                    return 0;
+                if (current == FV_OS_READY)
+                    ready |= 1u << index;
+            }
+        }
+        fv_os_id selected;
+        fv_os_status task = fv_os_dispatch(&runtime, &selected);
+        if (mode == 2 && task == FV_OS_OK) {
+            if (selected.slot >= end || ids[selected.slot].slot != selected.slot
+                    || ids[selected.slot].generation != selected.generation || !(ready & (1u << selected.slot)))
+                return 0;
+            REG32(GPIO_OUT) = 8u | ready;
+            REG32(GPIO_OUT) = 4u + selected.slot;
+        }
+#else
         fv_os_status task = fv_os_dispatch(&runtime, 0);
+#endif
         if ((job != FV_OS_OK && job != FV_OS_EMPTY && job != FV_OS_BUSY)
                 || (task != FV_OS_OK && task != FV_OS_EMPTY))
             return 0;

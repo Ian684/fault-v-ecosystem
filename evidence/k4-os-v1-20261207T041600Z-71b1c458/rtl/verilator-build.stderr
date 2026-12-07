@@ -1,0 +1,40 @@
+%Warning-WIDTHTRUNC: tb_soc_dma.sv:30:3: Logical operator GENIF expects 1 bit on the If, but If's VARREF 'TRACE_TIMING' generates 32 bits.
+                                       : ... note: In instance 'configured_soc_bench.test'
+   30 |   if (TRACE_TIMING) begin : timing
+      |   ^~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.020
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHEXPAND: tb_soc_dma.sv:142:62: Operator ADD expects 64 bits on the LHS, but LHS's VARREF 'RUN_CLKS' generates 32 bits.
+                                          : ... note: In instance 'configured_soc_bench.test'
+  142 |   localparam time LIMIT_NS = GPIO_BYTES>0 ? 64'd80*(RUN_CLKS + 245910*CLKS + 5000) : 64'd2000000000;
+      |                                                              ^
+%Warning-WIDTHTRUNC: tb_soc_dma.sv:41:28: Logical operator LOGAND expects 1 bit on the LHS, but LHS's VARREF 'TRACE_SCHEDULE' generates 32 bits.
+                                        : ... note: In instance 'configured_soc_bench.test'
+   41 |         if (TRACE_SCHEDULE && ((gpio_out>=4 && gpio_out<=6) || gpio_out>=8))
+      |                            ^~
+%Warning-WIDTHTRUNC: tb_soc_dma.sv:105:9: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'fd' generates 32 bits.
+                                        : ... note: In instance 'configured_soc_bench.test'
+  105 |     if (!fd) $fatal(1,"missing packet size");
+      |         ^
+%Warning-UNSIGNED: fault_v_memory.sv:30:23: Comparison is constant due to unsigned arithmetic
+                                          : ... note: In instance 'configured_soc_bench.test.dut.u_soc.u_imem'
+   30 |  wire ram_hit=req_addr>=BASE_ADDR && word_index<WORDS && req_addr[1:0]==0;
+      |                       ^~
+%Warning-UNSIGNED: fault_v_memory.sv:31:25: Comparison is constant due to unsigned arithmetic
+                                          : ... note: In instance 'configured_soc_bench.test.dut.u_soc.u_imem'
+   31 |  wire boot_hit=boot_addr>=BASE_ADDR && boot_index<WORDS && boot_addr[1:0]==0;
+      |                         ^~
+%Warning-UNOPTFLAT: fault_v_soc.sv:51:17: Signal unoptimizable: Circular combinational logic: 'configured_soc_bench.test.dut.u_soc.m_req_valid'
+   51 |     logic [2:0] m_req_valid,m_req_write,m_req_ready,m_rsp_valid,m_rsp_err,m_rsp_ready;
+      |                 ^~~~~~~~~~~
+                    fault_v_soc.sv:51:17:      Example path: configured_soc_bench.test.dut.u_soc.m_req_valid
+                    fault_v_mem_arbiter.sv:22:2:      Example path: ALWAYS
+                    fault_v_mem_arbiter.sv:19:26:      Example path: configured_soc_bench.test.dut.u_soc.u_arb.grant
+                    fault_v_mem_arbiter.sv:32:2:      Example path: ALWAYS
+                    fault_v_soc.sv:51:41:      Example path: configured_soc_bench.test.dut.u_soc.m_req_ready
+                    fault_v_soc.sv:69:5:      Example path: ALWAYS
+                    fault_v_soc.sv:39:33:      Example path: configured_soc_bench.test.dut.u_soc.request_target
+                    fault_v_soc.sv:93:32:      Example path: ASSIGNW
+                    fault_v_soc.sv:51:17:      Example path: configured_soc_bench.test.dut.u_soc.m_req_valid
+make: Warning: File 'Vconfigured_soc_bench__ver.d' has modification time 0.33 s in the future
+make: warning:  Clock skew detected.  Your build may be incomplete.

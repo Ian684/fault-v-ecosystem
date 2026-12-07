@@ -1,0 +1,91 @@
+"""Create and verify a local source-only review archive from an exact Git commit."""
+import argparse
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import subprocess
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[2]
+SCOPE = (".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md", "COMPATIBILITY.md", "FINAL_REPORT.md",
+         "LIMITATIONS.md", "README.md", "RELEASE_NOTES.md", "STATUS.md", "contracts", "docs", "examples",
+         "fv.py", "packages", "tests")
+
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", str(ROOT), *args], stderr=subprocess.PIPE)
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def verify(raw, expected):
+    with ZipFile(BytesIO(raw)) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)) or set(names) != set(expected) | {"source-manifest.json"}:
+            raise ValueError("source archive file set differs from the Git inventory")
+        manifest = json.loads(archive.read("source-manifest.json"))
+        if manifest["files_sha256"] != expected:
+            raise ValueError("source archive manifest differs from the Git inventory")
+        for name, wanted in expected.items():
+            if digest(archive.read(name)) != wanted:
+                raise ValueError(f"source archive digest mismatch: {name}")
+        return manifest
+
+
+def build(commit):
+    if not re.fullmatch(r"[0-9a-f]{40}", commit) or git("cat-file", "-t", commit) != b"commit\n":
+        raise ValueError("an exact local Git commit SHA is required")
+    tree_paths = git("ls-tree", "-r", "-z", commit, "--", *SCOPE).split(b"\0")[:-1]
+    expected = {}
+    for entry in tree_paths:
+        metadata, filename = entry.split(b"\t", 1)
+        mode, kind, blob = metadata.split()
+        if mode not in (b"100644", b"100755") or kind != b"blob":
+            raise ValueError(f"source entry is not a regular file: {filename!r}")
+        expected[filename.decode("utf-8")] = blob.decode("ascii")
+    if "fv.py" not in expected or "contracts/target.lock.json" not in expected:
+        raise ValueError("commit lacks required ecosystem source files")
+
+    def add(archive, name, raw):
+        entry = ZipInfo(name)
+        entry.external_attr = 0o100644 << 16
+        archive.writestr(entry, raw, compress_type=ZIP_DEFLATED, compresslevel=6)
+
+    buffer = BytesIO()
+    hashes = {}
+    with ZipFile(buffer, "w") as archive:
+        for name, blob in expected.items():
+            raw = git("cat-file", "blob", blob)
+            hashes[name] = digest(raw)
+            add(archive, name, raw)
+        manifest = {"format": "fault-v-source-review/1", "source_commit": commit,
+                    "scope": "Local source review. Evidence and dependencies are stored separately.",
+                    "files_sha256": hashes}
+        add(archive, "source-manifest.json", (json.dumps(manifest, indent=2) + "\n").encode())
+    raw = buffer.getvalue()
+    if verify(raw, hashes) != manifest:
+        raise ValueError("source archive manifest disagrees with the generated manifest")
+    return raw, manifest
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--commit", required=True)
+    cli.add_argument("--output", required=True, type=Path)
+    args = cli.parse_args()
+    payload, manifest = build(args.commit)
+    with args.output.open("xb") as file:
+        file.write(payload)
+    readback = args.output.read_bytes()
+    if verify(readback, manifest["files_sha256"]) != manifest or digest(readback) != digest(payload):
+        raise ValueError("saved archive did not match the verified archive")
+    print(json.dumps({"archive_sha256": digest(readback), "source_commit": args.commit,
+                      "files_verified": len(manifest["files_sha256"]), "archive_bytes": len(readback)}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

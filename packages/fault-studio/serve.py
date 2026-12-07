@@ -14,6 +14,19 @@ from compiler import MODELS, TARGET, BuildJobs, checked
 from sweep_report import verified_sweep
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
+G8_RUN = "k8-g8-board-audit-20261207T035848Z-d94c4f0d"
+G8_RECEIPT_SHA256 = "807d728f56ed0044d41ca316116ce9cbaeb7999ab2561192433dd89fbae60726"
+
+
+def archived_board_report():
+    folder = ROOT / "evidence" / G8_RUN
+    receipt = json.loads(checked(folder / "receipt.json", G8_RECEIPT_SHA256))
+    raw = json.loads(checked(folder / "audit.json", receipt["files_sha256"]["audit.json"]))
+    if (receipt["exit"] != 0 or receipt["evidence_level"] != "BOARD_RECORD_REVIEW"
+            or receipt != {**raw, "files_sha256": receipt["files_sha256"]}):
+        raise ValueError("archived board audit does not match the pinned receipt")
+    return {key: receipt[key] for key in ("run_id", "evidence_level", "board", "upstream_commit", "normal",
+                                          "sustained", "replays", "class_mismatches", "logit_mismatches")}
 
 
 def cli_command(*args):
@@ -53,6 +66,11 @@ class Studio(SimpleHTTPRequestHandler):
                           "rtl_report": True, "ppa_available": self.server.hardware is not None})
         elif route == "/api/target":
             self.respond(self.server.target)
+        elif route == "/api/archived-board-report":
+            try:
+                self.respond(archived_board_report())
+            except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
         elif route == "/api/sweep":
             try:
                 self.respond(verified_sweep())

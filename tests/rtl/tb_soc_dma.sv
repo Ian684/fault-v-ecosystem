@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, GPIO_BYTES=0, UART_BYTES=1);
+module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, TRACE_SCHEDULE=0, GPIO_BYTES=0, UART_BYTES=1);
   logic clk=0, reset_n=0, uart_rx=1;
   logic [1:0] gpio_in=0;
   wire uart_tx,running,boot_error;
@@ -38,6 +38,8 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
         previous=gpio_out;
         if (gpio_out==1 || gpio_out==2)
           $display("FV_TIMING %0d %0d %0d",run_number,gpio_out,cycles);
+        if (TRACE_SCHEDULE && ((gpio_out>=4 && gpio_out<=6) || gpio_out>=8))
+          $display("FV_SCHEDULE %0d %0d",run_number,gpio_out);
       end
     end
   end

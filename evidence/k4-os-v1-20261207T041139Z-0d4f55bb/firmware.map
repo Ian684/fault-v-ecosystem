@@ -1,0 +1,206 @@
+Archive member included to satisfy reference by file (symbol)
+
+/usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+                              /tmp/cc4eB6Hq.o (__mulsi3)
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /tmp/ccaDUSGm.o
+ .data          0x00000000        0x0 /tmp/ccaDUSGm.o
+ .bss           0x00000000        0x0 /tmp/ccaDUSGm.o
+ .text          0x00000000        0x0 /tmp/ccFqxxWv.o
+ .data          0x00000000        0x0 /tmp/ccFqxxWv.o
+ .bss           0x00000000        0x0 /tmp/ccFqxxWv.o
+ .text          0x00000000        0x0 /tmp/cc4eB6Hq.o
+ .data          0x00000000        0x0 /tmp/cc4eB6Hq.o
+ .bss           0x00000000        0x0 /tmp/cc4eB6Hq.o
+ .text          0x00000000        0x0 /tmp/ccLAwNr9.o
+ .data          0x00000000        0x0 /tmp/ccLAwNr9.o
+ .bss           0x00000000        0x0 /tmp/ccLAwNr9.o
+ .text.fv_os_cancel
+                0x00000000       0x74 /tmp/ccLAwNr9.o
+ .text.fv_os_release
+                0x00000000       0x68 /tmp/ccLAwNr9.o
+ .text.fv_os_send
+                0x00000000       0xb8 /tmp/ccLAwNr9.o
+ .text.fv_os_receive
+                0x00000000       0xac /tmp/ccLAwNr9.o
+ .text          0x00000000        0x0 /tmp/ccnm08Qx.o
+ .data          0x00000000        0x0 /tmp/ccnm08Qx.o
+ .bss           0x00000000        0x0 /tmp/ccnm08Qx.o
+ .text.fv_os_job_cancel
+                0x00000000       0x80 /tmp/ccnm08Qx.o
+ .data          0x00000000        0x0 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccaDUSGm.o
+LOAD /tmp/ccFqxxWv.o
+LOAD /tmp/cc4eB6Hq.o
+LOAD /tmp/ccLAwNr9.o
+LOAD /tmp/ccnm08Qx.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000     0x17d4
+ *(.text.start)
+ .text.start    0x00000000       0x3c /tmp/ccaDUSGm.o
+                0x00000000                _start
+                0x00000038                halt
+ *(.text.init .text .text.*)
+ .text.init     0x0000003c      0x778 /tmp/ccFqxxWv.o
+                0x0000003c                init_data
+ .text.monitor_step
+                0x000007b4       0x28 /tmp/cc4eB6Hq.o
+ .text.run      0x000007dc      0x328 /tmp/cc4eB6Hq.o
+ .text.inference_step
+                0x00000b04      0x1f0 /tmp/cc4eB6Hq.o
+ .text.startup.main
+                0x00000cf4       0xb4 /tmp/cc4eB6Hq.o
+                0x00000cf4                main
+ .text.valid    0x00000da8       0x4c /tmp/ccLAwNr9.o
+ .text.fv_os_init
+                0x00000df4       0x48 /tmp/ccLAwNr9.o
+                0x00000df4                fv_os_init
+ .text.fv_os_reset
+                0x00000e3c       0x38 /tmp/ccLAwNr9.o
+                0x00000e3c                fv_os_reset
+ .text.fv_os_start
+                0x00000e74      0x100 /tmp/ccLAwNr9.o
+                0x00000e74                fv_os_start
+ .text.fv_os_get_state
+                0x00000f74       0x6c /tmp/ccLAwNr9.o
+                0x00000f74                fv_os_get_state
+ .text.fv_os_dispatch
+                0x00000fe0      0x200 /tmp/ccLAwNr9.o
+                0x00000fe0                fv_os_dispatch
+ .text.fv_os_wake
+                0x000011e0       0x64 /tmp/ccLAwNr9.o
+                0x000011e0                fv_os_wake
+ .text.runnable
+                0x00001244       0x38 /tmp/ccnm08Qx.o
+ .text.job_buffer
+                0x0000127c       0x54 /tmp/ccnm08Qx.o
+ .text.fv_job_wait.constprop.0
+                0x000012d0       0x74 /tmp/ccnm08Qx.o
+ .text.fv_os_job_init
+                0x00001344       0x78 /tmp/ccnm08Qx.o
+                0x00001344                fv_os_job_init
+ .text.fv_os_job_submit
+                0x000013bc      0x1e8 /tmp/ccnm08Qx.o
+                0x000013bc                fv_os_job_submit
+ .text.fv_os_job_service
+                0x000015a4      0x150 /tmp/ccnm08Qx.o
+                0x000015a4                fv_os_job_service
+ .text.fv_os_job_take
+                0x000016f4       0xbc /tmp/ccnm08Qx.o
+                0x000016f4                fv_os_job_take
+ .text          0x000017b0       0x24 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+                0x000017b0                __mulsi3
+                0x000017d4                        . = ALIGN (0x4)
+
+.data           0x10000000      0x200
+                0x10000000                        __data_start = .
+ *(.data .data.* .sdata .sdata.* .rodata .rodata.* .srodata .srodata.*)
+ .rodata.models
+                0x10000000       0x38 /tmp/cc4eB6Hq.o
+ .rodata.winner_1
+                0x10000038        0xc /tmp/cc4eB6Hq.o
+ .rodata.expected_1
+                0x10000044       0x90 /tmp/cc4eB6Hq.o
+ .rodata.bias_1
+                0x100000d4        0xc /tmp/cc4eB6Hq.o
+ .rodata.weight_1
+                0x100000e0       0x18 /tmp/cc4eB6Hq.o
+                0x100000e0                weight_1
+ .rodata.input_1
+                0x100000f8       0x60 /tmp/cc4eB6Hq.o
+                0x100000f8                input_1
+ .rodata.winner_0
+                0x10000158        0x8 /tmp/cc4eB6Hq.o
+ .rodata.expected_0
+                0x10000160       0x40 /tmp/cc4eB6Hq.o
+ .rodata.bias_0
+                0x100001a0        0x8 /tmp/cc4eB6Hq.o
+ .rodata.weight_0
+                0x100001a8       0x10 /tmp/cc4eB6Hq.o
+                0x100001a8                weight_0
+ .rodata.input_0
+                0x100001b8       0x40 /tmp/cc4eB6Hq.o
+                0x100001b8                input_0
+                0x10000200                        . = ALIGN (0x10)
+ *fill*         0x100001f8        0x8 
+                0x10000200                        __data_end = .
+
+.rela.dyn       0x10000200        0x0
+ .rela.text.start
+                0x10000200        0x0 /tmp/ccaDUSGm.o
+ .rela.text.init
+                0x10000200        0x0 /tmp/ccaDUSGm.o
+
+.bss            0x10000200      0x340
+                0x10000200                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss.monitor_dispatches
+                0x10000200        0x4 /tmp/cc4eB6Hq.o
+ .bss.state     0x10000204       0x30 /tmp/cc4eB6Hq.o
+ .bss.manager   0x10000234       0x28 /tmp/cc4eB6Hq.o
+ *fill*         0x1000025c        0x4 
+ .bss.runtime   0x10000260      0x2e0 /tmp/cc4eB6Hq.o
+                0x10000540                        . = ALIGN (0x4)
+                0x10000540                        __bss_end = .
+
+/DISCARD/
+ *(.eh_frame .eh_frame.*)
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), DMEM exceeds static budget)
+OUTPUT(firmware.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x1c
+ .riscv.attributes
+                0x00000000       0x1a /tmp/ccaDUSGm.o
+ .riscv.attributes
+                0x0000001a       0x1a /tmp/ccFqxxWv.o
+ .riscv.attributes
+                0x00000034       0x1c /tmp/cc4eB6Hq.o
+ .riscv.attributes
+                0x00000050       0x1c /tmp/ccLAwNr9.o
+ .riscv.attributes
+                0x0000006c       0x1c /tmp/ccnm08Qx.o
+ .riscv.attributes
+                0x00000088       0x1a /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+
+.comment        0x00000000       0x22
+ .comment       0x00000000       0x22 /tmp/cc4eB6Hq.o
+                                 0x23 (size before relaxing)
+ .comment       0x00000022       0x23 /tmp/ccLAwNr9.o
+ .comment       0x00000022       0x23 /tmp/ccnm08Qx.o
+
+.debug_line     0x00000000       0x7a
+ .debug_line    0x00000000       0x7a /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+
+.debug_line_str
+                0x00000000       0xa5
+ .debug_line_str
+                0x00000000       0xa5 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+
+.debug_info     0x00000000       0x31
+ .debug_info    0x00000000       0x31 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+
+.debug_abbrev   0x00000000       0x28
+ .debug_abbrev  0x00000000       0x28 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+
+.debug_aranges  0x00000000       0x20
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)
+
+.debug_str      0x00000000       0xba
+ .debug_str     0x00000000       0xba /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(muldi3.o)

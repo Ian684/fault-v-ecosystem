@@ -19,6 +19,34 @@ async function initReport() {
   targetText.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
     (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
   document.getElementById("report-panel").hidden = false;
+  const board = document.getElementById("load-board-archive");
+  const boardStatus = document.getElementById("board-archive-status");
+  const boardResult = document.getElementById("board-archive-result");
+  board.addEventListener("click", async () => {
+    board.disabled = true;
+    boardResult.hidden = true;
+    boardStatus.textContent = "正在核對本機封存收據";
+    try {
+      const response = await fetch("/api/archived-board-report");
+      if (!response.ok) throw new Error();
+      const audit = await response.json();
+      const format = (value) => value.toLocaleString("zh-TW");
+      boardResult.textContent = [
+        audit.board + " · G8 研究韌體 · " + audit.upstream_commit.slice(0, 8),
+        "不同的留出視窗  " + format(audit.normal.distinct_windows),
+        "長跑  " + format(audit.sustained.wall_seconds) + " 秒 · " + format(audit.sustained.windows) + " 次推論",
+        "重播  " + format(audit.replays) + " 次",
+        "分類不一致  " + format(audit.class_mismatches) + " · logits 不一致  " + format(audit.logit_mismatches),
+        "執行紀錄  " + audit.run_id,
+      ].join("\n");
+      boardResult.hidden = false;
+      boardStatus.textContent = "封存實板收據核對通過";
+    } catch {
+      boardStatus.textContent = "無法核對封存實板收據";
+    } finally {
+      board.disabled = false;
+    }
+  });
   sweep.addEventListener("click", async () => {
     sweep.disabled = true;
     sweepResult.hidden = true;

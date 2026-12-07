@@ -94,8 +94,11 @@ def main():
     app = cli.add_mutually_exclusive_group()
     app.add_argument("--jobs", action="store_true", help="Run the SDK DMA/DOT4 ownership and drain exercise")
     app.add_argument("--inference", type=Path, help="Run two trained models from this model-fit receipt")
+    cli.add_argument("--trace-schedule", action="store_true", help="Capture joint ready masks and selected slots")
     cli.add_argument("--mix", choices=MIXES, default="balanced")
     args = cli.parse_args()
+    if args.trace_schedule and not args.inference:
+        cli.error("--trace-schedule requires --inference")
     if (args.jobs and args.policy != "round_robin") or (not args.inference and args.mix != "balanced"):
         cli.error("the selected policy or mix does not apply to this firmware")
     run_id = datetime.now(timezone.utc).strftime("k4-os-v1-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -123,6 +126,8 @@ def main():
                 limits = MIXES[args.mix]
                 flags += (f"-DFV_OS_SPEECH_INPUTS={limits[0]}", f"-DFV_OS_BEARING_INPUTS={limits[1]}")
                 result["mix"] = args.mix
+                if args.trace_schedule:
+                    flags += ("-DFV_OS_TRACE_SCHEDULE",)
                 sources += (folder / "models.h",)
         else:
             executable = local / "native-test.exe"
@@ -142,7 +147,15 @@ def main():
         manifest, package_rom = pack.inspect(firmware, profile, lock)
         if rom != package_rom:
             raise ValueError("packed OS IMEM does not match the linked image")
-        bus = soc.WordBus(profile)
+        schedule = [] if args.trace_schedule else None
+
+        class ScheduleBus(soc.WordBus):
+            def write(self, addr, value, size=4):
+                super().write(addr, value, size)
+                if addr == self.mmio["gpio_out"] and (4 <= value <= 6 or 8 <= value <= 15):
+                    schedule.append(value)
+
+        bus = ScheduleBus(profile) if args.trace_schedule else soc.WordBus(profile)
         trace, halt = core.run([int.from_bytes(rom[i:i + 4], "little") for i in range(0, len(rom), 4)],
                                bus=bus, max_steps=2_000_000 if args.inference else 500000)
         uart_character = "I" if args.inference else ("J" if args.jobs else "O")
@@ -178,7 +191,10 @@ def main():
                    "stack_writes": None if args.jobs or args.inference else stack}
         run_rtl(args, folder, profile, lock, uart.encode_packet(rom, profile), [modeled] * 2, result,
                 uart_clks=16, run_clks=20 * len(trace), timing_cases=1, sim_timeout=480,
-                verilator_wsl=args.verilator_wsl)
+                verilator_wsl=args.verilator_wsl, schedule=schedule)
+        if schedule is not None:
+            (folder / "faultsim-schedule.json").write_text(json.dumps(schedule) + "\n", encoding="ascii")
+            result["scheduler_trace"] = {"dispatches_per_boot": len(schedule) // 2, "trace_boots": 2}
         for boot in result["rtl_observations"]:
             writes = boot.pop("stack_writes")
             boot.update(stack_writes=len(writes), stack_writes_sha256=sha(json.dumps(writes).encode("ascii")))

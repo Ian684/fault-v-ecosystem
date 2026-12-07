@@ -1,0 +1,158 @@
+{
+  "run_id": "k4-os-wait-audit-20261207T042106Z-1ff9407c",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "mixes": {
+    "balanced": {
+      "round_robin": {
+        "run_id": "k4-os-v1-20261207T040821Z-a31737e1",
+        "receipt_sha256": "6764bbe5ac4866213094bfe1e48568b793e16040297e03652776e145f45a2a38",
+        "ready_wait_dispatches": {
+          "speech": {
+            "dispatches": 767,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "bearing": {
+            "dispatches": 1024,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "monitor": {
+            "dispatches": 1024,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          }
+        }
+      },
+      "priority_aging": {
+        "run_id": "k4-os-v1-20261207T040909Z-485adf16",
+        "receipt_sha256": "470e467799bb135f17aefe70c23a065e4f64d4baef6edf897af7f30d90a5e2e2",
+        "ready_wait_dispatches": {
+          "speech": {
+            "dispatches": 768,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "bearing": {
+            "dispatches": 1024,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "monitor": {
+            "dispatches": 1024,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          }
+        }
+      }
+    },
+    "speech_first": {
+      "round_robin": {
+        "run_id": "k4-os-v1-20261207T041139Z-0d4f55bb",
+        "receipt_sha256": "1582ceffea20871e3e227aad2fcb6714ab0c83b84f2c417d215985fa42d02c65",
+        "ready_wait_dispatches": {
+          "speech": {
+            "dispatches": 960,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "bearing": {
+            "dispatches": 576,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "monitor": {
+            "dispatches": 1024,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          }
+        }
+      },
+      "priority_aging": {
+        "run_id": "k4-os-v1-20261207T041351Z-da2af86e",
+        "receipt_sha256": "35c952f71ae2dd42313b81981249d734e0aeae7556642393a72e08f69fa619d6",
+        "ready_wait_dispatches": {
+          "speech": {
+            "dispatches": 960,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "bearing": {
+            "dispatches": 575,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "monitor": {
+            "dispatches": 1024,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          }
+        }
+      }
+    },
+    "bearing_first": {
+      "round_robin": {
+        "run_id": "k4-os-v1-20261207T041600Z-71b1c458",
+        "receipt_sha256": "3903f0a890bb5f1a366dbc9e0036224ebfbfe2f52f4f06a77d27b09ff74c6208",
+        "ready_wait_dispatches": {
+          "speech": {
+            "dispatches": 383,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "bearing": {
+            "dispatches": 1280,
+            "p50": 1,
+            "p95": 2,
+            "max": 2
+          },
+          "monitor": {
+            "dispatches": 1024,
+            "p50": 1,
+            "p95": 2,
+            "max": 2
+          }
+        }
+      },
+      "priority_aging": {
+        "run_id": "k4-os-v1-20261207T041816Z-312d9df4",
+        "receipt_sha256": "6ff8e9712ee36c8be087a3822816ef675da33dbcfd57aaa9dc5b2eea33585833",
+        "ready_wait_dispatches": {
+          "speech": {
+            "dispatches": 384,
+            "p50": 2,
+            "p95": 2,
+            "max": 2
+          },
+          "bearing": {
+            "dispatches": 1280,
+            "p50": 1,
+            "p95": 2,
+            "max": 2
+          },
+          "monitor": {
+            "dispatches": 1024,
+            "p50": 1,
+            "p95": 2,
+            "max": 2
+          }
+        }
+      }
+    }
+  },
+  "scope": "Nearest-rank quantiles of other dispatches while READY. Excludes engine waits and elapsed cycles."
+}

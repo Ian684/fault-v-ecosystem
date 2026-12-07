@@ -47,3 +47,5 @@
 語音一次性測試已完成。獨立核對混淆矩陣後，flat INT8 為 65.66%，較 FP32 下降 3.51 個百分點，未達 2 個百分點的上限。GAP QAT INT8 為 64.65%，增加 1.89 個百分點。ADR 0007 的 flat QAT 候選已完成六個 epoch，3,703 段 tune 的 INT8 準確率從原版 66.73% 升到 71.43%，候選 FP32 為 70.16%。保留原凍結與正式測試結果。新候選尚待共同審查。
 
 2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 與最終展示仍列入原驗收範圍。K8 實板階段需要 PYNQ-Z2。
+
+FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開機，各任務 p95 等候和觀測最大值均為兩次其他任務的派發。FaultStudio 可核對並顯示 G8 封存收據。 [排程證據](evidence/k4-os-wait-audit-20261207T042106Z-1ff9407c/receipt.json) · [瀏覽器驗證](evidence/k6-studio-demo-20261207T042045Z-74e25f73/receipt.json)

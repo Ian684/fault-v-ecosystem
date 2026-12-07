@@ -14,7 +14,9 @@ WATCH = ("v2/STATUS.md", "v2/G01_REPORT.md", "v2/evidence/INDEX.md",
          "v2/models/paderborn", "v2/scripts/pu_eval.py", "v2/scripts/data_manifest.py",
          "v2/spec", "v2/runtime/fw", "v2/runtime/c", "v2/scripts/int8_check.py",
          "v2/rtl/feed", "v2/rtl/perf", "v2/verify/perf", "v2/verify/feed", "v2/verify/fw_v1",
-         "v2/verify/b4_picorv32", "v2/evidence/g1")
+         "v2/verify/b4_picorv32", "v2/evidence/g1", "v2/evidence/g3/rvfi/meta.json",
+         "v2/evidence/g3/rvfi_equiv/meta.json", "v2/evidence/g8",
+         "v2/asic/h2/config.json", "v2/asic/h2/flow/eco")
 META_SUFFIX = {".md", ".json", ".yaml", ".yml", ".csv", ".txt", ".log",
                ".py", ".sh", ".c", ".h", ".v", ".sv"}
 # This is a mutable launch argument file, not a firmware or result identity.
@@ -36,8 +38,10 @@ def worktree_state(repository):
 
 def fingerprint(root, relative):
     path = root/relative
-    if not path.resolve().is_relative_to(root) or path.is_symlink() or not path.is_file():
+    if path.is_symlink() or not path.is_file():
         return None
+    if not path.resolve(strict=True).is_relative_to(root):
+        raise ValueError(f"watched hardware path escapes the checkout: {relative}")
     with path.open("rb") as stream:
         before = path.stat()
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -60,6 +64,8 @@ def capture(repository):
             identity = fingerprint(repository, name)
             if identity is not None:
                 files[name] = identity
+    if not files or "v2/STATUS.md" not in files:
+        raise ValueError("hardware checkpoint cannot read the watched v2 status files")
     if before != worktree_state(repository):
         raise ValueError("hardware worktree changed during checkpoint; retry")
     # Observe download state without opening, moving or hashing archives in flight.

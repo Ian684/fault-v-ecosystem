@@ -10,14 +10,16 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 | FaultSDK | SDK 韌體套件、v1 UART 啟動、12 個 custom wrapper 和引擎介面 | 通用 host transport 與核准實板路徑 |
 | FaultNN | 可攜整數算子及串流 Conv1D，24,007 個 UBSan 與獨立整數參考案例 | 完整算子選擇、共同負載與 2.0 路徑 |
 | FaultCC | ONNX 分類頭與原生 causal Conv1D，Paderborn GAP 完整網路通過 v1 RTL | 完整 ONNX 模型自動部署、其他模型的 v1 容量限制與 2.0 驗證 |
-| FaultOS | 兩種協作排程、引擎所有權、兩個訓練所得分類器交錯執行 | 等待時間分位數、核准的實板執行與復原 |
+| FaultOS | 兩種協作排程、三種負載的等候分位數、引擎所有權與分類器交錯執行 | 50 項錯誤與復原矩陣、核准的實板執行與復原 |
 | FaultDebug | 腳本、重播、首分歧、VCD 與 RTL profiler | 其餘計數器、跨系統錯誤與相容項目 |
 | FaultLab | 版本核對、歷史 PPA、RTL 配對、軟體突變、v1 有界證明、FPGA 設計探索 | 完整 B0–B11 比較、證明審查、H2、實板和研究統計 |
 | FaultStudio | 本機展示、RTL 操作動畫、分類頭編譯、取消工作、工具診斷、FaultSim 除錯和來源報表 | 通用工作區及裝置準備與收據回收 |
 
 各結果的執行命令、版本、輸出與雜湊可從驗收矩陣和階段紀錄重跑。 [開發狀態](STATUS.md) · [K5 證據](docs/acceptance/K5_REPORT.md) · [K6 瀏覽器證據](docs/acceptance/K6_REPORT.md)
 
-四個整合情境 A–D 仍在驗收。A 已從一般 C 串接到兩次 v1 RTL 啟動，仍需 2.0 實板收據。B 已比對凍結語音及軸承模型的 ONNX、FaultSim 與 v1 RTL 全部 logits。C 已透過 v1 RTL 驗證雙 AI 與非 AI 交錯負載及獨立復原韌體。B、C 的實板驗收待完成。D 已比對 B3 實際執行與 FPGA 設計探索，仍需完整共同比較、消融與 H2。 [整合紀錄](docs/acceptance/K8_REPORT.md)主要語音模型的正式 INT8 結果比 FP32 低 3.51 個百分點。Paderborn 的留出軸承泛化仍不足。 [模型與資料交接](docs/coordination/HANDOFF.md)
+四個整合情境 A–D 仍在驗收。A 已從一般 C 串接到兩次 v1 RTL 啟動，仍需 2.0 實板收據。B 已比對凍結語音及軸承模型的 ONNX、FaultSim 與 v1 RTL 全部 logits。C 已透過 v1 RTL 驗證雙 AI 與非 AI 交錯負載及獨立復原韌體。B、C 的實板驗收待完成。D 已比對 B3 實際執行與 FPGA 設計探索，仍需完整共同比較、消融與 H2。 [整合紀錄](docs/acceptance/K8_REPORT.md)
+
+主要語音模型的正式 INT8 結果比 FP32 低 3.51 個百分點。Paderborn 的留出軸承泛化仍不足。 [模型與資料交接](docs/coordination/HANDOFF.md)
 
 Claude 的核心工程與研究判定由硬體專案正式交接。生態系這批 v1 結果只涵蓋上表範圍。競賽資格維持 `UNKNOWN`。本機資料、展示和報告均留在工作區，最終審核與結案核准仍待完成。 [本機展示](packages/fault-studio/dist/showcase.html)
 

@@ -84,6 +84,17 @@ async function main() {
       assert.equal((await evidence.json()).exit, 0);
       await live.getByRole("button", { name: "執行 FaultSim" }).click();
       await live.getByRole("status").filter({ hasText: "133 條退休指令 · 8 筆 DMA 交易" }).waitFor();
+      await live.getByRole("button", { name: "核對 PYNQ-Z2 實板紀錄" }).click();
+      await live.getByRole("status").filter({ hasText: "封存實板收據核對通過" }).waitFor();
+      const board = await live.request.get(new URL("api/archived-board-report", service).href);
+      assert.equal(board.status(), 200);
+      const archived = await board.json();
+      assert.equal(archived.evidence_level, "BOARD_RECORD_REVIEW");
+      assert.equal(archived.normal.distinct_windows, 12000);
+      assert.equal(archived.sustained.windows, 1420000);
+      assert.equal(archived.replays, 1408000);
+      assert.equal(archived.logit_mismatches + archived.class_mismatches, 0);
+      assert.match(await live.locator("#board-archive-result").textContent(), /1,420,000/);
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -96,6 +107,7 @@ async function main() {
         ["GET", "evidence/", {}, 404],
         ["GET", "api/health", { headers: { Host: "example.invalid" } }, 403],
         ["HEAD", "serve.py", {}, 404],
+        ["POST", "api/archived-board-report", {}, 400],
       ];
       for (const [method, route, options, status] of negatives) {
         const rejected = await live.request.fetch(new URL(route, service).href, { ...options, method });
@@ -113,14 +125,14 @@ async function main() {
     }
     const sources = {};
     for (const item of ["dist/index.html", "dist/showcase.html", "dist/studio.js", "dist/style.css",
-      "dist/evidence.js", "serve.py"]) {
+      "dist/evidence.js", "dist/report.js", "serve.py"]) {
       const file = "packages/fault-studio/" + item;
       sources[file] = createHash("sha256").update(await fs.readFile(path.join(root, file))).digest("hex");
     }
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);
