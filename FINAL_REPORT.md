@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 37 項必驗通過、34 項部分完成、9 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T064538Z-fc4138ef/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 37 項必驗通過、34 項部分完成、9 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T064823Z-9afbe70d/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -17,7 +17,7 @@ Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。�
 
 各結果的執行命令、版本、輸出與雜湊可從驗收矩陣和階段紀錄重跑。 [開發狀態](STATUS.md) · [K5 證據](docs/acceptance/K5_REPORT.md) · [K6 瀏覽器證據](docs/acceptance/K6_REPORT.md)
 
-四個整合情境 A–D 仍在驗收。A 的一般 C 韌體已完成 v1 RTL 啟動與兩次 K4_75 實板啟動，實板回報正確的停機原因及程式狀態。實板 UART、GPIO 及交易資料仍待收集。B 已比對凍結語音及軸承模型的 ONNX、FaultSim 與 v1 RTL 全部 logits。C 已透過 v1 RTL 驗證雙 AI 與非 AI 交錯負載及獨立復原韌體。B 的兩個模型已各完成兩次實板開機，完整驗收仍有待項目。C 已完成正常工作負載的實板驗證，板端故障復原仍待完成。D 已比對 B3 實際執行與 FPGA 設計探索，仍需完整共同比較、消融與 H2。 [整合紀錄](docs/acceptance/K8_REPORT.md)
+四個整合情境 A–D 仍在驗收。A 的一般 C 韌體已完成 v1 RTL 啟動與兩次 K4_75 實板啟動，實板回報正確的停機原因及程式狀態。實板 UART、GPIO 及交易資料仍待收集。B 已比對凍結語音及軸承模型的 ONNX、FaultSim 與 v1 RTL 全部 logits。C 已透過 v1 RTL 驗證雙 AI 與非 AI 交錯負載及獨立復原韌體。B 的兩個模型已各完成兩次實板開機，完整驗收仍有待項目。C 已完成正常工作負載的實板驗證，亦已完成獨立的板端資源衝突與重送驗證。D 已比對 B3 實際執行與 FPGA 設計探索，仍需完整共同比較、消融與 H2。 [整合紀錄](docs/acceptance/K8_REPORT.md)
 
 主要語音模型的正式 INT8 結果比 FP32 低 3.51 個百分點。Paderborn 的留出軸承泛化仍不足。 [模型與資料交接](docs/coordination/HANDOFF.md)
 
@@ -31,4 +31,6 @@ Claude 的核心工程與研究判定由硬體專案正式交接。生態系這�
 
 情境 B 已在 K4_75 上核對完整的凍結語音與軸承模型，各兩次實板開機。此結果證明所測 tune 輸入的整數推論輸出一致。 [語音](evidence/k8-k4-physical-b-20261207T063605Z-1ae4f8dd/receipt.json) · [軸承](evidence/k8-k4-physical-b-20261207T063350Z-0b2fc460/receipt.json)
 
-情境 C 已在兩次 K4_75 實板開機核對單模型、雙模型交錯與非 AI 排程。故障復原目前仍使用獨立 RTL 收據。 [實板驗證](evidence/k8-k4-physical-c-20261207T064515Z-7c1e97df/receipt.json)
+情境 C 已在兩次 K4_75 實板開機核對單模型、雙模型交錯與非 AI 排程。故障復原也有獨立 RTL 和實板收據。 [實板驗證](evidence/k8-k4-physical-c-20261207T064515Z-7c1e97df/receipt.json)
+
+情境 C 的資源衝突與重送另以獨立韌體在實板驗證兩次，兩次都完成 256 個 DMA 字並回報 DOT4 重送結果 10。 [復原驗證](evidence/k8-k4-physical-c-20261207T064802Z-21ba805b/receipt.json)

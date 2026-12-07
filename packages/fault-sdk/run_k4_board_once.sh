@@ -28,8 +28,8 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# The master prompts using the local terminal once. BatchMode prevents a second SSH prompt.
-ssh "${options[@]}" -o ControlMaster=yes -fN "$host"
+# A board session must already have noninteractive authentication.
+ssh "${options[@]}" -o BatchMode=yes -o ControlMaster=yes -fN "$host"
 reuse=("${options[@]}" -o BatchMode=yes)
 ssh "${reuse[@]}" -O check "$host"
 remote="/home/xilinx/faultv_mux_$(date -u +%Y%m%dT%H%M%SZ)_${socket_dir##*.}"
@@ -39,8 +39,10 @@ if [[ -f "$bundle/stream.bin" ]]; then files+=(stream.bin); fi
 tar -C "$bundle" -cf - "${files[@]}" | ssh "${reuse[@]}" "$host" "tar -m -xf - -C $remote"
 
 set +e
-ssh "${reuse[@]}" -tt "$host" "cd $remote && sudo python3 k4_board_smoke.py . physical.jsonl --program"
+ssh "${reuse[@]}" "$host" "cd $remote && sudo -n python3 k4_board_smoke.py . physical.jsonl --program"
 test_status=$?
 set -e
-ssh "${reuse[@]}" "$host" "cat $remote/physical.jsonl" > "$output/physical.jsonl"
+if ssh "${reuse[@]}" "$host" "test -r $remote/physical.jsonl"; then
+    ssh "${reuse[@]}" "$host" "cat $remote/physical.jsonl" > "$output/physical.jsonl"
+fi
 exit "$test_status"

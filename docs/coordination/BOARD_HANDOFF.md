@@ -43,3 +43,7 @@ For the next run, use `packages/fault-sdk/run_k4_board_once.sh` from an interact
 The speech model subsequently used the same authenticated SSH connection as the bearing model. Each privileged run required its own board sudo authentication. Both domains have two verified physical boots. [Speech physical receipt](../../evidence/k8-k4-physical-b-20261207T063605Z-1ae4f8dd/receipt.json)
 
 Scenario C ran twice through the same shared SSH session, reusing the K4_75 overlay on the PYNQ-Z2. Both standalone and joint inference counts, non-AI dispatch count and CRC were independently verified. This capture is the normal workload; separate physical fault recovery remains pending. [Board receipt](../../evidence/k8-k4-physical-c-20261207T064515Z-7c1e97df/receipt.json)
+
+Scenario C recovery completed two physical K4_75 boots. The firmware checks that the conflict delivers exactly one error, the destination sentinel remains intact, DMA drains all 256 words, and DOT4 retry returns 10. Both result words and CRC were independently checked. [Board receipt](../../evidence/k8-k4-physical-c-20261207T064802Z-21ba805b/receipt.json)
+
+The owner requested zero further password prompts. The next-run helper now uses BatchMode for all SSH connections and sudo -n for the board runner. If approved noninteractive privileges are unavailable, it will exit and leave the board workload unexecuted. Existing board and account policy were left intact.
