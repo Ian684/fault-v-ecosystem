@@ -2,6 +2,8 @@
 
 FaultCC 可在產出 C 前檢查 v1 目標容量。兩個凍結串流模型的環形緩衝區、暫存權重與 DMEM 最低用量皆已獨立核對。語音 flat 模型的內嵌版本超出 DMEM，嚴格模式拒絕並未產出 C。CC03 仍需完整連結後的配置與堆疊證據。 [容量驗證](evidence/k8-scenario-b-onnx-20261207T122754Z-3138f944/receipt.json)
 
+另從情境 B 的兩份實際韌體套件確認連結後的 IMEM、DMEM 及保留堆疊邊界。預留堆疊後，語音與軸承的靜態 DMEM 餘裕分別是 2,944 與 14,124 bytes。這兩份 RTL 紀錄未收集堆疊高水位。 [連結配置核對](evidence/k3-cc-linked-memory-20261207T123039Z-ac9997d1/receipt.json)
+
 FaultCC 的 CC01 已通過。ONNX opset 13 分類頭與固定三層 Conv1D 匯入均重新驗證。凍結語音與軸承模型的輸出符合 ONNX 參考，兩個模型都拒絕外部資料、超大張量、錯誤型別、截短資料、重複張量和動態輸入。 [完整模型收據](evidence/k8-scenario-b-onnx-20261207T122233Z-462bcac8/receipt.json)
 
 FaultNN 的 NN04 已通過。v1 ASIC 的 DMA 暫存與點積在兩次 RTL 開機均得到相同的輸出和交易序列。規劃器仍依現有 scalar／packed 實測選擇，DMA 保留手動使用。 [DMA 驗收](evidence/k2-nn-v1-20261207T121257Z-379c21fa/receipt.json)

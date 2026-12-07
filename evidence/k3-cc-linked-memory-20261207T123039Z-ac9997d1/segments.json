@@ -1,0 +1,72 @@
+{
+  "kws10_primary_flat": {
+    "package_sha256": "128182d9cbaed60f8328e8611007a27f50da76c775d77bb6beb7d02ab3848c6a",
+    "commands": [
+      "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "E:\\Codex\\fault-v-ecosystem\\fv.py",
+      "firmware",
+      "inspect",
+      "evidence\\k8-scenario-b-audit-20261207T033622Z-0be05637\\kws10_primary_flat.fvp",
+      "--target",
+      "fv1-asic-core"
+    ],
+    "segments": [
+      {
+        "address": 268435600,
+        "name": ".bss",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 12272
+      },
+      {
+        "address": 268435456,
+        "name": ".data",
+        "sha256": "0b8cb037c567acc90e8410921182748df34cc413be22c647fe6bee6b90fc321e",
+        "size": 144
+      },
+      {
+        "address": 0,
+        "name": ".text",
+        "sha256": "7bbf55e81ffdf1df2960cc5f824eb04905d7275db9879e4f6c45ce0b10d479b0",
+        "size": 3496
+      }
+    ],
+    "dmem_static_headroom": 2944,
+    "observed_stack_peak": null
+  },
+  "pu3_gap": {
+    "package_sha256": "3e200e8cb069e183487ef2be53de9c038259586f6c6406ed40fe9f562a94a611",
+    "commands": [
+      "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-B",
+      "E:\\Codex\\fault-v-ecosystem\\fv.py",
+      "firmware",
+      "inspect",
+      "evidence\\k8-scenario-b-audit-20261207T033622Z-0be05637\\pu3_gap.fvp",
+      "--target",
+      "fv1-asic-core"
+    ],
+    "segments": [
+      {
+        "address": 268435568,
+        "name": ".bss",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 1124
+      },
+      {
+        "address": 268435456,
+        "name": ".data",
+        "sha256": "879ced52c73416c05cd29ce353cf6a5e379acd5fa8526fe537df1b64fd82847a",
+        "size": 112
+      },
+      {
+        "address": 0,
+        "name": ".text",
+        "sha256": "4283adde083e499293256df2cc3cc436da607428f2f04ed5a8ca9d7e25ec88c9",
+        "size": 3380
+      }
+    ],
+    "dmem_static_headroom": 14124,
+    "observed_stack_peak": null
+  }
+}
