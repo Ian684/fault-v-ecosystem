@@ -73,3 +73,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultDebug 完成五種工作負載、十次 XSim 開機的同區間 CPI 與 DOT4 發送核對。128 字探索測試保留失敗紀錄，另完成 224 字測試。 [計數核對](docs/acceptance/K5_REPORT.md)
 
 - 五種 v1 XSim 工作負載、共十次開機已重測 DOT4 管線佔用。每個量測區間四筆發送對應十二個佔用週期，與三階段管線的獨立計數一致。 [計數收據](evidence/k5-debug-cpi-20261207T054819Z-c025c1d9/receipt.json)
+
+- 情境 A 的 SDK 映像已通過 K4 AXI 載入器的兩次 XSim 開機。比對過的 bitstream、HWH 與 SDK 映像已包成本機交接 ZIP。板端 IP 有回應，尚待核准本次實板載入。 [驗證](evidence/k8-k4-sdk-boot-20261207T060253Z-448148d7/receipt.json)

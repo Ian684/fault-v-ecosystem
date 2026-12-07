@@ -1,0 +1,71 @@
+{
+  "run_id": "k8-k4-sdk-boot-20261207T060253Z-448148d7",
+  "upstream_commit": "6ac09b8be99bc274d81e01d0cca7c3265d91eb29",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "source_run": "k8-scenario-a-v1-20261207T054209Z-e772d5ba",
+  "firmware_sha256": "c9bd41adfd83f7c122422212d041a4259a807d0e7e52766bc7a345a8c1ca4125",
+  "boots": [
+    [
+      "0",
+      "00090101",
+      "00000001"
+    ],
+    [
+      "1",
+      "00090101",
+      "00000001"
+    ]
+  ],
+  "scope": "K4 RTL AXI word loader and PSTAT. Physical execution remains pending.",
+  "upstream_source_sha256": {
+    "v2/rtl/v1_zmmul_p/fault_v_pkg.sv": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507",
+    "v2/rtl/v1_zmmul_p/a_stream_pkg.sv": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+    "v2/rtl/v1_zmmul_p/alu.sv": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418",
+    "v2/rtl/v1_zmmul_p/branch_compare.sv": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+    "v2/rtl/v1_zmmul_p/control_fsm.sv": "fbac271b049e87353c1c5324923a73938dd8533bf13cf37a76db3b7033c05ee4",
+    "v2/rtl/v1_zmmul_p/custom_exec.sv": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b",
+    "v2/rtl/v1_zmmul_p/decoder.sv": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+    "v2/rtl/v1_zmmul_p/fault_v_accelerator.sv": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+    "v2/rtl/v1_zmmul_p/fault_v_asic_top.sv": "75d03ea9082ae6ee13f0a9bb0f7408d437d4d589c7723d0faa0b96e7c8b8b163",
+    "v2/rtl/v1_zmmul_p/fault_v_cpu.sv": "1cf6acfbf9d06f79083574ec47efb051ce1d25e4c7135bccea2a1be952726b51",
+    "v2/rtl/v1_zmmul_p/fault_v_dma.sv": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+    "v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+    "v2/rtl/v1_zmmul_p/fault_v_io.sv": "b20d76f181ed3b15266bbbb529b929590634bd28958178e7faa368a7f2f72700",
+    "v2/rtl/v1_zmmul_p/fault_v_job_regs.sv": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+    "v2/rtl/v1_zmmul_p/fault_v_loader.sv": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+    "v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+    "v2/rtl/v1_zmmul_p/fault_v_memory.sv": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+    "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+    "v2/rtl/v1_zmmul_p/imm_gen.sv": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+    "v2/rtl/v1_zmmul_p/load_extract.sv": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+    "v2/rtl/v1_zmmul_p/pc_reg.sv": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+    "v2/rtl/v1_zmmul_p/regfile.sv": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+    "v2/rtl/v1_zmmul_p/store_align.sv": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+    "v2/rtl/v1_zmmul_p/uart_tx.sv": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+    "v2/rtl/feed/fv2_dot_engine2.sv": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed",
+    "v2/rtl/state/fv2_ring_chk.sv": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+    "v2/rtl/bounds/fv2_cert_unit.sv": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571",
+    "v2/rtl/state/fv2_seq.sv": "69f28460dc0e54056ffe47285ca3fca45caa31a04ac07219fdb065c638d5d58c",
+    "v2/rtl/soc/fv2_mem.sv": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313",
+    "v2/rtl/soc/fv2_mmio.sv": "ae33047cad08da7d66662ccd512d2c208ab2cb8eb88ac99a2f2ca4f4b44c838b",
+    "v2/rtl/soc/fv2_soc.sv": "1144c02e9a15d5074117cc65e8ef44786b3dc4dad0aac8ddd15e537e0561e333",
+    "v2/rtl/fpga/sky130_sram_fpga.sv": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3",
+    "v2/rtl/board/fv2_board_impl.sv": "6f78f6a503b978e1eb212f27e7396f8e8e63e51b476060a6cfd78f81f87c8cb5",
+    "v2/verify/board/tb_board.sv": "4e30463dfb8c5b0c4325808fd283ca5301bd0fb57331293ce14dd8b72d6950f5"
+  },
+  "files_sha256": {
+    "sdk.hex": "be7de91b7326c338296bf584da959b599794de22ce1ab6b09827813bfd962406",
+    "tb_board.sv": "a5e6e2f9db808f821b08ea1b721ab7b64c504d5430446d13cab5461ee2918435",
+    "top.sv": "e6e4dd2b318bf720aa71dfba70d4e76e272e2f1649d0c6d65b95713e5b26523b",
+    "xelab.json": "e48e4e748344cebd4b5521084c3d0e147480efb1172e2bfd2eae08bb4fc3b62d",
+    "xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xelab.stdout": "d863e29d73ef3de269c1dfa9b74df32fe0340b4b17b2579072b66567c468ac83",
+    "xsim.json": "acd5a5a6da377590045418de49400c072d0386c9b301cd6e041b6f68fca8ce68",
+    "xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xsim.stdout": "0e25e9802137758428b324c8e56ab114837669d450b9a44b211f4578f33affe8",
+    "xvlog.json": "26d571e6002c343a606e762a65a146b530b8f79a043b651d2b63c3a930ddc42c",
+    "xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "xvlog.stdout": "7de46bfe8ec6aa85e6ed98a7fd3d8cd454d3a20bc17b5fc7694384801f7e6dfb"
+  }
+}

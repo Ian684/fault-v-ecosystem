@@ -1,0 +1,16 @@
+
+****** xsim v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source xsim.dir/sdk_k4/xsim_script.tcl
+# xsim {sdk_k4} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+SDK_K4 0 00090101 00000001
+SDK_K4 1 00090101 00000001
+SDK_K4_DONE
+$finish called at time : 42630 ns : File "E:/Codex/fault-v-ecosystem/.tooling/k8-k4-sdk-boot-20261207T060212Z-0d3ad402/tb_board.sv" Line 72
+exit
+INFO: [Common 17-206] Exiting xsim at Mon Dec  7 14:02:25 2026...

@@ -44,3 +44,5 @@
 - The v1 SDK runtime probe checked five soft arithmetic helpers, startup and two UART RTL boots. None of these results changes the hardware pin or expands the physical scope. [SDK runtime receipt](../../evidence/k8-scenario-a-v1-20261207T053257Z-b079ef51/receipt.json)
 
 - The latest read-only checkpoint still observes Claude HEAD `9247097` and unchanged digests across 293 watched files. [Checkpoint](../../evidence/handoff-20261207T053409Z-b8fbf825/receipt.json)
+
+- Scenario A now has a prepared K4_75 bundle. The SDK ROM successfully booted twice through the AXI wrapper staged from pinned Git blobs. Await approval for temporary PYNQ-Z2 overlay programming. [Board handoff](BOARD_HANDOFF.md) · [RTL receipt](../../evidence/k8-k4-sdk-boot-20261207T060253Z-448148d7/receipt.json)
