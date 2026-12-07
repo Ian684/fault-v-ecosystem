@@ -295,6 +295,7 @@ def main():
     compile_cc.add_argument("--mode", choices=("full", "reuse", "certified", "joint", "adaptive"), required=True)
     compile_cc.add_argument("--input", required=True, type=Path)
     compile_cc.add_argument("--out", required=True, type=Path)
+    compile_cc.add_argument("--backend", choices=("scalar", "packed"), default="scalar")
     explain_cc = cc.add_parser("explain")
     explain_cc.add_argument("package", type=Path)
     explain_cc.add_argument("--target", required=True)
@@ -402,7 +403,7 @@ def main():
             else:
                 if args.mode != "full":
                     raise ValueError(f"unsupported compiler deployment mode for v1: {args.mode}")
-                result = compile_model(ROOT, args.model, args.input, args.out, profile, lock, sha)
+                result = compile_model(ROOT, args.model, args.input, args.out, profile, lock, sha, args.backend)
                 (args.out / "deployment.json").write_text(json.dumps(result, indent=2) + "\n",
                                                           encoding="utf-8", newline="\n")
         elif args.command == "cc":

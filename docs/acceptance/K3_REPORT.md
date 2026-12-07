@@ -16,6 +16,8 @@ The public FaultCC CLI builds and explains fresh v1 SDK packages for the frozen 
 
 The public Paderborn GAP package passed FaultSim and two fresh Verilator boots. All three logits and the class matched the frozen oracle. Both boots used 368 bytes of the reserved stack and reproduced the same 72,561,202-cycle marker interval. The separate packed lab build uses a different backend and package identity. [Public package RTL](../../evidence/k8-scenario-b-gpio-20261207T124347Z-8447eeda/receipt.json)
 
+The public scalar build for primary speech exceeded the runner's 30-million-instruction FaultSim budget. The archived timeout remains part of the evidence. The CLI supports an explicit packed backend on the target with DOT4 and RQNT8. [Scalar attempt](../../evidence/k8-scenario-b-gpio-20261207T130010Z-d2b9ff8e/receipt.json)
+
 Speech GAP completed FaultSim and two matching Verilator boots, returning all ten frozen logits and the expected class. The packed speech flat package also completed two fresh instrumented boots. The linked audit read back all four SDK packages and checked raw x2 observations against the 1,024-byte stack reservation. [Speech GAP RTL](../../evidence/k8-scenario-b-gpio-20261207T123445Z-21ff7b94/receipt.json) · [Speech flat RTL](../../evidence/k3-cc-stack-rtl-20261207T123357Z-1d3dcd6c/receipt.json) · [Linked layout audit](../../evidence/k3-cc-linked-memory-20261207T125904Z-8368b125/receipt.json)
 
 | Pinned v1 network | Stack peak per boot | Static DMEM headroom after stack reservation |

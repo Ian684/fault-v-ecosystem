@@ -32,7 +32,7 @@ def explain(package_path, profile, lock, read_json, sha):
     return manifest
 
 
-def compile_model(root, model, input_path, work, profile, lock, sha):
+def compile_model(root, model, input_path, work, profile, lock, sha, backend):
     if profile["id"] != "fv1-asic-core":
         raise ValueError("canonical ONNX deployment requires the v1 ASIC target")
     ir = import_model(model)
@@ -47,6 +47,12 @@ def compile_model(root, model, input_path, work, profile, lock, sha):
     widths = {tap * layer["input_channels"] for layer in ir["convs"] for tap in range(1, layer["taps"] + 1)}
     widths.add(len(ir["fc1"]["bias"]))
     kernel = {str(width): select(profile, lock, "dot", (width,)) for width in sorted(widths)}
+    custom = {item["name"] for item in profile["isa"]["custom"]}
+    if backend == "packed" and not {"DOT4", "RQNT8"} <= custom:
+        raise ValueError("packed deployment requires DOT4 and RQNT8")
+    cflags = ("-save-temps=obj",)
+    if backend == "packed":
+        cflags += ("-DFAULT_NN_V1_PACKED",)
     work = work.resolve()
     try:
         work.mkdir()
@@ -65,8 +71,9 @@ def compile_model(root, model, input_path, work, profile, lock, sha):
     nn = root / "packages/fault-nn"
     rom, symbols = build(root, work, compile_command, "riscv64-unknown-elf", profile,
                          application=root / "examples/scenario-b/gpio_model.c",
-                         extra_sources=(generated, header, nn / "fault_nn.c", nn / "fault_nn.h"),
-                         compiler_runtime=True, cflags=("-save-temps=obj",))
+                         extra_sources=(generated, header, nn / "fault_nn.c", nn / "fault_nn.h",
+                                        root / "packages/fault-sdk/fault_v_isa.h"),
+                         compiler_runtime=True, cflags=cflags)
     package = pack(read_bounded(work / "firmware.elf", MAX_ELF), profile, lock)
     manifest, packaged = inspect(package, profile, lock)
     if rom != packaged:
@@ -76,7 +83,8 @@ def compile_model(root, model, input_path, work, profile, lock, sha):
         (work / filename).write_bytes(payload)
     result = {"target": profile["id"], "contract_sha256": lock["contract_sha256"],
               "hardware_commit": profile["hardware_commit"], "ir": ir, "lowering": lowering, "memory": memory,
-              "kernel": {"backend": "scalar", "dot_width_decisions": kernel},
+              "kernel": {"backend": backend, "dot_width_decisions": kernel,
+                         "selection": "explicit packed request" if backend == "packed" else "scalar fallback"},
               "gpio": {"parameter_bytes": len(parameters), "sample_bytes": count, "input_sha256": sha(sample)},
               "uart": {"encoding": "little-endian int32 logits, uint8 class, N terminal marker",
                        "bytes": 4 * len(ir["classes"]) + 2},

@@ -54,3 +54,5 @@ python fv.py cc explain build/firmware.fvp --target fv1-asic-core
 ```
 
 The input is one exact window of raw signed INT8 bytes in model order. Use a new output directory. The SDK writes `firmware.fvp`, the UART boot frame `uart.bin`, and `gpio-input.bin` containing parameters followed by the window. The running firmware validates both CRCs and sends signed little-endian INT32 logits, a class byte and an `N` terminal marker over UART. `deployment.json` records the input identity, IR, kernel decisions, memory plan, linker segments and artifact hashes. The explain command checks the target, package identity and companion files before returning that manifest. The v1 deployment command accepts the full mode for the pinned ASIC target.
+
+Use `--backend packed` to request the v1 DOT4 and RQNT8 backend. The compiler checks those two ISA capabilities before building and records that the backend was explicitly requested. The default remains the scalar fallback when no cost evidence is supplied.

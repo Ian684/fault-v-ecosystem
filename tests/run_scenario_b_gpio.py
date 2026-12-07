@@ -126,6 +126,7 @@ def main():
     cli.add_argument("--verilator-wsl")
     cli.add_argument("--sim-only", action="store_true")
     cli.add_argument("--onnx", type=Path, help="build through the public FaultCC compile command")
+    cli.add_argument("--packed", action="store_true", help="request the packed backend in the public compiler")
     args = cli.parse_args()
     if not args.sim_only and args.vivado is None and args.verilator_wsl is None:
         cli.error("--vivado or --verilator-wsl is required when running RTL")
@@ -152,6 +153,8 @@ def main():
             command = [sys.executable, "-B", str(ROOT / "fv.py"), "cc", "compile", str(args.onnx.resolve()),
                        "--target", profile["id"], "--mode", "full", "--out", str(work), "--input",
                        str(ROOT / ".tooling" / HOST / f"{args.model}.int8")]
+            if args.packed:
+                command.extend(("--backend", "packed"))
             deployment = json.loads(execute(command, local, "cc-deploy"))
             symbols = deployment["symbols"]
             if ((work / "gpio-input.bin").read_bytes() != stream
