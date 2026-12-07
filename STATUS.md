@@ -85,3 +85,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - 情境 B 的凍結 Paderborn GAP 模型在 K4 FIFO RTL 的兩次開機均核對完整輸出，對應實板包已備妥。 [軸承模型](evidence/k8-k4-sdk-boot-20261207T062608Z-93459e5f/receipt.json)
 
 - 情境 B 的 Paderborn GAP 實板測試通過兩次。每次消耗 791 個輸入字，三個 logits、分類、CRC 均符合參考結果。 [實板收據](evidence/k8-k4-physical-b-20261207T063350Z-0b2fc460/receipt.json)
+
+情境 B 的語音與軸承完整模型各完成兩次 K4 RTL 開機、兩次 PYNQ-Z2 實板開機，兩邊 logits、分類、FIFO 輸入數與 CRC 一致。 [語音實板](evidence/k8-k4-physical-b-20261207T063605Z-1ae4f8dd/receipt.json)
