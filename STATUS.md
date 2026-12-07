@@ -97,3 +97,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultStudio 已通過情境 C 瀏覽器驗證，直接核對正常排程與衝突復原的原始實板輸出。 [Chromium 收據](evidence/k6-studio-demo-20261207T065014Z-ebb46663/receipt.json)
 
 - FaultLab 以獨立枚舉核對 G6 兩種憑證方案，每種 2,125,764 次縮小域檢查的計數皆與原始 RTL 一致。兩份 RTL 突變紀錄均發現分歧。 [核對收據](evidence/k5-g6-domain-audit-20261207T065151Z-f7a5f990/receipt.json)
+
+情境 D 的 G7 FPGA 設計探索已獨立重算。13 個候選中有 9 個在原比較條件下有效，語音估算延遲與 LUT 數的 Pareto 前緣為 C01、C02、C06。 [收據](evidence/k8-g7-dse-audit-20261207T090349Z-628db0de/receipt.json)

@@ -33,3 +33,5 @@ Five actual CLI controls rejected an incompatible fixed-ROM target, a stale pack
 ## Shared physical board coverage · INT06
 
 An independent NumPy implementation reconstructed the frozen INT8 stream from the official held-out WAV files. It compared every board logit and class, recomputed CRCs and verified per-segment counters and boot markers against archived PYNQ-Z2 G8 records. K4_75 recorded 12,000 distinct windows. Stress covered 710 segments in 1,801.8 seconds with 1,420,000 predictions, including 1,408,000 replays. No differences were found. This receipt covers Claude’s pinned research image. [Board audit](../../evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json) · [Board handoff](../coordination/BOARD_HANDOFF.md)
+
+The independent G7 audit reconciled 13 candidate rows, nine valid under the archived comparison criteria, and the C01/C02/C06 speech-latency/LUT frontier. These figures use simulation cycles and routed frequency estimates. The CWRU figures retain pilot scope. [Independent G7 audit](../../evidence/k8-g7-dse-audit-20261207T090349Z-628db0de/receipt.json)
