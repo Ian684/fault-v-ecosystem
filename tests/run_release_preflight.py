@@ -82,6 +82,11 @@ def main():
     locks = {"fv1-asic-core": {"hardware_commit": "pinned", "contract_sha256": "expected"}}
     if pass_receipt_issue(candidate, locks) is not None:
         raise ValueError("verified baseline receipt failed its control")
+    board_id = "k8-k4-physical-c-20261207T064802Z-21ba805b"
+    board_path = ROOT / "evidence" / board_id / "receipt.json"
+    board = verified_receipt(ROOT / "evidence", board_id, sha(board_path.read_bytes()), sha, read_json)
+    if pass_receipt_issue(board, locks) is not None:
+        raise ValueError("board recovery receipt failed physical provenance validation")
     for label, changes, wanted in (
         ("false-pass-failed-command", {"exit": 1}, "FAILED_RECEIPT"),
         ("false-pass-string-exit", {"exit": "0"}, "FAILED_RECEIPT"),
@@ -91,10 +96,20 @@ def main():
         ("false-pass-other-contract", {"contract_sha256": "other"}, "STALE_TARGET_RECEIPT"),
         ("false-pass-unknown-target", {"target": "fv2-unregistered"}, "UNKNOWN_TARGET_RECEIPT"),
         ("false-pass-empty-artifacts", {"files_sha256": {}, "logs_sha256": {}}, "MISSING_RAW_EVIDENCE"),
+        ("false-pass-physical-label-only", {"evidence_level": "BOARD_MEASURED"}, "INVALID_PHYSICAL_PROVENANCE"),
     ):
         status = pass_receipt_issue({**candidate, **changes}, locks)
         if status != wanted:
             raise ValueError(f"false PASS control {label} yielded {status!r}, expected {wanted}")
+        rejected[label] = status
+    for label, changes in (
+        ("false-pass-mock-board", {"mock": True}),
+        ("false-pass-rtl-as-board", {"execution_scope": "RTL_ONLY"}),
+        ("false-pass-board-without-raw", {"files_sha256": {}}),
+    ):
+        status = pass_receipt_issue({**board, **changes}, locks)
+        if status != "INVALID_PHYSICAL_PROVENANCE":
+            raise ValueError(f"false physical provenance control {label} yielded {status!r}")
         rejected[label] = status
     result = {"run_id": run_id, "exit": 0, "release_exit": actual.returncode, "rejected": rejected,
               "files_sha256": {path.name: sha(path.read_bytes()) for path in folder.iterdir()}}

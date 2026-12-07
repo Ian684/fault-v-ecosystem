@@ -84,6 +84,13 @@ def pass_receipt_issue(receipt, target_contracts):
         return "FAILED_RECEIPT"
     if "pass" in receipt and receipt["pass"] is not True:
         return "FAILED_RECEIPT"
+    if receipt.get("evidence_level") == "BOARD_MEASURED":
+        board = receipt.get("board")
+        if (not isinstance(board, dict) or type(board.get("id")) is not int or board["id"] <= 0
+                or "physical.jsonl" not in receipt.get("files_sha256", {})
+                or receipt.get("execution_scope") in {"RTL_ONLY", "LOCAL_PREPARE", "SIM"}
+                or receipt.get("mock") is True):
+            return "INVALID_PHYSICAL_PROVENANCE"
     target = receipt.get("target")
     if target is not None and (not isinstance(target, str) or target not in target_contracts):
         return "UNKNOWN_TARGET_RECEIPT"
