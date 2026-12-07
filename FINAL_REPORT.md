@@ -36,3 +36,4 @@ Claude 的核心工程與研究判定由硬體專案正式交接。生態系這�
 情境 C 的資源衝突與重送另以獨立韌體在實板驗證兩次，兩次都完成 256 個 DMA 字並回報 DOT4 重送結果 10。 [復原驗證](evidence/k8-k4-physical-c-20261207T064802Z-21ba805b/receipt.json)
 
 - G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)
+- 情境 D 可在本機 FaultStudio 檢視兩項稽核。版面標註 G6 視窗分配與 G7 延遲估算口徑。 [瀏覽器收據](evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json)

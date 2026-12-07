@@ -46,3 +46,5 @@
 - The latest read-only checkpoint still observes Claude HEAD `9247097` and unchanged digests across 293 watched files. [Checkpoint](../../evidence/handoff-20261207T053409Z-b8fbf825/receipt.json)
 
 - Scenario A now has a prepared K4_75 bundle. The SDK ROM successfully booted twice through the AXI wrapper staged from pinned Git blobs. Await approval for temporary PYNQ-Z2 overlay programming. [Board handoff](BOARD_HANDOFF.md) · [RTL receipt](../../evidence/k8-k4-sdk-boot-20261207T060253Z-448148d7/receipt.json)
+
+- The Scenario D Studio update uses the existing G6 and G7 audit pins. The new checkpoint found HEAD `9247097` and all 293 watched file digests unchanged from the comparison receipt. [Checkpoint](../../evidence/handoff-20261207T103003Z-bda5249b/receipt.json) · [Browser receipt](../../evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json)

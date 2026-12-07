@@ -20,3 +20,5 @@ python -B packages/fault-studio/serve.py --port 8766 --compiler-python .tooling/
 ```
 
 The workbench can compile and debug the supplied speech and Paderborn classification heads, export hash-checked artifacts and recalculate an archived RTL task report. Use **檢查本機工具** to check SDK GCC, Git and the compiler interpreter's ONNX/NumPy imports. **取消編譯** stops the active build and disables access to its artifacts. Build and debug jobs use FaultSim. The activity and PPA panels identify their archived sources. [Browser results](../../docs/acceptance/K6_REPORT.md)
+
+Use **核對情境 D 推論策略與 FPGA 設計** for the archived G6 head-cycle medians and G7 FPGA Pareto frontier. The local service checks both receipts and the listed artifacts before returning results. The panel marks the disjoint G6 windows and the derived G7 latency. [Chromium receipt](../../evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json)

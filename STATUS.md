@@ -101,3 +101,4 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 情境 D 的 G7 FPGA 設計探索已獨立重算。13 個候選中有 9 個在原比較條件下有效，語音估算延遲與 LUT 數的 Pareto 前緣為 C01、C02、C06。 [收據](evidence/k8-g7-dse-audit-20261207T090349Z-628db0de/receipt.json)
 
 - G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)
+- FaultStudio 已加入情境 D 面板。Chromium 核對 G6 週期及 G7 FPGA 前緣，後端另以三份篡改副本驗證拒絕路徑。 [瀏覽器收據](evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json) · [拒絕收據](evidence/k8-studio-d-negative-20261207T103144Z-ea60db51/receipt.json)

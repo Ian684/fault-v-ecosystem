@@ -127,6 +127,16 @@ async function main() {
       assert.equal((runtime.match(/單獨 8\/12 · 交錯 128\/128 · 非 AI 1,024/g) || []).length, 2);
       assert.equal((runtime.match(/DMA 256 字 · DOT4 重送 10/g) || []).length, 2);
       assert.equal((runtime.match(/01d9dc11/g) || []).length, 2);
+      await live.getByRole("button", { name: "核對情境 D 推論策略與 FPGA 設計" }).click();
+      await live.getByRole("status").filter({ hasText: "情境 D 收據核對通過" }).waitFor();
+      const policy = live.locator("#scenario-d-policy tr");
+      const front = live.locator("#scenario-d-frontier tr");
+      assert.deepEqual(await policy.locator("th, td").allTextContents(),
+        ["pair", "2147", "5601", "5539", "0", "class", "2147", "3010", "2948", "0"]);
+      assert.deepEqual(await front.locator("th, td").allTextContents(),
+        ["C01", "9745", "322.4", "C02", "9745", "322.4", "C06", "9456", "332.0"]);
+      assert.match(await live.locator("#scenario-d-result").textContent(), /正式配對消融待完成/);
+      await live.locator("#scenario-d-result").screenshot({ path: path.join(folder, "scenario-d.png") });
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -144,6 +154,7 @@ async function main() {
         ["POST", "api/physical-scenario-a", {}, 400],
         ["POST", "api/physical-scenario-b", {}, 400],
         ["POST", "api/physical-scenario-c", {}, 400],
+        ["POST", "api/scenario-d", {}, 400],
         ["POST", "api/rtl-transport", { data: "unexpected" }, 400],
         ["POST", "api/rtl-transport", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
       ];
@@ -157,7 +168,7 @@ async function main() {
     assert.deepEqual(errors, []);
     const files = {};
     const screenshots = ["studio.png", "event-detail.png", "showcase.png", "mobile.png"];
-    if (service) screenshots.push("live-verified.png");
+    if (service) screenshots.push("live-verified.png", "scenario-d.png");
     for (const name of screenshots) {
       files[name] = createHash("sha256").update(await fs.readFile(path.join(folder, name))).digest("hex");
     }
@@ -170,7 +181,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs", "physical Scenario C runtime and recovery"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs", "physical Scenario C runtime and recovery", "Scenario D archive, policy counts and FPGA frontier"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);

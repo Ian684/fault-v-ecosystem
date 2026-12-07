@@ -26,6 +26,8 @@ Each of two v1 RTL boots covered 8 standalone speech inputs, 12 standalone beari
 
 Independent B3 reruns match the upstream flat and GAP full-recompute summaries, including the 16 window cycles and classifications for each model. Three external PicoRV32 settings also have independent FPGA synthesis receipts and audited Pareto outputs. Full shared baselines, ablation and H2 remain open. [B3 comparison](../../evidence/k5-g3-dense-match-20261204T125335Z-6f1089bc/receipt.json) · [FPGA design exploration](../../evidence/k5-sweep-validation-20261204T115706Z-3fc48091/receipt.json)
 
+FaultStudio presents the audited G6 head-cycle medians and the G7 LUT/estimated-latency frontier. Chromium checked the rendered values and scope labels. The reader rejected altered copies of a receipt, a G6 RTL log and the recomputed G7 results. [Browser receipt](../../evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json) · [Rejection receipt](../../evidence/k8-studio-d-negative-20261207T103144Z-ea60db51/receipt.json)
+
 ## Integration rejection controls
 
 Five actual CLI controls rejected an incompatible fixed-ROM target, a stale package contract, a trace tied to another package, an invalid step budget and a conflicting ONNX rounding constant. A board bitstream and epoch are needed for the remaining rejection coverage. [Raw commands and diagnostics](../../evidence/k8-negative-20261207T034944Z-290f4896/receipt.json)

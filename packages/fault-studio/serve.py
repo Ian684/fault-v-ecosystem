@@ -21,6 +21,30 @@ G8_RUN = "k8-g8-board-audit-20261207T035848Z-d94c4f0d"
 G8_RECEIPT_SHA256 = "807d728f56ed0044d41ca316116ce9cbaeb7999ab2561192433dd89fbae60726"
 
 
+def scenario_d_report():
+    def read_audit(run, digest):
+        folder = ROOT / "evidence" / run
+        receipt = json.loads(checked(folder / "receipt.json", digest))
+        if receipt["exit"] != 0 or receipt["run_id"] != run:
+            raise ValueError("Scenario D audit receipt did not pass")
+        artifacts = {name: checked(folder / name, checksum)
+                     for name, checksum in receipt["files_sha256"].items()}
+        return receipt, artifacts
+
+    g6, _ = read_audit("k8-g6-policy-audit-20261207T090757Z-cf0975cf",
+                       "18fbd4deedb87e899c5f0be851062432852248c4e7fda57be64af92217038161")
+    g7, files = read_audit("k8-g7-dse-audit-20261207T090349Z-628db0de",
+                          "7281652e779c4291028374ba8776371f90d5fd63bd1e6a6aeec8bc804a02a2eb")
+    design = json.loads(files["recomputed.json"])
+    if len(design["valid"]) != g7["valid_count"] or design["frontier"] != g7["pareto_ids"]:
+        raise ValueError("Scenario D FPGA design results disagree with audit receipt")
+    return {
+        "policy": {"run": g6["run_id"], "commit": g6["upstream_summary_commit"], "schemes": g6["schemes"]},
+        "fpga": {"run": g7["run_id"], "commit": g7["upstream_commit"],
+                 "total": g7["candidate_count"], **design},
+    }
+
+
 def archived_board_report():
     folder = ROOT / "evidence" / G8_RUN
     receipt = json.loads(checked(folder / "receipt.json", G8_RECEIPT_SHA256))
@@ -183,6 +207,11 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/sweep":
             try:
                 self.respond(verified_sweep())
+            except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/scenario-d":
+            try:
+                self.respond(scenario_d_report())
             except (OSError, ValueError, KeyError):
                 self.respond({"verified": False}, status=422)
         elif match := re.fullmatch(r"/api/builds/([0-9a-f]{32})(?:/(.*))?", route):

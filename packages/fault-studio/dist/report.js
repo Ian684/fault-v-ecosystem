@@ -19,6 +19,7 @@ async function initReport() {
   targetText.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
     (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
   document.getElementById("report-panel").hidden = false;
+  bindScenarioD();
   const benchmark = document.getElementById("load-benchmark");
   const benchmarkStatus = document.getElementById("benchmark-status");
   const benchmarkResult = document.getElementById("benchmark-result");
@@ -263,6 +264,49 @@ async function initReport() {
       ppaStatus.textContent = "無法核對歷史 PPA";
     } finally {
       ppa.disabled = false;
+    }
+  });
+}
+
+function bindScenarioD() {
+  const button = document.getElementById("load-scenario-d");
+  const status = document.getElementById("scenario-d-status");
+  const result = document.getElementById("scenario-d-result");
+  const setRows = (id, rows) => {
+    const body = document.getElementById(id);
+    body.replaceChildren();
+    for (const [label, ...values] of rows) {
+      const row = body.insertRow();
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = label;
+      row.append(heading);
+      for (const value of values) row.insertCell().textContent = value;
+    }
+  };
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    result.hidden = true;
+    status.textContent = "正在核對情境 D 收據";
+    try {
+      const response = await fetch("/api/scenario-d");
+      if (!response.ok) throw new Error("Scenario D receipt check failed");
+      const { policy, fpga } = await response.json();
+      setRows("scenario-d-policy", Object.entries(policy.schemes).map(([scheme, evidence]) => [
+        scheme, evidence.head_cycles.ALWAYS_FULL, evidence.head_cycles.CERT_FULL,
+        evidence.head_cycles.FIXED_CLASS, evidence.early_exits
+      ]));
+      setRows("scenario-d-frontier", fpga.frontier.map((id) => [id, ...fpga.valid[id]]));
+      document.getElementById("scenario-d-fpga-note").textContent =
+        `${fpga.total} 個候選中有 ${Object.keys(fpga.valid).length} 個符合原比較條件。語音延遲由佈線頻率與週期推算。`;
+      document.getElementById("scenario-d-sources").textContent =
+        `G6 收據 ${policy.run} · G7 收據 ${fpga.run}`;
+      result.hidden = false;
+      status.textContent = "情境 D 收據核對通過";
+    } catch {
+      status.textContent = "無法核對情境 D 收據";
+    } finally {
+      button.disabled = false;
     }
   });
 }

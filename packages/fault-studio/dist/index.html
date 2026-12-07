@@ -103,6 +103,17 @@
       <div class="controls"><button type="button" class="button secondary" id="verify-physical-c">核對情境 C 排程與復原</button></div>
       <p id="physical-c-status" class="secondary-text build-status" role="status"></p>
       <pre id="physical-c-result" hidden aria-label="情境 C 實板排程與復原"></pre>
+      <div class="controls"><button type="button" class="button secondary" id="load-scenario-d">核對情境 D 推論策略與 FPGA 設計</button></div>
+      <p id="scenario-d-status" class="secondary-text build-status" role="status"></p>
+      <div id="scenario-d-result" hidden>
+        <h3>語音 RTL 頭部週期中位數</h3>
+        <p>兩種憑證各有 68 筆 class-only 視窗。各策略使用不同視窗，整個 hop 的週期為推算。正式配對消融待完成。</p>
+        <table aria-label="G6 推論策略週期"><thead><tr><th scope="col">憑證</th><th scope="col">完整推論</th><th scope="col">憑證完整輸出</th><th scope="col">憑證類別輸出</th><th scope="col">提前退出</th></tr></thead><tbody id="scenario-d-policy"></tbody></table>
+        <h3>FPGA 設計比較</h3>
+        <p id="scenario-d-fpga-note"></p>
+        <table aria-label="G7 FPGA Pareto 前緣"><thead><tr><th scope="col">前緣候選</th><th scope="col">LUT</th><th scope="col">估算語音延遲（µs）</th></tr></thead><tbody id="scenario-d-frontier"></tbody></table>
+        <p class="secondary-text" id="scenario-d-sources"></p>
+      </div>
     </section>
     <section class="metric-grid" aria-label="關聯驗證">
       <a class="metric" data-link="wave" href="#"><b data-value="boots"></b><span>SDK 韌體 RTL 開機</span><small>同一韌體影像</small></a>
