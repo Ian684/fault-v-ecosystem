@@ -30,13 +30,17 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
   if (TRACE_TIMING) begin : timing
     integer cycles=0;
     logic [3:0] previous=0;
-    integer retired=0, dot_issues=0;
+    integer retired=0, dot_issues=0, dot_busy=0;
     // Sample accepted work on the active edge. Markers are observed at the next falling edge.
     if (TRACE_PROFILE) begin : profile_events
       always @(posedge clk) if (running) begin
         if (dut.u_soc.retire_valid) begin
           retired++;
           $display("FV_PROFILE_EVENT %0d %0d RETIRE",run_number,cycles+1);
+        end
+        if (dut.u_soc.u_acc.u_pipe.v1 || dut.u_soc.u_acc.u_pipe.v2 || dut.u_soc.u_acc.u_pipe.v3) begin
+          dot_busy++;
+          $display("FV_PROFILE_EVENT %0d %0d DOT4_BUSY",run_number,cycles+1);
         end
         if (dut.u_soc.u_acc.pipe_req_valid && dut.u_soc.u_acc.pipe_req_ready) begin
           dot_issues++;
@@ -53,7 +57,7 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
         if (gpio_out==1 || gpio_out==2) begin
           $display("FV_TIMING %0d %0d %0d",run_number,gpio_out,cycles);
           if (TRACE_PROFILE)
-            $display("FV_PROFILE %0d %0d %0d %0d %0d",run_number,gpio_out,cycles,retired,dot_issues);
+            $display("FV_PROFILE %0d %0d %0d %0d %0d %0d",run_number,gpio_out,cycles,retired,dot_issues,dot_busy);
         end
         if (TRACE_SCHEDULE && ((gpio_out>=4 && gpio_out<=6) || gpio_out>=8))
           $display("FV_SCHEDULE %0d %0d",run_number,gpio_out);

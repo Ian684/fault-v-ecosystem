@@ -1,0 +1,147 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /tmp/ccZC9vV4.o
+ .data          0x00000000        0x0 /tmp/ccZC9vV4.o
+ .bss           0x00000000        0x0 /tmp/ccZC9vV4.o
+ .text          0x00000000        0x0 /tmp/ccYMRT1e.o
+ .data          0x00000000        0x0 /tmp/ccYMRT1e.o
+ .bss           0x00000000        0x0 /tmp/ccYMRT1e.o
+ .text          0x00000000        0x0 /tmp/ccjl1wER.o
+ .data          0x00000000        0x0 /tmp/ccjl1wER.o
+ .bss           0x00000000        0x0 /tmp/ccjl1wER.o
+ .text          0x00000000        0x0 /tmp/ccPIVaZ0.o
+ .data          0x00000000        0x0 /tmp/ccPIVaZ0.o
+ .bss           0x00000000        0x0 /tmp/ccPIVaZ0.o
+ .text.fv_os_cancel
+                0x00000000       0x74 /tmp/ccPIVaZ0.o
+ .text.fv_os_release
+                0x00000000       0x68 /tmp/ccPIVaZ0.o
+ .text.fv_os_send
+                0x00000000       0xb8 /tmp/ccPIVaZ0.o
+ .text.fv_os_receive
+                0x00000000       0xac /tmp/ccPIVaZ0.o
+ .text          0x00000000        0x0 /tmp/ccjuS07S.o
+ .data          0x00000000        0x0 /tmp/ccjuS07S.o
+ .bss           0x00000000        0x0 /tmp/ccjuS07S.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccZC9vV4.o
+LOAD /tmp/ccYMRT1e.o
+LOAD /tmp/ccjl1wER.o
+LOAD /tmp/ccPIVaZ0.o
+LOAD /tmp/ccjuS07S.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000     0x12dc
+ *(.text.start)
+ .text.start    0x00000000       0x3c /tmp/ccZC9vV4.o
+                0x00000000                _start
+                0x00000038                halt
+ *(.text.init .text .text.*)
+ .text.init     0x0000003c       0x4c /tmp/ccYMRT1e.o
+                0x0000003c                init_data
+ .text.park     0x00000088       0x10 /tmp/ccjl1wER.o
+ .text.drain    0x00000098       0x70 /tmp/ccjl1wER.o
+ .text.startup.main
+                0x00000108      0x74c /tmp/ccjl1wER.o
+                0x00000108                main
+ .text.valid    0x00000854       0x4c /tmp/ccPIVaZ0.o
+ .text.fv_os_init
+                0x000008a0       0x48 /tmp/ccPIVaZ0.o
+                0x000008a0                fv_os_init
+ .text.fv_os_reset
+                0x000008e8       0x38 /tmp/ccPIVaZ0.o
+                0x000008e8                fv_os_reset
+ .text.fv_os_start
+                0x00000920      0x100 /tmp/ccPIVaZ0.o
+                0x00000920                fv_os_start
+ .text.fv_os_get_state
+                0x00000a20       0x6c /tmp/ccPIVaZ0.o
+                0x00000a20                fv_os_get_state
+ .text.fv_os_dispatch
+                0x00000a8c      0x200 /tmp/ccPIVaZ0.o
+                0x00000a8c                fv_os_dispatch
+ .text.fv_os_wake
+                0x00000c8c       0x64 /tmp/ccPIVaZ0.o
+                0x00000c8c                fv_os_wake
+ .text.runnable
+                0x00000cf0       0x38 /tmp/ccjuS07S.o
+ .text.job_buffer
+                0x00000d28       0x54 /tmp/ccjuS07S.o
+ .text.fv_job_wait.constprop.0
+                0x00000d7c       0x74 /tmp/ccjuS07S.o
+ .text.fv_os_job_init
+                0x00000df0       0x78 /tmp/ccjuS07S.o
+                0x00000df0                fv_os_job_init
+ .text.fv_os_job_submit
+                0x00000e68      0x1e8 /tmp/ccjuS07S.o
+                0x00000e68                fv_os_job_submit
+ .text.fv_os_job_cancel
+                0x00001050       0x80 /tmp/ccjuS07S.o
+                0x00001050                fv_os_job_cancel
+ .text.fv_os_job_service
+                0x000010d0      0x150 /tmp/ccjuS07S.o
+                0x000010d0                fv_os_job_service
+ .text.fv_os_job_take
+                0x00001220       0xbc /tmp/ccjuS07S.o
+                0x00001220                fv_os_job_take
+                0x000012dc                        . = ALIGN (0x4)
+
+.data           0x10000000       0x10
+                0x10000000                        __data_start = .
+ *(.data .data.* .sdata .sdata.* .rodata .rodata.* .srodata .srodata.*)
+ .rodata.right  0x10000000        0x8 /tmp/ccjl1wER.o
+                0x10000000                right
+ .rodata.left   0x10000008        0x8 /tmp/ccjl1wER.o
+                0x10000008                left
+                0x10000010                        . = ALIGN (0x10)
+                0x10000010                        __data_end = .
+
+.rela.dyn       0x10000010        0x0
+ .rela.text.start
+                0x10000010        0x0 /tmp/ccZC9vV4.o
+ .rela.text.init
+                0x10000010        0x0 /tmp/ccZC9vV4.o
+
+.bss            0x10000010      0x310
+                0x10000010                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss.jobs      0x10000010       0x28 /tmp/ccjl1wER.o
+ *fill*         0x10000038        0x8 
+ .bss.runtime   0x10000040      0x2e0 /tmp/ccjl1wER.o
+                0x10000320                        . = ALIGN (0x4)
+                0x10000320                        __bss_end = .
+
+/DISCARD/
+ *(.eh_frame .eh_frame.*)
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), DMEM exceeds static budget)
+OUTPUT(firmware.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x1c
+ .riscv.attributes
+                0x00000000       0x1a /tmp/ccZC9vV4.o
+ .riscv.attributes
+                0x0000001a       0x1a /tmp/ccYMRT1e.o
+ .riscv.attributes
+                0x00000034       0x1c /tmp/ccjl1wER.o
+ .riscv.attributes
+                0x00000050       0x1c /tmp/ccPIVaZ0.o
+ .riscv.attributes
+                0x0000006c       0x1c /tmp/ccjuS07S.o
+
+.comment        0x00000000       0x22
+ .comment       0x00000000       0x22 /tmp/ccjl1wER.o
+                                 0x23 (size before relaxing)
+ .comment       0x00000022       0x23 /tmp/ccPIVaZ0.o
+ .comment       0x00000022       0x23 /tmp/ccjuS07S.o

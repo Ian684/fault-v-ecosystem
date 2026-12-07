@@ -23,18 +23,23 @@ def main():
         raw = (args.source.parent / "rtl/xsim.stdout").read_bytes()
         if base["exit"] or sha(raw) != base["files_sha256"]["rtl/xsim.stdout"]:
             raise ValueError("incorrect original XSim evidence identity")
-        samples = [tuple(map(int, row)) for row in
-                   re.findall(rb"^FV_PROFILE (\d+) ([12]) (\d+) (\d+) (\d+)\r?$", raw, re.MULTILINE)]
+        samples = [tuple(map(int, row.split())) for row in
+                   re.findall(rb"^FV_PROFILE (\d+ [12] \d+ \d+ \d+(?: \d+)?)\r?$", raw, re.MULTILINE)]
         if [(boot, marker) for boot, marker, *_ in samples] != [(0, 1), (0, 2), (1, 1), (1, 2)]:
             raise ValueError("unexpected count or order of RTL snapshots")
         actual = json.loads(execute([sys.executable, "-B", str(ROOT / "fv.py"), "debug", "profile",
                                      str(args.source.absolute())], folder, "profile"))
         sizes = []
         for start, stop, observed in zip(samples[::2], samples[1::2], actual["boots"], strict=True):
-            cycles, retired, issued = (end - begin for begin, end in zip(start[2:], stop[2:], strict=True))
+            cycles, retired, issued, *occupancy = (end - begin for begin, end in zip(start[2:], stop[2:], strict=True))
             if cycles != base["kernel_cycles"][0] or issued != 4 or not 0 < retired <= cycles:
                 raise ValueError("unexpected workload counter values")
-            sizes.append((cycles, retired, issued))
+            sizes.append((cycles, retired, issued, *occupancy))
+            if occupancy:
+                occupied, = occupancy
+                if (occupied != 3 * issued or observed["marker_interval_dot4_occupied_cycles"] != occupied
+                        or observed["dot4_pipeline_occupied_cycle_fraction"] != occupied / cycles):
+                    raise ValueError("DOT4 pipeline occupancy differs from independent three-stage count")
             if (observed["marker_interval_retired"] != retired or observed["marker_interval_dot4_issues"] != issued
                     or observed["marker_interval_cycles"] != cycles or observed["cpi"] != cycles / retired
                     or observed["dot4_issue_cycle_fraction"] != issued / cycles

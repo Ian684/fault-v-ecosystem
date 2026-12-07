@@ -71,3 +71,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - 以本機提交 `1758be8` 做乾淨 checkout 重驗。Windows 和 WSL Ubuntu 各通過 30 項測試，兩份 checkout 各兩次 XSim 開機，ROM、FVP、UART 封包與結果相符。同一提交的 247 檔來源 ZIP 兩次重建逐位元組相同。 [重現收據](evidence/k9-scenario-a-repro-20261207T054149Z-da90cbfd/receipt.json) · [封存收據](evidence/k9-local-packaging-20261207T054215Z-dd2cc5e9/receipt.json)
 
 - FaultDebug 完成五種工作負載、十次 XSim 開機的同區間 CPI 與 DOT4 發送核對。128 字探索測試保留失敗紀錄，另完成 224 字測試。 [計數核對](docs/acceptance/K5_REPORT.md)
+
+- 五種 v1 XSim 工作負載、共十次開機已重測 DOT4 管線佔用。每個量測區間四筆發送對應十二個佔用週期，與三階段管線的獨立計數一致。 [計數收據](evidence/k5-debug-cpi-20261207T054819Z-c025c1d9/receipt.json)
