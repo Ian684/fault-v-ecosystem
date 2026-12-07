@@ -38,4 +38,4 @@ Claude 的核心工程與研究判定由硬體專案正式交接。生態系這�
 - G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)
 - 情境 D 可在本機 FaultStudio 檢視兩項稽核。版面標註 G6 視窗分配與 G7 延遲估算口徑。 [瀏覽器收據](evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json)
 
-本機展示與波形操作已重新錄製。瀏覽器驗證套件包含實際編譯、取消及下載驗證。 [本機展示](packages/fault-studio/dist/showcase.html) · [操作動畫](evidence/k6-studio-animation-20261207T125233Z-359e71b1/operation.webp) · [瀏覽器收據](evidence/k6-studio-compiler-20261207T125208Z-ed25b515/receipt.json)
+本機展示與波形操作已重新錄製。瀏覽器驗證涵蓋實際編譯、取消、下載核對和排程檢視。 [本機展示](packages/fault-studio/dist/showcase.html) · [操作動畫](evidence/k6-studio-animation-20261207T131655Z-f8971dcd/operation.webp) · [瀏覽器收據](evidence/k6-studio-demo-20261207T131602Z-c4b0534f/receipt.json)

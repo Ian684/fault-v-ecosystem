@@ -1,5 +1,7 @@
 # Hardware handoff
 
+- The latest read-only checkpoint during the Studio and compiler work found HEAD `9247097` and unchanged digests for all 293 watched paths. The approved v1 target pin remains the source for software simulation. [Checkpoint](../../evidence/handoff-20261207T131655Z-0e80b4b0/receipt.json)
+
 - FaultCC now checks all four frozen network identities against the ONNX reference and calculates each v1 streaming memory layout. The testbench measures register x2 against the same v1 SDK stack reservation. Paderborn GAP used 336 bytes on each of two boots. [Four-model proof scope](../acceptance/K3_REPORT.md)
 
 - The checkpoint taken during the public v1 compiler deployment check still reports hardware HEAD `9247097` and unchanged digests for 293 watched paths. The new CLI emits the existing v1 ASIC UART boot frame and GPIO lab input. [Read-only checkpoint](../../evidence/handoff-20261207T124455Z-b6afc537/receipt.json)
