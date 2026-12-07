@@ -90,6 +90,34 @@ int main(void)
         if (output[i] != UINT32_C(0x01020304))
             return 11;
 #endif
+#if defined(FV_OS_LIVE_ERROR)
+    const uint32_t source = SCRATCH_BASE + 0x400;
+    const uint32_t destination = SCRATCH_BASE + 0x800;
+    volatile uint32_t *const input = (volatile uint32_t *)source;
+    fv_job_observation external;
+    for (unsigned i = 0; i < 256; ++i)
+        input[i] = UINT32_C(0x01020304);
+    REG32(SCRATCH_BASE + 40) = UINT32_C(0x11223344);
+    /* The diagnostic fixture reserves DMA directly to exercise cross-engine arbitration. */
+    if (fv_job_submit(FV_JOB_DMA, source, 0, destination, 256) != FV_JOB_OK
+            || fv_os_job_submit(&jobs, &runtime, replacement, FV_JOB_DOT4, source, b,
+                                SCRATCH_BASE + 40, 2, &ticket) != FV_OS_OK
+            || !drain()
+            || fv_os_job_take(&jobs, &runtime, replacement, ticket, &completion) != FV_OS_OK
+            || completion.cancelled || completion.hardware_result != FV_JOB_ERROR
+            || completion.observation.status != (JOB_DONE | JOB_ERROR | FV_OS_CONFLICT_STATUS)
+            || completion.observation.progress || completion.observation.fault_address
+            || REG32(SCRATCH_BASE + 40) != UINT32_C(0x11223344)
+            || fv_os_job_take(&jobs, &runtime, replacement, ticket, &completion) != FV_OS_INVALID)
+        return 12;
+    if (fv_job_wait(FV_JOB_DMA, 2048, &external) != FV_JOB_OK || external.progress != 256
+            || fv_job_clear(FV_JOB_DMA) != FV_JOB_OK
+            || fv_os_job_submit(&jobs, &runtime, replacement, FV_JOB_DOT4, a, b,
+                                SCRATCH_BASE + 40, 2, &ticket) != FV_OS_OK
+            || !drain() || fv_os_job_take(&jobs, &runtime, replacement, ticket, &completion) != FV_OS_OK
+            || completion.hardware_result != FV_JOB_OK || REG32(SCRATCH_BASE + 40) != 10)
+        return 13;
+#endif
     REG32(GPIO_OUT) = 2;
     REG32(GPIO_OUT) = 7;
     REG32(UART_DATA) = 'J';

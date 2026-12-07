@@ -40,7 +40,7 @@
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **36 項 PASS、33 項 PARTIAL、11 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **37 項 PASS、32 項 PARTIAL、11 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -65,3 +65,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - SDK02 通過。新增 SDK 啟動測試，驗證 RV32I 的五個軟體算術輔助函式，FaultSim 重播及兩次 XSim 開機皆通過。 [SDK 啟動驗證](evidence/k8-scenario-a-v1-20261207T053257Z-b079ef51/receipt.json)
 
 - FaultOS 在兩次 v1 XSim 開機都觀測到 DMA 單次輪詢逾時。取消後以原工作編號回收完成結果，逐筆核對 256 個資料字。 [逾時與復原收據](evidence/k4-os-v1-20261207T053451Z-25a12cd0/receipt.json)
+
+- FaultOS 的兩次 XSim 開機均觀測到 DMA 與 DOT4 的硬體資源衝突。錯誤回報一次，目的地資料保持原值，清除後重新提交成功。OS05 通過。 [衝突與復原](evidence/k4-os-v1-20261207T053735Z-5cd36a6c/receipt.json)
