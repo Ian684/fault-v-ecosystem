@@ -136,12 +136,39 @@ def main():
                                 raise ValueError(f"negative graph unexpectedly accepted: {name}")
             probe = classifier(np.array([[1, -1], [-2, 2]], dtype=np.int8), np.array([0, 0], dtype=np.int32))
             path.write_bytes(probe.SerializeToString())
-            original, _ = lowering.lower(compiler.import_model(path))
+            original_ir = compiler.import_model(path)
+            original, _ = lowering.lower(original_ir)
             probe.graph.node.append(helper.make_node("Add", ["logits", "bias"], ["unused"]))
-            path.write_bytes(probe.SerializeToString())
-            after, plan = lowering.lower(compiler.import_model(path))
+            dead_probe = folder / "dead-operation.onnx"
+            dead_probe.write_bytes(probe.SerializeToString())
+            before_ir = compiler.import_model(dead_probe)
+            after, plan = lowering.lower(before_ir)
             if after != original or plan["dead_nodes_removed"] != 1:
                 raise ValueError("dead operation altered emitted C")
+            after_ir = {**before_ir, "nodes": lowering.allocate(before_ir, "reuse")[0]}
+            if after_ir["nodes"] != original_ir["nodes"]:
+                raise ValueError("dead-operation elimination changed the live graph")
+            kept = folder / "dead-operation-unoptimized.c"
+            command = [sys.executable, "-B", str(ROOT / "fv.py"), "cc", "lower", str(dead_probe),
+                       "--target", "fv1-asic-core", "--output", str(kept), "--keep-dead-nodes"]
+            unoptimized = json.loads(execute(command, folder, "dead-operation-unoptimized"))
+            if (unoptimized["lowering"]["dead_node_elimination"] or unoptimized["lowering"]["dead_nodes_removed"]
+                    or kept.read_bytes() == after.encode("ascii")):
+                raise ValueError("disabling the pass did not retain the dead node in emitted C")
+            reference = ReferenceEvaluator(probe)
+            pass_vectors = 0
+            for left in (-128, -1, 0, 1, 127):
+                for right in (-128, -1, 0, 1, 127):
+                    vector = [left, right]
+                    values = reference.run(None, {"features": np.array([vector], dtype=np.int8)})
+                    expected = {name: value.reshape(-1).tolist()
+                                for name, value in zip(before_ir["outputs"], values, strict=True)}
+                    if any(compiler.evaluate(stage, vector) != expected for stage in (before_ir, after_ir)):
+                        raise ValueError("a dead-operation pass stage disagrees with the independent ONNX reference")
+                    pass_vectors += 1
+            (folder / "dead-operation-pass.json").write_text(
+                json.dumps({"before": before_ir, "after": after_ir, "reference_vectors": pass_vectors}, indent=2) + "\n",
+                encoding="utf-8", newline="\n")
             oversized = classifier(np.ones((2, 72), dtype=np.int8), np.zeros(72, dtype=np.int32))
             path.write_bytes(oversized.SerializeToString())
             try:
@@ -182,7 +209,8 @@ def main():
         if distinct != 192 or checked != 192 or sum(negatives.values()) != 168:
             raise ValueError("ONNX fixture matrix was incomplete")
         report.update(exit=0, legal_graphs=24, distinct_fixtures=distinct, fixture_vectors=checked, negative_graphs=negatives,
-                      real_export_heads=domains, dead_op_elision_verified=True, stack_budget_negative_control=True,
+                      real_export_heads=domains, dead_op_elision_verified=True, pass_reference_vectors=pass_vectors,
+                      stack_budget_negative_control=True,
                       storage_comparison=storage,
                       importer_sha256=sha((ROOT / "packages/fault-cc/importer.py").read_bytes()))
     except (OSError, RuntimeError, ValueError, KeyError) as error:

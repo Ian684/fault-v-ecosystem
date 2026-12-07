@@ -15,7 +15,8 @@ from run_soc_dma import run_rtl
 
 HOST = "k3-cc-native-20261204T094530Z-81baa670"
 HOST_HASH = "02f7e9b61afc0392d8c6806a430dcf50595169bb43630db7e7a579037071830b"
-FREEZES = {"kws10_primary_flat": "freeze_g1.json", "pu3_gap": "freeze_g1_pu.json"}
+FREEZES = {"kws10_primary_flat": "freeze_g1.json", "kws10_gap": "freeze_g1.json",
+           "pu3_flat": "freeze_g1_pu.json", "pu3_gap": "freeze_g1_pu.json"}
 
 
 def embedded_parameters(code):
@@ -25,6 +26,19 @@ def embedded_parameters(code):
         raise ValueError("independently tested model must have ten parameter arrays")
     return b"".join(pack(f"<{len(values)}{'b' if ctype == 'int8_t' else 'i'}", *values)
                     for ctype, _, raw in arrays for values in [[int(word) for word in re.findall(r"-?\d+", raw)]])
+
+
+def verify_stack(profile, manifest, ranges):
+    dmem = next(region for region in profile["memory_map"] if region["name"] == "DMEM")
+    stack_top = dmem["base"] + dmem["size"]
+    reserve = 1024  # Fixed by examples/soc-dma/asic.ld for this firmware.
+    bss = next(item for item in manifest["segments"] if item["name"] == ".bss")
+    first, second = ranges
+    low, high = first
+    if (first != second or high != stack_top or not high - reserve <= low < high or low % 16
+            or bss["address"] + bss["size"] > high - reserve):
+        raise ValueError("stack pointer differs across boots or exceeds the aligned stack partition")
+    return {"stack_reserved_bytes": reserve, "observed_stack_peak": high - low}
 
 
 def prepare(repo, name, work, profile):
@@ -163,6 +177,8 @@ def main():
                     run_clks=20 * sim["retired"], timing_cases=1, sim_timeout=1800, gpio_payload=stream,
                     verilator_wsl=args.verilator_wsl, uart_bytes=len(expected_uart))
             receipt["compared_rtl_boots"] = 2
+            receipt.update(verify_stack(profile, compiled, receipt["rtl_stack_ranges"]))
+        (evidence / "firmware.fvp").write_bytes(package)
         receipt["exit"] = 0
     except (ImportError, KeyError, OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         receipt["error"] = str(exc)

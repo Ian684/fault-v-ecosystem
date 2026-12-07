@@ -41,3 +41,5 @@ python -B fv.py cc lower model.onnx --format native-onnx --target fv1-asic-core 
 ```
 
 This path covers a fixed-window, three-layer causal INT8 graph with flat or sum-pooling heads. The graph expresses stride-aware padding, exact fixed-point requantization and stable first-index argmax using standard ONNX operators. The importer checks the fixed input shape and bounds initializer type, rank and size before decoding. It rejects external data and duplicate entries, reconstructs the parameters and verifies the complete graph against its canonical equivalent. The `onnx` format handles the separate integer classification-head subset. [Scenario B evidence](../../docs/acceptance/K8_REPORT.md)
+
+For integer classification graphs, pass `--keep-dead-nodes` to `fv cc lower` to disable dead-node elimination. The lowering manifest records the pass setting and the number of removed nodes. The usual intermediate stack budget applies in either mode.

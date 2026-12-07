@@ -1,0 +1,273 @@
+{
+  "run_id": "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb",
+  "exit": 0,
+  "scope": "Standard ONNX, pinned cold tune windows, host reference and deterministic C",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "models": {
+    "kws10_primary_flat": {
+      "native_model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+      "onnx_sha256": "3a0b7d07ff892290d8af9a4b0cb996ad88c722de40cb3938b19aede3b717d4ad",
+      "portable_node_count": 41,
+      "expected_logits": [
+        2955,
+        2366,
+        -4197,
+        1637,
+        1713,
+        1606,
+        -1705,
+        -3465,
+        -1638,
+        1283
+      ],
+      "expected_class": 0,
+      "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+      "external_codegen_sha256": "0ee2d1a72069de9cd81d36703b25bc739d6dfea86d61f628edf7be97917f4bdd",
+      "external_parameter_sha256": "2db1cfb8e601632ea21f28118a3e78d37be3bd60cb7e513a326e4607fff9c11e",
+      "rounding_mutation_rejected": true,
+      "rejected_initializers": {
+        "external": "external tensor data is forbidden",
+        "huge-shape": "unsupported or oversized initializer shape",
+        "wrong-type": "unsupported initializer type",
+        "short-payload": "invalid initializer payload: zero",
+        "duplicate-initializer": "duplicate native ONNX node or initializer",
+        "dynamic-input": "native ONNX input requires a fixed INT8 [1, 1, window] shape"
+      },
+      "target_memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 3072,
+          "rings": 864,
+          "ring_base_offset": 3072,
+          "remaining": 160
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 12264,
+          "result_bytes": 44,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 3052
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "memory_limit_rejections": [
+        "scratch SRAM",
+        "target DMEM"
+      ]
+    },
+    "kws10_gap": {
+      "native_model_sha256": "220ec44eaed6c0b9e178aa5111fc71cec620cf56813f2e5d926dbeb3a39a5cf9",
+      "onnx_sha256": "230b2ea415d4274f1e4f5d86b095097a80b57206c4ee2b3765527270745ead51",
+      "portable_node_count": 42,
+      "expected_logits": [
+        1926,
+        1022,
+        -2918,
+        529,
+        1733,
+        1184,
+        -3863,
+        -4182,
+        -1407,
+        -247
+      ],
+      "expected_class": 0,
+      "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+      "external_codegen_sha256": "defc42a7dc8be9758bc273cb488de669913d5c4553b1cd4cbd5ef720ddddf748",
+      "external_parameter_sha256": "3a4fe47a936901f7b7a6453919e49e7cd2c4b077c0473d39eb263ab45b30f7ef",
+      "rounding_mutation_rejected": true,
+      "rejected_initializers": {
+        "external": "external tensor data is forbidden",
+        "huge-shape": "unsupported or oversized initializer shape",
+        "wrong-type": "unsupported initializer type",
+        "short-payload": "invalid initializer payload: zero",
+        "duplicate-initializer": "duplicate native ONNX node or initializer",
+        "dynamic-input": "native ONNX input requires a fixed INT8 [1, 1, window] shape"
+      },
+      "target_memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 3072,
+          "rings": 864,
+          "ring_base_offset": 3072,
+          "remaining": 160
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 4328,
+          "result_bytes": 44,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 10988
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "memory_limit_rejections": [
+        "scratch SRAM",
+        "target DMEM"
+      ]
+    },
+    "pu3_flat": {
+      "native_model_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "onnx_sha256": "83e039f8841f1c4340ff2273207ef452ce67287f5b74727b7172300f2eb3caa0",
+      "portable_node_count": 41,
+      "expected_logits": [
+        1262,
+        -4104,
+        420
+      ],
+      "expected_class": 0,
+      "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+      "external_codegen_sha256": "3e5ccfec5453400dff3d31633dfc7874e637fef430ee888c65d8a032d6ee85d2",
+      "external_parameter_sha256": "a0931c84b3df73a8b41e503ecb33f7ba03744f1372babb0da0a15766011facb0",
+      "rounding_mutation_rejected": true,
+      "rejected_initializers": {
+        "external": "external tensor data is forbidden",
+        "huge-shape": "unsupported or oversized initializer shape",
+        "wrong-type": "unsupported initializer type",
+        "short-payload": "invalid initializer payload: zero",
+        "duplicate-initializer": "duplicate native ONNX node or initializer",
+        "dynamic-input": "native ONNX input requires a fixed INT8 [1, 1, window] shape"
+      },
+      "target_memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 1024,
+          "rings": 616,
+          "ring_base_offset": 1024,
+          "remaining": 2456
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 9052,
+          "result_bytes": 16,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 6292
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "memory_limit_rejections": [
+        "scratch SRAM",
+        "target DMEM"
+      ]
+    },
+    "pu3_gap": {
+      "native_model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "onnx_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+      "portable_node_count": 42,
+      "expected_logits": [
+        789,
+        -3094,
+        291
+      ],
+      "expected_class": 0,
+      "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+      "external_codegen_sha256": "4fb27d5fb1eba873e85fb3535b17d20d2a7870b3fa9d6deae7579be0a836b288",
+      "external_parameter_sha256": "d6072742181dea1776d1c007edcb693820826ac92234597477a9f861decdda48",
+      "rounding_mutation_rejected": true,
+      "rejected_initializers": {
+        "external": "external tensor data is forbidden",
+        "huge-shape": "unsupported or oversized initializer shape",
+        "wrong-type": "unsupported initializer type",
+        "short-payload": "invalid initializer payload: zero",
+        "duplicate-initializer": "duplicate native ONNX node or initializer",
+        "dynamic-input": "native ONNX input requires a fixed INT8 [1, 1, window] shape"
+      },
+      "target_memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 1024,
+          "rings": 616,
+          "ring_base_offset": 1024,
+          "remaining": 2456
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 1116,
+          "result_bytes": 16,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 14228
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "memory_limit_rejections": [
+        "scratch SRAM",
+        "target DMEM"
+      ]
+    }
+  },
+  "files_sha256": {
+    "kws10_gap/duplicate-initializer.onnx": "156a2d05a19d9d74b5a915332210d3fe424cbed57c4d49cd074807d2b74b6480",
+    "kws10_gap/dynamic-input.onnx": "2845c36ba1b3b35aa0304e46b4fe424235b0177ed71fd01637eb391bd37d6347",
+    "kws10_gap/external.onnx": "423791b9ed07b6f96f0112fd658ed769fa9a1322b003dd5d0566c5131665e47f",
+    "kws10_gap/huge-shape.onnx": "25ee867f7b51dbaf01bb14c012f479dfaa9bc60227829fb6487ad57b58284ad7",
+    "kws10_gap/lowered.c": "8308f59cf2d4b87eb80a82eef4fe1a417e2b74d4545f8e608a56f54b91ba1a0b",
+    "kws10_gap/model.c": "defc42a7dc8be9758bc273cb488de669913d5c4553b1cd4cbd5ef720ddddf748",
+    "kws10_gap/model.onnx": "230b2ea415d4274f1e4f5d86b095097a80b57206c4ee2b3765527270745ead51",
+    "kws10_gap/onnx-export.json": "68160194bcdabd4883f7e5f219d5931b3d08c146f2a24b7713ac756adade5e55",
+    "kws10_gap/onnx-export.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_gap/onnx-export.stdout": "5734ae825fb5dba1adf5f95e5b4cb1d11e79921346dad4bc7c4a86ca02081cea",
+    "kws10_gap/onnx-lower.json": "82bb275f0cc3e2109b90e9a316655c1f04d0de833c7e7d1fda9587da74f69c6a",
+    "kws10_gap/onnx-lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_gap/onnx-lower.stdout": "b4d0482de6c808b1475764ed09c197cb85f2c0087bc14558c2fa1459bfc777d4",
+    "kws10_gap/scenario_input.h": "69b51091fb09d1b54bdfae659bb2a4e9de52099d4630be9ccc324de07ebdde1d",
+    "kws10_gap/short-payload.onnx": "db02772f2770d9345a485054527b5158a0d170ea6fffec4deb8986928db81d67",
+    "kws10_gap/wrong-rounding.onnx": "bf6aa978529810b84a66de7bb01218aab6d7333e833a62c40d63cf2514357d8f",
+    "kws10_gap/wrong-type.onnx": "778edd5172bc4731e7909f42c37ba6c902bf5834128f72e78d7748a85c6ab1c8",
+    "kws10_primary_flat/duplicate-initializer.onnx": "ee73fa7914ef4793068fb46b8735eb310b1d2d4610399ab403ac22ea161563db",
+    "kws10_primary_flat/dynamic-input.onnx": "62c931ccb7e5dc686dca481fecfaf00dbc16c587da70702c9116304ad280182c",
+    "kws10_primary_flat/external.onnx": "0291a3d2e108e0cdf0d62f6c8e152c1518099766b930f58363cf2920adce633f",
+    "kws10_primary_flat/huge-shape.onnx": "c91fd00a0033919078847afaff26e01be47e94860a2f8a03ebb719aa988fff0c",
+    "kws10_primary_flat/lowered.c": "a34c6265610fccca35a0d228b3f8f8872865a68e2ae199ee6e64df847d09c933",
+    "kws10_primary_flat/model.c": "0ee2d1a72069de9cd81d36703b25bc739d6dfea86d61f628edf7be97917f4bdd",
+    "kws10_primary_flat/model.onnx": "3a0b7d07ff892290d8af9a4b0cb996ad88c722de40cb3938b19aede3b717d4ad",
+    "kws10_primary_flat/onnx-export.json": "928fd576e165b7390dfd6b32514ed9184ccc8a2ed48f68c944fbb1bb10ae67ea",
+    "kws10_primary_flat/onnx-export.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat/onnx-export.stdout": "9052ed95f78a11f5c503e1212106605aa6229cce2e444c2e5f90110711c3647c",
+    "kws10_primary_flat/onnx-lower.json": "3518d6fbf377d4cc9c76ab79c447d2d6c00fd3355fbd696bec798e182a850487",
+    "kws10_primary_flat/onnx-lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat/onnx-lower.stdout": "863412bf5050d030d7ee8a94f1ed2cada5d993f1bf05c355cd10383bf6ef4d34",
+    "kws10_primary_flat/over-budget.stderr": "92b0744d3e3acb355482b5d7783aabd464afc0d344344874f3407e0515d8d8c4",
+    "kws10_primary_flat/scenario_input.h": "9ac0bd060f7d60309bda657c96166a41e79c527738dbc5a787b0d42f4213e31a",
+    "kws10_primary_flat/short-payload.onnx": "76beae191080031212dee288d680e61e2bc5e79bc3d7b35aac7ea15ac073ec6e",
+    "kws10_primary_flat/wrong-rounding.onnx": "6da56adb9280c54533bd336f006bf961068287bdb67b655053313ec4d49ad9e3",
+    "kws10_primary_flat/wrong-type.onnx": "01db2224b9ea4b91eeecbb0c7360fce7546b8767642a4b6c9583e8297d259895",
+    "pu3_flat/duplicate-initializer.onnx": "922e42cad916f1b4b5082e11674f55abfc650d53b4477d7e7cdac963679e7dba",
+    "pu3_flat/dynamic-input.onnx": "9558d4aeacb84add0fbc798b76706f70e67264e01acdcac188f19ca039d011df",
+    "pu3_flat/external.onnx": "c7860a21d287913fe5ef4f3b6cf1f407d54420dbb3d7204209eeee1712cd69d6",
+    "pu3_flat/huge-shape.onnx": "8e76fa0d35467090915f2e792c01eea362889234fbd9e7bb31b18fe5c8f17ddc",
+    "pu3_flat/lowered.c": "ac761855c4ebbd745377f52bdffed67f413519804d382acda803751256405053",
+    "pu3_flat/model.c": "3e5ccfec5453400dff3d31633dfc7874e637fef430ee888c65d8a032d6ee85d2",
+    "pu3_flat/model.onnx": "83e039f8841f1c4340ff2273207ef452ce67287f5b74727b7172300f2eb3caa0",
+    "pu3_flat/onnx-export.json": "f8cd69c459cd9c8e750bc0e661a010e6b5f16900fd0f21321944390e441d3a10",
+    "pu3_flat/onnx-export.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/onnx-export.stdout": "9e53d3d83085e984328801d3e774f4de40722d9cdbd9fb07a0b1d4c6ccee74f3",
+    "pu3_flat/onnx-lower.json": "39a0a1bd38a06b8dbf825efd502e40c9822a1baee66bb39b372003c8b83a9d1c",
+    "pu3_flat/onnx-lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/onnx-lower.stdout": "559e5c3a8d4c639b6c2df45c7dfeb208ff845ffcd97915bf7a9fd74bedf8353f",
+    "pu3_flat/scenario_input.h": "fe8ec9d2b643cdf327f6346392ea8ac7017153ee428837a90a821b3422ad986f",
+    "pu3_flat/short-payload.onnx": "c277fdbc0cb230dd8df55954d484091a0b140cdcae26a21251d6bc1ae46438de",
+    "pu3_flat/wrong-rounding.onnx": "ca42f29f578227b10aaaf79a3cb325569b2d3da94094cf4ff1c41dd8341b12cb",
+    "pu3_flat/wrong-type.onnx": "261e1233c723270c471925c85dacbcffd5add4c022fa810da4d20082dfced1c2",
+    "pu3_gap/duplicate-initializer.onnx": "5f0f0ec54354b30e1c5197f1cdc291e9e5e317069906226a8467b921aec99606",
+    "pu3_gap/dynamic-input.onnx": "8864a0ec22fb7d693802824d01bc6fba0a9671ad1228b2788d60becd53215e47",
+    "pu3_gap/external.onnx": "dc45df79776c49501d65f0700005a4b6c5c1e9412674cac4b2eb5a32e3b68ee7",
+    "pu3_gap/huge-shape.onnx": "01846249fc636d27f6bfac1c4f16d0d7e37dbfc3b70c6cc201fa942f1ad849d3",
+    "pu3_gap/lowered.c": "5fddc08af276cb8c1fd34c3f6b4744536dc09d71b20a9373d39ea0644c338e46",
+    "pu3_gap/model.c": "4fb27d5fb1eba873e85fb3535b17d20d2a7870b3fa9d6deae7579be0a836b288",
+    "pu3_gap/model.onnx": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+    "pu3_gap/onnx-export.json": "a3badfd5921ee5bc5ab841a2758485790c2e6c956cee62cd7f2e67e5b56d4621",
+    "pu3_gap/onnx-export.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/onnx-export.stdout": "7452804317dfe6b82c3ad2dd56a5341d758b8cf8827bba7e06c1f1e8330dbd54",
+    "pu3_gap/onnx-lower.json": "14b89b7f178fbdf2fbdc96d68b4ba9521ddd37df3089042b5549fbfe7ff4e442",
+    "pu3_gap/onnx-lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/onnx-lower.stdout": "ff6ab8f1ed54347dbc9c0871dcc434ab1c7a0a52f1f93ce6c30be71d7e00b59b",
+    "pu3_gap/scenario_input.h": "efe9b49fd9940c9c38792f71c55562e4d8d7c5f3d6457b9c80bf27a1459bb3bd",
+    "pu3_gap/short-payload.onnx": "25c4971a29d18e84ed8ef14f08c8b31380154133b4d8e45e2fd1ab23bfee2185",
+    "pu3_gap/wrong-rounding.onnx": "a50e981d59b6084d6eed24aad2a4bc76424ee6d81b256d214b83208a13902ef8",
+    "pu3_gap/wrong-type.onnx": "92a32474358c2aa47051c9173fd3c57916a7f41af4b0003779ab895e13693639"
+  }
+}

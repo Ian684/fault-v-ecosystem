@@ -12,10 +12,13 @@ def live_schedule(ir):
     return list(reversed(live)), used
 
 
-def allocate(ir, mode):
+def allocate(ir, mode, *, eliminate_dead=True):
     if mode not in {"sequential", "reuse"}:
         raise ValueError("invalid workspace allocation mode")
-    nodes, used = live_schedule(ir)
+    if eliminate_dead:
+        nodes, used = live_schedule(ir)
+    else:
+        nodes, used = ir["nodes"], set(ir["tensors"])
     last = {}
     for at, node in enumerate(nodes):
         for operand in node["inputs"]:
@@ -36,7 +39,7 @@ def allocate(ir, mode):
                 if offset + size <= start:
                     break
                 offset = max(offset, start + length)
-        regions[name] = {"offset": offset, "bytes": size, "first_use": at, "last_use": last[name]}
+        regions[name] = {"offset": offset, "bytes": size, "first_use": at, "last_use": last.get(name, at)}
         peak = max(peak, offset + size)
     validate(regions, peak)
     return nodes, used, {"mode": mode, "peak_bytes": peak, "tensors": regions}

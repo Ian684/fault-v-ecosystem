@@ -59,7 +59,9 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
         (work / Path(key).name).write_bytes(data)
     result["rtl_sha256"] = rtl_hashes
     bench = ROOT / "tests/rtl/tb_soc_dma.sv"
-    (work / bench.name).write_bytes(bench.read_bytes())
+    bench_source = bench.read_bytes()
+    (work / bench.name).write_bytes(bench_source)
+    result["rtl_bench_sha256"] = sha(bench_source)
     libs = ["fault_v_pkg.sv", "a_stream_pkg.sv"]
     units = [Path(key).name for key in rtl_keys if Path(key).name not in libs]
     def tool(name):
@@ -110,7 +112,11 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
         if reports != wanted:
             raise ValueError("RTL did not consume the complete GPIO stream on each boot")
         result["rtl_gpio_bits_per_boot"] = 8 * gpio_bytes
-        output = "\n".join(line for line in lines if not line.startswith("FV_GPIO_FEED "))
+        ranges = [line.split() for line in lines if line.startswith("FV_STACK_RANGE ")]
+        if [fields[1] for fields in ranges] != [str(index) for index in range(len(modeled))]:
+            raise ValueError("RTL stack range markers missing or out of order")
+        result["rtl_stack_ranges"] = [[int(value, 16) for value in fields[2:]] for fields in ranges]
+        output = "\n".join(line for line in lines if not line.startswith(("FV_GPIO_FEED ", "FV_STACK_RANGE ")))
     if trace_profile:
         output = "\n".join(line for line in output.splitlines() if not line.startswith(("FV_PROFILE ", "FV_PROFILE_EVENT ")))
     if verilator_wsl:

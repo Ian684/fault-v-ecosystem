@@ -12,10 +12,22 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
   logic [7:0] packet [0:16393];
   integer bytes, fd, fields, run_number, commits, rx_count;
   integer gpio_bits=0;
+  logic [31:0] stack_min=0, stack_max=0;
 
   if (GPIO_BYTES>0) begin : data_pins
     logic [7:0] payload [0:GPIO_BYTES-1];
     initial $readmemh("gpio_payload.hex",payload);
+    wire [31:0] sp=dut.u_soc.u_cpu.u_regfile.regs[2];
+    // Ignore x2 before startup initializes it, then observe every value until halt.
+    always @(posedge clk) begin
+      if (!running) begin
+        stack_min <= 0;
+        stack_max <= 0;
+      end else if (stack_max!=0 || sp!=0) begin
+        if (stack_max==0 || sp<stack_min) stack_min <= sp;
+        if (sp>stack_max) stack_max <= sp;
+      end
+    end
     always @(negedge clk) begin
       if (!running) begin
         gpio_in=0;
@@ -154,6 +166,7 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
       if(GPIO_BYTES>0) begin
         if(gpio_bits!=8*GPIO_BYTES) $fatal(1,"GPIO stream ended at bit %0d",gpio_bits);
         $display("FV_GPIO_FEED %0d %0d",run_number,gpio_bits);
+        $display("FV_STACK_RANGE %0d %08h %08h",run_number,stack_min,stack_max);
       end
       $display("FV_FINAL %0d %08h %08h %08h %01h %0d",run_number,debug_status,fault_pc,fault_addr,gpio_out,commits);
     end

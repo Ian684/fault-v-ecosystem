@@ -1,0 +1,1152 @@
+{
+  "run_id": "k3-cc-v1-20261207T123835Z-2ea98f4c",
+  "exit": 0,
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "model_sha256": "aeb29e444ed5612fec6ab304898f5d9d5182dfe1cf07b8dc598fcaa80bfbadcb",
+  "verification_scope": "FaultSim and ASIC RTL",
+  "compare_scalar_outputs_per_boot": 6,
+  "sim_retires": 1597,
+  "firmware_sha256": "4a036f5d397223783dc13d9491bcf7ee93c8e5899f82b10aab474501b4e2fdee",
+  "package_sha256": "364090639551b52c0f62ba96688cda49d33ecf7ff4c2b7dfc658767cb000856e",
+  "lowering": {
+    "temporary_stack_bytes": 24,
+    "output_elements": 3,
+    "dead_nodes_removed": 0,
+    "dead_node_elimination": false,
+    "workspace": {
+      "mode": "reuse",
+      "peak_bytes": 24,
+      "tensors": {
+        "products": {
+          "offset": 0,
+          "bytes": 8,
+          "first_use": 0,
+          "last_use": 1
+        },
+        "logits": {
+          "offset": 8,
+          "bytes": 8,
+          "first_use": 1,
+          "last_use": 4
+        },
+        "class": {
+          "offset": 0,
+          "bytes": 4,
+          "first_use": 2,
+          "last_use": 4
+        },
+        "unused": {
+          "offset": 16,
+          "bytes": 8,
+          "first_use": 3,
+          "last_use": 3
+        }
+      }
+    },
+    "abi": "features:int8[1,N], flat-output:int64[]"
+  },
+  "elf_sections": {
+    ".data": 32,
+    ".text": 1364
+  },
+  "stack_write_depth": 192,
+  "rtl_sha256": {
+    "final/design/rtl/a_stream_pkg.sv": "bdbe9b4fff93d1fff2e5f186388c260edb3b5164eeefe5f2396a6688c0fc477b",
+    "final/design/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+    "final/design/rtl/branch_compare.sv": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257",
+    "final/design/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+    "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+    "final/design/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+    "final/design/rtl/fault_v_accelerator.sv": "b8ce5bd8b03636a8cd2b31592b1285679d85ad6c51a0b80db86f7512cad4b635",
+    "final/design/rtl/fault_v_asic_top.sv": "3467f0dbcc9047f1a4142bb8cfd0ca6b3f892a785cab789036a09ad85adf1e27",
+    "final/design/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+    "final/design/rtl/fault_v_dma.sv": "3bc95580b727d35b657eb2773e9db7ef7bf9cfe65591f24c1eeb16a10c23b158",
+    "final/design/rtl/fault_v_dot_pipeline.sv": "3d5d59177b97169d68f50600b2f25bd830ba57dcd8bfbbe366e8a14847a0f6a2",
+    "final/design/rtl/fault_v_io.sv": "1aa4d3388c73e4add74b4adfeeebf2fbe137f6cb97be607daf9dc7bdd09b5f04",
+    "final/design/rtl/fault_v_job_regs.sv": "4f8b60edf6df72b6598b18b88a119587ae46af3ef5b0cd77d9fdb6978a2a6f02",
+    "final/design/rtl/fault_v_loader.sv": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e",
+    "final/design/rtl/fault_v_mem_arbiter.sv": "d24859db62410bd37176ce8b50c57741a0f70c4242ae1bff49e474a467cf0cdb",
+    "final/design/rtl/fault_v_memory.sv": "191a7ee8d702076d0dc0864fd1e376ca03afda798e865315cc7e454aed1acc75",
+    "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+    "final/design/rtl/fault_v_soc.sv": "8eff8e2b16218e55aa2e60bd2e1be1934fffdab636cc88a42b5974241f17cc18",
+    "final/design/rtl/fault_v_uart_rx.sv": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b",
+    "final/design/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+    "final/design/rtl/load_extract.sv": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f",
+    "final/design/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+    "final/design/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+    "final/design/rtl/store_align.sv": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044",
+    "final/design/rtl/uart_tx.sv": "651f51e212d4fa02e391b6a54ae236a152e887197c1246bda3cc216c89ce0d69",
+    "final/design/macros/model.v": "7ac78a401f144ef19c165f82a75d7cba287bd678a69f50dd6afcfbc2ec6335ae"
+  },
+  "rtl_bench_sha256": "65d246524dde7a348d546ff44eebfe646615ed9cf8ff0f275551a7a700653246",
+  "kernel_cycles": [
+    4695,
+    4701
+  ],
+  "rtl_observations": [
+    {
+      "debug_status": 4613,
+      "halt_pc": 56,
+      "fault_addr": 0,
+      "gpio": 7,
+      "uart": [
+        67
+      ],
+      "dma": [],
+      "accelerator": [],
+      "stack_writes": [
+        [
+          268451832,
+          0
+        ],
+        [
+          268451828,
+          0
+        ],
+        [
+          268451824,
+          0
+        ],
+        [
+          268451820,
+          0
+        ],
+        [
+          268451816,
+          0
+        ],
+        [
+          268451812,
+          0
+        ],
+        [
+          268451836,
+          48
+        ],
+        [
+          268451768,
+          268435456
+        ],
+        [
+          268451772,
+          264
+        ],
+        [
+          268451764,
+          268435480
+        ],
+        [
+          268451760,
+          536871424
+        ],
+        [
+          268451728,
+          268435484
+        ],
+        [
+          268451720,
+          268435480
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          512
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435480
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435480
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435484
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451736,
+          0
+        ],
+        [
+          268451728,
+          268435486
+        ],
+        [
+          268451720,
+          268435480
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          572
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435480
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435480
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435486
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451740,
+          0
+        ],
+        [
+          268451744,
+          0
+        ],
+        [
+          268451728,
+          268451744
+        ],
+        [
+          268451748,
+          0
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451708,
+          620
+        ],
+        [
+          268451688,
+          268451744
+        ],
+        [
+          268451692,
+          2
+        ],
+        [
+          268451720,
+          0
+        ],
+        [
+          268451800,
+          0
+        ],
+        [
+          268451792,
+          0
+        ],
+        [
+          268451784,
+          0
+        ],
+        [
+          268451788,
+          0
+        ],
+        [
+          268451796,
+          0
+        ],
+        [
+          268451804,
+          0
+        ],
+        [
+          268451768,
+          268435468
+        ],
+        [
+          268451772,
+          264
+        ],
+        [
+          268451764,
+          268435482
+        ],
+        [
+          268451760,
+          536871424
+        ],
+        [
+          268451728,
+          268435484
+        ],
+        [
+          268451720,
+          268435482
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          512
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435482
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435482
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435484
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451736,
+          39
+        ],
+        [
+          268451728,
+          268435486
+        ],
+        [
+          268451720,
+          268435482
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          572
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435482
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435482
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435486
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451740,
+          4294967257
+        ],
+        [
+          268451744,
+          39
+        ],
+        [
+          268451728,
+          268451744
+        ],
+        [
+          268451748,
+          4294967257
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451708,
+          620
+        ],
+        [
+          268451688,
+          268451744
+        ],
+        [
+          268451692,
+          2
+        ],
+        [
+          268451720,
+          0
+        ],
+        [
+          268451800,
+          0
+        ],
+        [
+          268451792,
+          4294967257
+        ],
+        [
+          268451784,
+          39
+        ],
+        [
+          268451788,
+          0
+        ],
+        [
+          268451796,
+          4294967295
+        ],
+        [
+          268451804,
+          0
+        ]
+      ],
+      "retirements": 1597
+    },
+    {
+      "debug_status": 4613,
+      "halt_pc": 56,
+      "fault_addr": 0,
+      "gpio": 7,
+      "uart": [
+        67
+      ],
+      "dma": [],
+      "accelerator": [],
+      "stack_writes": [
+        [
+          268451832,
+          0
+        ],
+        [
+          268451828,
+          0
+        ],
+        [
+          268451824,
+          0
+        ],
+        [
+          268451820,
+          0
+        ],
+        [
+          268451816,
+          0
+        ],
+        [
+          268451812,
+          0
+        ],
+        [
+          268451836,
+          48
+        ],
+        [
+          268451768,
+          268435456
+        ],
+        [
+          268451772,
+          264
+        ],
+        [
+          268451764,
+          268435480
+        ],
+        [
+          268451760,
+          536871424
+        ],
+        [
+          268451728,
+          268435484
+        ],
+        [
+          268451720,
+          268435480
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          512
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435480
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435480
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435484
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451736,
+          0
+        ],
+        [
+          268451728,
+          268435486
+        ],
+        [
+          268451720,
+          268435480
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          572
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435480
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435480
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435486
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451740,
+          0
+        ],
+        [
+          268451744,
+          0
+        ],
+        [
+          268451728,
+          268451744
+        ],
+        [
+          268451748,
+          0
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451708,
+          620
+        ],
+        [
+          268451688,
+          268451744
+        ],
+        [
+          268451692,
+          2
+        ],
+        [
+          268451720,
+          0
+        ],
+        [
+          268451800,
+          0
+        ],
+        [
+          268451792,
+          0
+        ],
+        [
+          268451784,
+          0
+        ],
+        [
+          268451788,
+          0
+        ],
+        [
+          268451796,
+          0
+        ],
+        [
+          268451804,
+          0
+        ],
+        [
+          268451768,
+          268435468
+        ],
+        [
+          268451772,
+          264
+        ],
+        [
+          268451764,
+          268435482
+        ],
+        [
+          268451760,
+          536871424
+        ],
+        [
+          268451728,
+          268435484
+        ],
+        [
+          268451720,
+          268435482
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          512
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435482
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435482
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435484
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451736,
+          39
+        ],
+        [
+          268451728,
+          268435486
+        ],
+        [
+          268451720,
+          268435482
+        ],
+        [
+          268451724,
+          2
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451708,
+          572
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451700,
+          268435482
+        ],
+        [
+          268451696,
+          2
+        ],
+        [
+          268451692,
+          268435480
+        ],
+        [
+          268451688,
+          2
+        ],
+        [
+          268451684,
+          1
+        ],
+        [
+          268451680,
+          0
+        ],
+        [
+          268451676,
+          0
+        ],
+        [
+          268451672,
+          0
+        ],
+        [
+          268451656,
+          268435482
+        ],
+        [
+          268451660,
+          2
+        ],
+        [
+          268451648,
+          268435486
+        ],
+        [
+          268451652,
+          2
+        ],
+        [
+          268451740,
+          4294967257
+        ],
+        [
+          268451744,
+          39
+        ],
+        [
+          268451728,
+          268451744
+        ],
+        [
+          268451748,
+          4294967257
+        ],
+        [
+          268451732,
+          2
+        ],
+        [
+          268451704,
+          268451784
+        ],
+        [
+          268451708,
+          620
+        ],
+        [
+          268451688,
+          268451744
+        ],
+        [
+          268451692,
+          2
+        ],
+        [
+          268451720,
+          0
+        ],
+        [
+          268451800,
+          0
+        ],
+        [
+          268451792,
+          4294967257
+        ],
+        [
+          268451784,
+          39
+        ],
+        [
+          268451788,
+          0
+        ],
+        [
+          268451796,
+          4294967295
+        ],
+        [
+          268451804,
+          0
+        ]
+      ],
+      "retirements": 1597
+    }
+  ],
+  "files_sha256": {
+    "lower.json": "509055bfc82a5a997878f9f40fbef7851523856d8ed4f8429a5addd421d816e5",
+    "lower.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lower.stdout": "a5e42ff8b8a31bab5703b57d021db22e70dce1dc59c0933a8042aed854b6eabd",
+    "lowered.c": "7279449b35017498cfa6b4026d6e65d60890edb8c5b79332206f5798a170c0b9",
+    "main.c": "c690640fed708cc7dcb3fe1a2c2b5905305c3c53939710295e6f064416ff7412",
+    "app/asic.ld": "7c583ec3106ff7adb485c29f4114147aeebd7e99725eca22bfb4a25ad6d55bf4",
+    "app/disassembly.json": "9c446637c7249a445b6a2c6ffee7eb96f898c6605c0ed281e0c0705b69571857",
+    "app/disassembly.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/disassembly.stdout": "ae26208f20382483ce5e97b3020256d16597bfe92b94490f44fb3a0a68b60f3c",
+    "app/dump-final-data.json": "b31115371a90d5a0d365934fb2e2ab0dcd2c1b6745cc3f7efb61cf1eb0d53b84",
+    "app/dump-final-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/dump-final-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/dump-imem.json": "4e5118e70211d53dbd2a5cd8bf10d6d43d1d51559df7202b90a0bc72f18060c2",
+    "app/dump-imem.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/dump-imem.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/dump-layout-data.json": "fb2fc99c43bb03377d97829e16fe8ebdde725c4be2c93272c0439a349c66fef6",
+    "app/dump-layout-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/dump-layout-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/fault_nn.c": "3235cc96e9fa2c222ef437fdf2357e965741630da52f62a1d1e6cdd5f59fb6fa",
+    "app/fault_nn.h": "fd43641edde64ccfdefb2c85d8267a19a8105af3935130ab0c89b16601b0161b",
+    "app/final-data.bin": "0db6fe1cd197aaa7d46a9493140f5b9114b042bf83eda6e0581d56a5e2c523c2",
+    "app/firmware-symbols.json": "b0ceeb313efc68d4e948fb2ed37d55e6f3694867b34675f14b786bb2c3bb51d6",
+    "app/firmware-symbols.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/firmware-symbols.stdout": "644fa94aaf982717e1515872637ddded81eb57aeac5d5bf09d4fd65e35ecae53",
+    "app/firmware.bin": "4a036f5d397223783dc13d9491bcf7ee93c8e5899f82b10aab474501b4e2fdee",
+    "app/firmware.elf": "67d36194426260c0fd4fae8ceb61a14521944d1e6980de0f239ae3d06541dc4f",
+    "app/firmware.fvp": "364090639551b52c0f62ba96688cda49d33ecf7ff4c2b7dfc658767cb000856e",
+    "app/firmware.map": "0896d133d1184ca2ce94daaa4964a5f53f274f869fc43f8a66040125c0305d7e",
+    "app/gcc-version.json": "83bb24b1ad8559813ac84963438da2019d6e582ac1254a6ff3d993746994205a",
+    "app/gcc-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+    "app/init.S": "acbea740fac468da947161dbe444b97b127afa24c5ce2b63329d7042ed3587b0",
+    "app/initial-data.bin": "0db6fe1cd197aaa7d46a9493140f5b9114b042bf83eda6e0581d56a5e2c523c2",
+    "app/layout-symbols.json": "18e11f0f36d6fe2c746e3105ff186f2727232a9aea1963269b4b07b97389ba4d",
+    "app/layout-symbols.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/layout-symbols.stdout": "fd0a509c2019d89cd23cb6dcf31f90a5fbb1c0a3fcd3d8d71d34ccb3b0189588",
+    "app/layout.elf": "69eb619411bcd8c0113da001e08bc21ae188ef0f65d631d8c543c6e8673a7a8b",
+    "app/layout.map": "4ada52d9d2456c9a2fcd743423f511a13c474a883ba3be8728ad57ce96839e1a",
+    "app/link-firmware.json": "691c119ee9ba863eeb1261472abec48a11e1f205c63c8cbe5ebe161eca93fae8",
+    "app/link-firmware.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/link-firmware.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/link-layout.json": "98a72d6ed79c78e8cc1619c6ed676bedee32c01495146f0b414c72e7a51f2160",
+    "app/link-layout.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/link-layout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/lowered.c": "7279449b35017498cfa6b4026d6e65d60890edb8c5b79332206f5798a170c0b9",
+    "app/main.c": "c690640fed708cc7dcb3fe1a2c2b5905305c3c53939710295e6f064416ff7412",
+    "app/mmio.h": "a284d229fdde24c0fd95852e31328f0bf1954c5c31fc7fb4d106e5ff646d5771",
+    "app/readelf.json": "6c8f82c743b4c3cf3534593d741d246502191cd8d5cb75013c335a4cbbb8273c",
+    "app/readelf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/readelf.stdout": "186c4f1c5aa3b32e1fd7dd1a1d81f2b72e46ad041e28ca8c9ba2720cc4c4b2de",
+    "app/start.S": "3d31c54a6d68e066244d241fe52408d122a16f69b06d13c90556181ba8e619ae",
+    "app/wslpath.json": "85d8d788eb667b14cb7738dc01a11b1c93d7d211b2159ebe16ef4d07f3e7664a",
+    "app/wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/wslpath.stdout": "75f8820b7be8532513e23a2fe4767ed33bc71328d5629b9eff054cce32f8b279",
+    "app/rtl/packet.hex": "a42acd5ffcb02519e2a99002bff923a4dcc3eea172af43594d548b7ed7c84db7",
+    "app/rtl/packet_size.txt": "122f7edcaace84e54d1430eb95f8a4ef490f5d19126894b4c68b8a46c9d087f0",
+    "app/rtl/xelab.json": "a638ad71e7f9de93d4030e5824440849e8f1c74f04fff425876a5a071c53cb45",
+    "app/rtl/xelab.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/rtl/xelab.stdout": "881e84eebc9393b5f0b317a17846e1f6728d16f8962b511b6572ec66389a9c7a",
+    "app/rtl/xsim.json": "4bb86370129e7f570e3d2923c5e34d0f7bf8719612b17990c0143df77cfd0305",
+    "app/rtl/xsim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/rtl/xsim.stdout": "c752e7fd60c363c8b6f6d89f3e454c1b00ad7edcf81c2d524e2d8d371bd51961",
+    "app/rtl/xvlog.json": "d51f4c5ccc9462ff34a5ff61bf96c40349f35e6d62488b23a1c02640fdde58dd",
+    "app/rtl/xvlog.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/rtl/xvlog.stdout": "baa7889244026f669586e9c087480143452fb8c13793889423917520ccef0dce"
+  }
+}

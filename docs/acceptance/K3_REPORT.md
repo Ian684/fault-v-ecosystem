@@ -5,3 +5,20 @@ The bounded ONNX opset 13 path matches the reference implementation on 131 requa
 The full Paderborn GAP application passed FaultSim and two RTL boots. Its matched first-boot interval was 9,733,378 cycles with the split-ring kernel and 28,923,072 with the per-tap implementation. The per-tap run timed out during its second boot. Paderborn flat hit the v1 IMEM limit. Both speech applications with a tune window embedded in the ELF hit the v1 DMEM limit. [RTL verification](../../evidence/k3-cc-native-v1-20261204T094743Z-c9345544/receipt.json) · [Timing audit](../../evidence/k3-cc-native-timing-20261204T094803Z-9e0a97ad/receipt.json) · [Capacity logs](../adr/0012-native-causal-conv1d-lowering.md)
 
 K3 remains in progress. Expand the deployable compiler workload in the second domain and continue the required operator and planner verification.
+
+All four frozen networks match the ONNX reference for their pinned tune input. Independently recomputed ring and weight layouts fit the v1 GPIO streaming harness in both domains. The bearing GAP deployment used 336 bytes of its 1,024-byte stack reservation on each of two fresh RTL boots. [ONNX and memory](../../evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb/receipt.json) · [Bearing GAP RTL](../../evidence/k3-cc-stack-rtl-20261207T123357Z-79376ef4/receipt.json)
+
+The classifier graph's dead-node pass can be disabled. Both IR stages matched the independent ONNX interpreter on 25 vectors. Both resulting firmware packages passed FaultSim and two RTL boots each. Workspace fell from 24 to 16 bytes on the tested graph, with unchanged measured cycle intervals. [Pass verification](../../evidence/k3-cc-import-20261207T123828Z-fda5581e/receipt.json) · [Pass enabled](../../evidence/k3-cc-v1-20261207T123835Z-2d8ac8ae/receipt.json) · [Pass disabled](../../evidence/k3-cc-v1-20261207T123835Z-2ea98f4c/receipt.json)
+
+Bearing flat also passed FaultSim and two fresh RTL boots, including rejection of a corrupt parameter payload before inference in FaultSim. Its peak was 288 bytes on both RTL boots. The linked package has 6,188 bytes of static DMEM headroom after stack reservation. [Bearing flat RTL](../../evidence/k8-scenario-b-gpio-20261207T123445Z-95329b69/receipt.json) · [Linked layout and stack audit](../../evidence/k3-cc-linked-memory-20261207T124101Z-298b74eb/receipt.json)
+
+Reproduction from the repository root on Windows with the documented WSL toolchain:
+
+```powershell
+.tooling/fault-cc-env/Scripts/python.exe -B tests/run_scenario_b_onnx.py --hardware ../Fault_V2_Diamond/fault-v
+python -B tests/run_scenario_b_gpio.py --model pu3_flat --hardware ../Fault_V2_Diamond/fault-v --verilator-wsl Ubuntu-D
+python -B tests/run_cc_stack_rtl.py evidence/k8-scenario-b-audit-20261207T033622Z-0be05637/receipt.json pu3_gap --hardware ../Fault_V2_Diamond/fault-v --verilator-wsl Ubuntu-D
+.tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_import.py --hardware ../Fault_V2_Diamond/fault-v
+.tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_v1.py evidence/k3-cc-import-20261207T123828Z-fda5581e/dead-operation.onnx --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
+.tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_v1.py evidence/k3-cc-import-20261207T123828Z-fda5581e/dead-operation.onnx --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin --keep-dead-nodes
+```

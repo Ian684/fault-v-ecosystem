@@ -4,18 +4,19 @@ from math import prod
 from workspace import allocate
 
 
-def lower(ir, storage="reuse"):
+def lower(ir, storage="reuse", *, eliminate_dead=True):
     tensors = ir["tensors"]
     names = {name: f"tensor_{i}" for i, name in enumerate(tensors)}
     names[ir["input"]] = "features"
-    live, used, plan = allocate(ir, storage)
+    live, used, plan = allocate(ir, storage, eliminate_dead=eliminate_dead)
     work = plan["peak_bytes"]
     if work > 512:
         raise ValueError("intermediate workspace exceeds the v1 C lowering stack budget")
     output_count = sum(prod(tensors[name]["shape"]) for name in ir["outputs"])
     products = {"MatMulInteger", "QLinearMatMul"}
     weights = {node["inputs"][1] for node in live if node["op"] in products}
-    constants = [name for name, info in tensors.items() if name in used and "constant" in info]
+    operands = {name for node in live for name in node["inputs"]}
+    constants = [name for name, info in tensors.items() if name in used and name in operands and "constant" in info]
     lines = ['#include "fault_nn.h"', ""]
     if any(node["op"] == "QLinearMatMul" for node in live):
         lines.extend((
@@ -84,5 +85,6 @@ def lower(ir, storage="reuse"):
     lines.extend(("    return FV_NN_OK;", "}", ""))
     return "\n".join(lines), {"temporary_stack_bytes": work, "output_elements": output_count,
                                 "dead_nodes_removed": len(ir["nodes"]) - len(live),
+                                "dead_node_elimination": eliminate_dead,
                                 "workspace": plan,
                                 "abi": "features:int8[1,N], flat-output:int64[]"}

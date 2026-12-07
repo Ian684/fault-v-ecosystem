@@ -1,11 +1,25 @@
 import unittest
 
 from run_rtl import GOLDEN, HALT, PROGRAM, ROOT, load_profile
+from run_scenario_b_gpio import verify_stack
 from run_sdk_smoke import module_at
 from run_soc_dma import compare, normalize_verilator_boots
 
 
 class SocCompareTests(unittest.TestCase):
+    def test_stack_partition_checks_both_boots_and_static_storage(self):
+        profile, _ = load_profile("fv1-asic-core")
+        top = 0x10004000
+        ranges = [[top - 256, top]] * 2
+        manifest = {"segments": [{"name": ".bss", "address": top - 2048, "size": 1024}]}
+        self.assertEqual(verify_stack(profile, manifest, ranges)["observed_stack_peak"], 256)
+        for bad in ([[top - 1040, top]] * 2, [[top - 257, top]] * 2, [ranges[0], [top - 272, top]]):
+            with self.subTest(ranges=bad), self.assertRaises(ValueError):
+                verify_stack(profile, manifest, bad)
+        manifest["segments"][0]["size"] += 1
+        with self.assertRaises(ValueError):
+            verify_stack(profile, manifest, ranges)
+
     def test_original_cpu_golden(self):
         sim = module_at("original_cpu", ROOT / "packages/fault-sim/core.py")
         self.assertEqual(sim.run(PROGRAM), (GOLDEN, HALT))
