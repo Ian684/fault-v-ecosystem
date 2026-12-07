@@ -103,3 +103,4 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)
 - FaultStudio 已加入情境 D 面板。Chromium 核對 G6 週期及 G7 FPGA 前緣，後端另以三份篡改副本驗證拒絕路徑。 [瀏覽器收據](evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json) · [拒絕收據](evidence/k8-studio-d-negative-20261207T103144Z-ea60db51/receipt.json)
 - 本機重新取得 G3 全 21 組可達性見證，並從 VCD 核對重設後第 7–14 步的退休資料。四組乘法正確性證明仍未定論。 [波形核對](evidence/k5-rvfi-waveform-audit-20261207T104400Z/receipt.json)
+- FaultDebug 與 Studio 可離線分析既有 K4_75 FIFO，情境 A 兩次開機的首末時戳差均為 38 ticks。實板單步停用，CPI 與 MAC 使用率維持未知。 [CLI 核對](evidence/k8-debug-board-profile-20261207T104823Z-879e7474/receipt.json) · [瀏覽器核對](evidence/k6-studio-demo-20261207T104736Z-0da5ee63/receipt.json)

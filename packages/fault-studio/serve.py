@@ -57,17 +57,8 @@ def archived_board_report():
 
 
 def physical_fifo_receipt(run, digest):
-    root = ROOT / "evidence" / run
-    receipt = json.loads(checked(root / "receipt.json", digest))
-    raw = checked(root / "physical.jsonl", receipt["files_sha256"]["physical.jsonl"])
-    events = [json.loads(line) for line in raw.splitlines()]
-    if (receipt["exit"] != 0 or receipt["evidence_level"] != "BOARD_MEASURED"
-            or [row["event"] for row in events] != ["begin", "identity", "fifo", "boot", "fifo", "boot", "end"]
-            or events[1] != receipt["board"] or events[-1]["ok"] is not True
-            or [events[2], events[4]] != receipt["fifo"] or [events[3], events[5]] != receipt["boots"]):
-        raise ValueError("physical FIFO receipt does not match board records")
-    return {**{key: receipt[key] for key in ("run_id", "evidence_level", "board", "boots", "fifo")},
-            "rom_sha256": events[0]["hashes"]["sdk.hex"]}
+    source = ROOT / "evidence" / run / "receipt.json"
+    return run_cli(cli_command("debug", "board-profile", str(source), "--receipt-sha256", digest))
 
 
 def physical_scenario_report():
@@ -187,7 +178,7 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/physical-scenario-c":
             try:
                 self.respond(physical_runtime_report())
-            except (OSError, ValueError, KeyError):
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/physical-scenario-b":
             try:
@@ -197,7 +188,7 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/physical-scenario-a":
             try:
                 self.respond(physical_scenario_report())
-            except (OSError, ValueError, KeyError):
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/benchmark":
             try:

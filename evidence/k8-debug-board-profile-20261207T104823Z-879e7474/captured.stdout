@@ -1,0 +1,100 @@
+{
+  "run_id": "k8-k4-physical-a-20261207T061638Z-3625f0ff",
+  "evidence_level": "BOARD_MEASURED",
+  "board": {
+    "event": "identity",
+    "utc": "2026-09-21T01:29:33.206300+00:00",
+    "id": 4071620864,
+    "candidate": 4,
+    "params": 2416455976,
+    "clock_mhz": 76.923077
+  },
+  "boots": [
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:29:33.218159+00:00",
+      "boot": 0,
+      "status": 590089,
+      "pstat": 1
+    },
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:29:33.229691+00:00",
+      "boot": 1,
+      "status": 590089,
+      "pstat": 1
+    }
+  ],
+  "fifo": [
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:29:33.217822+00:00",
+      "boot": 0,
+      "entries": [
+        [
+          688,
+          67305985
+        ],
+        [
+          708,
+          67370751
+        ],
+        [
+          717,
+          14
+        ],
+        [
+          726,
+          2
+        ]
+      ],
+      "crc": 2994284961
+    },
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:29:33.229398+00:00",
+      "boot": 1,
+      "entries": [
+        [
+          688,
+          67305985
+        ],
+        [
+          708,
+          67370751
+        ],
+        [
+          717,
+          14
+        ],
+        [
+          726,
+          2
+        ]
+      ],
+      "crc": 2994284961
+    }
+  ],
+  "rom_sha256": "31aee7f548c553adf960fc23dd89a9efc0fa64f0cbabb90b56f9320f474222c1",
+  "raw_log_sha256": "4312d841fec7bb066ac036e7775a4982b6abba04235a4b6af35ffc93d7359f6b",
+  "profile": [
+    {
+      "boot": 0,
+      "first_fifo_tick": 688,
+      "last_fifo_tick": 726,
+      "fifo_tick_span": 38,
+      "fifo_words": 4
+    },
+    {
+      "boot": 1,
+      "first_fifo_tick": 688,
+      "last_fifo_tick": 726,
+      "fifo_tick_span": 38,
+      "fifo_words": 4
+    }
+  ],
+  "physical_single_step": false,
+  "cpi": null,
+  "mac_active_utilization": null,
+  "scope": "FIFO tick span from first to last emitted word; capture contains no retirement or MAC activity"
+}

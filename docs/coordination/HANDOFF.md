@@ -50,3 +50,5 @@
 - The Scenario D Studio update uses the existing G6 and G7 audit pins. The new checkpoint found HEAD `9247097` and all 293 watched file digests unchanged from the comparison receipt. [Checkpoint](../../evidence/handoff-20261207T103003Z-bda5249b/receipt.json) · [Browser receipt](../../evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json)
 
 - The G3 ecosystem reachability rerun used the archive at `7df80bb` and riscv-formal at `c992aa6`. Fresh Yosys SAT and VCD inspection verified 21 post-reset probes. Multiplication correctness remains inconclusive. [Waveform audit](../../evidence/k5-rvfi-waveform-audit-20261207T104400Z/receipt.json)
+
+- FaultDebug and Studio consume the existing K4_75 FIFO captures for offline reporting. The new parser measures the first-to-last FIFO span and makes no hardware requests. [CLI receipt](../../evidence/k8-debug-board-profile-20261207T104823Z-879e7474/receipt.json)

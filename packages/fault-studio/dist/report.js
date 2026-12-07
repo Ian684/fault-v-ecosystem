@@ -91,6 +91,8 @@ async function initReport() {
         ...data.fifo.map((row) => "開機 " + (row.boot + 1) + "： " +
           row.entries.map(([tick, word]) => hex(word) + "@" + tick).join(" · ") + " · CRC " + hex(row.crc)),
         "FIFO 依序為兩個 DMA 資料字、DOT4 分數、DMA 完成數。",
+        "每次開機首末 FIFO 時戳差 " + data.profile.map((row) => row.fifo_tick_span).join(" / ") + " ticks。",
+        "此實板擷取無退休與 MAC 活動計數，實板單步停用。",
         data.run_id,
       ].join("\n");
       physicalResult.hidden = false;

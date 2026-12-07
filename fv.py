@@ -303,6 +303,9 @@ def main():
     waveform.add_argument("--end-fs", type=int)
     profiler = debug.add_parser("profile")
     profiler.add_argument("receipt", type=Path)
+    board_profile = debug.add_parser("board-profile")
+    board_profile.add_argument("receipt", type=Path)
+    board_profile.add_argument("--receipt-sha256", required=True)
     lab = commands.add_parser("lab").add_subparsers(dest="action", required=True)
     bench = lab.add_parser("bench")
     bench.add_argument("baseline", type=Path)
@@ -348,6 +351,10 @@ def main():
                 sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from waveform import inspect
                 result = inspect(args.trace, args.signal, args.limit, args.end_fs)
+            elif args.action == "board-profile":
+                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
+                from board_profile import summarize_k4
+                result = summarize_k4(args.receipt, args.receipt_sha256)
             else:
                 sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from profiler import summarize

@@ -114,6 +114,8 @@ async function main() {
       assert.match(physical, /BOARD_MEASURED/);
       assert.equal((physical.match(/b27929a1/g) || []).length, 2);
       assert.match(physical, /04030201@688.*0403feff@708.*0000000e@717.*00000002@726/);
+      assert.match(physical, /38 \/ 38 ticks/);
+      assert.match(physical, /實板單步停用/);
       await live.getByRole("button", { name: "核對情境 B 實板模型" }).click();
       await live.getByRole("status").filter({ hasText: "情境 B 實板模型核對通過" }).waitFor();
       const physicalModels = await live.locator("#physical-b-result").textContent();
