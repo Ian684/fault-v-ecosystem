@@ -32,20 +32,33 @@ def archived_board_report():
                                           "sustained", "replays", "class_mismatches", "logit_mismatches")}
 
 
-def physical_scenario_report():
-    run = "k8-k4-physical-a-20261207T061638Z-3625f0ff"
+def physical_fifo_receipt(run, digest):
     root = ROOT / "evidence" / run
-    receipt = json.loads(checked(root / "receipt.json",
-                                 "1ca195a9cadbd9d9aa188d8811d1c67b358d72b0c30e9f393411d99e7c91f02f"))
+    receipt = json.loads(checked(root / "receipt.json", digest))
     raw = checked(root / "physical.jsonl", receipt["files_sha256"]["physical.jsonl"])
     events = [json.loads(line) for line in raw.splitlines()]
     if (receipt["exit"] != 0 or receipt["evidence_level"] != "BOARD_MEASURED"
             or [row["event"] for row in events] != ["begin", "identity", "fifo", "boot", "fifo", "boot", "end"]
             or events[1] != receipt["board"] or events[-1]["ok"] is not True
             or [events[2], events[4]] != receipt["fifo"] or [events[3], events[5]] != receipt["boots"]):
-        raise ValueError("physical Scenario A receipt does not match board records")
+        raise ValueError("physical FIFO receipt does not match board records")
     return {**{key: receipt[key] for key in ("run_id", "evidence_level", "board", "boots", "fifo")},
             "rom_sha256": events[0]["hashes"]["sdk.hex"]}
+
+
+def physical_scenario_report():
+    return physical_fifo_receipt("k8-k4-physical-a-20261207T061638Z-3625f0ff",
+                                 "1ca195a9cadbd9d9aa188d8811d1c67b358d72b0c30e9f393411d99e7c91f02f")
+
+
+def physical_runtime_report():
+    workload = physical_fifo_receipt("k8-k4-physical-c-20261207T064515Z-7c1e97df",
+                                     "3a423797e977614f6954f661a66dcb2e1adffb5cd90de696a3f05c41db730e14")
+    recovery = physical_fifo_receipt("k8-k4-physical-c-20261207T064802Z-21ba805b",
+                                     "40aca15826609251c6b04bd4ecb27315c9f2904e5d1df29020ad7e155ea08899")
+    if any(workload["board"][key] != recovery["board"][key] for key in ("id", "candidate", "params")):
+        raise ValueError("cooperative workload and recovery have different physical targets")
+    return {"evidence_level": "BOARD_MEASURED", "target": "PYNQ-Z2 K4_75", "workload": workload, "recovery": recovery}
 
 
 def physical_model_reports():
@@ -145,6 +158,11 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/archived-board-report":
             try:
                 self.respond(archived_board_report())
+            except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/physical-scenario-c":
+            try:
+                self.respond(physical_runtime_report())
             except (OSError, ValueError, KeyError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/physical-scenario-b":

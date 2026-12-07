@@ -127,6 +127,40 @@ async function initReport() {
       physicalModels.disabled = false;
     }
   });
+  const runtime = document.getElementById("verify-physical-c");
+  const runtimeStatus = document.getElementById("physical-c-status");
+  const runtimeResult = document.getElementById("physical-c-result");
+  runtime.addEventListener("click", async () => {
+    runtime.disabled = true;
+    runtimeResult.hidden = true;
+    runtimeStatus.textContent = "正在核對排程與復原的實板收據";
+    try {
+      const response = await fetch("/api/physical-scenario-c");
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      const crc = (row) => row.crc.toString(16).padStart(8, "0");
+      runtimeResult.textContent = [
+        data.target + " · " + data.evidence_level,
+        ...data.workload.fifo.map((row, index) => {
+          const [speech, bearing, jointSpeech, jointBearing, monitor] = row.entries.map(([, word]) => word);
+          return "排程開機 " + (index + 1) + " · 單獨 " + speech + "/" + bearing + " · 交錯 " +
+            jointSpeech + "/" + jointBearing + " · 非 AI " + monitor.toLocaleString("zh-TW") + " · CRC " + crc(row);
+        }),
+        ...data.recovery.fifo.map((row, index) => {
+          const [dma, dot4] = row.entries.map(([, word]) => word);
+          return "復原開機 " + (index + 1) + " · DMA " + dma + " 字 · DOT4 重送 " + dot4 + " · CRC " + crc(row);
+        }),
+        data.workload.run_id,
+        data.recovery.run_id,
+      ].join("\n");
+      runtimeResult.hidden = false;
+      runtimeStatus.textContent = "情境 C 實板排程與復原核對通過";
+    } catch {
+      runtimeStatus.textContent = "無法核對情境 C 實板收據";
+    } finally {
+      runtime.disabled = false;
+    }
+  });
   const board = document.getElementById("load-board-archive");
   const boardStatus = document.getElementById("board-archive-status");
   const boardResult = document.getElementById("board-archive-result");

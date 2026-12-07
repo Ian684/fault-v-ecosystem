@@ -121,6 +121,12 @@ async function main() {
       assert.match(physicalModels, /pu3_gap/);
       assert.match(physicalModels, /789, -3094, 291/);
       assert.equal((physicalModels.match(/78ea611e/g) || []).length, 2);
+      await live.getByRole("button", { name: "核對情境 C 排程與復原" }).click();
+      await live.getByRole("status").filter({ hasText: "情境 C 實板排程與復原核對通過" }).waitFor();
+      const runtime = await live.locator("#physical-c-result").textContent();
+      assert.equal((runtime.match(/單獨 8\/12 · 交錯 128\/128 · 非 AI 1,024/g) || []).length, 2);
+      assert.equal((runtime.match(/DMA 256 字 · DOT4 重送 10/g) || []).length, 2);
+      assert.equal((runtime.match(/01d9dc11/g) || []).length, 2);
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -137,6 +143,7 @@ async function main() {
         ["POST", "api/benchmark", {}, 400],
         ["POST", "api/physical-scenario-a", {}, 400],
         ["POST", "api/physical-scenario-b", {}, 400],
+        ["POST", "api/physical-scenario-c", {}, 400],
         ["POST", "api/rtl-transport", { data: "unexpected" }, 400],
         ["POST", "api/rtl-transport", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
       ];
@@ -163,7 +170,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs", "physical Scenario C runtime and recovery"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);
