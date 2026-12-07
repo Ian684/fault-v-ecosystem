@@ -80,6 +80,7 @@ def main():
     cli.add_argument("--gcc-prefix", default="riscv64-unknown-elf")
     cli.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
     cli.add_argument("--keep-dead-nodes", action="store_true")
+    cli.add_argument("--fold-zero-bias", action="store_true")
     cli.add_argument("--directed", type=Path, help="Independent input/output vectors replacing the ONNX oracle")
     args = cli.parse_args()
     if not args.sim_only and (args.hardware is None or args.vivado is None):
@@ -99,6 +100,8 @@ def main():
                    "--target", "fv1-asic-core", "--storage", args.storage, "--output", str(folder / "lowered.c")]
         if args.keep_dead_nodes:
             command.append("--keep-dead-nodes")
+        if args.fold_zero_bias:
+            command.append("--fold-zero-bias")
         ir = json.loads(execute(command, folder, "lower"))
         main_src = folder / "main.c"
         directed = None

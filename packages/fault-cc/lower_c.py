@@ -4,7 +4,23 @@ from math import prod
 from workspace import allocate
 
 
-def lower(ir, storage="reuse", *, eliminate_dead=True):
+def fold_zero_bias(ir):
+    aliases = {}
+    nodes = []
+    for node in ir["nodes"]:
+        inputs = [aliases.get(name, name) for name in node["inputs"]]
+        output = node["output"]
+        if node["op"] == "Add" and output not in ir["outputs"] and not any(ir["tensors"][inputs[1]]["constant"]):
+            aliases[output] = inputs[0]
+        else:
+            nodes.append({**node, "inputs": inputs})
+    return {**ir, "nodes": nodes}
+
+
+def lower(ir, storage="reuse", *, eliminate_dead=True, fold_zeros=False):
+    original_node_count = len(ir["nodes"])
+    if fold_zeros:
+        ir = fold_zero_bias(ir)
     tensors = ir["tensors"]
     names = {name: f"tensor_{i}" for i, name in enumerate(tensors)}
     names[ir["input"]] = "features"
@@ -86,5 +102,6 @@ def lower(ir, storage="reuse", *, eliminate_dead=True):
     return "\n".join(lines), {"temporary_stack_bytes": work, "output_elements": output_count,
                                 "dead_nodes_removed": len(ir["nodes"]) - len(live),
                                 "dead_node_elimination": eliminate_dead,
+                                "zero_bias_nodes_removed": original_node_count - len(ir["nodes"]),
                                 "workspace": plan,
                                 "abi": "features:int8[1,N], flat-output:int64[]"}

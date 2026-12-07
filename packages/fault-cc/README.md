@@ -44,6 +44,8 @@ This path covers a fixed-window, three-layer causal INT8 graph with flat or sum-
 
 For integer classification graphs, pass `--keep-dead-nodes` to `fv cc lower` to disable dead-node elimination. The lowering manifest records the pass setting and the number of removed nodes. The usual intermediate stack budget applies in either mode.
 
+Use `--fold-zero-bias` to remove internal INT32 additions with constant all-zero bias. Named graph outputs and nonzero biases keep their original operations. The pass defaults to off and its removal count appears in the lowering manifest.
+
 Deploy one canonical Conv1D ONNX network with the v1 simulator's GPIO lab harness:
 
 ```text

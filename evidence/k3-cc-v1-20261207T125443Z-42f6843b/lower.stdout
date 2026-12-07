@@ -1,0 +1,128 @@
+{
+  "format": "faultcc-ir/1",
+  "opset": 13,
+  "source_sha256": "3d14f48da09fa993be716499093f2347291f4b8bf5dfef393d2f4c68792bad1b",
+  "input": "features",
+  "outputs": [
+    "products",
+    "class"
+  ],
+  "tensors": {
+    "features": {
+      "dtype": "i8",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "weights": {
+      "dtype": "i8",
+      "shape": [
+        2,
+        2
+      ],
+      "constant": [
+        1,
+        -1,
+        -2,
+        2
+      ]
+    },
+    "bias": {
+      "dtype": "i32",
+      "shape": [
+        2
+      ],
+      "constant": [
+        0,
+        0
+      ]
+    },
+    "products": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "biased": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "class": {
+      "dtype": "i64",
+      "shape": [
+        1
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "op": "MatMulInteger",
+      "inputs": [
+        "features",
+        "weights"
+      ],
+      "output": "products",
+      "attributes": {}
+    },
+    {
+      "op": "Add",
+      "inputs": [
+        "products",
+        "bias"
+      ],
+      "output": "biased",
+      "attributes": {}
+    },
+    {
+      "op": "ArgMax",
+      "inputs": [
+        "biased"
+      ],
+      "output": "class",
+      "attributes": {
+        "axis": 1,
+        "keepdims": 0
+      }
+    }
+  ],
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "lowered_c_sha256": "58b077dd4db109f84bfd7302e3fd66b75b5d140788115663b6419b890fb06e4b",
+  "lowering": {
+    "temporary_stack_bytes": 20,
+    "output_elements": 3,
+    "dead_nodes_removed": 0,
+    "dead_node_elimination": true,
+    "zero_bias_nodes_removed": 0,
+    "workspace": {
+      "mode": "reuse",
+      "peak_bytes": 20,
+      "tensors": {
+        "products": {
+          "offset": 0,
+          "bytes": 8,
+          "first_use": 0,
+          "last_use": 3
+        },
+        "biased": {
+          "offset": 8,
+          "bytes": 8,
+          "first_use": 1,
+          "last_use": 2
+        },
+        "class": {
+          "offset": 16,
+          "bytes": 4,
+          "first_use": 2,
+          "last_use": 3
+        }
+      }
+    },
+    "abi": "features:int8[1,N], flat-output:int64[]"
+  }
+}

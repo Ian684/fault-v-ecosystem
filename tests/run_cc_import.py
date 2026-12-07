@@ -169,6 +169,39 @@ def main():
             (folder / "dead-operation-pass.json").write_text(
                 json.dumps({"before": before_ir, "after": after_ir, "reference_vectors": pass_vectors}, indent=2) + "\n",
                 encoding="utf-8", newline="\n")
+            probe = classifier(np.array([[1, -1], [-2, 2]], dtype=np.int8), np.zeros(2, dtype=np.int32))
+            probe.graph.node[1].output[0] = "biased"
+            probe.graph.node[2].input[0] = "biased"
+            probe.graph.output[0].name = "products"
+            zero_probe = folder / "internal-zero-bias.onnx"
+            zero_probe.write_bytes(probe.SerializeToString())
+            before_zero = compiler.import_model(zero_probe)
+            after_zero = lowering.fold_zero_bias(before_zero)
+            _, zero_plan = lowering.lower(before_zero, fold_zeros=True)
+            _, unmodified = lowering.lower(original_ir, fold_zeros=True)
+            if zero_plan["zero_bias_nodes_removed"] != 1 or unmodified["zero_bias_nodes_removed"] != 0:
+                raise ValueError("zero bias pass changed the wrong node set")
+            reference = ReferenceEvaluator(probe)
+            for left in (-128, -1, 0, 1, 127):
+                for right in (-128, -1, 0, 1, 127):
+                    vector = [left, right]
+                    values = reference.run(None, {"features": np.array([vector], dtype=np.int8)})
+                    expected = {name: value.reshape(-1).tolist()
+                                for name, value in zip(before_zero["outputs"], values, strict=True)}
+                    if any(compiler.evaluate(stage, vector) != expected for stage in (before_zero, after_zero)):
+                        raise ValueError("the zero bias pass disagrees with the independent ONNX reference")
+            probe.graph.initializer[1].CopyFrom(numpy_helper.from_array(np.array([-1, 1], dtype=np.int32), "bias"))
+            nonzero_probe = folder / "internal-nonzero-bias.onnx"
+            nonzero_probe.write_bytes(probe.SerializeToString())
+            nonzero = compiler.import_model(nonzero_probe)
+            if lowering.fold_zero_bias(nonzero)["nodes"] != nonzero["nodes"]:
+                raise ValueError("nonzero bias was elided")
+            _, changed_class = ReferenceEvaluator(probe).run(None, {"features": np.zeros((1, 2), dtype=np.int8)})
+            if changed_class.tolist() != [1] or compiler.evaluate(after_zero, [0, 0])["class"] != [0]:
+                raise ValueError("nonzero bias mutation does not distinguish the tested graph")
+            (folder / "zero-bias-pass.json").write_text(
+                json.dumps({"before": before_zero, "after": after_zero, "reference_vectors": 25}, indent=2) + "\n",
+                encoding="utf-8", newline="\n")
             oversized = classifier(np.ones((2, 72), dtype=np.int8), np.zeros(72, dtype=np.int32))
             path.write_bytes(oversized.SerializeToString())
             try:
@@ -210,6 +243,7 @@ def main():
             raise ValueError("ONNX fixture matrix was incomplete")
         report.update(exit=0, legal_graphs=24, distinct_fixtures=distinct, fixture_vectors=checked, negative_graphs=negatives,
                       real_export_heads=domains, dead_op_elision_verified=True, pass_reference_vectors=pass_vectors,
+                      zero_bias_reference_vectors=25,
                       stack_budget_negative_control=True,
                       storage_comparison=storage,
                       importer_sha256=sha((ROOT / "packages/fault-cc/importer.py").read_bytes()))

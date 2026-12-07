@@ -14,6 +14,8 @@ Bearing flat also passed FaultSim and two fresh RTL boots, including rejection o
 
 The public FaultCC CLI builds and explains fresh v1 SDK packages for the frozen primary speech and bearing GAP networks. Both runs verified the ONNX and sample hashes and rejected a modified UART frame, an oversized sample, an unsupported mode and an unsupported target. The build records scalar fallback for the ring dot widths without exact-shape cost measurements. [Speech CLI](../../evidence/k3-cc-deploy-cli-20261207T124750Z-326c118f/receipt.json) · [Bearing CLI](../../evidence/k3-cc-deploy-cli-20261207T124750Z-57a480ef/receipt.json)
 
+An opt-in pass removes internal all-zero INT32 biases while preserving named output tensors. The pre- and post-pass IR matched the independent ONNX reference on 25 vectors. Changing the internal bias to a nonzero vector changed the tie case, and the pass retained that node. Both builds passed two RTL boots. On this fixture, planned workspace was 20 bytes before and 12 bytes after, stack-write depth was 192 bytes in both builds, and each measured inference was 13 cycles shorter. [Independent reference](../../evidence/k3-cc-import-20261207T125434Z-758026dd/receipt.json) · [Baseline RTL](../../evidence/k3-cc-v1-20261207T125443Z-42f6843b/receipt.json) · [Pass RTL](../../evidence/k3-cc-v1-20261207T125443Z-2580e588/receipt.json)
+
 Reproduction from the repository root on Windows with the documented WSL toolchain:
 
 ```powershell
