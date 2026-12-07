@@ -36,6 +36,10 @@ def main():
         "actual-timeout": [{**first, "run_id": failed, "receipt_sha256": sha(
             (ROOT / "evidence" / failed / "receipt.json").read_bytes())}, *rows[1:]],
     }
+    archived = next(row for row in rows if row["evidence_level"] == "BOARD_RECORD_REVIEW")
+    controls["archive-as-live"] = [
+        {**row, "evidence_level": "BOARD_MEASURED"} if row is archived else row for row in rows
+    ]
     rejected = {}
     for name, data in controls.items():
         path = folder / f"{name}.csv"

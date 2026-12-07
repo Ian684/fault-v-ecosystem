@@ -5,7 +5,7 @@ import re
 from release_check import verified_receipt
 
 LEVELS = {"SIM", "SYNTH", "ROUTED", "FORMAL_BOUNDED", "FORMAL_PROVEN", "HISTORICAL_REPORT",
-          "ASIC_ESTIMATED", "BOARD_MEASURED", "SILICON_MEASURED"}
+          "ASIC_ESTIMATED", "BOARD_MEASURED", "BOARD_RECORD_REVIEW", "SILICON_MEASURED"}
 FIELDS = ["claim_id", "evidence_level", "scope", "statement", "run_id", "receipt_sha256", "limitation"]
 
 
@@ -49,5 +49,11 @@ def verify_claims(root, index, sha, read_json):
             if (child.get("exit") != 0 or child.get("variant") != candidate["id"]
                     or receipt_level(child) != row["evidence_level"]):
                 raise ValueError(f"invalid child receipt: {ident}")
+        parent = (root / "evidence" / row["run_id"]).resolve()
+        if row["evidence_level"] == "BOARD_RECORD_REVIEW":
+            raw = read_json((parent / "audit.json").read_bytes())
+            if (receipt != {**raw, "files_sha256": receipt["files_sha256"]}
+                    or receipt["normal"]["distinct_windows"] + receipt["replays"] != receipt["sustained"]["windows"]):
+                raise ValueError(f"archived board counts or audit identity differ: {ident}")
         claims[ident] = {key: row[key] for key in FIELDS if key != "claim_id"}
     return {"status": "VERIFIED", "scope": "Local receipt and declared evidence-level integrity", "claims": claims}
