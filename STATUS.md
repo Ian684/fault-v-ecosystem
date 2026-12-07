@@ -40,7 +40,7 @@
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **31 項 PASS、35 項 PARTIAL、14 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **31 項 PASS、36 項 PARTIAL、13 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -49,3 +49,5 @@
 2.0 硬體契約與實板交接、H2、四個完整 E2E、正式 Release Checker、FINAL_REPORT 與最終展示仍列入原驗收範圍。K8 實板階段需要 PYNQ-Z2。
 
 FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開機，各任務 p95 等候和觀測最大值均為兩次其他任務的派發。FaultStudio 可核對並顯示 G8 封存收據。 [排程證據](evidence/k4-os-wait-audit-20261207T042106Z-1ff9407c/receipt.json) · [瀏覽器驗證](evidence/k6-studio-demo-20261207T042045Z-74e25f73/receipt.json)
+
+- FaultOS 的 52 項定向檢查已通過原生 C、FaultSim 和兩種策略各兩次 v1 RTL 開機。本機來源封存與 SBOM 重建的 SHA-256 均一致。 [輪詢](evidence/k4-os-v1-20261207T042830Z-846436c0/receipt.json) · [優先權老化](evidence/k4-os-v1-20261207T042916Z-74392695/receipt.json) · [封存重現](evidence/k9-local-packaging-20261207T043035Z-e11abdb8/receipt.json)

@@ -34,3 +34,5 @@
 - G3 RVFI review binds the upstream proof archive at `7df80bb`. The four multiplication proofs remain inconclusive, and witness replay requires an SMT solver. [G3 RVFI archive audit](../../evidence/k5-g3-rvfi-audit-20261207T040510Z-1b55ed8a/receipt.json)
 
 - The 2026-12-07 checkpoint kept HEAD at `9247097` and added G3, G8 and H2 working metadata to the read-only watch scope. The expanded checkpoint verified access to 293 files. [Hardware checkpoint](../../evidence/handoff-20261207T041541Z-70bac677/receipt.json)
+
+- FaultOS now has two independently run v1 policy receipts for the 52 directed API and recovery checks. Local packaging carries a 241-file source manifest and environment SBOM. Shared hardware HEAD was checked again and remained at `9247097`. [FaultOS](../acceptance/K4_REPORT.md) · [Local packaging](../../evidence/k9-local-packaging-20261207T043035Z-e11abdb8/receipt.json)

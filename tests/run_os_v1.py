@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 from datetime import datetime, timezone
 import json
+import re
 from pathlib import Path
 from uuid import uuid4
 
@@ -92,6 +93,7 @@ def main():
     cli.add_argument("--gcc", default="gcc")
     cli.add_argument("--policy", choices=("round_robin", "priority_aging"), default="round_robin")
     app = cli.add_mutually_exclusive_group()
+    app.add_argument("--negative", action="store_true", help="Run directed FaultOS API rejection and recovery checks")
     app.add_argument("--jobs", action="store_true", help="Run the SDK DMA/DOT4 ownership and drain exercise")
     app.add_argument("--inference", type=Path, help="Run two trained models from this model-fit receipt")
     cli.add_argument("--trace-schedule", action="store_true", help="Capture joint ready masks and selected slots")
@@ -105,7 +107,8 @@ def main():
     folder = ROOT / "evidence" / run_id
     folder.mkdir()
     profile, lock = load_profile("fv1-asic-core")
-    variant = "inference.c" if args.inference else ("jobs.c" if args.jobs else "main.c")
+    variant = "inference.c" if args.inference else ("jobs.c" if args.jobs else
+                                                   ("negative.c" if args.negative else "main.c"))
     source = ROOT / "examples/cooperative-runtime" / variant
     package = ROOT / "packages/fault-os"
     local = ROOT / ".tooling" / run_id
@@ -130,6 +133,12 @@ def main():
                     flags += ("-DFV_OS_TRACE_SCHEDULE",)
                 sources += (folder / "models.h",)
         else:
+            if args.negative:
+                checks = re.findall(r"^    CHECK\(([a-z][a-z0-9_]*),", source.read_text(encoding="ascii"), re.MULTILINE)
+                if len(set(checks)) != len(checks) or len(checks) < 50:
+                    raise ValueError("directed checks must include at least 50 unique identifiers")
+                result.update(scope="Directed FaultOS API, lifecycle, quota and guard rejection/recovery checks.",
+                              directed_checks=checks)
             executable = local / "native-test.exe"
             execute([args.gcc, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", policy, "-I", str(package),
                      str(source), str(package / "fault_os.c"), "-o", str(executable)], folder, "host-build")
@@ -158,7 +167,7 @@ def main():
         bus = ScheduleBus(profile) if args.trace_schedule else soc.WordBus(profile)
         trace, halt = core.run([int.from_bytes(rom[i:i + 4], "little") for i in range(0, len(rom), 4)],
                                bus=bus, max_steps=2_000_000 if args.inference else 500000)
-        uart_character = "I" if args.inference else ("J" if args.jobs else "O")
+        uart_character = "I" if args.inference else ("J" if args.jobs else ("N" if args.negative else "O"))
         output = {"gpio_out": 7, "uart_data": ord(uart_character), "program_status": 1}
         dma, accelerator = [], []
         sim_dma = [list(item if item[0] == "write" else item[:2]) for item in bus.events]
@@ -178,7 +187,7 @@ def main():
             result.update(standalone_inputs=[len(model["vectors"]) for model in models],
                           joint_inputs_per_model=limits, checked_non_ai_dispatches=1024,
                           independently_checked_dot_jobs=len(accelerator) // 5)
-        else:
+        elif not args.negative:
             result["checked_dispatches_per_boot"] = 1152
         if halt != (9, symbols["halt"], 0) or bus.output != output or sim_dma != dma or sim_accel != accelerator:
             raise ValueError(f"cooperative scheduler firmware failed FaultSim: {halt} {bus.output}")
@@ -190,7 +199,7 @@ def main():
         modeled = {"halt": halt, "output": output, "dma": dma, "accelerator": accelerator,
                    "stack_writes": None if args.jobs or args.inference else stack}
         run_rtl(args, folder, profile, lock, uart.encode_packet(rom, profile), [modeled] * 2, result,
-                uart_clks=16, run_clks=20 * len(trace), timing_cases=1, sim_timeout=480,
+                uart_clks=16, run_clks=20 * len(trace), timing_cases=0 if args.negative else 1, sim_timeout=480,
                 verilator_wsl=args.verilator_wsl, schedule=schedule)
         if schedule is not None:
             (folder / "faultsim-schedule.json").write_text(json.dumps(schedule) + "\n", encoding="ascii")
