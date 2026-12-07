@@ -19,6 +19,36 @@ async function initReport() {
   targetText.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
     (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
   document.getElementById("report-panel").hidden = false;
+  const benchmark = document.getElementById("load-benchmark");
+  const benchmarkStatus = document.getElementById("benchmark-status");
+  const benchmarkResult = document.getElementById("benchmark-result");
+  benchmark.addEventListener("click", async () => {
+    benchmark.disabled = true;
+    benchmarkResult.hidden = true;
+    benchmarkStatus.textContent = "正在重算 FaultLab 配對紀錄";
+    try {
+      const response = await fetch("/api/benchmark");
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      const format = new Intl.NumberFormat("zh-TW");
+      const row = (label, values) => label + "  " +
+        ["median", "iqr", "p95"].map((key) => key + " " + format.format(values[key])).join(" · ");
+      benchmarkResult.textContent = [
+        data.evidence_level + " · " + data.boundary + " · " + data.unit + " · " + data.status,
+        "有效配對 " + data.matched_passes + " / " + data.pairs + " · 兩側均為零次暖機",
+        row("輪詢", data.matched_baseline),
+        row("優先權老化", data.matched_candidate),
+        "現有樣本供工程比較，正式效能驗收至少需要 30 個配對和三次暖機。",
+        data.source,
+      ].join("\n");
+      benchmarkResult.hidden = false;
+      benchmarkStatus.textContent = "排程比較重算完成";
+    } catch {
+      benchmarkStatus.textContent = "無法重算排程比較";
+    } finally {
+      benchmark.disabled = false;
+    }
+  });
   const transport = document.getElementById("verify-transport");
   const transportStatus = document.getElementById("transport-status");
   const transportResult = document.getElementById("transport-result");

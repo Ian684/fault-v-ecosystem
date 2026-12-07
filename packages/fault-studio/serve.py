@@ -40,6 +40,20 @@ def run_cli(command):
     return json.loads(subprocess.run(command, capture_output=True, check=True, timeout=12).stdout)
 
 
+def benchmark_report():
+    run = "k5-bench-validation-20261207T044014Z-93778959"
+    folder = ROOT / "evidence" / run
+    receipt = json.loads(checked(folder / "receipt.json",
+                                 "0777c82d8d47c02cddfd1584c01653dc30b80b8e1bdc6ee6166570993d7ee753"))
+    names = ("round_robin.json", "priority_aging.json")
+    for name in (*names, "round_robin-profile.json", "priority_aging-profile.json"):
+        checked(folder / name, receipt["files_sha256"][name])
+    report = run_cli(cli_command("lab", "bench", *(str(folder / name) for name in names)))
+    if receipt["exit"] != 0 or report != receipt["real_pair"]:
+        raise ValueError("benchmark no longer matches its archived raw inputs")
+    return {**report, "source": run, "evidence_level": "SIM"}
+
+
 def exercise_transport():
     source = ROOT / "evidence" / TRANSPORT_RUN
     receipt = source / "receipt.json"
@@ -89,6 +103,11 @@ class Studio(SimpleHTTPRequestHandler):
             try:
                 self.respond(archived_board_report())
             except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/benchmark":
+            try:
+                self.respond(benchmark_report())
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/sweep":
             try:

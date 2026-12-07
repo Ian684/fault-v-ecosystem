@@ -1,0 +1,116 @@
+{
+  "run_id": "k6-studio-demo-20261207T052126Z-5e0a98ee",
+  "exit": 0,
+  "browser": "Playwright Chromium 134.0.6998.35 (headless_shell.exe)",
+  "checked": [
+    "HTTP assets",
+    "five evidence markers",
+    "event zoom",
+    "play and pause",
+    "keyboard seek",
+    "local navigation",
+    "mobile width",
+    "offline file playback",
+    "showcase model and workload receipt values",
+    "no page errors",
+    "live FaultDebug reparse",
+    "live FaultSim firmware run",
+    "local evidence route",
+    "archived board receipt and rendered counts",
+    "offline UART transport",
+    "live FaultLab benchmark and provisional labels"
+  ],
+  "rejected_requests": [
+    {
+      "method": "POST",
+      "route": "api/unknown",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/verify-waveform?preview=1",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/verify-waveform",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/verify-waveform",
+      "status": 400
+    },
+    {
+      "method": "GET",
+      "route": "api/verify-waveform",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "evidence/unknown/receipt.json",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "serve.py",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": ".git/config",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "evidence/",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "route": "api/health",
+      "status": 403
+    },
+    {
+      "method": "HEAD",
+      "route": "serve.py",
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "route": "api/archived-board-report",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/benchmark",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/rtl-transport",
+      "status": 400
+    },
+    {
+      "method": "POST",
+      "route": "api/rtl-transport",
+      "status": 400
+    }
+  ],
+  "software_sha256": {
+    "packages/fault-studio/dist/index.html": "6adfe53844fa5fbd0cbcfd2321b4b917c8b6d3ba08191178a2e3f58a10b94b33",
+    "packages/fault-studio/dist/showcase.html": "fbc9972126483fd06a36b38c0a23c60c2492b9d5de140134ac13b0cab85477a9",
+    "packages/fault-studio/dist/studio.js": "704c2965407f107568f3874606809c574e9827c29268ea2035531599fcb7faf3",
+    "packages/fault-studio/dist/style.css": "cd31ccd376cb7fbcf922119a4cfc721cb402bdc295bcd3f07d46b7e5de01a113",
+    "packages/fault-studio/dist/evidence.js": "c797243674d0ed5bc1f33e243041bc30254e8e225fed756e29ec443d9a62f3cc",
+    "packages/fault-studio/dist/report.js": "a26fbdfe359cc6d27e2b460ebf39d2628cbd8b8b89a0a0270c1f4b6ff2617105",
+    "packages/fault-studio/serve.py": "97625ab1ff59291a3d2f5776abfa31f30ca1ba1fd7bf2d8022adb9975fb3f06c"
+  },
+  "files_sha256": {
+    "studio.png": "d6349c0afabf2380291b0063387b72093e137bcbab12eadfc0a0bd0785bd9528",
+    "event-detail.png": "3a4a08c9f789bd1fa0ee241ab944150a72fe923f0dce3d128749f260c41c604f",
+    "showcase.png": "73a1a7c6001f8872824a1fa095211202ded0a23a8005576f2b5f580c5b393f7b",
+    "mobile.png": "f33b7dba50076ad7b50e1ab0d52260e97fdb75125f0c7cb05df916f180b98875",
+    "live-verified.png": "4298cc1dccc45bdcef700ba4cea6edc82aff1412ad0afc56c7168fd7350a9f3e"
+  }
+}

@@ -101,6 +101,13 @@ async function main() {
       assert.match(transport, /2 次 RTL 開機/);
       assert.match(transport, /afd964749ff740179874be8d0aad14f28d1b3db15be6de844a5229af92f5cba9/);
       assert.match(transport, /BLOCKED_BOARD/);
+      await live.getByRole("button", { name: "重算排程比較" }).click();
+      await live.getByRole("status").filter({ hasText: "排程比較重算完成" }).waitFor();
+      const benchmark = await live.locator("#benchmark-result").textContent();
+      assert.match(benchmark, /SIM · L2 · cycles · LIMITED/);
+      assert.match(benchmark, /8,297,196/);
+      assert.match(benchmark, /8,331,417/);
+      assert.match(benchmark, /有效配對 2 \/ 2/);
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -114,6 +121,7 @@ async function main() {
         ["GET", "api/health", { headers: { Host: "example.invalid" } }, 403],
         ["HEAD", "serve.py", {}, 404],
         ["POST", "api/archived-board-report", {}, 400],
+        ["POST", "api/benchmark", {}, 400],
         ["POST", "api/rtl-transport", { data: "unexpected" }, 400],
         ["POST", "api/rtl-transport", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
       ];
@@ -140,7 +148,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);

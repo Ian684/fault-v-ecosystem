@@ -38,3 +38,5 @@
 - FaultOS now has two independently run v1 policy receipts for the 52 directed API and recovery checks. Local packaging carries a 241-file source manifest and environment SBOM. Shared hardware HEAD was checked again and remained at `9247097`. [FaultOS](../acceptance/K4_REPORT.md) · [Local packaging](../../evidence/k9-local-packaging-20261207T043035Z-e11abdb8/receipt.json)
 
 - The next checkpoint again saw `9247097` with the same 293 observed files and no content changes. The SDK and Studio offline transport now package and verify the existing Scenario A RTL record. [Hardware checkpoint](../../evidence/handoff-20261207T043653Z-be80ce98/receipt.json) · [Transport receipt](../../evidence/k6-sdk-transport-20261207T043510Z-aedec6bd/receipt.json)
+
+- The read-only H2 snapshot at HEAD `9247097` independently counted 160, 229, 84 and 26 end-of-snapshot DRC markers. Two iterations of one snapshot have no exported marker rows. The snapshots are working data and the definitive route, STA, area, LVS and energy evidence is still pending. [H2 marker audit](../../evidence/k5-h2-marker-audit-20261207T052321Z-f664b551/receipt.json)
