@@ -1,0 +1,30 @@
+{
+  "status": "LIMITED",
+  "boundary": "L2",
+  "metric": "latency",
+  "unit": "cycles",
+  "pairs": 2,
+  "matched_passes": 2,
+  "limitations": [
+    "fewer than three warmups",
+    "fewer than thirty paired observations",
+    "matched analysis plan, order and bootstrap seed are absent",
+    "recording groups or paired execution order cannot be verified"
+  ],
+  "baseline_status_counts": {
+    "passed": 2
+  },
+  "candidate_status_counts": {
+    "passed": 2
+  },
+  "matched_baseline": {
+    "median": 8297196.0,
+    "iqr": 0.0,
+    "p95": 8297196.0
+  },
+  "matched_candidate": {
+    "median": 8331417.0,
+    "iqr": 0.0,
+    "p95": 8331417.0
+  }
+}

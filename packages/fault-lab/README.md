@@ -14,3 +14,7 @@ python -B fv.py lab sweep --manifest docs/baseline/picorv32-sweep.json --run --v
 `bench` checks boundary, execution context, paired observations and artifact hashes. A pair with too few observations remains `LIMITED`. `ppa` works from the pinned hardware commit and reports historical area, timing, core physical screens and power estimate scope. `release-check` audits the frozen matrix and referenced raw evidence. It currently exits 1 for the blocked v1 software milestone. See [K5 evidence](../../docs/acceptance/K5_REPORT.md).
 
 `sweep` defaults to a tool-free plan. The explicit Vivado executor produces core-only synthesis receipts and a Pareto frontier from LUT count and setup slack. It uses an isolated backend workspace and caches successful outputs after evidence verification. [Design and limits](../../docs/adr/0016-scoped-fpga-design-exploration.md)
+
+## Paired reporting
+
+The CLI preserves failed and timed-out counts and calculates medians, inclusive IQR and p95 over matched successful pairs. An interval requires at least three warmups per side, 30 intact pairs, a shared `analysis_plan` (relative path, SHA-256, seed and declared order), and matching `recording_id`, `execution_index` and `execution_order` on both sides. The interval uses 2,000 paired recording-block draws and the 2.5th and 97.5th percentiles of their median baseline-to-candidate ratios. The digest binds the saved plan bytes. The acquisition record must establish when the plan was registered and how the order was executed.
