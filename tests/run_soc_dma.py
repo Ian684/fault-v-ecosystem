@@ -40,7 +40,7 @@ def check_model(payload, symbols, profile):
 
 
 def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217, run_clks=25000,
-            timing_cases=0, sim_timeout=120, waveform=False, gpio_payload=None, verilator_wsl=None, uart_bytes=1, schedule=None):
+            timing_cases=0, sim_timeout=120, waveform=False, gpio_payload=None, verilator_wsl=None, uart_bytes=1, schedule=None, trace_profile=False):
     work = work / "rtl"
     work.mkdir()
     (work / "packet.hex").write_text("".join(f"{byte:02x}\n" for byte in packet), encoding="ascii")
@@ -67,14 +67,14 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
 
     top = "tb_soc_dma"
     wrapper = []
-    if (uart_clks, run_clks, timing_cases, gpio_bytes, uart_bytes, schedule is not None) != (217, 25000, 0, 0, 1, False):
+    if (uart_clks, run_clks, timing_cases, gpio_bytes, uart_bytes, schedule is not None, trace_profile) != (217, 25000, 0, 0, 1, False, False):
         top = "configured_soc_bench"
         wrapper = [f"{top}.sv"]
         (work / wrapper[0]).write_text(
             f"module {top};\n"
             f"  tb_soc_dma #(.CLKS({uart_clks:d}), .RUN_CLKS({run_clks:d}), "
             f".TRACE_TIMING({int(bool(timing_cases))}), .TRACE_SCHEDULE({int(schedule is not None)}), "
-            f".GPIO_BYTES({gpio_bytes:d}), .UART_BYTES({uart_bytes:d})) test();\n"
+            f".GPIO_BYTES({gpio_bytes:d}), .UART_BYTES({uart_bytes:d}), .TRACE_PROFILE({int(trace_profile)})) test();\n"
             "endmodule\n", encoding="ascii",
         )
     sources = [*libs, *units, "model.v", bench.name, *wrapper]
@@ -111,6 +111,8 @@ def run_rtl(args, work, profile, lock, packet, modeled, result, *, uart_clks=217
             raise ValueError("RTL did not consume the complete GPIO stream on each boot")
         result["rtl_gpio_bits_per_boot"] = 8 * gpio_bytes
         output = "\n".join(line for line in lines if not line.startswith("FV_GPIO_FEED "))
+    if trace_profile:
+        output = "\n".join(line for line in output.splitlines() if not line.startswith(("FV_PROFILE ", "FV_PROFILE_EVENT ")))
     if verilator_wsl:
         output = normalize_verilator_boots(output)
     if schedule is not None:

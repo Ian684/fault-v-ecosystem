@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, TRACE_SCHEDULE=0, GPIO_BYTES=0, UART_BYTES=1);
+module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, TRACE_SCHEDULE=0, TRACE_PROFILE=0, GPIO_BYTES=0, UART_BYTES=1);
   logic clk=0, reset_n=0, uart_rx=1;
   logic [1:0] gpio_in=0;
   wire uart_tx,running,boot_error;
@@ -30,14 +30,31 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
   if (TRACE_TIMING) begin : timing
     integer cycles=0;
     logic [3:0] previous=0;
+    integer retired=0, dot_issues=0;
+    // Sample accepted work on the active edge. Markers are observed at the next falling edge.
+    if (TRACE_PROFILE) begin : profile_events
+      always @(posedge clk) if (running) begin
+        if (dut.u_soc.retire_valid) begin
+          retired++;
+          $display("FV_PROFILE_EVENT %0d %0d RETIRE",run_number,cycles+1);
+        end
+        if (dut.u_soc.u_acc.pipe_req_valid && dut.u_soc.u_acc.pipe_req_ready) begin
+          dot_issues++;
+          $display("FV_PROFILE_EVENT %0d %0d DOT4_ISSUE",run_number,cycles+1);
+        end
+      end
+    end
     always @(negedge clk) begin
       cycles++;
       if (!running)
         previous=0;
       else if (gpio_out!=previous) begin
         previous=gpio_out;
-        if (gpio_out==1 || gpio_out==2)
+        if (gpio_out==1 || gpio_out==2) begin
           $display("FV_TIMING %0d %0d %0d",run_number,gpio_out,cycles);
+          if (TRACE_PROFILE)
+            $display("FV_PROFILE %0d %0d %0d %0d %0d",run_number,gpio_out,cycles,retired,dot_issues);
+        end
         if (TRACE_SCHEDULE && ((gpio_out>=4 && gpio_out<=6) || gpio_out>=8))
           $display("FV_SCHEDULE %0d %0d",run_number,gpio_out);
       end

@@ -96,9 +96,12 @@ def main():
     app.add_argument("--negative", action="store_true", help="Run directed FaultOS API rejection and recovery checks")
     app.add_argument("--jobs", action="store_true", help="Run the SDK DMA/DOT4 ownership and drain exercise")
     app.add_argument("--inference", type=Path, help="Run two trained models from this model-fit receipt")
+    cli.add_argument("--trace-profile", action="store_true", help="Capture cycle-aligned retirement and DOT4 issue events")
     cli.add_argument("--trace-schedule", action="store_true", help="Capture joint ready masks and selected slots")
     cli.add_argument("--mix", choices=MIXES, default="balanced")
     args = cli.parse_args()
+    if args.trace_profile and not args.jobs:
+        cli.error("--trace-profile requires --jobs for a bounded capture")
     if args.trace_schedule and not args.inference:
         cli.error("--trace-schedule requires --inference")
     if (args.jobs and args.policy != "round_robin") or (not args.inference and args.mix != "balanced"):
@@ -200,7 +203,7 @@ def main():
                    "stack_writes": None if args.jobs or args.inference else stack}
         run_rtl(args, folder, profile, lock, uart.encode_packet(rom, profile), [modeled] * 2, result,
                 uart_clks=16, run_clks=20 * len(trace), timing_cases=0 if args.negative else 1, sim_timeout=480,
-                verilator_wsl=args.verilator_wsl, schedule=schedule)
+                verilator_wsl=args.verilator_wsl, schedule=schedule, trace_profile=args.trace_profile)
         if schedule is not None:
             (folder / "faultsim-schedule.json").write_text(json.dumps(schedule) + "\n", encoding="ascii")
             result["scheduler_trace"] = {"dispatches_per_boot": len(schedule) // 2, "trace_boots": 2}

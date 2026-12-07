@@ -162,8 +162,7 @@ def verify(fn):
         expected = []
         observed = []
         code = fn["stream_init"](c.byref(stream), history, channels)
-        if code or history.data[:width] != [0] * width:
-            raise ValueError("stream initialization did not zero its caller-owned buffer")
+        check("stream_init", code, history.data[:width], [0] * width)
         for t in range(frames):
             start = t * channels
             frame = stream_signal[start:start + channels]
@@ -252,6 +251,14 @@ def main():
               text=True).strip(), "flags": flags, "scope": "Independent host scalar cross-check under UBSan.",
               "source_sha256": {p.name: sha256(p.read_bytes()).hexdigest()
                                 for p in (NN / "fault_nn.c", NN / "fault_nn.h", Path(__file__))}}
+    randomized = {name: count for name, count in cases.items() if not name.endswith("_directed")}
+    if min(randomized.values()) < 50 or sum(randomized.values()) < 10_000 or sum(comparisons.values()) < 100_000:
+        raise ValueError("randomized kernel coverage fell below NN03 thresholds")
+    result["randomized_cases_by_kernel"] = randomized
+    raw = folder / "kernel-counts.json"
+    raw.write_text(json.dumps({"cases": cases, "comparisons": comparisons, "negative": rejected}, indent=2) + "\n",
+                   encoding="utf-8", newline="\n")
+    result["files_sha256"] = {raw.name: sha256(raw.read_bytes()).hexdigest()}
     (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
 

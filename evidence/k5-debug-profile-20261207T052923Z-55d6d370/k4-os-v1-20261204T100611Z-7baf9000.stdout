@@ -1,0 +1,51 @@
+{
+  "source": "v1_rtl_simulation",
+  "run_id": "k4-os-v1-20261204T100611Z-7baf9000",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "raw_log_sha256": "e5790eb38286a4d768fc73fe3250931a43162e438e79138b6e8de4fe0a1203e3",
+  "scope": "Two trained INT8 classifiers run alone and jointly with a non-AI task.",
+  "boots": [
+    {
+      "retired_full_firmware": 1226039,
+      "marker_interval_cycles": 8331417,
+      "word_transactions_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 2768,
+        "dot4_writes": 692
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 11072,
+        "dot4_writes": 2768
+      },
+      "cpi": null,
+      "mac_active_utilization": null
+    },
+    {
+      "retired_full_firmware": 1226039,
+      "marker_interval_cycles": 8331417,
+      "word_transactions_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 2768,
+        "dot4_writes": 692
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 11072,
+        "dot4_writes": 2768
+      },
+      "cpi": null,
+      "mac_active_utilization": null
+    }
+  ],
+  "denominators": {
+    "retired": "full firmware",
+    "cycles": "GPIO 1 to 2 when present",
+    "cpi": "retired count and cycles in the same GPIO interval when captured",
+    "mac_active_utilization": "requires active cycles in the intended interval"
+  }
+}
