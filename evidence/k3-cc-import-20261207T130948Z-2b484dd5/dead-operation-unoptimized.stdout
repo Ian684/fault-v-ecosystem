@@ -1,0 +1,150 @@
+{
+  "format": "faultcc-ir/1",
+  "opset": 13,
+  "source_sha256": "aeb29e444ed5612fec6ab304898f5d9d5182dfe1cf07b8dc598fcaa80bfbadcb",
+  "input": "features",
+  "outputs": [
+    "logits",
+    "class"
+  ],
+  "tensors": {
+    "features": {
+      "dtype": "i8",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "weights": {
+      "dtype": "i8",
+      "shape": [
+        2,
+        2
+      ],
+      "constant": [
+        1,
+        -1,
+        -2,
+        2
+      ]
+    },
+    "bias": {
+      "dtype": "i32",
+      "shape": [
+        2
+      ],
+      "constant": [
+        0,
+        0
+      ]
+    },
+    "products": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "logits": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "class": {
+      "dtype": "i64",
+      "shape": [
+        1
+      ]
+    },
+    "unused": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        2
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "op": "MatMulInteger",
+      "inputs": [
+        "features",
+        "weights"
+      ],
+      "output": "products",
+      "attributes": {}
+    },
+    {
+      "op": "Add",
+      "inputs": [
+        "products",
+        "bias"
+      ],
+      "output": "logits",
+      "attributes": {}
+    },
+    {
+      "op": "ArgMax",
+      "inputs": [
+        "logits"
+      ],
+      "output": "class",
+      "attributes": {
+        "axis": 1,
+        "keepdims": 0
+      }
+    },
+    {
+      "op": "Add",
+      "inputs": [
+        "logits",
+        "bias"
+      ],
+      "output": "unused",
+      "attributes": {}
+    }
+  ],
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "lowered_c_sha256": "7279449b35017498cfa6b4026d6e65d60890edb8c5b79332206f5798a170c0b9",
+  "lowering": {
+    "temporary_stack_bytes": 24,
+    "output_elements": 3,
+    "dead_nodes_removed": 0,
+    "dead_node_elimination": false,
+    "zero_bias_nodes_removed": 0,
+    "workspace": {
+      "mode": "reuse",
+      "peak_bytes": 24,
+      "tensors": {
+        "products": {
+          "offset": 0,
+          "bytes": 8,
+          "first_use": 0,
+          "last_use": 1
+        },
+        "logits": {
+          "offset": 8,
+          "bytes": 8,
+          "first_use": 1,
+          "last_use": 4
+        },
+        "class": {
+          "offset": 0,
+          "bytes": 4,
+          "first_use": 2,
+          "last_use": 4
+        },
+        "unused": {
+          "offset": 16,
+          "bytes": 8,
+          "first_use": 3,
+          "last_use": 3
+        }
+      }
+    },
+    "abi": "features:int8[1,N], flat-output:int64[]"
+  }
+}

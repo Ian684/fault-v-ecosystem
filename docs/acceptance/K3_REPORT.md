@@ -29,6 +29,8 @@ Speech GAP completed FaultSim and two matching Verilator boots, returning all te
 
 An opt-in pass removes internal all-zero INT32 biases while preserving named output tensors. The pre- and post-pass IR matched the independent ONNX reference on 25 vectors. Changing the internal bias to a nonzero vector changed the tie case, and the pass retained that node. Both builds passed two RTL boots. On this fixture, planned workspace was 20 bytes before and 12 bytes after, stack-write depth was 192 bytes in both builds, and each measured inference was 13 cycles shorter. [Independent reference](../../evidence/k3-cc-import-20261207T125434Z-758026dd/receipt.json) · [Baseline RTL](../../evidence/k3-cc-v1-20261207T125443Z-42f6843b/receipt.json) · [Pass RTL](../../evidence/k3-cc-v1-20261207T125443Z-2580e588/receipt.json)
 
+The classifier lowering validates the typed dependency schedule at entry and after enabled transformations. Directed mutations of tensor type, producer order and output definition all fail validation. The quantized head also passed 131 reference vectors and 24 scalar output checks per RTL boot. [Schedule controls](../../evidence/k3-cc-import-20261207T131005Z-7ac3a576/receipt.json) · [Quantized reference](../../evidence/k3-cc-quant-20261207T131007Z-d73db537/receipt.json) · [Quantized RTL](../../evidence/k3-cc-v1-20261207T131012Z-5097b9e7/receipt.json)
+
 Reproduction from the repository root on Windows with the documented WSL toolchain:
 
 ```powershell

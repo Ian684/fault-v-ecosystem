@@ -4,6 +4,42 @@ from math import prod
 from workspace import allocate
 
 
+def validate_schedule(ir, nodes):
+    tensors = ir["tensors"]
+    ready = {name for name, tensor in tensors.items() if "constant" in tensor}
+    ready.add(ir["input"])
+    for node in nodes:
+        inputs, output, op = node["inputs"], node["output"], node["op"]
+        if not set(inputs) <= ready or output in ready or output not in tensors:
+            raise ValueError("invalid typed IR dependency")
+        left = tensors[inputs[0]]
+        target = tensors[output]
+        if op in {"MatMulInteger", "QLinearMatMul"}:
+            right = tensors[inputs[1]]
+            expected_dtype = "i8" if op == "QLinearMatMul" else "i32"
+            if (left["dtype"] != "i8" or right["dtype"] != "i8" or "constant" not in right
+                    or len(left["shape"]) != 2 or len(right["shape"]) != 2
+                    or left["shape"][1] != right["shape"][0]
+                    or target != {"dtype": expected_dtype, "shape": [1, right["shape"][1]]}):
+                raise ValueError("invalid typed IR matrix shape or type")
+            if op == "QLinearMatMul" and not 0 <= node["attributes"].get("shift", -1) <= 24:
+                raise ValueError("invalid typed IR requantization shift")
+        elif op == "Add":
+            bias = tensors[inputs[1]]
+            if (left["dtype"] != "i32" or target != left or bias["dtype"] != "i32" or "constant" not in bias
+                    or bias["shape"] not in (left["shape"], left["shape"][1:])):
+                raise ValueError("invalid typed IR bias shape or type")
+        elif op == "ArgMax":
+            shape = [1, 1] if node["attributes"].get("keepdims", 1) else [1]
+            if left["dtype"] not in {"i8", "i32"} or target != {"dtype": "i64", "shape": shape}:
+                raise ValueError("invalid typed IR argmax shape or type")
+        else:
+            raise ValueError("unsupported typed IR operation")
+        ready.add(output)
+    if not set(ir["outputs"]) <= ready:
+        raise ValueError("typed IR schedule has an undefined output")
+
+
 def fold_zero_bias(ir):
     aliases = {}
     nodes = []
@@ -18,13 +54,16 @@ def fold_zero_bias(ir):
 
 
 def lower(ir, storage="reuse", *, eliminate_dead=True, fold_zeros=False):
+    validate_schedule(ir, ir["nodes"])
     original_node_count = len(ir["nodes"])
     if fold_zeros:
         ir = fold_zero_bias(ir)
+        validate_schedule(ir, ir["nodes"])
     tensors = ir["tensors"]
     names = {name: f"tensor_{i}" for i, name in enumerate(tensors)}
     names[ir["input"]] = "features"
     live, used, plan = allocate(ir, storage, eliminate_dead=eliminate_dead)
+    validate_schedule(ir, live)
     work = plan["peak_bytes"]
     if work > 512:
         raise ValueError("intermediate workspace exceeds the v1 C lowering stack budget")

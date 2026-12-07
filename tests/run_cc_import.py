@@ -1,5 +1,6 @@
 """Verify the bounded ONNX importer against ONNX's independent reference backend."""
 import argparse
+from copy import deepcopy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -202,6 +203,26 @@ def main():
             (folder / "zero-bias-pass.json").write_text(
                 json.dumps({"before": before_zero, "after": after_zero, "reference_vectors": 25}, indent=2) + "\n",
                 encoding="utf-8", newline="\n")
+            mutations = {}
+            wrong_type = deepcopy(after_zero)
+            wrong_type["tensors"]["products"]["dtype"] = "i8"
+            bad_order = {**after_zero, "nodes": list(reversed(after_zero["nodes"]))}
+            missing_output = {**after_zero, "nodes": after_zero["nodes"][:-1]}
+            for name, damaged, diagnostic in (
+                ("dtype", wrong_type, "shape or type"),
+                ("dependency", bad_order, "dependency"),
+                ("output", missing_output, "undefined output"),
+            ):
+                try:
+                    lowering.validate_schedule(damaged, damaged["nodes"])
+                except ValueError as error:
+                    if diagnostic not in str(error):
+                        raise
+                    mutations[name] = str(error)
+                    (folder / f"malformed-ir-{name}.json").write_text(json.dumps(damaged, indent=2) + "\n",
+                                                                   encoding="utf-8", newline="\n")
+                else:
+                    raise ValueError(f"corrupted lowered IR passed validation: {name}")
             oversized = classifier(np.ones((2, 72), dtype=np.int8), np.zeros(72, dtype=np.int32))
             path.write_bytes(oversized.SerializeToString())
             try:
@@ -243,7 +264,7 @@ def main():
             raise ValueError("ONNX fixture matrix was incomplete")
         report.update(exit=0, legal_graphs=24, distinct_fixtures=distinct, fixture_vectors=checked, negative_graphs=negatives,
                       real_export_heads=domains, dead_op_elision_verified=True, pass_reference_vectors=pass_vectors,
-                      zero_bias_reference_vectors=25,
+                      zero_bias_reference_vectors=25, rejected_ir_mutations=mutations,
                       stack_budget_negative_control=True,
                       storage_comparison=storage,
                       importer_sha256=sha((ROOT / "packages/fault-cc/importer.py").read_bytes()))
