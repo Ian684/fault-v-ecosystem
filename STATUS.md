@@ -40,7 +40,7 @@
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **34 項 PASS、35 項 PARTIAL、11 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **35 項 PASS、34 項 PARTIAL、11 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -59,3 +59,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultCC 已保存 192 份不同的 ONNX 測試圖。24 份合法圖的 192 個輸入逐筆符合獨立 ONNX interpreter，168 份不合法圖均被拒絕，CC06 已通過。 [編譯器驗證收據](evidence/k3-cc-import-20261207T052507Z-cabaf9f1/receipt.json)
 
 - FaultNN 在 UBSan 下完成 25,507 個案例及 512,883 次獨立整數比較，全數一致，NN03 通過。FaultDebug 首次從同一段 GPIO 量測區間核對 CPI 與 DOT4 發送週期。 [FaultNN](evidence/k2-nn-scalar-20261207T052816Z-4da701e0/receipt.json) · [FaultDebug](evidence/k5-debug-cpi-20261207T053011Z-21d59195/receipt.json)
+
+- FaultSDK 已重打包並重播十個不同 ELF，並核對兩個完整 ONNX 模型的韌體套件、ROM、區段與各兩次 RTL 開機收據，SDK03 通過。 [SDK 套件驗證](evidence/k2-replay-20261207T053143Z-46d05b99/receipt.json)

@@ -27,6 +27,7 @@ def main():
     cli = [sys.executable, "-B", str(ROOT/"fv.py")]
     target = ["--target", "fv1-asic-core"]
     checked = []
+    model_packages = {}
     code = 0
     error = None
     try:
@@ -54,6 +55,28 @@ def main():
                             "package_sha256":packed["package_sha256"],"rom_sha256":packed["rom_sha256"],
                             "trace_sha256":sha(trace_path.read_bytes()),"retirements":sim["retirements"],
                             "timing":timing})
+        audit = root / "k8-scenario-b-audit-20261207T033622Z-0be05637"
+        model_run = json.loads((audit / "receipt.json").read_bytes())
+        for name, expected in model_run["models"].items():
+            package = audit / f"{name}.fvp"
+            observed = json.loads(execute([*cli, "firmware", "inspect", str(package), *target],
+                                          work, f"model-{name}"))
+            firmware = root / expected["firmware_run"] / "receipt.json"
+            raw = firmware.read_bytes()
+            original = json.loads(raw)
+            graph = root / model_run["onnx_run"] / name / "model.onnx"
+            if (model_run["exit"] or original["exit"] or len(expected["rtl_boots"]) != 2
+                    or sha(raw) != expected["firmware_receipt_sha256"]
+                    or sha(graph.read_bytes()) != expected["onnx_sha256"]
+                    or observed["package_sha256"] != expected["package_sha256"]
+                    or observed["rom_sha256"] != original["firmware_sha256"]
+                    or {row["name"]: row["size"] for row in observed["segments"]} != expected["elf_sections"]):
+                raise ValueError(f"model-bearing package differs from its ONNX and RTL chain: {name}")
+            model_packages[name] = {"onnx_sha256": expected["onnx_sha256"],
+                                    "package_sha256": observed["package_sha256"],
+                                    "rom_sha256": observed["rom_sha256"], "rtl_boots": len(expected["rtl_boots"])}
+        if len(model_packages) != 2:
+            raise ValueError("both model-bearing packages are required")
         proc = subprocess.run([sys.executable,"-B","-m","unittest","discover","-s","tests","-v"],
                               cwd=ROOT,capture_output=True,timeout=60)
         (work/"tests.stdout").write_bytes(proc.stdout)
@@ -67,12 +90,12 @@ def main():
     paths = ("fv.py", "packages/fault-sdk/firmware.py", "packages/fault-sim/core.py",
              "packages/fault-sim/custom.py", "packages/fault-sim/soc.py", "packages/fault-sim/bus.py",
              "tests/run_package_checks.py", "tests/test_firmware.py", "tests/test_sim_state.py")
-    receipt = {"run_id":run_id,"exit":code,"error":error,"replays":checked,
+    receipt = {"run_id":run_id,"exit":code,"error":error,"replays":checked,"model_packages":model_packages,
                "software_sha256":{p:sha((ROOT/p).read_bytes()) for p in paths},
                "files_sha256":{p.relative_to(work).as_posix():sha(p.read_bytes())
                                for p in work.rglob("*") if p.is_file()}}
     (work/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
-    print(json.dumps({"run_id":run_id,"exit":code,"replays":len(checked),"error":error},indent=2))
+    print(json.dumps({"run_id":run_id,"exit":code,"replays":len(checked),"model_packages":len(model_packages),"error":error},indent=2))
     return code
 
 
