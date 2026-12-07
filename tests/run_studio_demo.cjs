@@ -114,6 +114,13 @@ async function main() {
       assert.match(physical, /BOARD_MEASURED/);
       assert.equal((physical.match(/b27929a1/g) || []).length, 2);
       assert.match(physical, /04030201@688.*0403feff@708.*0000000e@717.*00000002@726/);
+      await live.getByRole("button", { name: "核對情境 B 實板模型" }).click();
+      await live.getByRole("status").filter({ hasText: "情境 B 實板模型核對通過" }).waitFor();
+      const physicalModels = await live.locator("#physical-b-result").textContent();
+      assert.match(physicalModels, /kws10_primary_flat/);
+      assert.match(physicalModels, /pu3_gap/);
+      assert.match(physicalModels, /789, -3094, 291/);
+      assert.equal((physicalModels.match(/78ea611e/g) || []).length, 2);
       const negatives = [
         ["POST", "api/unknown", {}, 400],
         ["POST", "api/verify-waveform?preview=1", {}, 400],
@@ -129,6 +136,7 @@ async function main() {
         ["POST", "api/archived-board-report", {}, 400],
         ["POST", "api/benchmark", {}, 400],
         ["POST", "api/physical-scenario-a", {}, 400],
+        ["POST", "api/physical-scenario-b", {}, 400],
         ["POST", "api/rtl-transport", { data: "unexpected" }, 400],
         ["POST", "api/rtl-transport", { headers: { "Sec-Fetch-Site": "cross-site" } }, 400],
       ];
@@ -155,7 +163,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);

@@ -100,6 +100,33 @@ async function initReport() {
       physical.disabled = false;
     }
   });
+  const physicalModels = document.getElementById("verify-physical-b");
+  const modelsStatus = document.getElementById("physical-b-status");
+  const modelsResult = document.getElementById("physical-b-result");
+  physicalModels.addEventListener("click", async () => {
+    physicalModels.disabled = true;
+    modelsResult.hidden = true;
+    modelsStatus.textContent = "正在核對兩份模型的實板收據";
+    try {
+      const response = await fetch("/api/physical-scenario-b");
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      modelsResult.textContent = [
+        data.target + " · " + data.evidence_level,
+        ...data.models.flatMap((model) => [model.model,
+          ...model.boots.map((boot, index) => "開機 " + (index + 1) + " · " + boot.words + " 個輸入字 · 分類 " +
+            boot.class + " · logits " + boot.logits.join(", ") + " · CRC " + boot.crc.toString(16).padStart(8, "0")),
+          model.run_id]),
+        "每個模型使用一筆 tune 輸入。",
+      ].join("\n");
+      modelsResult.hidden = false;
+      modelsStatus.textContent = "情境 B 實板模型核對通過";
+    } catch {
+      modelsStatus.textContent = "無法核對情境 B 實板收據";
+    } finally {
+      physicalModels.disabled = false;
+    }
+  });
   const board = document.getElementById("load-board-archive");
   const boardStatus = document.getElementById("board-archive-status");
   const boardResult = document.getElementById("board-archive-result");

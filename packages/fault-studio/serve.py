@@ -48,6 +48,33 @@ def physical_scenario_report():
             "rom_sha256": events[0]["hashes"]["sdk.hex"]}
 
 
+def physical_model_reports():
+    pins = (
+        ("k8-k4-physical-b-20261207T063605Z-1ae4f8dd",
+         "b011e17b5c1daba64ca8f6882f5b43e6569ae0bfde245034e6c6d305f5987a01", "kws10_primary_flat"),
+        ("k8-k4-physical-b-20261207T063350Z-0b2fc460",
+         "81eda3392c893fe7b1d83950d47fc12cde58aac1b54389454931635066abecaf", "pu3_gap"),
+    )
+    reports = []
+    for run, digest, model in pins:
+        root = ROOT / "evidence" / run
+        receipt = json.loads(checked(root / "receipt.json", digest))
+        trace = checked(root / "physical.jsonl", receipt["files_sha256"]["physical.jsonl"])
+        events = [json.loads(record) for record in trace.splitlines()]
+        sequence = ["begin", "identity", "input", "fifo", "boot", "input", "fifo", "boot", "end"]
+        if (receipt["exit"] != 0 or receipt["evidence_level"] != "BOARD_MEASURED" or receipt["model"] != model
+                or [row["event"] for row in events] != sequence or events[-1]["ok"] is not True
+                or [events[3], events[6]] != receipt["fifo"] or [events[4], events[7]] != receipt["boots"]):
+            raise ValueError("board model receipt differs from its raw records")
+        boots = []
+        for input_row, fifo in ((events[2], events[3]), (events[5], events[6])):
+            *logits, category, _ = [word for _, word in fifo["entries"]]
+            boots.append({"logits": [word if word < 2**31 else word - 2**32 for word in logits],
+                          "class": category, "words": input_row["consumed"], "crc": fifo["crc"]})
+        reports.append({"model": model, "run_id": run, "boots": boots})
+    return {"evidence_level": "BOARD_MEASURED", "target": "PYNQ-Z2 K4_75", "models": reports}
+
+
 def cli_command(*args):
     return [sys.executable, "-B", str(ROOT / "fv.py"), *args]
 
@@ -118,6 +145,11 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/archived-board-report":
             try:
                 self.respond(archived_board_report())
+            except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/physical-scenario-b":
+            try:
+                self.respond(physical_model_reports())
             except (OSError, ValueError, KeyError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/physical-scenario-a":
