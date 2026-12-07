@@ -59,6 +59,36 @@ typedef struct {
     int8_t zero_point;
 } fv_nn_q8;
 
+typedef enum {
+    FV_NN_REGION_HOST,
+    FV_NN_REGION_DMEM,
+    FV_NN_REGION_SCRATCH,
+    FV_NN_REGION_READ_ONLY,
+} fv_nn_region;
+
+typedef struct {
+    const int8_t *data;
+    size_t bytes;
+    size_t rows;
+    size_t columns;
+    size_t row_stride;
+    size_t column_stride;
+    int8_t zero_point;
+    fv_nn_region region;
+} fv_nn_tensor_i8;
+
+typedef struct {
+    int32_t *data;
+    size_t bytes;
+    fv_nn_region region;
+    uint32_t owner;
+} fv_nn_workspace_i32;
+
+/* Borrowed inputs remain owned by the caller. Writes require a matching nonzero
+ * workspace owner. Strides and capacity are in bytes. One result per row. */
+fv_nn_status fv_nn_tensor_dot_rows(const fv_nn_tensor_i8 *left, const fv_nn_tensor_i8 *right,
+                                  int32_t bias, const fv_nn_workspace_i32 *output, uint32_t owner);
+
 /* Signed, symmetric INT8 inputs. Saturate once after summing products and bias. */
 fv_nn_status fv_nn_dot(fv_nn_i8 left, fv_nn_i8 right, int32_t bias, int32_t *output);
 

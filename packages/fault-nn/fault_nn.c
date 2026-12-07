@@ -41,6 +41,55 @@ static int8_t saturate8(int64_t value)
     return (int8_t)value;
 }
 
+static int valid_tensor(const fv_nn_tensor_i8 *view)
+{
+    if (!view->data || !view->bytes || !view->rows || !view->columns || view->columns > UINT32_MAX
+            || !view->row_stride || !view->column_stride
+            || (unsigned)view->region > FV_NN_REGION_READ_ONLY)
+        return 0;
+    if (view->rows - 1 > (view->bytes - 1) / view->row_stride)
+        return 0;
+    size_t remaining = view->bytes - 1 - (view->rows - 1) * view->row_stride;
+    if (view->columns - 1 > remaining / view->column_stride)
+        return 0;
+    size_t last = (view->rows - 1) * view->row_stride + (view->columns - 1) * view->column_stride;
+    return last <= UINTPTR_MAX - (uintptr_t)view->data;
+}
+
+fv_nn_status fv_nn_tensor_dot_rows(const fv_nn_tensor_i8 *left, const fv_nn_tensor_i8 *right,
+                                  int32_t bias, const fv_nn_workspace_i32 *output, uint32_t owner)
+{
+    if (!left || !right || !output
+            || (uintptr_t)left % _Alignof(fv_nn_tensor_i8)
+            || (uintptr_t)right % _Alignof(fv_nn_tensor_i8)
+            || (uintptr_t)output % _Alignof(fv_nn_workspace_i32)
+            || !valid_tensor(left) || !valid_tensor(right) || left->rows != right->rows
+            || left->columns != right->columns || !output->data || !owner || output->owner != owner
+            || (unsigned)output->region >= FV_NN_REGION_READ_ONLY
+            || (uintptr_t)output->data % _Alignof(int32_t)
+            || left->rows > output->bytes / sizeof(*output->data))
+        return FV_NN_INVALID;
+    size_t used = left->rows * sizeof(*output->data);
+    if (used - 1 > UINTPTR_MAX - (uintptr_t)output->data)
+        return FV_NN_INVALID;
+    if (overlaps(left->data, left->bytes, output->data, used)
+            || overlaps(right->data, right->bytes, output->data, used)
+            || overlaps(left, sizeof(*left), output->data, used)
+            || overlaps(right, sizeof(*right), output->data, used)
+            || overlaps(output, sizeof(*output), output->data, used))
+        return FV_NN_ALIAS;
+    for (size_t row = 0; row < left->rows; ++row) {
+        const int8_t *a = left->data + row * left->row_stride;
+        const int8_t *b = right->data + row * right->row_stride;
+        int64_t accumulator = bias;
+        for (size_t col = 0; col < left->columns; ++col)
+            accumulator += ((int32_t)a[col * left->column_stride] - left->zero_point)
+                         * ((int32_t)b[col * right->column_stride] - right->zero_point);
+        output->data[row] = saturate32(accumulator);
+    }
+    return FV_NN_OK;
+}
+
 static int64_t products(const int8_t *left, const int8_t *right, size_t length)
 {
     int64_t sum = 0;

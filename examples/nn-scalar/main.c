@@ -55,6 +55,16 @@ int main(void)
             || fv_nn_argmax_i32((fv_nn_i32){wide_output, 2}, &index) || index != 0)
         return 2;
 
+    static const fv_nn_tensor_i8 left = {signal, sizeof(signal), 2, 2, 2, 1, -1, FV_NN_REGION_READ_ONLY};
+    static const fv_nn_tensor_i8 right = {weights, sizeof(weights), 2, 2, 1, 2, 1, FV_NN_REGION_READ_ONLY};
+    static const fv_nn_workspace_i32 workspace = {wide_output, sizeof(wide_output), FV_NN_REGION_DMEM, 7};
+    /* Rows use different byte strides. The wrong owner must leave both results intact. */
+    if (fv_nn_tensor_dot_rows(&left, &right, 1, &workspace, 7)
+            || wide_output[0] != -1 || wide_output[1] != 31
+            || fv_nn_tensor_dot_rows(&left, &right, 0, &workspace, 8) != FV_NN_INVALID
+            || wide_output[0] != -1 || wide_output[1] != 31)
+        return 2;
+
     REG32(GPIO_OUT) = 6;
     REG32(UART_DATA) = 'N';
     return 1;

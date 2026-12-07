@@ -54,3 +54,5 @@
 - FaultDebug and Studio consume the existing K4_75 FIFO captures for offline reporting. The new parser measures the first-to-last FIFO span and makes no hardware requests. [CLI receipt](../../evidence/k8-debug-board-profile-20261207T104823Z-879e7474/receipt.json)
 
 - The FaultNN public API independently matched final convolution frames, hidden activations, logits and class on the frozen speech and Paderborn flat model tune inputs. The model and source pins remain those of the accepted G1 freezes. [Full-model run](../../evidence/k3-cc-native-20261207T114719Z-8d8de9c9/receipt.json)
+
+- The read-only checkpoint still reports HEAD `9247097` and unchanged digests for 293 watched paths. The new FaultNN tensor descriptor uses the existing v1 software memory model. Region and owner are checked caller metadata. [Checkpoint](../../evidence/handoff-20261207T120027Z-f3956669/receipt.json)

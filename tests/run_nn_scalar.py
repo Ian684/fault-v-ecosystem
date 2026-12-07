@@ -32,6 +32,15 @@ class Stream(c.Structure):
     _fields_ = [("history", View), ("channels", SIZE), ("cursor", SIZE)]
 
 
+class Tensor(c.Structure):
+    _fields_ = [("data", P8), ("bytes", SIZE), ("rows", SIZE), ("columns", SIZE),
+                ("row_stride", SIZE), ("column_stride", SIZE), ("zero_point", I8), ("region", c.c_int)]
+
+
+class Workspace(c.Structure):
+    _fields_ = [("data", P32), ("bytes", SIZE), ("region", c.c_int), ("owner", c.c_uint32)]
+
+
 def views(values):
     data = (I8 * len(values))(*values)
     return View(data, len(values))
@@ -67,6 +76,7 @@ def bind(library):
         "binary_i32": [View32, View32, c.c_int, View32],
         "clamp_i32": [View32, I32, I32, View32],
         "argmax_i32": [View32, PSIZE],
+        "tensor_dot_rows": [c.POINTER(Tensor), c.POINTER(Tensor), I32, c.POINTER(Workspace), c.c_uint32],
     }
     functions = {}
     for name, signature in signatures.items():
@@ -75,6 +85,45 @@ def bind(library):
         function.restype = c.c_int
         functions[name] = function
     return functions
+
+
+def verify_tensor(fn):
+    randomizer = random.Random(SEED ^ 0x674)
+    comparison_count = 0
+    for _ in range(250):
+        rows, cols = randomizer.randint(1, 8), randomizer.randint(1, 56)
+        a = views([randomizer.randint(-128, 127) for _ in range(rows * cols * 3)])
+        b = views([randomizer.randint(-128, 127) for _ in range(rows * cols * 2)])
+        az, bz = (randomizer.randint(-128, 127) for _ in range(2))
+        left = Tensor(a.data, a.length, rows, cols, cols * 3, 3, az, 3)
+        right = Tensor(b.data, b.length, rows, cols, 2, rows * 2, bz, 0)
+        out = (I32 * rows)()
+        workspace = Workspace(out, c.sizeof(out), 0, 42)
+        bias = randomizer.choice([2**31 - 1, -2**31, randomizer.randint(-300, 300)])
+        expected = [limit(bias + sum((a.data[i * cols * 3 + 3 * j] - az)
+                                     * (b.data[2 * i + j * rows * 2] - bz) for j in range(cols)), 32)
+                    for i in range(rows)]
+        if fn(left, right, bias, workspace, 42) != 0 or list(out) != expected:
+            raise ValueError("strided dot differs from independent integer oracle")
+        comparison_count += rows
+
+    original = list(out)
+    tests = (
+        (left, workspace, 1, 1),
+        (left, Workspace(out, c.sizeof(out) - 1, 0, 42), 42, 1),
+        (left, Workspace(out, c.sizeof(out), 3, 42), 42, 1),
+        (Tensor(a.data, 1, 2, 2, 2, SIZE(-1).value, az, 0), workspace, 42, 1),
+        (Tensor(c.cast(c.c_void_p(SIZE(-1).value), P8), 4, 2, 2, 2, 1, az, 0), workspace, 42, 1),
+        (Tensor(a.data, a.length, rows + 1, cols, left.row_stride, 3, az, 0), workspace, 42, 1),
+        (left, Workspace(c.cast(a.data, P32), c.sizeof(out), 0, 42), 42, 2),
+    )
+    input_before = a.data[:a.length]
+    for view, buffer, owner, code in tests:
+        if fn(view, right, bias, buffer, owner) != code:
+            raise ValueError("invalid tensor capacity, owner, region or alias was accepted")
+    if list(out) != original or a.data[:a.length] != input_before:
+        raise ValueError("invalid tensor call changed inputs or output")
+    return 250, comparison_count, len(tests)
 
 
 def verify(fn):
@@ -240,7 +289,10 @@ def main():
     with TemporaryDirectory() as folder:
         library = Path(folder) / "fault_nn.so"
         subprocess.run(["gcc", *flags, str(NN / "fault_nn.c"), "-o", str(library)], check=True)
-        cases, comparisons, rejected = verify(bind(c.CDLL(str(library))))
+        functions = bind(c.CDLL(str(library)))
+        cases, comparisons, rejected = verify(functions)
+        cases["tensor_dot_rows"], comparisons["tensor_dot_rows"], negative = verify_tensor(functions["tensor_dot_rows"])
+        rejected += negative
     run_id = datetime.now(timezone.utc).strftime("k2-nn-scalar-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     folder = ROOT / "evidence" / run_id
     folder.mkdir()
