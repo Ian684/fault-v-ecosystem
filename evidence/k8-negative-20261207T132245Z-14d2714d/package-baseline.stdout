@@ -1,0 +1,33 @@
+{
+  "abi_version": "1.0.0",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "elf_sha256": "0348077f003a4d64ef02f1a663a7ad336dbbfe7513530e46779eb0fe4e6ef520",
+  "entry": 0,
+  "format": "fault-v-fvp/1",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "output": "asic-uart-and-status",
+  "segments": [
+    {
+      "address": 268435472,
+      "name": ".bss",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 4
+    },
+    {
+      "address": 268435456,
+      "name": ".data",
+      "sha256": "ffda6d6bdb0bc1fff26978d7074ba805380dffea54ff887cb6fdb93163157087",
+      "size": 16
+    },
+    {
+      "address": 0,
+      "name": ".text",
+      "sha256": "c9bd41adfd83f7c122422212d041a4259a807d0e7e52766bc7a345a8c1ca4125",
+      "size": 420
+    }
+  ],
+  "startup": "firmware-initializes-dmem",
+  "target": "fv1-asic-core",
+  "package_sha256": "dd49526cf79cd7e00735aab0519b01fd89e357132498c1e54c73e62e1a186e5a",
+  "rom_sha256": "c9bd41adfd83f7c122422212d041a4259a807d0e7e52766bc7a345a8c1ca4125"
+}

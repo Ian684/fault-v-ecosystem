@@ -1,0 +1,57 @@
+{
+  "run_id": "k1-k4-transport-prepare-20261207T132254Z-a0adfb50",
+  "exit": 0,
+  "execution_scope": "LOCAL_PREPARE",
+  "prepared_asset_sha256": {
+    "fv2.bit": "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf",
+    "fv2.hwh": "c3b4206e5c43b5faf366aae66001de7398297c6b532d413b645aa9bd959d3024",
+    "sdk.hex": "045c824fefc006809c670d8fd261bb486bec4fc9b73128c6a79efaded0bf8646",
+    "stream.bin": "145f941b4db655162a51a52acb321cd6eb8954b31a8411cb43be761e0be254dc",
+    "manifest.json": "4fc03ff3da1b3d157d7a0f293d21999b197f8084dba89297377696ad12aa8560",
+    "k4_board_smoke.py": "792e5ef5c845ba571ab97459ac5d4ea699354059d49c30579a77d93b188b6ae4"
+  },
+  "tar_sha256": "adf22afe0af7f69389f3cabc8aae4258f35d2defca46e0f4d4db29073106e82e",
+  "explicit_mode_negative": {
+    "command": [
+      "wsl",
+      "-d",
+      "Ubuntu-D",
+      "--cd",
+      "/mnt/e/Codex/fault-v-ecosystem",
+      "--",
+      "bash",
+      "packages/fault-sdk/run_k4_board_once.sh",
+      ".tooling/K4_75-scenario-b-pu3-gap",
+      ".tooling/k1-k4-transport-prepare-20261207T132254Z-a0adfb50-unauthorized",
+      "unused"
+    ],
+    "exit": 2
+  },
+  "bitstream_negative": {
+    "command": [
+      "wsl",
+      "-d",
+      "Ubuntu-D",
+      "--cd",
+      "/mnt/e/Codex/fault-v-ecosystem",
+      "--",
+      "bash",
+      "packages/fault-sdk/run_k4_board_once.sh",
+      ".tooling/k1-k4-transport-prepare-20261207T132254Z-a0adfb50/changed-bundle",
+      ".tooling/k1-k4-transport-prepare-20261207T132254Z-a0adfb50-wrong-bitstream",
+      "unused",
+      "--prepare"
+    ],
+    "exit": 1
+  },
+  "files_sha256": {
+    "changed-bitstream.stderr": "9139c2483d0d2c02215cbbde51b8f96a25bd51321e4af658ed05a7b4fb23866a",
+    "missing-mode.stderr": "2a32af381ff2a2581f8e332dfe05367242e6423b8659235de5b8311e8720fff7",
+    "prepare.json": "3766cc62b5dfd3a40f369a051c2fde651643f4c4033dc977aacc7ebd2066af3d",
+    "prepare.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prepare.stdout": "e28a162d4dea7e5216b4b7b12c06cf1d88a96bd6ea004c5e76a879eea984650a",
+    "wslpath.json": "fe682de2baf50fca957280de68ec35e5509c56629b1e683aacad5e7ae4c3073e",
+    "wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wslpath.stdout": "1269f93db54dcc0560232337eb0303df87468627d769879704dd7715a928b676"
+  }
+}

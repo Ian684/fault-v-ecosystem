@@ -1,6 +1,7 @@
 """Verify the K4 transfer archive against the real staged bundle without connecting to a board."""
 from datetime import datetime, timezone
 import json
+import shutil
 import subprocess
 import tarfile
 from uuid import uuid4
@@ -33,9 +34,23 @@ def main():
     (evidence / "missing-mode.stderr").write_bytes(denied.stderr)
     if denied.returncode != 2 or (ROOT / (output + "-unauthorized")).exists():
         raise ValueError("the helper accepted implicit board access")
+    copied = ROOT / output / "changed-bundle"
+    copied.mkdir()
+    for name in expected.keys() - {"k4_board_smoke.py"}:
+        shutil.copyfile(ROOT / staged / name, copied / name)
+    with (copied / "fv2.bit").open("ab") as altered:
+        altered.write(b"changed")
+    wrong_output = output + "-wrong-bitstream"
+    wrong_bit = [*linux, runner, copied.relative_to(ROOT).as_posix(), wrong_output, "unused", "--prepare"]
+    rejected = subprocess.run(wrong_bit, capture_output=True, timeout=15)
+    (evidence / "changed-bitstream.stderr").write_bytes(rejected.stderr)
+    if (rejected.returncode != 1 or b"does not match the approved K4 test" not in rejected.stderr
+            or (ROOT / wrong_output).exists()):
+        raise ValueError("the helper accepted a changed bitstream")
     receipt = {"run_id": run, "exit": 0, "execution_scope": "LOCAL_PREPARE", "prepared_asset_sha256": expected,
                "tar_sha256": sha(archive.read_bytes()), "explicit_mode_negative":
                    {"command": cli, "exit": denied.returncode},
+               "bitstream_negative": {"command": wrong_bit, "exit": rejected.returncode},
                "files_sha256": {p.name: sha(p.read_bytes()) for p in sorted(evidence.iterdir())}}
     (evidence / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(run)

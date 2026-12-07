@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/mnt/e/Codex/fault-v-ecosystem/packages/fault-sdk/k4_board_smoke.py", line 150, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/mnt/e/Codex/fault-v-ecosystem/packages/fault-sdk/k4_board_smoke.py", line 67, in main
+    bit, words, hashes, results, stream = bundle(args.bundle)
+                                          ^^^^^^^^^^^^^^^^^^^
+  File "/mnt/e/Codex/fault-v-ecosystem/packages/fault-sdk/k4_board_smoke.py", line 49, in bundle
+    raise ValueError("the bundle does not match the approved K4 test")
+ValueError: the bundle does not match the approved K4 test
