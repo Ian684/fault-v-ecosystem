@@ -9,3 +9,6 @@ The task and profiler views invoke the CLI against the hash-checked K4 RTL recei
 The release preflight uses the locked specification as the ledger authority and validates local receipts and their referenced bytes. The only supported outcome at this stage is a blocked release. The v2 adoption manifest, independent scope reviews, board witness and H2 linkage still need verification before the candidate path can be enabled.
 
 See [K5 evidence](../acceptance/K5_REPORT.md) and [K6 browser results](../acceptance/K6_REPORT.md).
+## Scenario D report extension
+
+The workbench uses the allowlisted local service to read the independently audited G6 and G7 snapshots. It checks the pinned receipts and all referenced local artifacts on each request. Embedding editable copies of the audit summaries in the website would make them harder to track against the original evidence. The panel displays cycle medians and the scoped FPGA frontier alongside the disjoint-window and estimated-latency limits. [Browser check](../../evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json) · [Modified-copy controls](../../evidence/k8-studio-d-negative-20261207T103144Z-ea60db51/receipt.json)

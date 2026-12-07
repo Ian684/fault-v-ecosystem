@@ -32,8 +32,10 @@ def main():
         attempt.check_returncode()
         return json.loads(attempt.stdout)
 
-    def ingest(name, *, log_path=None, report_path=None, report_hash=None, rejection=None):
-        return run(name, "ingest", *target, "--bundle", bundle, "--manifest-sha256", manifest_hash,
+    def ingest(name, *, log_path=None, report_path=None, report_hash=None, bundle_path=None,
+               bundle_hash=None, rejection=None):
+        return run(name, "ingest", *target, "--bundle", bundle_path or bundle,
+                   "--manifest-sha256", bundle_hash or manifest_hash,
                    "--receipt", report_path or source_receipt, "--receipt-sha256", report_hash or source_hash,
                    "--raw-log", log_path or raw_log, rejection=rejection)
 
@@ -62,6 +64,22 @@ def main():
         run("exclusive-output", "prepare", *target, "--firmware", original, "--bundle", bundle,
             rejection="bundle directory already exists")
         ingest("wrong-receipt-hash", report_hash="0" * 64, rejection="digest mismatch")
+        manifest_path = bundle / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        for key in ("contract_sha256", "package_sha256", "execution_scope"):
+            case = folder / ("changed-" + key)
+            case.mkdir()
+            for filename in ("firmware.fvp", "uart.bin"):
+                (case / filename).write_bytes((bundle / filename).read_bytes())
+            changed = manifest | {key: "BOARD_MEASURED" if key == "execution_scope" else "0" * 64}
+            encoded = (json.dumps(changed) + "\n").encode("ascii")
+            (case / manifest_path.name).write_bytes(encoded)
+            ingest(case.name, bundle_path=case, bundle_hash=sha(encoded), rejection="replay identity")
+        fake_board = folder / "relabelled-board.json"
+        relabelled = json.loads(source_receipt.read_bytes()) | {"evidence_level": "BOARD_MEASURED"}
+        fake_board.write_text(json.dumps(relabelled) + "\n", encoding="ascii")
+        ingest("relabelled-board", report_path=fake_board, report_hash=sha(fake_board.read_bytes()),
+               rejection="expected a successful pinned RTL receipt")
         shortened = folder / "incomplete-xsim.log"
         shortened.write_bytes(raw_log.read_bytes().replace(b"FV_SOC_DONE", b"FV_TERMINATED", 1))
         ingest("tampered-log", log_path=shortened, rejection="matching raw XSim log")

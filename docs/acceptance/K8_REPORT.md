@@ -32,6 +32,8 @@ FaultStudio presents the audited G6 head-cycle medians and the G7 LUT/estimated-
 
 Five actual CLI controls rejected an incompatible fixed-ROM target, a stale package contract, a trace tied to another package, an invalid step budget and a conflicting ONNX rounding constant. A board bitstream and epoch are needed for the remaining rejection coverage. [Raw commands and diagnostics](../../evidence/k8-negative-20261207T034944Z-290f4896/receipt.json)
 
+The SDK transport retest additionally rejected four copies with fresh digests but wrong identities or evidence levels. They changed the bundle contract, package identity, or execution scope, or relabelled the original XSim receipt as board evidence. The unchanged UART packet and original two RTL boots passed. [Transport retest](../../evidence/k6-sdk-transport-20261207T103949Z-cbcf2f32/receipt.json)
+
 ## Shared physical board coverage · INT06
 
 An independent NumPy implementation reconstructed the frozen INT8 stream from the official held-out WAV files. It compared every board logit and class, recomputed CRCs and verified per-segment counters and boot markers against archived PYNQ-Z2 G8 records. K4_75 recorded 12,000 distinct windows. Stress covered 710 segments in 1,801.8 seconds with 1,420,000 predictions, including 1,408,000 replays. No differences were found. This receipt covers Claude’s pinned research image. [Board audit](../../evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json) · [Board handoff](../coordination/BOARD_HANDOFF.md)
