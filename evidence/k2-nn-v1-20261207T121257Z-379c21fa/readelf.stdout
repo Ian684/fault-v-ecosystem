@@ -1,0 +1,62 @@
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           RISC-V
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          37172 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         3
+  Size of section headers:           40 (bytes)
+  Number of section headers:         18
+  Section header string table index: 17
+
+Section Headers:
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            00000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        00000000 001000 003048 00  AX  0   0  4
+  [ 2] .data             PROGBITS        10000000 005000 000190 00  WA  0   0  4
+  [ 3] .bss              NOBITS          10000190 005190 000014 00  WA  0   0  4
+  [ 4] .riscv.attributes RISCV_ATTRIBUTES 00000000 005190 00001c 00      0   0  1
+  [ 5] .comment          PROGBITS        00000000 0051ac 000022 01  MS  0   0  1
+  [ 6] .debug_info       PROGBITS        00000000 0051ce 00104d 00      0   0  1
+  [ 7] .debug_abbrev     PROGBITS        00000000 00621b 0005cf 00      0   0  1
+  [ 8] .debug_loclists   PROGBITS        00000000 0067ea 00080c 00      0   0  1
+  [ 9] .debug_aranges    PROGBITS        00000000 006ff8 0000d8 00      0   0  8
+  [10] .debug_line       PROGBITS        00000000 0070d0 00104e 00      0   0  1
+  [11] .debug_str        PROGBITS        00000000 00811e 000433 01  MS  0   0  1
+  [12] .debug_line_str   PROGBITS        00000000 008551 000138 01  MS  0   0  1
+  [13] .debug_frame      PROGBITS        00000000 00868c 00006c 00      0   0  4
+  [14] .debug_rnglists   PROGBITS        00000000 0086f8 0000a0 00      0   0  1
+  [15] .symtab           SYMTAB          00000000 008798 000660 10     16  70  4
+  [16] .strtab           STRTAB          00000000 008df8 000278 00      0   0  1
+  [17] .shstrtab         STRTAB          00000000 009070 0000c4 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), p (processor specific)
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  RISCV_ATTRIBUT 0x005190 0x00000000 0x00000000 0x0001c 0x00000 R   0x1
+  LOAD           0x001000 0x00000000 0x00000000 0x03048 0x03048 R E 0x1000
+  LOAD           0x005000 0x10000000 0x10000000 0x00190 0x001a4 RW  0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .riscv.attributes 
+   01     .text 
+   02     .data .bss 
+Attribute Section: riscv
+File Attributes
+  Tag_RISCV_stack_align: 16-bytes
+  Tag_RISCV_arch: "rv32i2p1"

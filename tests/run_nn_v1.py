@@ -15,6 +15,7 @@ def main():
     parser.add_argument("--hardware", required=True, type=Path)
     parser.add_argument("--vivado", required=True, type=Path)
     parser.add_argument("--gcc-prefix", default="riscv64-unknown-elf")
+    parser.add_argument("--dma", action="store_true")
     args = parser.parse_args()
     profile, lock = load_profile("fv1-asic-core")
     run_id = datetime.now(timezone.utc).strftime("k2-nn-v1-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -31,10 +32,14 @@ def main():
         sim = module_at("nn_sim_core", ROOT / "packages/fault-sim/core.py")
         soc = module_at("nn_sim_soc", ROOT / "packages/fault-sim/soc.py")
         sources = tuple(ROOT / "packages/fault-nn" / name for name in ("fault_nn.c", "fault_nn.h"))
+        options = ()
+        if args.dma:
+            sources += (ROOT / "packages/fault-nn/fault_nn_dma.h", ROOT / "packages/fault-sdk/fault_v_job.h")
+            options = ("-DFV_TEST_NN_DMA",)
         payload, symbols = sdk.build(
             ROOT, folder, execute, args.gcc_prefix, profile,
             application=ROOT / "examples/nn-scalar/main.c", extra_sources=sources,
-            compiler_runtime=True,
+            compiler_runtime=True, cflags=options,
         )
         firmware = packager.pack((folder / "firmware.elf").read_bytes(), profile, lock)
         (folder / "firmware.fvp").write_bytes(firmware)
@@ -47,14 +52,24 @@ def main():
         bus = soc.WordBus(profile)
         commits, halt = sim.run(words, bus=bus, max_steps=20000)
         output = {"uart_data": ord("N"), "gpio_out": 6, "program_status": 1}
-        if halt != (9, symbols["halt"], 0) or bus.output != output or bus.events:
+        dma = [list(item if item[0] == "write" else item[:2]) for item in bus.events]
+        scratch = next(item["base"] for item in profile["memory_map"] if item["name"] == "scratch")
+        if args.dma:
+            if ([item[0] for item in dma] != ["read", "write", "read", "write"]
+                    or dma[2][1] != dma[0][1] + 4
+                    or dma[1] != ["write", scratch, 0x04030201]
+                    or dma[3] != ["write", scratch + 4, 0x0403FEFF]):
+                raise ValueError(f"unexpected FaultNN DMA transactions: {dma}")
+        if halt != (9, symbols["halt"], 0) or bus.output != output or (dma and not args.dma):
             raise ValueError(f"unexpected FaultSim result {halt} {bus.output}")
-        expectation = {"halt": halt, "output": output, "dma": [], "stack_writes": bus.stack_writes}
+        expectation = {"halt": halt, "output": output, "dma": dma, "stack_writes": bus.stack_writes}
+        if args.dma:
+            result["dma_transactions"] = dma
         result["model"] = {"retirements": len(commits), "stack_writes": len(bus.stack_writes),
                            "halt": halt, "output": output}
         run_rtl(args, folder, profile, lock, uart.encode_packet(rom, profile),
                 [expectation, expectation], result, uart_clks=result["rtl_uart_clks_per_bit"],
-                run_clks=result["rtl_program_budget_clks"])
+                run_clks=result["rtl_program_budget_clks"], timing_cases=1 if args.dma else 0)
         result["exit"] = 0
     except (ValueError, OSError, RuntimeError, KeyError) as error:
         result["error"] = str(error)

@@ -37,3 +37,14 @@ class KernelPlanTests(unittest.TestCase):
             self.planner.select(profile, lock, "dense", [12000, 12000], self.receipt)
         with self.assertRaises(ValueError):
             self.planner.select(profile, lock, "dot", [16], {**self.receipt, "exit": 1})
+
+    def test_unmeasured_dma_remains_opt_in_for_legal_word_aligned_shape(self):
+        asic = load_profile("fv1-asic-core")
+        fpga = load_profile("fv1-fpga-demo")
+        selected = self.planner.select(*asic, "dot", [16], self.receipt)
+        self.assertEqual(selected["backend"], "packed")
+        self.assertEqual(selected["dma_candidate"]["workspace_bytes"], 16)
+        self.assertFalse(selected["dma_candidate"]["auto_select"])
+        self.assertIsNone(selected["dma_candidate"]["measured_cycles"])
+        self.assertNotIn("dma_candidate", self.planner.select(*asic, "dot", [17]))
+        self.assertNotIn("dma_candidate", self.planner.select(*fpga, "dot", [16]))

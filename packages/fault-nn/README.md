@@ -21,6 +21,8 @@ The full-model verification uses the public Conv1D, clamp, dense, dot and INT32 
 
 On the pinned v1 ASIC, `FAULT_NN_V1_PACKED` enables inline DOT4 and RQNT8 in the same kernel source. Inputs can start at any byte alignment. The implementation packs full groups of four in the kernel, then accumulates remaining lanes in scalar code. The measured report covers three shapes each for dot, dense and Conv1D. The planner uses exact matches and returns scalar with unknown latency for unmeasured shapes or target identities. Selection applies to the compilation unit. The cycle counts describe the benchmark input and marker interval.
 
+On the v1 ASIC, include `fault_nn_dma.h` with the SDK job HAL to stage a dot input from application DMEM into scratch SRAM. The source, destination and length must be word-aligned. Callers hold exclusive ownership of the DMA engine and buffers, including while draining a timed-out transfer. The planner exposes eligible length and scratch requirements. Automatic selection remains scalar or packed until a comparable DMA benchmark supports a decision.
+
 ```sh
 python3 -B tests/run_nn_scalar.py
 python -B tests/run_nn_v1.py --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin

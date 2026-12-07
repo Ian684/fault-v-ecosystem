@@ -33,6 +33,13 @@ def select(profile, lock, operator, shape, receipt=None):
     key = measurement_key(operator, shape)
     plan = {"backend": "scalar", "cflags": [], "workspace_bytes": 0, "cycles": None,
             "reason": "No exact-shape RTL measurement for this target"}
+    if operator == "dot":
+        (length,) = shape
+        if profile["id"] == "fv1-asic-core" and 0 < length <= 4096 and length % 4 == 0:
+            plan["dma_candidate"] = {
+                "workspace_bytes": length, "measured_cycles": None, "auto_select": False,
+                "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership",
+            }
     if receipt is None or (receipt["hardware_commit"], receipt["contract_sha256"]) != (
             profile["hardware_commit"], lock["contract_sha256"]):
         return plan

@@ -1,5 +1,11 @@
 #include "fault_nn.h"
 #include "mmio.h"
+#ifdef FV_TEST_NN_DMA
+#include "fault_nn_dma.h"
+static uint32_t dma_left[] = {0x04030201u, 0x0403feffu};
+static const int8_t dma_right[] = {1, 1, 1, 1, 1, 1, 1, 1};
+static int32_t dma_result;
+#endif
 
 static const int8_t signal[] = {-3, 5, -8, 7};
 static const int8_t weights[] = {2, -1, 1, 3, -1, 2, -2, 1};
@@ -66,6 +72,21 @@ int main(void)
         return 2;
 
     REG32(GPIO_OUT) = 6;
+#ifdef FV_TEST_NN_DMA
+    fv_nn_i8 dma_input = {(const int8_t *)dma_left, sizeof(dma_left)};
+    fv_nn_i8 dma_weights = {dma_right, sizeof(dma_right)};
+    dma_result = -99;
+    if (fv_nn_dot_dma_v1(dma_input, dma_weights, 1, SCRATCH_BASE + 1, 256, &dma_result) != FV_JOB_INVALID
+            || fv_nn_dot_dma_v1(dma_input, dma_weights, 1, SCRATCH_BASE, 0, &dma_result) != FV_JOB_INVALID
+            || dma_result != -99)
+        return 3;
+    REG32(GPIO_OUT) = 1;
+    if (fv_nn_dot_dma_v1(dma_input, dma_weights, 1, SCRATCH_BASE, 256, &dma_result) != FV_JOB_OK
+            || dma_result != 15 || fv_job_clear(FV_JOB_DMA) != FV_JOB_OK)
+        return 4;
+    REG32(GPIO_OUT) = 2;
+    REG32(GPIO_OUT) = 6;
+#endif
     REG32(UART_DATA) = 'N';
     return 1;
 }
