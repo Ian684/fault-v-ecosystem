@@ -172,6 +172,13 @@ class Studio(SimpleHTTPRequestHandler):
                           "session_token": self.server.session_token})
         elif route == "/api/target":
             self.respond(self.server.target)
+        elif route == "/api/workspace":
+            self.respond({"project": "Fault-V Ecosystem", "targets": list(self.server.targets.values())})
+        elif match := re.fullmatch(r"/api/targets/([a-z0-9-]+)", route):
+            if match[1] in self.server.targets:
+                self.respond(self.server.targets[match[1]])
+            else:
+                self.send_error(404)
         elif route == "/api/archived-board-report":
             try:
                 self.respond(archived_board_report())
@@ -363,14 +370,18 @@ def main():
     package = debug_dir / "firmware.fvp"
     sim = [sys.executable, "-B", str(ROOT / "fv.py"), "sim", "run", str(package),
            "--target", "fv1-asic-core", "--max-steps", "1024"]
-    target = run_cli(cli_command("contract", "inspect", "--target", TARGET))
+    targets = {}
+    for ident in (TARGET, "fv1-fpga-demo"):
+        target = run_cli(cli_command("contract", "inspect", "--target", ident))
+        targets[ident] = {key: target[key] for key in ("id", "hardware_commit", "capabilities", "boot_protocol")}
     runtime = read(RUNTIME)[0] / "receipt.json"
     with ThreadingHTTPServer(("127.0.0.1", args.port), Studio) as server:
         server.session_token = token_urlsafe(32)
         server.wave = committed_wave
         server.hardware = args.hardware.resolve() if args.hardware else None
         server.report = (runtime, sha256(runtime.read_bytes()).hexdigest())
-        server.target = {key: target[key] for key in ("id", "hardware_commit", "capabilities")}
+        server.targets = targets
+        server.target = targets[TARGET]
         server.builds = BuildJobs(str(args.compiler_python.resolve()), args.compile_timeout)
         server.commands = {"/api/verify-waveform": (command, vcd, audit["actual_rtl"]["waveform_sha256"]),
                            "/api/run-simulator": (sim, package, debug["files_sha256"]["firmware.fvp"])}

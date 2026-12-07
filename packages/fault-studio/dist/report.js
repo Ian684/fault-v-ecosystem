@@ -1,6 +1,43 @@
 "use strict";
 
-if (location.protocol === "http:") initReport().catch(() => {});
+if (location.protocol === "http:") {
+  initReport().catch(() => {});
+  initWorkspace().catch(() => {});
+}
+
+async function initWorkspace() {
+  const response = await fetch("/api/workspace");
+  if (!response.ok) return;
+  const workspace = await response.json();
+  const selection = document.getElementById("workspace-target");
+  const status = document.getElementById("workspace-status");
+  const buildModel = document.getElementById("build-model");
+  const startBuild = document.getElementById("start-build");
+  document.getElementById("workspace-project").textContent = workspace.project;
+  for (const target of workspace.targets) selection.add(new Option(target.id, target.id));
+  async function showTarget() {
+    const requested = selection.value;
+    try {
+      const targetResponse = await fetch("/api/targets/" + requested);
+      if (!targetResponse.ok) throw new Error();
+      const target = await targetResponse.json();
+      if (selection.value !== requested) return;
+      const canBuild = target.boot_protocol.kind === "uart_crc32";
+      buildModel.dataset.targetSupported = String(canBuild);
+      startBuild.disabled = !canBuild || buildModel.disabled;
+      status.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
+        (canBuild ? " · 支援 v1 UART 韌體建置" : " · 固定 ROM，停用韌體建置");
+    } catch {
+      if (selection.value !== requested) return;
+      buildModel.dataset.targetSupported = "false";
+      startBuild.disabled = true;
+      status.textContent = "無法讀取選定的目標契約";
+    }
+  }
+  selection.addEventListener("change", showTarget);
+  await showTarget();
+  document.getElementById("workspace-panel").hidden = false;
+}
 
 async function initReport() {
   const response = await fetch("/api/target");

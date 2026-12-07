@@ -38,6 +38,7 @@ async function initBuild() {
   });
   get("build-form").addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (model.dataset.targetSupported === "false") return;
     start.disabled = true;
     model.disabled = true;
     debug.hidden = true;
@@ -112,7 +113,7 @@ async function initBuild() {
       status.textContent = "無法讀取本機編譯結果";
     } finally {
       cancel.hidden = true;
-      start.disabled = false;
+      start.disabled = model.dataset.targetSupported === "false";
       model.disabled = false;
     }
   });

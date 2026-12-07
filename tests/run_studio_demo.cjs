@@ -84,6 +84,14 @@ async function main() {
       assert.equal((await evidence.json()).exit, 0);
       await live.getByRole("button", { name: "執行 FaultSim" }).click();
       await live.getByRole("status").filter({ hasText: "133 條退休指令 · 8 筆 DMA 交易" }).waitFor();
+      await live.getByLabel("目標契約").selectOption("fv1-fpga-demo");
+      await live.getByRole("status").filter({ hasText: "固定 ROM，停用韌體建置" }).waitFor();
+      assert.equal(await live.getByRole("button", { name: "編譯並驗證" }).isDisabled(), true);
+      const fpga = await (await live.request.get(new URL("api/targets/fv1-fpga-demo", service).href)).json();
+      assert.equal(fpga.boot_protocol.kind, "fixed_rom");
+      await live.getByLabel("目標契約").selectOption("fv1-asic-core");
+      await live.getByRole("status").filter({ hasText: "支援 v1 UART 韌體建置" }).waitFor();
+      assert.equal(await live.getByRole("button", { name: "編譯並驗證" }).isEnabled(), true);
       await live.getByRole("button", { name: "核對 PYNQ-Z2 實板紀錄" }).click();
       await live.getByRole("status").filter({ hasText: "封存實板收據核對通過" }).waitFor();
       const board = await live.request.get(new URL("api/archived-board-report", service).href);
@@ -150,6 +158,7 @@ async function main() {
         ["POST", "api/verify-waveform",
           { headers: { Origin: "http://example.invalid", "X-FaultStudio-Session": health.session_token } }, 403],
         ["GET", "api/verify-waveform", {}, 404],
+        ["GET", "api/targets/unregistered", {}, 404],
         ["GET", "evidence/unknown/receipt.json", {}, 404],
         ["GET", "serve.py", {}, 404],
         ["GET", ".git/config", {}, 404],
@@ -188,7 +197,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs", "physical Scenario C runtime and recovery", "Scenario D archive, policy counts and FPGA frontier"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "locked target selection and fixed-ROM build rejection", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs", "physical Scenario C runtime and recovery", "Scenario D archive, policy counts and FPGA frontier"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);
