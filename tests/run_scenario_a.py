@@ -19,6 +19,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--hardware", type=Path, required=True)
     cli.add_argument("--vivado", type=Path, required=True)
+    cli.add_argument("--runtime-probe", action="store_true")
     args = cli.parse_args()
     run_id = datetime.now(timezone.utc).strftime("k8-scenario-a-v1-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     folder = ROOT / "evidence" / run_id
@@ -35,7 +36,27 @@ def main():
         return json.loads(execute(argv, folder, name))
 
     try:
-        built = fv("build", "firmware", "build", "--target", TARGET, "--source", SOURCE, "--output-dir", app)
+        source = SOURCE
+        if args.runtime_probe:
+            source = folder / "runtime-probe.c"
+            original = SOURCE.read_text(encoding="ascii")
+            probe = """
+    volatile int32_t dividend = -12345;
+    volatile int32_t divisor = 37;
+    volatile uint32_t unsigned_left = 12345, unsigned_right = 37;
+    if (dividend / divisor != -333 || dividend % divisor != -24
+        || unsigned_left / unsigned_right != 333u || unsigned_left % unsigned_right != 24u
+        || unsigned_left * unsigned_right != 456765u)
+        return 9;
+"""
+            source.write_text(original.replace("    completed = 1;", probe + "    completed = 1;"),
+                              encoding="ascii", newline="\n")
+        built = fv("build", "firmware", "build", "--target", TARGET, "--source", source, "--output-dir", app)
+        if args.runtime_probe:
+            helpers = ("__divsi3", "__modsi3", "__udivsi3", "__umodsi3", "__mulsi3")
+            if any(helper not in built["symbols"] for helper in helpers):
+                raise ValueError("runtime probe did not link the expected RV32I compiler helpers")
+            receipt["rv32i_helpers"] = list(helpers)
         sim = fv("sim", "sim", "run", package, "--target", TARGET, "--trace", trace)
         replay = fv("replay", "sim", "replay", package, "--target", TARGET, "--trace", trace)
         words = (0x04030201, 0x0403feff)

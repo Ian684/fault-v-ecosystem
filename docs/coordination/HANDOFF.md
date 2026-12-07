@@ -40,3 +40,5 @@
 - The next checkpoint again saw `9247097` with the same 293 observed files and no content changes. The SDK and Studio offline transport now package and verify the existing Scenario A RTL record. [Hardware checkpoint](../../evidence/handoff-20261207T043653Z-be80ce98/receipt.json) · [Transport receipt](../../evidence/k6-sdk-transport-20261207T043510Z-aedec6bd/receipt.json)
 
 - The read-only H2 snapshot at HEAD `9247097` independently counted 160, 229, 84 and 26 end-of-snapshot DRC markers. Two iterations of one snapshot have no exported marker rows. The snapshots are working data and the definitive route, STA, area, LVS and energy evidence is still pending. [H2 marker audit](../../evidence/k5-h2-marker-audit-20261207T052321Z-f664b551/receipt.json)
+
+- The v1 SDK runtime probe checked five soft arithmetic helpers, startup and two UART RTL boots. None of these results changes the hardware pin or expands the physical scope. [SDK runtime receipt](../../evidence/k8-scenario-a-v1-20261207T053257Z-b079ef51/receipt.json)
