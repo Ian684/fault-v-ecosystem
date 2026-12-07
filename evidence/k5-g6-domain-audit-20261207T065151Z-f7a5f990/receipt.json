@@ -1,0 +1,26 @@
+{
+  "run_id": "k5-g6-domain-audit-20261207T065151Z-f7a5f990",
+  "exit": 0,
+  "upstream_commit": "072a43f3a1f33f589c3a7bce1f5848f851a5d9bb",
+  "evidence_level": "SIM",
+  "scope": "Independent exact enumeration of the archived reduced-domain G6 RTL experiment.",
+  "cases_per_scheme": 708588,
+  "checks_per_scheme": 2125764,
+  "independently_certified_counts": {
+    "pair": 949776,
+    "class": 812592
+  },
+  "raw_terminals": {
+    "exh_pair.log": "ALL PASS scheme=0 cases=708588 checks=2125764 certified=949776",
+    "exh_class.log": "ALL PASS scheme=1 cases=708588 checks=2125764 certified=812592",
+    "exh_mut_nonstrict.log": "FAILED scheme=0 errors=821022 cases=708588 checks=2125764",
+    "exh_mut_norelease.log": "FAILED scheme=0 errors=174171 cases=708588 checks=2125764"
+  },
+  "files_sha256": {
+    "exh_class.log": "0b7a28f93b6a8984f3eac61a4d875419b177416dd02195a11ba6b34b90e90278",
+    "exh_mut_nonstrict.log": "30b80751f6ac01e9e678a45738c1d4fc16e56a67517d7bbeb49091b141fb34ac",
+    "exh_mut_norelease.log": "17ddaad41bd0fd8768d1bbea619a35f69bd55571d8acf1d73122dd0cd49a3a43",
+    "exh_pair.log": "c6e1d7fc003ee885c4765dd31f4ac9f1309bc33ee77e14a1b94c12f47fb9acd2",
+    "upstream-SHA256SUMS.txt": "0c4ee7218c0b140c68e006e3d953a3133b5c18c5c4eaa8182022f847f6301479"
+  }
+}

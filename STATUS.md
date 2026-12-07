@@ -40,7 +40,7 @@
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **37 項 PASS、34 項 PARTIAL、9 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **37 項 PASS、35 項 PARTIAL、8 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -95,3 +95,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 情境 C 的獨立故障復原韌體在兩次實板開機捕捉到 DMA 與 DOT4 資源衝突，核對錯誤只交付一次，且重送得到預期 DOT4 結果。 [實板收據](evidence/k8-k4-physical-c-20261207T064802Z-21ba805b/receipt.json)
 
 - FaultStudio 已通過情境 C 瀏覽器驗證，直接核對正常排程與衝突復原的原始實板輸出。 [Chromium 收據](evidence/k6-studio-demo-20261207T065014Z-ebb46663/receipt.json)
+
+- FaultLab 以獨立枚舉核對 G6 兩種憑證方案，每種 2,125,764 次縮小域檢查的計數皆與原始 RTL 一致。兩份 RTL 突變紀錄均發現分歧。 [核對收據](evidence/k5-g6-domain-audit-20261207T065151Z-f7a5f990/receipt.json)
