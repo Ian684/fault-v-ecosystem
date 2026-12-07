@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 37 項必驗通過、35 項部分完成、8 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T065212Z-a0334a4f/receipt.json)
+狀態為 `IN_PROGRESS`，發行預檢結果為 `RELEASE_BLOCKED`。2026-12-07 的驗收矩陣有 37 項必驗通過、36 項部分完成、7 項尚未執行。八項選配尚未執行。持續以矩陣和每次執行的原始紀錄為準。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [發行預檢](evidence/k9-release-preflight-20261207T090817Z-d7bbd362/receipt.json)
 
 Fault-V 1.0 硬體來源固定在 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`。原 ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約。這批驗證採主機、FaultSim 和 RTL。2.0 採用版本、相符的實板部署和 H2 證據仍待交接。 [目標鎖檔](contracts/target.lock.json) · [硬體交接](docs/coordination/HANDOFF.md)
 
@@ -34,3 +34,5 @@ Claude 的核心工程與研究判定由硬體專案正式交接。生態系這�
 情境 C 已在兩次 K4_75 實板開機核對單模型、雙模型交錯與非 AI 排程。故障復原也有獨立 RTL 和實板收據。 [實板驗證](evidence/k8-k4-physical-c-20261207T064515Z-7c1e97df/receipt.json)
 
 情境 C 的資源衝突與重送另以獨立韌體在實板驗證兩次，兩次都完成 256 個 DMA 字並回報 DOT4 重送結果 10。 [復原驗證](evidence/k8-k4-physical-c-20261207T064802Z-21ba805b/receipt.json)
+
+- G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)

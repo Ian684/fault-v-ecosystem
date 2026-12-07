@@ -9,3 +9,9 @@ Keep B0–B11, L0–L4 and model, dataset split and target identities aligned wi
 The named remote is Ian684/fault-v-ecosystem. The owner directed local-only work. Final presentation includes a real FaultStudio interface, local social showcase and operation animation or screen recording.
 
 Check Claude's shared worktree read-only before starting a shared task, periodically while its upstream job is active, and before adopting a run result or freeze. Compare the handoff checkpoint with the last receipt. Record HEAD and working changes separately. Adopt shared versions deliberately from their approved manifests and preserve the pins on existing evidence.
+
+## Continue until completion
+
+Once the owner authorizes an active task, keep executing and verifying it until the requested outcome is complete. Use progress updates for intermediate results and continue directly to the next in-scope step. A finished subtask, a local commit, or a blocker that affects only part of the work does not end the active task.
+
+Pause or end an incomplete task only if the owner asks to stop or a mandatory constraint prevents further progress. If approval, access, or another dependency blocks one path, complete the independent work first. When nothing authorized can advance the task, state the exact blocker and identify the smallest action needed to resume. Do not promise background execution unless an actual process is running.

@@ -40,7 +40,7 @@
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **37 項 PASS、35 項 PARTIAL、8 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **37 項 PASS、36 項 PARTIAL、7 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -99,3 +99,5 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultLab 以獨立枚舉核對 G6 兩種憑證方案，每種 2,125,764 次縮小域檢查的計數皆與原始 RTL 一致。兩份 RTL 突變紀錄均發現分歧。 [核對收據](evidence/k5-g6-domain-audit-20261207T065151Z-f7a5f990/receipt.json)
 
 情境 D 的 G7 FPGA 設計探索已獨立重算。13 個候選中有 9 個在原比較條件下有效，語音估算延遲與 LUT 數的 Pareto 前緣為 C01、C02、C06。 [收據](evidence/k8-g7-dse-audit-20261207T090349Z-628db0de/receipt.json)
+
+- G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)
