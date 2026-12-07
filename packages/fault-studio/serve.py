@@ -269,8 +269,9 @@ class Studio(SimpleHTTPRequestHandler):
         is_transport = self.path == "/api/rtl-transport"
         is_doctor = self.path == "/api/doctor"
         cancel = re.fullmatch(r"/api/builds/([0-9a-f]{32})/cancel", self.path)
+        sim = re.fullmatch(r"/api/builds/([0-9a-f]{32})/simulate", self.path)
         if ((not is_build and not is_report and not is_ppa and not is_doctor and not is_transport and not cancel
-             and self.path not in self.server.commands)
+             and not sim and self.path not in self.server.commands)
                 or self.headers.get("Content-Length", "0") != "0"
                 or self.headers.get("Transfer-Encoding") is not None
                 or self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")):
@@ -294,6 +295,18 @@ class Studio(SimpleHTTPRequestHandler):
             self.respond({"accepted": accepted is True}, 404 if accepted is None else 202 if accepted else 409)
             return
         try:
+            if sim:
+                job = self.server.builds.get(sim[1])
+                if job is None or job["status"] != "passed" or job["verification_scope"] != "SDK_SOURCE":
+                    self.send_error(404)
+                    return
+                package = ROOT / "evidence" / job["receipt"] / "firmware.fvp"
+                checked(package, job["package_sha256"])
+                report = run_cli(cli_command("sim", "run", str(package), "--target", TARGET, "--max-steps", "1024"))
+                if report["output"] != {"gpio_out": 14, "uart_data": 65, "program_status": 1}:
+                    raise ValueError("Scenario A package did not produce the expected device outputs")
+                self.respond({"source": "FaultSim", "package_sha256": job["package_sha256"], "result": report})
+                return
             if is_transport:
                 self.respond(exercise_transport())
                 return

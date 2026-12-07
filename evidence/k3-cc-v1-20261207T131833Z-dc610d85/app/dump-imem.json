@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k3-cc-v1-20261207T131833Z-dc610d85/app",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".text",
+    "firmware.elf",
+    "firmware.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.07800000000861473
+}

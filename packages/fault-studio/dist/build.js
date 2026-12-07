@@ -11,6 +11,7 @@ async function initBuild() {
   const start = get("start-build");
   const cancel = get("cancel-build");
   const debug = get("debug-build");
+  const simulate = get("simulate-build");
   const status = get("build-status");
   const summary = get("build-result");
   const graph = get("build-graph");
@@ -42,6 +43,7 @@ async function initBuild() {
     start.disabled = true;
     model.disabled = true;
     debug.hidden = true;
+    simulate.hidden = true;
     summary.hidden = true;
     graph.hidden = true;
     graph.replaceChildren();
@@ -109,6 +111,7 @@ async function initBuild() {
         links.append(link);
       }
       debug.hidden = sdkOnly;
+      simulate.hidden = result.verification_scope !== "SDK_SOURCE";
     } catch {
       status.textContent = "無法讀取本機編譯結果";
     } finally {
@@ -124,6 +127,26 @@ async function initBuild() {
       if (!response.ok && response.status !== 409) throw new Error();
     } catch {
       cancel.disabled = false;
+    }
+  });
+  simulate.addEventListener("click", async () => {
+    simulate.disabled = true;
+    detail.hidden = false;
+    detail.textContent = "FaultSim 執行中";
+    try {
+      const response = await studioPost(prefix + "/simulate");
+      if (!response.ok) throw new Error();
+      const { result } = await response.json();
+      detail.textContent = [
+        "FaultSim · 這份建置的韌體",
+        "程式狀態 " + result.output.program_status + " · GPIO " + result.output.gpio_out +
+          " · UART " + String.fromCharCode(result.output.uart_data),
+        result.retirements + " 條退休指令 · " + result.dma_transactions.length + " 筆 DMA 交易",
+      ].join("\n");
+    } catch {
+      detail.textContent = "無法執行這份韌體";
+    } finally {
+      simulate.disabled = false;
     }
   });
   debug.addEventListener("click", async () => {
@@ -155,7 +178,7 @@ async function initBuild() {
       detail.textContent = "無法讀取除錯結果";
     } finally {
       debug.disabled = false;
-      start.disabled = false;
+      start.disabled = model.dataset.targetSupported === "false";
     }
   });
 }

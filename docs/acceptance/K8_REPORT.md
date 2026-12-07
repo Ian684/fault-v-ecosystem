@@ -12,6 +12,8 @@ Scenario A remains partial. The remaining chain requires an approved 2.0 program
 
 The clean checkout exposed random GNU assembly object names in the ELF string table. The SDK now uses fixed object names. Two independent builds from the same commit produced matching FVP, ROM and UART hashes, and each booted twice in v1 RTL. The same checkout ran 29 host tests on Windows and 29 in WSL Ubuntu. [Earlier ELF difference](../../evidence/k9-sdk-strtab-20261204T121229Z-98564840/receipt.json) · [Reproduction](../../evidence/k9-scenario-a-repro-20261204T121244Z-fcdff729/receipt.json)
 
+The Studio workflow builds the same C source, then runs the exact resulting package in FaultSim. Chromium compared the complete execution output with the CLI, including 98 retired instructions, GPIO 14, UART A and program status 1. The package matches the 32-test clean-checkout rerun and its two RTL boots. [Browser build and execution](../../evidence/k6-studio-compiler-20261207T131827Z-099cec86/receipt.json) · [Clean-checkout reference](../../evidence/k9-scenario-a-repro-20261207T125818Z-201008fc/receipt.json)
+
 ## Scenario B · Full speech and bearing models
 
 The standard opset-13 ONNX graphs were exported from the frozen native artifacts and re-imported by FaultCC. The ONNX reference evaluator, independent model oracle, FaultSim and all v1 ASIC RTL boots agree on every logit and class. Each model used one tune input and booted twice in RTL. The two original RTL logs remain intact. Replay uses the CRC boundary and explicit termination records to identify each boot. [ONNX comparison](../../evidence/k8-scenario-b-onnx-20261204T124840Z-3f7b994a/receipt.json) · [End-to-end audit](../../evidence/k8-scenario-b-audit-20261207T033622Z-0be05637/receipt.json)

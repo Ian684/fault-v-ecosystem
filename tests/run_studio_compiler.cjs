@@ -151,9 +151,18 @@ async function main() {
       assert.equal(hash(await downloaded.body()), digest);
     }
     assert.equal((await page.request.get(sourcePrefix + "/debug")).status(), 404);
-    await fs.writeFile(path.join(output, "c-source.json"), JSON.stringify(sourceJob, null, 2) + "\n");
+    const executed = page.waitForResponse((reply) => reply.url() === sourcePrefix + "/simulate");
+    await page.getByRole("button", { name: "執行這份韌體" }).click();
+    const execution = await (await executed).json();
+    const firmware = path.join(root, "evidence", sourceJob.receipt, "firmware.fvp");
+    const cliExecution = JSON.parse(execFileSync("python", ["-B", "fv.py", "sim", "run", firmware,
+      "--target", "fv1-asic-core", "--max-steps", "1024"], { cwd: root, encoding: "utf8" }));
+    assert.deepEqual(execution.result, cliExecution);
+    assert.equal(execution.package_sha256, sourceJob.package_sha256);
+    await page.getByText(/程式狀態 1 · GPIO 14 · UART A/).waitFor();
+    await fs.writeFile(path.join(output, "c-source.json"), JSON.stringify({ sourceJob, execution }, null, 2) + "\n");
     await page.screenshot({ path: path.join(output, "c-source.png"), fullPage: true });
-    receipt.verified.push("Scenario A C source, ELF, map and package match the independent clean-checkout build");
+    receipt.verified.push("Scenario A C build matches the clean-checkout package and the same downloaded package runs in FaultSim");
     const unsupported = await page.request.post(new URL("api/build/unknown", service).href);
     assert.equal(unsupported.status(), 400);
     assert.match(await page.locator("#report-target").textContent(), /此目標不支援任意韌體上板/);
