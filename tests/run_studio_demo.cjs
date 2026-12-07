@@ -116,6 +116,14 @@ async function main() {
       assert.match(benchmark, /8,297,196/);
       assert.match(benchmark, /8,331,417/);
       assert.match(benchmark, /有效配對 2 \/ 2/);
+      await live.getByRole("button", { name: "核對任務等候紀錄" }).click();
+      await live.getByRole("status").filter({ hasText: "任務等候紀錄核對通過" }).waitFor();
+      const waits = await (await live.request.get(new URL("api/scheduler", service).href)).json();
+      assert.equal(waits.evidence_level, "SIM");
+      assert.equal(waits.rows.length, 18);
+      assert.ok(waits.rows.every((row) => row.p95 === 2 && row.max === 2));
+      assert.equal(waits.rows.filter((row) => row.task === "monitor" && row.dispatches === 1024).length, 6);
+      assert.match(await live.locator("#scheduler-result").textContent(), /就緒期間其他任務的派發次數/);
       await live.getByRole("button", { name: "核對情境 A 實板輸出" }).click();
       await live.getByRole("status").filter({ hasText: "情境 A 實板輸出核對通過" }).waitFor();
       const physical = await live.locator("#physical-a-result").textContent();
@@ -167,6 +175,7 @@ async function main() {
         ["HEAD", "serve.py", {}, 404],
         ["POST", "api/archived-board-report", {}, 400],
         ["POST", "api/benchmark", {}, 400],
+        ["POST", "api/scheduler", {}, 400],
         ["POST", "api/physical-scenario-a", {}, 400],
         ["POST", "api/physical-scenario-b", {}, 400],
         ["POST", "api/physical-scenario-c", {}, 400],
@@ -197,7 +206,7 @@ async function main() {
     const receipt = { run_id: run, exit: 0, browser: `Playwright Chromium ${browser.version()} (${path.basename(browserPath)})`,
       checked: ["HTTP assets", "five evidence markers", "event zoom", "play and pause", "keyboard seek", "local navigation",
         "mobile width", "offline file playback", "showcase model and workload receipt values", "no page errors",
-        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "locked target selection and fixed-ROM build rejection", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs", "physical Scenario C runtime and recovery", "Scenario D archive, policy counts and FPGA frontier"] : [])],
+        ...(service ? ["live FaultDebug reparse", "live FaultSim firmware run", "locked target selection and fixed-ROM build rejection", "local evidence route", "archived board receipt and rendered counts", "offline UART transport", "live FaultLab benchmark and provisional labels", "raw RTL scheduler evidence and all 18 task wait summaries", "physical Scenario A FIFO and CRC", "physical Scenario B model outputs", "physical Scenario C runtime and recovery", "Scenario D archive, policy counts and FPGA frontier"] : [])],
       rejected_requests: negativeResults, software_sha256: sources, files_sha256: files };
     await fs.writeFile(path.join(folder, "receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
     console.log(run);

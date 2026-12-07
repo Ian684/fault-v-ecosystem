@@ -57,6 +57,31 @@ async function initReport() {
     (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
   document.getElementById("report-panel").hidden = false;
   bindScenarioD();
+  const scheduler = document.getElementById("load-scheduler");
+  const schedulerResult = document.getElementById("scheduler-result");
+  const schedulerStatus = document.getElementById("scheduler-status");
+  scheduler.addEventListener("click", async () => {
+    scheduler.disabled = true;
+    schedulerResult.hidden = true;
+    schedulerStatus.textContent = "正在核對 RTL 排程紀錄";
+    try {
+      const request = await fetch("/api/scheduler");
+      if (!request.ok) throw new Error();
+      const capture = await request.json();
+      schedulerResult.textContent = [
+        capture.evidence_level + " · 已擷取的 RTL · 就緒期間其他任務的派發次數",
+        ...capture.rows.map((row) => [row.mix, row.policy, row.task, "派發 " + row.dispatches,
+          "P50 " + row.p50, "P95 " + row.p95, "最大 " + row.max].join(" · ")),
+        capture.source,
+      ].join("\n");
+      schedulerResult.hidden = false;
+      schedulerStatus.textContent = "任務等候紀錄核對通過";
+    } catch {
+      schedulerStatus.textContent = "無法核對任務等候紀錄";
+    } finally {
+      scheduler.disabled = false;
+    }
+  });
   const benchmark = document.getElementById("load-benchmark");
   const benchmarkStatus = document.getElementById("benchmark-status");
   const benchmarkResult = document.getElementById("benchmark-result");

@@ -20,6 +20,8 @@ TRANSPORT_RUN = "k8-scenario-a-v1-20261204T121247Z-724fc8bf"
 TRANSPORT_RECEIPT_HASH = "dde7c426546054ea61cfd0e56ceda82f23d8b0654f0277a1eb0fe263ec66641f"
 G8_RUN = "k8-g8-board-audit-20261207T035848Z-d94c4f0d"
 G8_RECEIPT_SHA256 = "807d728f56ed0044d41ca316116ce9cbaeb7999ab2561192433dd89fbae60726"
+SCHEDULE_RUN = "k4-os-wait-audit-20261207T042106Z-1ff9407c"
+SCHEDULE_DIGEST = "46d495b6deaadd4d24ff884ca0eca55c11df8f5873d19b28ef64e88156c0a49d"
 
 
 def scenario_d_report():
@@ -55,6 +57,26 @@ def archived_board_report():
         raise ValueError("archived board audit does not match the pinned receipt")
     return {key: receipt[key] for key in ("run_id", "evidence_level", "board", "upstream_commit", "normal",
                                           "sustained", "replays", "class_mismatches", "logit_mismatches")}
+
+
+def scheduler_report(target):
+    evidence = ROOT / "evidence"
+    audit = json.loads(checked(evidence / SCHEDULE_RUN / "receipt.json", SCHEDULE_DIGEST))
+    if audit["exit"] != 0 or audit["evidence_level"] != "SIM":
+        raise ValueError("unexpected scheduler evidence status")
+    rows = []
+    for mix, policies in audit["mixes"].items():
+        for policy, record in policies.items():
+            folder = evidence / record["run_id"]
+            receipt = json.loads(checked(folder / "receipt.json", record["receipt_sha256"]))
+            if (receipt["exit"] != 0 or receipt["hardware_commit"] != target["hardware_commit"]
+                    or receipt["mix"] != mix or receipt["policy"] != policy):
+                raise ValueError("scheduler capture identity differs")
+            for name in ("rtl/verilator-run.stdout", "faultsim-schedule.json"):
+                checked(folder / name, receipt["files_sha256"][name])
+            for task, waits in record["ready_wait_dispatches"].items():
+                rows.append({"mix": mix, "policy": policy, "task": task, **waits})
+    return {"source": audit["run_id"], "evidence_level": audit["evidence_level"], "rows": rows}
 
 
 def physical_fifo_receipt(run, digest):
@@ -203,6 +225,11 @@ class Studio(SimpleHTTPRequestHandler):
             try:
                 self.respond(benchmark_report())
             except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/scheduler":
+            try:
+                self.respond(scheduler_report(self.server.target))
+            except (OSError, ValueError, KeyError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/sweep":
             try:

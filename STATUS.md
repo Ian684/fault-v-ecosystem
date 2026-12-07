@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+UI03 已通過。FaultStudio 可執行 FaultSim、檢查斷點與暫存器、重播 RTL 波形，也能從六份 RTL 排程紀錄顯示 18 筆任務等待統計。 [瀏覽器收據](evidence/k6-studio-demo-20261207T131602Z-c4b0534f/receipt.json)
+
 UI06 已通過。FaultStudio 的本機執行要求本次服務的權杖，Chromium 實測拒絕 22 組無效請求，也重跑編譯、取消、逾時和工具缺失流程。 [瀏覽器負測試](evidence/k6-studio-demo-20261207T131227Z-e983b2ae/receipt.json)
 
 UI02 已通過。FaultStudio 可由情境 A 的 C 原始檔觸發 SDK 建置，並匯出 C、ELF、map 與 FVP。Chromium 核對檔案雜湊，且 FVP 與乾淨 checkout 的重跑一致。 [瀏覽器收據](evidence/k6-studio-compiler-20261207T130510Z-a7ecfdb7/receipt.json)
