@@ -1,0 +1,22 @@
+{
+  "command": [
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+    "-B",
+    "E:\\Codex\\fault-v-ecosystem\\fv.py",
+    "cc",
+    "compile",
+    "E:\\Codex\\fault-v-ecosystem\\evidence\\k3-cc-changed-model-20261207T132101Z-83dbff4e\\changed.onnx",
+    "--target",
+    "fv1-asic-core",
+    "--mode",
+    "full",
+    "--input",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\k3-cc-native-20261204T094530Z-81baa670\\pu3_gap.int8",
+    "--out",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\k3-cc-changed-model-20261207T132101Z-83dbff4e\\app",
+    "--backend",
+    "packed"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 2.5160000000032596
+}

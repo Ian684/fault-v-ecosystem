@@ -20,6 +20,8 @@ The public scalar build for primary speech exceeded the runner's 30-million-inst
 
 Speech GAP completed FaultSim and two matching Verilator boots, returning all ten frozen logits and the expected class. The packed speech flat package also completed two fresh instrumented boots. The linked audit read back all four SDK packages and checked raw x2 observations against the 1,024-byte stack reservation. [Speech GAP RTL](../../evidence/k8-scenario-b-gpio-20261207T123445Z-21ff7b94/receipt.json) · [Speech flat RTL](../../evidence/k3-cc-stack-rtl-20261207T123357Z-1d3dcd6c/receipt.json) · [Linked layout audit](../../evidence/k3-cc-linked-memory-20261207T125904Z-8368b125/receipt.json)
 
+The non-demo Paderborn GAP network was copied with a valid fourth output channel, a distinct weight column and bias. The public compiler produced a different package with no compiler edits. The independent ONNX interpreter, FaultSim and both v1 RTL boots agreed on four logits and class 3. The frozen original model remains pinned for all research results. [Changed model RTL](../../evidence/k3-cc-changed-model-20261207T132101Z-83dbff4e/receipt.json)
+
 | Pinned v1 network | Stack peak per boot | Static DMEM headroom after stack reservation |
 | --- | ---: | ---: |
 | Speech flat | 320 B | 2,944 B |

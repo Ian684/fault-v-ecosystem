@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+CC05 已通過。語音、軸承兩個領域的四個凍結模型都完成 FaultSim 和 RTL。另以完整的 Paderborn GAP 模型修改合法權重與輸出形狀，重新編譯後各通過 FaultSim 與兩次 RTL 開機，全部 logits 均符合獨立 ONNX 參考。 [變體驗證](evidence/k3-cc-changed-model-20261207T132101Z-83dbff4e/receipt.json)
+
 UI03 已通過。FaultStudio 可執行 FaultSim、檢查斷點與暫存器、重播 RTL 波形，也能從六份 RTL 排程紀錄顯示 18 筆任務等待統計。 [瀏覽器收據](evidence/k6-studio-demo-20261207T131602Z-c4b0534f/receipt.json)
 
 UI06 已通過。FaultStudio 的本機執行要求本次服務的權杖，Chromium 實測拒絕 22 組無效請求，也重跑編譯、取消、逾時和工具缺失流程。 [瀏覽器負測試](evidence/k6-studio-demo-20261207T131227Z-e983b2ae/receipt.json)
@@ -72,7 +74,7 @@ FaultOS 的 OS06 已補齊三種 v1 負載的工程比較。兩種策略均完�
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **37 項 PASS、36 項 PARTIAL、7 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **48 項 PASS、26 項 PARTIAL、6 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
