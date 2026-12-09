@@ -1,0 +1,777 @@
+{
+  "run_id": "k8-scenario-b-gpio-20261207T130453Z-4c97e506",
+  "exit": 0,
+  "model": "kws10_primary_flat",
+  "evidence_level": "SIM",
+  "scope": "Frozen native INT8 model, tune input, UART boot and GPIO streaming lab harness",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+  "frozen_commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+  "lowering": {
+    "workspace_bytes": 864,
+    "ring_offsets": [
+      0,
+      32,
+      160,
+      352
+    ],
+    "ring_sizes": [
+      32,
+      128,
+      192,
+      512
+    ],
+    "weight_and_bias_bytes": 15336,
+    "output_elements": 10,
+    "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+    "scratch_weight": "conv1_weight",
+    "scratch_weight_bytes": 3072,
+    "parameter_dmem_bytes": 12264
+  },
+  "parameter_sha256": "2db1cfb8e601632ea21f28118a3e78d37be3bd60cb7e513a326e4607fff9c11e",
+  "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+  "expected_logits": [
+    2955,
+    2366,
+    -4197,
+    1637,
+    1713,
+    1606,
+    -1705,
+    -3465,
+    -1638,
+    1283
+  ],
+  "expected_class": 0,
+  "independent_host_receipt": "k3-cc-native-20261204T094530Z-81baa670",
+  "deployment_command": [
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+    "-B",
+    "E:\\Codex\\fault-v-ecosystem\\fv.py",
+    "cc",
+    "compile",
+    "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-b-onnx-20261207T123622Z-da4c8ddb\\kws10_primary_flat\\model.onnx",
+    "--target",
+    "fv1-asic-core",
+    "--mode",
+    "full",
+    "--out",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\k8-scenario-b-gpio-20261207T130453Z-4c97e506\\app",
+    "--input",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\k3-cc-native-20261204T094530Z-81baa670\\kws10_primary_flat.int8",
+    "--backend",
+    "packed"
+  ],
+  "onnx_sha256": "3a0b7d07ff892290d8af9a4b0cb996ad88c722de40cb3938b19aede3b717d4ad",
+  "kernel_decision": {
+    "backend": "packed",
+    "dot_width_decisions": {
+      "1": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "2": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "3": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "4": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 4,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "5": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "6": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "7": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "8": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 8,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "9": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "10": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "11": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "12": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 12,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "13": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "14": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "15": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "16": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 16,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "17": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "18": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "19": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "20": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 20,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "21": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "22": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "23": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "24": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 24,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "25": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "26": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "27": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "28": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 28,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "29": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "30": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "31": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target"
+      },
+      "32": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 32,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "48": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 48,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "64": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 64,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "72": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 72,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "80": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 80,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "96": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 96,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "112": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 112,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "120": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 120,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "128": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 128,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "144": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 144,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "168": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 168,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      },
+      "192": {
+        "backend": "scalar",
+        "cflags": [],
+        "workspace_bytes": 0,
+        "cycles": null,
+        "reason": "No exact-shape RTL measurement for this target",
+        "dma_candidate": {
+          "workspace_bytes": 192,
+          "measured_cycles": null,
+          "auto_select": false,
+          "requirements": "word-aligned application DMEM input, exclusive DMA and scratch ownership"
+        }
+      }
+    },
+    "selection": "explicit packed request"
+  },
+  "package_sha256": "0d32373b0d94fbe31969f1730e427d8abe28e79cbd09ab548f1a63b572becadb",
+  "firmware_sha256": "e56a690d110b79009d135bd5205c120f7fe1754c0f10a4c023f13a98465ca8bb",
+  "uart_sha256": "9cc3815cb4960d3a2a0da7baeb6dbe247ec81bff13ada05519c4cb9f0c181ae8",
+  "elf_sections": {
+    ".bss": 12272,
+    ".data": 112,
+    ".text": 3324
+  },
+  "faultsim": {
+    "halt": [
+      9,
+      56,
+      0
+    ],
+    "output": {
+      "gpio_out": 7,
+      "uart_data": 78,
+      "program_status": 1
+    },
+    "retired": 21853163,
+    "gpio_bits": 188224,
+    "uart": [
+      139,
+      11,
+      0,
+      0,
+      62,
+      9,
+      0,
+      0,
+      155,
+      239,
+      255,
+      255,
+      101,
+      6,
+      0,
+      0,
+      177,
+      6,
+      0,
+      0,
+      70,
+      6,
+      0,
+      0,
+      87,
+      249,
+      255,
+      255,
+      119,
+      242,
+      255,
+      255,
+      154,
+      249,
+      255,
+      255,
+      3,
+      5,
+      0,
+      0,
+      0,
+      78
+    ]
+  },
+  "corrupted_parameter_control": {
+    "halt": [
+      9,
+      56,
+      0
+    ],
+    "output": {
+      "gpio_out": 8,
+      "program_status": 2
+    },
+    "retired": 3248484,
+    "gpio_bits": 122688,
+    "uart": []
+  },
+  "rtl_sha256": {
+    "final/design/rtl/a_stream_pkg.sv": "bdbe9b4fff93d1fff2e5f186388c260edb3b5164eeefe5f2396a6688c0fc477b",
+    "final/design/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+    "final/design/rtl/branch_compare.sv": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257",
+    "final/design/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+    "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+    "final/design/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+    "final/design/rtl/fault_v_accelerator.sv": "b8ce5bd8b03636a8cd2b31592b1285679d85ad6c51a0b80db86f7512cad4b635",
+    "final/design/rtl/fault_v_asic_top.sv": "3467f0dbcc9047f1a4142bb8cfd0ca6b3f892a785cab789036a09ad85adf1e27",
+    "final/design/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+    "final/design/rtl/fault_v_dma.sv": "3bc95580b727d35b657eb2773e9db7ef7bf9cfe65591f24c1eeb16a10c23b158",
+    "final/design/rtl/fault_v_dot_pipeline.sv": "3d5d59177b97169d68f50600b2f25bd830ba57dcd8bfbbe366e8a14847a0f6a2",
+    "final/design/rtl/fault_v_io.sv": "1aa4d3388c73e4add74b4adfeeebf2fbe137f6cb97be607daf9dc7bdd09b5f04",
+    "final/design/rtl/fault_v_job_regs.sv": "4f8b60edf6df72b6598b18b88a119587ae46af3ef5b0cd77d9fdb6978a2a6f02",
+    "final/design/rtl/fault_v_loader.sv": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e",
+    "final/design/rtl/fault_v_mem_arbiter.sv": "d24859db62410bd37176ce8b50c57741a0f70c4242ae1bff49e474a467cf0cdb",
+    "final/design/rtl/fault_v_memory.sv": "191a7ee8d702076d0dc0864fd1e376ca03afda798e865315cc7e454aed1acc75",
+    "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+    "final/design/rtl/fault_v_soc.sv": "8eff8e2b16218e55aa2e60bd2e1be1934fffdab636cc88a42b5974241f17cc18",
+    "final/design/rtl/fault_v_uart_rx.sv": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b",
+    "final/design/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+    "final/design/rtl/load_extract.sv": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f",
+    "final/design/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+    "final/design/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+    "final/design/rtl/store_align.sv": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044",
+    "final/design/rtl/uart_tx.sv": "651f51e212d4fa02e391b6a54ae236a152e887197c1246bda3cc216c89ce0d69",
+    "final/design/macros/model.v": "7ac78a401f144ef19c165f82a75d7cba287bd678a69f50dd6afcfbc2ec6335ae"
+  },
+  "rtl_bench_sha256": "65d246524dde7a348d546ff44eebfe646615ed9cf8ff0f275551a7a700653246",
+  "rtl_tool": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "rtl_gpio_bits_per_boot": 188224,
+  "rtl_stack_ranges": [
+    [
+      268451520,
+      268451840
+    ],
+    [
+      268451520,
+      268451840
+    ]
+  ],
+  "kernel_cycles": [
+    130766632
+  ],
+  "rtl_observations": [
+    {
+      "debug_status": 4613,
+      "halt_pc": 56,
+      "fault_addr": 0,
+      "gpio": 7,
+      "uart": [
+        139,
+        11,
+        0,
+        0,
+        62,
+        9,
+        0,
+        0,
+        155,
+        239,
+        255,
+        255,
+        101,
+        6,
+        0,
+        0,
+        177,
+        6,
+        0,
+        0,
+        70,
+        6,
+        0,
+        0,
+        87,
+        249,
+        255,
+        255,
+        119,
+        242,
+        255,
+        255,
+        154,
+        249,
+        255,
+        255,
+        3,
+        5,
+        0,
+        0,
+        0,
+        78
+      ],
+      "dma": [],
+      "accelerator": [],
+      "stack_writes": [],
+      "retirements": 21853163
+    },
+    {
+      "debug_status": 4613,
+      "halt_pc": 56,
+      "fault_addr": 0,
+      "gpio": 7,
+      "uart": [
+        139,
+        11,
+        0,
+        0,
+        62,
+        9,
+        0,
+        0,
+        155,
+        239,
+        255,
+        255,
+        101,
+        6,
+        0,
+        0,
+        177,
+        6,
+        0,
+        0,
+        70,
+        6,
+        0,
+        0,
+        87,
+        249,
+        255,
+        255,
+        119,
+        242,
+        255,
+        255,
+        154,
+        249,
+        255,
+        255,
+        3,
+        5,
+        0,
+        0,
+        0,
+        78
+      ],
+      "dma": [],
+      "accelerator": [],
+      "stack_writes": [],
+      "retirements": 21853163
+    }
+  ],
+  "compared_rtl_boots": 2,
+  "stack_reserved_bytes": 1024,
+  "observed_stack_peak": 320,
+  "files_sha256": {
+    "app-deployment.json": "49c787ab59ec0fa58c298ec7b5c582a52f8d5d4a721c9ccc24458c428724fa0b",
+    "app-disassembly.json": "0ec6c4b55b4fb48cae1c8532b4f35f4737578a3b670cefcde4ebe4910450d610",
+    "app-disassembly.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-disassembly.stdout": "3ec56c3b4e898b17ee7849e34dc9ce03edf2ee84b472712b38d34874c080eb75",
+    "app-dump-final-data.json": "291c9d7eb3b2dc3cd9bc9286dab51b6fd85d48646b20e1fabe95e609bda685f8",
+    "app-dump-final-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-dump-final-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-dump-imem.json": "1cc42376c3c2245b8b883b923409593166bc7f800346ac81a4fc7247b342d074",
+    "app-dump-imem.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-dump-imem.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-dump-layout-data.json": "6f2300c48fa4ca35dc20268faedeac8f297d53e0c4d8cd264bcef796bf7c3d6e",
+    "app-dump-layout-data.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-dump-layout-data.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-firmware-symbols.json": "3ea6a8a6eabb6732358494c16bbc734c6ffb0360881b015260342970021ff818",
+    "app-firmware-symbols.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-firmware-symbols.stdout": "2ec28e315693c4f8b87a995deda60fe6559028eaa408452e66956ac26e6ed74a",
+    "app-gcc-version.json": "7de478feb492f0e5930782d3390509c6fda6b246bb83baacef6b2484860c9a7a",
+    "app-gcc-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+    "app-layout-symbols.json": "c274af75261fdfc3966f2eef4fff717dde58bb70c11c9cb996068317818204c0",
+    "app-layout-symbols.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-layout-symbols.stdout": "0b457f4c61ff503146b0d266dd37359823703cfbb776cef0b426b1c84be565d0",
+    "app-link-firmware.json": "d2534a0cba2ede5bed90d88ff8d154c3bca86d4eb75440e14706d8445f08328e",
+    "app-link-firmware.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-link-firmware.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-link-layout.json": "3072dd57533095901ff283ede4e02043d3db2920ff97e24b0f97a5bef1416ddc",
+    "app-link-layout.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-link-layout.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-readelf.json": "5cef19aa89c500a757a05015afcb6292758511443eae0fd5f9fcd3ba2036a127",
+    "app-readelf.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-readelf.stdout": "66b08d618c24dcc32ccbbe52924567770a1613e1b37af7f3f146f97ae0712796",
+    "app-wslpath.json": "cdcdb4ec00dd06706c29267bbd607672f2807db72c458f4c24d8c8730db3052a",
+    "app-wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app-wslpath.stdout": "7532156c86f990d997d80baab871c9dfe58ee79c1543d7172ef7cf424cd20f02",
+    "cc-deploy.json": "864188aefdb56bc195edd1c84ad342c39ffdacd92cdefbd61d0539f5f0651f92",
+    "cc-deploy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cc-deploy.stdout": "4f8003ed5aedb4e8ae0d6d0abec7cda2478b5cabea067c9d67d1715dc4f7130a",
+    "firmware.fvp": "0d32373b0d94fbe31969f1730e427d8abe28e79cbd09ab548f1a63b572becadb",
+    "rtl-verilator-build.json": "83744ee030d47f772101f639db61444c482303179ede678dd9dfe48c7afba5e4",
+    "rtl-verilator-build.stderr": "41746751ad223f60b55e50cab3190b0e21e56a3924b74db3ee80d5ca57e67dc8",
+    "rtl-verilator-build.stdout": "ddd1dfd2813ff122fa437d9fb285e25ea9931b96c3b7f5abd309132eacf96e70",
+    "rtl-verilator-run.json": "49c3a89091042d4d1075f2811d4f0d586dec5b8ed8cbbfbcf13d3c8a9d918f72",
+    "rtl-verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rtl-verilator-run.stdout": "d36574bd6a48a6bc6f8e05d80cb8f82e3fa4c2181ad3b32b01976cbce358af59",
+    "rtl-verilator-version.json": "4b453655891ad44bf6be7b0724776e53350b6c3e4d2db68932d5cbc69664bed3",
+    "rtl-verilator-version.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rtl-verilator-version.stdout": "26daf9ad1ba36ee1c20cab9a869d0a1fbb8117230c80c78ec2d8cf597f64c4a5",
+    "rtl-wslpath.json": "f54e167b6eda415282376303b52a400744f7078579fe1c0d8b71f931702fd2c1",
+    "rtl-wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rtl-wslpath.stdout": "051856e1f53a2b8a1a6f724387d0e7583a47b8014c7652b86da24fbfa60be4b1"
+  }
+}

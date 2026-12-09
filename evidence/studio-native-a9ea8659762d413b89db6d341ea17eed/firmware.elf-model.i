@@ -1,0 +1,368 @@
+# 0 "model.c"
+# 0 "<built-in>"
+# 0 "<command-line>"
+# 1 "model.c"
+# 1 "fault_nn.h" 1
+
+
+
+# 1 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stddef.h" 1 3 4
+# 145 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stddef.h" 3 4
+
+# 145 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stddef.h" 3 4
+typedef int ptrdiff_t;
+# 214 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stddef.h" 3 4
+typedef unsigned int size_t;
+# 329 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stddef.h" 3 4
+typedef int wchar_t;
+# 425 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stddef.h" 3 4
+typedef struct {
+  long long __max_align_ll __attribute__((__aligned__(__alignof__(long long))));
+  long double __max_align_ld __attribute__((__aligned__(__alignof__(long double))));
+# 436 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stddef.h" 3 4
+} max_align_t;
+# 5 "fault_nn.h" 2
+# 1 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stdint.h" 1 3 4
+# 34 "/usr/lib/gcc/riscv64-unknown-elf/13.2.0/include/stdint.h" 3 4
+typedef signed char int8_t;
+
+
+typedef short int int16_t;
+
+
+typedef long int int32_t;
+
+
+typedef long long int int64_t;
+
+
+typedef unsigned char uint8_t;
+
+
+typedef short unsigned int uint16_t;
+
+
+typedef long unsigned int uint32_t;
+
+
+typedef long long unsigned int uint64_t;
+
+
+
+
+typedef signed char int_least8_t;
+typedef short int int_least16_t;
+typedef long int int_least32_t;
+typedef long long int int_least64_t;
+typedef unsigned char uint_least8_t;
+typedef short unsigned int uint_least16_t;
+typedef long unsigned int uint_least32_t;
+typedef long long unsigned int uint_least64_t;
+
+
+
+typedef int int_fast8_t;
+typedef int int_fast16_t;
+typedef int int_fast32_t;
+typedef long long int int_fast64_t;
+typedef unsigned int uint_fast8_t;
+typedef unsigned int uint_fast16_t;
+typedef unsigned int uint_fast32_t;
+typedef long long unsigned int uint_fast64_t;
+
+
+
+
+typedef int intptr_t;
+
+
+typedef unsigned int uintptr_t;
+
+
+
+
+typedef long long int intmax_t;
+typedef long long unsigned int uintmax_t;
+# 6 "fault_nn.h" 2
+
+
+# 7 "fault_nn.h"
+typedef enum {
+    FV_NN_OK,
+    FV_NN_INVALID,
+    FV_NN_ALIAS,
+} fv_nn_status;
+
+
+typedef struct {
+    const int8_t *data;
+    size_t length;
+} fv_nn_i8;
+
+typedef struct {
+    int8_t *data;
+    size_t length;
+} fv_nn_output_i8;
+
+typedef struct {
+    const int32_t *data;
+    size_t length;
+} fv_nn_i32;
+
+typedef struct {
+    int32_t *data;
+    size_t length;
+} fv_nn_output_i32;
+
+typedef enum {
+    FV_NN_ADD,
+    FV_NN_SUB,
+} fv_nn_binary_op;
+
+typedef enum {
+    FV_NN_VALID,
+    FV_NN_CAUSAL,
+} fv_nn_padding;
+
+typedef enum {
+    FV_NN_MAX_POOL,
+    FV_NN_AVG_POOL,
+} fv_nn_pool_kind;
+
+typedef struct {
+    fv_nn_output_i8 history;
+    size_t channels;
+    size_t cursor;
+} fv_nn_stream;
+
+
+typedef struct {
+    int16_t multiplier;
+    uint8_t shift;
+    int8_t zero_point;
+} fv_nn_q8;
+
+typedef enum {
+    FV_NN_REGION_HOST,
+    FV_NN_REGION_DMEM,
+    FV_NN_REGION_SCRATCH,
+    FV_NN_REGION_READ_ONLY,
+} fv_nn_region;
+
+typedef struct {
+    const int8_t *data;
+    size_t bytes;
+    size_t rows;
+    size_t columns;
+    size_t row_stride;
+    size_t column_stride;
+    int8_t zero_point;
+    fv_nn_region region;
+} fv_nn_tensor_i8;
+
+typedef struct {
+    int32_t *data;
+    size_t bytes;
+    fv_nn_region region;
+    uint32_t owner;
+} fv_nn_workspace_i32;
+
+
+
+fv_nn_status fv_nn_tensor_dot_rows(const fv_nn_tensor_i8 *left, const fv_nn_tensor_i8 *right,
+                                  int32_t bias, const fv_nn_workspace_i32 *output, uint32_t owner);
+
+
+fv_nn_status fv_nn_dot(fv_nn_i8 left, fv_nn_i8 right, int32_t bias, int32_t *output);
+
+
+fv_nn_status fv_nn_dense(fv_nn_i8 input, fv_nn_i8 weights, const int32_t *bias,
+                         size_t outputs, fv_nn_q8 quant, int8_t *output);
+
+
+fv_nn_status fv_nn_matmul(fv_nn_i8 input, size_t features, fv_nn_i8 weights,
+                          const int32_t *bias, fv_nn_q8 quant, fv_nn_output_i8 output);
+
+fv_nn_status fv_nn_requantize(int32_t input, fv_nn_q8 quant, int8_t *output);
+fv_nn_status fv_nn_argmax(fv_nn_i8 input, size_t *index);
+
+fv_nn_status fv_nn_binary(fv_nn_i8 left, fv_nn_i8 right, fv_nn_binary_op op, fv_nn_output_i8 output);
+fv_nn_status fv_nn_clamp(fv_nn_i8 input, int8_t lower, int8_t upper, fv_nn_output_i8 output);
+fv_nn_status fv_nn_binary_i32(fv_nn_i32 left, fv_nn_i32 right, fv_nn_binary_op op,
+                             fv_nn_output_i32 output);
+fv_nn_status fv_nn_clamp_i32(fv_nn_i32 input, int32_t lower, int32_t upper, fv_nn_output_i32 output);
+fv_nn_status fv_nn_argmax_i32(fv_nn_i32 input, size_t *index);
+
+
+
+fv_nn_status fv_nn_conv1d(fv_nn_i8 input, size_t channels, fv_nn_i8 weights, size_t taps,
+                          const int32_t *bias, size_t filters, size_t stride, fv_nn_padding padding,
+                          fv_nn_q8 quant, fv_nn_output_i8 output);
+
+
+fv_nn_status fv_nn_pool(fv_nn_i8 input, size_t window, size_t stride, fv_nn_pool_kind kind,
+                        fv_nn_output_i8 output);
+
+
+fv_nn_status fv_nn_stream_init(fv_nn_stream *stream, fv_nn_output_i8 history, size_t channels);
+
+
+fv_nn_status fv_nn_stream_push(fv_nn_stream *stream, fv_nn_i8 frame, fv_nn_i8 weights,
+                               const int32_t *bias, fv_nn_q8 quant, fv_nn_output_i8 output);
+# 2 "model.c" 2
+
+# 1 "mmio.h" 1
+# 4 "model.c" 2
+
+
+static int8_t conv0_weight[512];
+static int32_t conv0_bias[16];
+
+static int32_t conv1_bias[24];
+static int8_t conv2_weight[3072];
+static int32_t conv2_bias[16];
+static int8_t fc1_weight[8192];
+static int32_t fc1_bias[16];
+static int8_t fc2_weight[160];
+static int32_t fc2_bias[10];
+
+enum {
+    WINDOW = 8192, STRIDE = 256, FRAMES = 32, CHANNELS = 16,
+    HIDDEN = 16, CLASSES = 10, SCRATCH = 864,
+    GAP = 0
+};
+
+
+typedef struct {
+    const int8_t *weight;
+    const int32_t *bias;
+    size_t in, out, taps, stride;
+    fv_nn_q8 quant;
+} conv_layer;
+
+static const conv_layer layers[3] = {
+    { conv0_weight, conv0_bias, 1, 16, 32, 8, { 19166, 23, 0 } },
+    { ((int8_t *)0x10010000u), conv1_bias, 16, 24, 8, 4, { 27291, 23, 0 } },
+    { conv2_weight, conv2_bias, 24, 16, 8, 8, { 18896, 21, 0 } },
+};
+static const size_t ring_offsets[4] = { 0, 32, 160, 352 };
+static const fv_nn_q8 hidden_quant = { 19604, 22, 0 };
+
+int fv_native_read_block(uint8_t *, size_t);
+int fv_native_load_parameters(void)
+{
+    if (!fv_native_read_block((uint8_t *)conv0_weight, 512)) return 0;
+    if (!fv_native_read_block((uint8_t *)conv0_bias, 64)) return 0;
+    if (!fv_native_read_block((uint8_t *)((int8_t *)0x10010000u), 3072)) return 0;
+    if (!fv_native_read_block((uint8_t *)conv1_bias, 96)) return 0;
+    if (!fv_native_read_block((uint8_t *)conv2_weight, 3072)) return 0;
+    if (!fv_native_read_block((uint8_t *)conv2_bias, 64)) return 0;
+    if (!fv_native_read_block((uint8_t *)fc1_weight, 8192)) return 0;
+    if (!fv_native_read_block((uint8_t *)fc1_bias, 64)) return 0;
+    if (!fv_native_read_block((uint8_t *)fc2_weight, 160)) return 0;
+    if (!fv_native_read_block((uint8_t *)fc2_bias, 40)) return 0;
+    return 1;
+}
+
+static int8_t relu_requantize(int32_t sum, fv_nn_q8 quant)
+{
+    int8_t value = 0;
+    fv_nn_requantize(sum, quant, &value);
+    return value > 0 ? value : 0;
+}
+
+static void convolution(const conv_layer *layer, const int8_t *ring, size_t newest, int8_t *out)
+{
+    const int8_t *weight = layer->weight;
+    const size_t total = layer->taps * layer->in;
+    const size_t prefix = newest + 1 == layer->taps ? 0 : (newest + 1) * layer->in;
+    const size_t tail = total - prefix;
+    for (size_t filter = 0; filter < layer->out; ++filter) {
+        int32_t sum = 0;
+        fv_nn_dot((fv_nn_i8){ring + prefix, tail}, (fv_nn_i8){weight, tail}, layer->bias[filter], &sum);
+        if (prefix)
+            fv_nn_dot((fv_nn_i8){ring, prefix}, (fv_nn_i8){weight + tail, prefix}, sum, &sum);
+        out[filter] = relu_requantize(sum, layer->quant);
+        weight += total;
+    }
+}
+
+
+
+int fv_native_read_sample(int8_t *);
+fv_nn_status fv_native_run_stream(size_t count, int8_t *scratch, size_t capacity,
+                                  int32_t *logits, size_t class_count, size_t *prediction)
+
+
+
+
+{
+
+
+
+
+    if (!scratch || !logits || !prediction || capacity < SCRATCH || class_count != CLASSES
+            || count < WINDOW || count % STRIDE)
+        return FV_NN_INVALID;
+    for (size_t i = 0; i < SCRATCH; ++i)
+        scratch[i] = 0;
+    size_t cursor[4] = {0};
+    size_t phase[3] = {0};
+    for (size_t i = 0; i < count; ++i) {
+
+        if (!fv_native_read_sample(&scratch[cursor[0]]))
+            return FV_NN_INVALID;
+
+
+
+        for (size_t j = 0; j < 3; ++j) {
+            const conv_layer *layer = layers + j;
+            size_t newest = cursor[j]++;
+            if (cursor[j] == layer->taps)
+                cursor[j] = 0;
+            if (++phase[j] != layer->stride)
+                break;
+            phase[j] = 0;
+            convolution(layer, scratch + ring_offsets[j], newest,
+                        scratch + ring_offsets[j + 1] + cursor[j + 1] * layer->out);
+            if (j == 2 && ++cursor[3] == FRAMES)
+                cursor[3] = 0;
+        }
+    }
+
+
+    const int8_t *frames = scratch + ring_offsets[3];
+    int32_t sums[GAP ? CHANNELS : 1];
+    if (GAP)
+        for (size_t lane = 0; lane < CHANNELS; ++lane) {
+            int32_t total = 0;
+            for (size_t frame = 0; frame < FRAMES; ++frame)
+                total += frames[frame * CHANNELS + lane];
+            sums[lane] = total;
+        }
+    int8_t hidden[HIDDEN];
+    const int8_t *weight = fc1_weight;
+    for (size_t unit = 0; unit < HIDDEN; ++unit) {
+        int32_t sum = fc1_bias[unit];
+        if (GAP) {
+            for (size_t lane = 0; lane < CHANNELS; ++lane)
+                sum += sums[lane] * *weight++;
+        } else {
+            size_t slot = cursor[3];
+            for (size_t frame = 0; frame < FRAMES; ++frame) {
+                for (size_t lane = 0; lane < CHANNELS; ++lane)
+                    sum += frames[slot * CHANNELS + lane] * *weight++;
+                if (++slot == FRAMES)
+                    slot = 0;
+            }
+        }
+        hidden[unit] = relu_requantize(sum, hidden_quant);
+    }
+    for (size_t j = 0; j < CLASSES; ++j) {
+        fv_nn_status status = fv_nn_dot((fv_nn_i8){hidden, HIDDEN},
+                                       (fv_nn_i8){fc2_weight + j * HIDDEN, HIDDEN}, fc2_bias[j], logits + j);
+        if (status != FV_NN_OK)
+            return status;
+    }
+    return fv_nn_argmax_i32((fv_nn_i32){logits, CLASSES}, prediction);
+}
