@@ -23,3 +23,7 @@ The status becomes `ACTIVE` in a later ADR, once the module rows named in the mi
 - CT08 is supported: authoritative snapshot, staging diff, migration plan, compatibility matrix, and 1.0 targets unchanged.
 - The 2.0 module rows (NN06, CC08, INT01, SDK07/SDK08, OS03, DBG05, UI04) now have a fixed target identity to build against. None of them passes yet.
 - Board runs follow the manifest's scope: the owner runs them on 192.168.2.99, each run needs the owner's separate approval, and the owner returns the raw receipts.
+
+## Owner confirmation
+
+On 2026-12-10 the REL02 re-check (note N3) said the ADR-0029 commits were made by an AI session in the owner's name. Asked whether the approval was their own decision, the owner replied in the ecosystem session: "Yes, I approved it".
