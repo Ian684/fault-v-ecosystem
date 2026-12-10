@@ -131,3 +131,79 @@ desynchronises the HAL epoch until recover; DMA ownership rests on the v1 K4 tar
 
 If M1 and M2 are fixed and a HAL-initiated abort is observed and judged, drop the last two clauses of the sentence
 and OS03 PASS (with the remaining limits) is supportable.
+
+## Re-review (2026-12-11, commit a2ee7d0, PASS run k7-v2-os-seq-20261210T155836Z-b7997d68)
+
+Checked: `git diff 2607285 a2ee7d0` for `fault_os_seq.{h,c}`, `examples/v2-os-seq/main.c`, `tests/run_v2_os_seq.py`;
+the new receipt (exit 0, `epoch_discriminates` true, hardware commit f7272017, both HAL boots equal to the expectation
+with 35 words and halt status `00090101`); `sources_sha256` matches the tracked files byte for byte; the failed run
+155645Z (F505 = `0c`: the HAL cancel of FC1 produced no abort, which is what led to the M3 change). Pinned RTL re-read:
+`f7272017:v2/rtl/soc/fv2_mem.sv`, `fv2_soc.sv`, `v2/spec/abi_v1.md` §2.
+
+### M3 diagnosis: confirmed
+`fv2_mem_region` has `req_ready = !rst && !busy && !rsp_valid && !boot_valid && !eng_owns`, and `fv2_soc` connects
+`eng_owns(seq_busy)` for both DMEM and scratchpad. ABI §2 states it in so many words: "While the sequencer is busy
+(`eng_owns`) the CPU's DMEM/scratchpad requests wait (not rejected)". IMEM and the MMIO pages (sequencer, stream IO)
+are not stalled. The HAL cannot get a cancel store onto the bus while the job runs: `fv_os_seq_cancel` reads the
+manager (DMEM) in `owns()` before it writes `FV_SEQ_CANCEL`, and the task path from submit to cancel goes through the
+workspace and stack (DMEM) as well. Every such read waits until `seq_busy` falls, so by then the job is over. A cancel
+reaches a running job only from code with no data access between the command store and the cancel store; the
+direct back-to-back abort in the test does this and is now judged (`F5E00001` is fixed in the expectation). On this
+target, cancelling through the HAL marks the job and drains it but does not abort it. Removing the ABORTED outcome
+and documenting this in the header is the correct response.
+Corollary for the scope statement: while any sequencer job runs, every task that touches DMEM, the non-AI task
+included, is stalled. The "interleaving" of the AI and non-AI tasks happens between sequencer commands, not during
+them.
+
+### Fixes
+- **M1: fixed.** Cancel is refused unless the job is a RUN of an entry whose configured kind is DENSE_RING,
+  DENSE_BUF or CERT. The status 0x03 bit is no longer read. Tested in F505 mode 2 (INPUT cancel refused, job
+  completes, not cancelled) and by the mutant "cancel accepted for any job" (detected).
+- **M2: fixed.** `job_epoch` is taken from `STAT(0)` at submit. F507 now submits again after the foreign EPOCH with
+  no recover call and requires delivery plus `seq.epoch` equal to the hardware epoch. The mutant "epoch not taken at
+  submit" (the old behaviour) is detected.
+- **M3: resolved by narrowing the claim.** The abort outcome is removed, the limit is documented, and the
+  hardware abort word is judged. F505 mode 1 (cancel of FC1) requires DONE, one engine job, cancelled = 1 and
+  delivery exactly once. The mutant "cancel not marked" is detected.
+- **L1: fixed.** The owner's previous ticket is refused for take and cancel while its newer job is outstanding
+  (hop 0, step 1). The mutant "ticket not checked" is detected.
+- **L5: fixed** (`sources_sha256`, harness included).
+- The mutants grew from 4 to 9 and all are detected on both boots. Also new: "drain wakes a cancelled owner"
+  (detected at F504).
+
+### Remaining observations (all low)
+- R1: a dropped stale-epoch completion never wakes its owner; the owner stays WAITING until something else cancels
+  it (the test does this). The header says "dropped, never delivered", which is accurate, but a caller needs a
+  timeout or cancel to get out. This is a documentation point, not a defect.
+- R2: `submit` reads the epoch before the command store and does not check busy. If a foreign EPOCH is still
+  filling at that moment, the job runs in the new epoch and gets dropped (owner WAITING). This needs direct MMIO
+  use outside the HAL, which is already outside the cooperative ownership model (L2).
+- R3: `kinds[]` is taken from the configuration list given to `fv_os_seq_init`. Configuration written later
+  outside the HAL makes it stale. Entries 8 to 15 can be recorded although the SoC has NL = 8 and ignores config
+  addresses at 0x80 and above; a RUN of such an entry fails with BADCMD anyway, so this is harmless.
+- L2 (caller-asserted ownership), L3 (the check markers are the firmware's own bitmasks; the hop records,
+  epochs, cause and checksum are independent) and L4 (reset on 2.0 is a whole-SoC reboot) still hold, as do the
+  limits RTL only and one model.
+
+### Re-review verdict: supported with limits. OS03 can be PASS.
+Row text: "HAL-based DMA/AI ownership, epoch/stream state, cancel/drain/reset/error, unique completion". Each
+element now has HAL-based evidence on at least one target. DMA and DOT4 ownership, live timeout, cancellation drain,
+error with single delivery, reset and stale tickets come from the pinned v1 K4 XSim runs and two physical K4 boots
+(existing row receipts). AI ownership on 2.0, epoch/stream state (STALE error sticky until EPOCH, stream restart
+against stream_v2, foreign-EPOCH drop and continuation, epoch 1 after every reset), drain, cancel marking, ticket
+refusal and unique completion come from the 2.0 sequencer HAL on pinned 2.0 RTL, with 9 discriminating mutants.
+Mid-stream reset on 2.0 is covered by the bound fw2 firmware on RTL and the board (existing receipts, not FaultOS).
+The parts that are not supported (hardware abort through the HAL on 2.0, a 2.0 board run of the HAL) are explained
+by the target's architecture or stated as limits below. They are not hidden.
+
+Required limitations sentence:
+
+"2.0: FaultOS sequencer HAL (fault_os_seq, a2ee7d0) on pinned 2.0 RTL (Verilator, f7272017, pu3_flat, two boots,
+k7-v2-os-seq-20261210T155836Z-b7997d68): owner and ticket refusal, unique completion, STALE error delivered once and
+sticky until EPOCH, stream restart equal to stream_v2, a foreign EPOCH dropping the outstanding result while the next
+job runs in the new epoch, drain of a cancelled owner and cancel marking; nine HAL mutants are detected. RTL only:
+the HAL was not run on the board, one model, cooperative scheduler, ownership asserted by the caller. On this target
+the CPU's DMEM accesses wait while the sequencer is busy, so a HAL cancel cannot abort a running job: it marks the job
+cancelled and lets it finish. Only DENSE RUN jobs can be cancelled, and the hardware abort is shown only by a direct
+back-to-back register cancel. Reset on 2.0 is a whole-SoC reboot (mid-stream reset verified with the fw2 firmware,
+not FaultOS). DMA ownership, live timeout and the physical runs are from the v1 K4 target."

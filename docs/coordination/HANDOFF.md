@@ -1,5 +1,7 @@
 # Hardware handoff
 
+- 2026-12-11: no hardware file touched; read only through pinned objects at f7272017 (fv2_seq.sv, fv2_mem.sv, fv2_soc.sv, abi_v1.md, fw2). FaultOS gained a job HAL for the 2.0 sequencer (`packages/fault-os/fault_os_seq.c`, OS03 PASS on RTL). It uses only the existing ABI (sequencer MMIO, config list from fv2c). Hardware observation for the owner, no change requested: CPU data accesses wait while the sequencer is busy, so software cannot cancel a running dense job except with a cancel store right after the command store. The board runner is unchanged since 14:40Z (sha 3c6af13f…). [OS03 run](../../evidence/k7-v2-os-seq-20261210T155836Z-b7997d68/receipt.json) · [Review](../../evidence/k5-os03-review-20261210/REVIEW.md)
+
 - 2026-12-10 14:40Z: no hardware file touched; the hardware repo was read only through pinned objects at f7272017. The 2.0 device runner changed (REL02 delta D1-D3), so a future board session must install the new runner at /usr/local/sbin/fv2_board_run.py with the bitstream/HWH in /usr/local/share/fv2-board/ and receipts in /var/lib/fv2-board/. fv v2 compile now writes the full IMEM; its load lists equal the board images byte for byte.
 
 - 2026-12-10 12:00Z: the 2.0 target is ACTIVE in the ecosystem lock (ADR 0025); manifest bytes, contract hash and hardware commit are unchanged, and no hardware file was touched. A second board session under ACTIVE passed 16/16. [ADR 0025](../adr/0025-v2-target-activation.md) · [Board receipt](../../evidence/k7-v2-board-20261210T115444Z-447ef5c5/receipt.json)
