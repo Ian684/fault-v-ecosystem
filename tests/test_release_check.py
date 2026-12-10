@@ -48,6 +48,25 @@ class DecideTests(unittest.TestCase):
         status, blockers = decide([row("AA01")], {}, LOCKS, {})
         self.assertEqual((status, blockers), ("RELEASE_BLOCKED", {"AA01": "MISSING_RAW_EVIDENCE"}))
 
+    def v2_board(self, **change):
+        receipt = {"run_id": "run-a", "exit": 0, "evidence_level": "BOARD_MEASURED", "target": "fv2-pynq-k4_75",
+                   "hardware_commit": "pin2", "contract_sha256": "c2", "board": {"runner_sha256": "a" * 64},
+                   "cases": {"sdk": {"identity": [0xF2B00100, 4, 0x90083128]}}, "files_sha256": {"sdk.jsonl": "x"}}
+        receipt.update(change)
+        return receipt
+
+    def test_v2_board_receipt_needs_per_case_raw_jsonl_and_identity(self):
+        locks = {**LOCKS, "fv2-pynq-k4_75": {"hardware_commit": "pin2", "contract_sha256": "c2"}}
+        cases = {"valid": (self.v2_board(), {}),
+                 "missing case JSONL": (self.v2_board(files_sha256={"other.jsonl": "x"}), {"AA01": "INVALID_PHYSICAL_PROVENANCE"}),
+                 "no identity": (self.v2_board(cases={"sdk": {}}), {"AA01": "INVALID_PHYSICAL_PROVENANCE"}),
+                 "no runner hash": (self.v2_board(board={}), {"AA01": "INVALID_PHYSICAL_PROVENANCE"}),
+                 "mock": (self.v2_board(mock=True), {"AA01": "INVALID_PHYSICAL_PROVENANCE"}),
+                 "stale contract": (self.v2_board(contract_sha256="old"), {"AA01": "STALE_TARGET_RECEIPT"})}
+        for label, (receipt, wanted) in cases.items():
+            with self.subTest(label):
+                self.assertEqual(decide([row("AA01")], {("run-a", "h"): receipt}, locks, {})[1], wanted)
+
 
 class AuditTests(unittest.TestCase):
     def test_missing_raw_file_is_reported_and_tampered_file_still_raises(self):

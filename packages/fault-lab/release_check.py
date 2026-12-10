@@ -94,7 +94,18 @@ def pass_receipt_issue(receipt, target_contracts):
         return "FAILED_RECEIPT"
     if "pass" in receipt and receipt["pass"] is not True:
         return "FAILED_RECEIPT"
-    if receipt.get("evidence_level") == "BOARD_MEASURED":
+    if receipt.get("evidence_level") == "BOARD_MEASURED" and str(receipt.get("target", "")).startswith("fv2-"):
+        # 2.0 board receipts hold one raw JSONL per case, each with the PL identity the device read back.
+        board, cases, files = receipt.get("board"), receipt.get("cases"), receipt.get("files_sha256", {})
+        if (not isinstance(board, dict) or not isinstance(board.get("runner_sha256"), str)
+                or len(board["runner_sha256"]) != 64 or not isinstance(cases, dict) or not cases
+                or receipt.get("mock") is True
+                or any(f"{name}.jsonl" not in files or not isinstance(case, dict)
+                       or not isinstance(case.get("identity"), list) or not case["identity"]
+                       or type(case["identity"][0]) is not int or case["identity"][0] <= 0
+                       for name, case in cases.items())):
+            return "INVALID_PHYSICAL_PROVENANCE"
+    elif receipt.get("evidence_level") == "BOARD_MEASURED":
         board = receipt.get("board")
         if (not isinstance(board, dict) or type(board.get("id")) is not int or board["id"] <= 0
                 or "physical.jsonl" not in receipt.get("files_sha256", {})

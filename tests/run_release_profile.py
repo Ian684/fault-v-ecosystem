@@ -134,7 +134,11 @@ def main():
         report = json.loads(release.stdout)
         result["steps"]["release-check"] = {"cwd": str(checkout), "exit": release.returncode}
         if (release.returncode != 1 or report["status"] != "RELEASE_BLOCKED" or "missing_raw_evidence" in report
-                or not {"target", "board", "h2"} <= set(report["blockers"])):
+                or not {"board", "h2"} <= set(report["blockers"])
+                # Since ADR 0025 the 2.0 target is ACTIVE, so "target" is no longer an external blocker; a PASS
+                # row must never be blocked by bad provenance, a stale or unknown target, or a failed receipt.
+                or any(str(v).startswith(("INVALID", "STALE", "UNKNOWN", "FAILED", "UNSUCCESSFUL"))
+                       for v in report["blockers"].values())):
             raise ValueError("clean-checkout release check did not block with every raw file present")
         result["release_check"] = {"status": report["status"], "blockers": report["blockers"],
                                    "evidence_receipts_verified": report["evidence_receipts_verified"]}
