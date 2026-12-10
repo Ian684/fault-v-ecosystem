@@ -1,0 +1,113 @@
+"""Clean-checkout release profile for the v1 software stack.
+
+From a separate, clean local checkout at the current commit this runs:
+  1. the Scenario A reproduction (Windows and Linux host unit suites, then two RTL boots in each checkout);
+  2. the public FaultCC compile of all four audited networks with the checkout's own fv.py, whose
+     package bytes must equal the packages that passed FaultSim and two RTL boots;
+  3. the public FaultOS build of the Scenario C application with the checkout's fv.py, run in FaultSim,
+     whose package must equal the RTL-verified source build used by Studio.
+Physical-board and 2.0 results are outside this profile.
+"""
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import subprocess
+import sys
+from uuid import uuid4
+
+from run_rtl import ROOT, sha
+
+AUDIT = "k8-scenario-b-audit-20261210T035958Z-8e1892f5"
+MODEL_FIT = "k4-os-model-fit-20261204T100125Z-30784f6b"
+OS_PACKAGE = "b40374fbf3cc38a67ae511e4756ed500c74f6ba625534e6916be45f25eee95d7"  #  the Studio and CLI Scenario C package, k6-studio-compiler-20261210T042342Z-24de65de
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--checkout", type=Path, required=True)
+    cli.add_argument("--hardware", type=Path, required=True)
+    cli.add_argument("--vivado", type=Path, required=True)
+    cli.add_argument("--compiler-python", type=Path, default=ROOT / ".tooling/fault-cc-env/Scripts/python.exe")
+    cli.add_argument("--wsl", default="Ubuntu-D")
+    args = cli.parse_args()
+    checkout = args.checkout.resolve(strict=True)
+    if checkout == ROOT:
+        cli.error("--checkout must be a separate local Git checkout")
+    run_id = datetime.now(timezone.utc).strftime("k9-release-profile-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    folder = ROOT / "evidence" / run_id
+    folder.mkdir()
+    work = ROOT / ".tooling" / run_id
+    work.mkdir()
+    result = {"run_id": run_id, "exit": 1, "evidence_level": "RTL",
+              "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, "
+                       "Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run",
+              "steps": {}}
+
+    def call(name, command, cwd, timeout=900):
+        proc = subprocess.run(command, cwd=cwd, capture_output=True, timeout=timeout)
+        (folder / f"{name}.stdout").write_bytes(proc.stdout)
+        (folder / f"{name}.stderr").write_bytes(proc.stderr)
+        result["steps"][name] = {"argv": [str(part) for part in command], "cwd": str(cwd), "exit": proc.returncode}
+        if proc.returncode:
+            raise ValueError(f"{name} exited {proc.returncode}")
+        return proc.stdout
+
+    try:
+        commit = call("main-head", ["git", "rev-parse", "HEAD"], ROOT).decode().strip()
+        if (call("checkout-head", ["git", "rev-parse", "HEAD"], checkout).decode().strip() != commit
+                or call("checkout-clean", ["git", "status", "--porcelain=v1"], checkout)):
+            raise ValueError("the checkout must be clean at the current commit")
+        result["commit"] = commit
+
+        repro = json.loads(call("scenario-a", [sys.executable, "-B", "tests/run_scenario_a_repro.py", "--checkout",
+                                               str(checkout), "--hardware", str(args.hardware.resolve()),
+                                               "--vivado", str(args.vivado.resolve()), "--wsl", args.wsl], ROOT, 1800))
+        record = json.loads((ROOT / "evidence" / repro["run_id"] / "receipt.json").read_bytes())
+        if record["exit"]:
+            raise ValueError("Scenario A reproduction failed")
+        result["scenario_a"] = {"run_id": repro["run_id"], "host_test_counts": record["host_test_counts"],
+                                "rtl_runs": record["runs"], "package_sha256": record["matching"]["package_sha256"]}
+
+        audit = json.loads((checkout / "evidence" / AUDIT / "receipt.json").read_bytes())
+        result["scenario_b"] = {}
+        for name, row in audit["models"].items():
+            old = row["public_compile_command"]
+            model = checkout / Path(old[5]).relative_to(ROOT)
+            sample = old[old.index("--input") + 1]
+            out = work / name
+            command = [str(args.compiler_python), "-B", str(checkout / "fv.py"), "cc", "compile", str(model),
+                       "--target", "fv1-asic-core", "--mode", "full", "--out", str(out), "--input", sample]
+            if "--backend" in old:
+                command += ["--backend", old[old.index("--backend") + 1]]
+            call(f"compile-{name}", command, checkout)
+            package = sha((out / "firmware.fvp").read_bytes())
+            if package != row["package_sha256"]:
+                raise ValueError(f"{name}: clean-checkout package differs from the RTL-verified package")
+            result["scenario_b"][name] = {"package_sha256": package, "rtl_firmware_run": row["firmware_run"]}
+
+        out = work / "faultos"
+        build = json.loads(call("os-build", [str(args.compiler_python), "-B", str(checkout / "fv.py"), "os", "build",
+                                             "--target", "fv1-asic-core", "--models",
+                                             str(checkout / "evidence" / MODEL_FIT / "receipt.json"),
+                                             "--output-dir", str(out)], checkout))
+        if build["package_sha256"] != OS_PACKAGE:
+            raise ValueError("clean-checkout FaultOS package differs from the Studio and CLI package")
+        sim = json.loads(call("os-sim", [str(args.compiler_python), "-B", str(checkout / "fv.py"), "sim", "run",
+                                         str(out / "firmware.fvp"), "--target", "fv1-asic-core",
+                                         "--max-steps", "2000000"], checkout))
+        if sim["halt"][0] != 9 or sim["output"]["uart_data"] != 73 or sim["output"]["program_status"] != 1:
+            raise ValueError("FaultOS application did not complete in FaultSim")
+        result["scenario_c"] = {"package_sha256": build["package_sha256"], "retirements": sim["retirements"],
+                                "output": sim["output"]}
+        result["exit"] = 0
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        result["error"] = str(exc)
+    result["files_sha256"] = {path.name: sha(path.read_bytes()) for path in sorted(folder.iterdir())}
+    (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps({key: result[key] for key in ("run_id", "exit", "error") if key in result}))
+    return result["exit"]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
