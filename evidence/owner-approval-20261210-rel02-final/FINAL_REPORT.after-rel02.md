@@ -1,0 +1,71 @@
+# Fault-V Ecosystem 驗收報告
+
+狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。
+
+2026-12-10 驗收矩陣：80 項必驗（E）中 **68 項 PASS、12 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+
+## 範圍與版本
+
+- 硬體來源：Fault-V 1.0 釘選於 `78ac5dafed39086dcfbdd36641ed08dff7d4b1d8`，ASIC UART loader 與 FPGA 固定 ROM 各有獨立契約；2.0 目標 `fv2-pynq-k4_75` 釘選於硬體 commit `f7272017`，契約 sha256 `a77f2a9a…`，狀態 `ACTIVE`。 [目標鎖檔](contracts/target.lock.json)
+- 模型與資料：語音 G1 凍結 `120ffe9`、Paderborn G1 凍結 `5d4b261`；測試集結果以 `f068da4`、`a5a1389` 公布，生態系獨立重算一致（LAB02）。
+- 證據等級：`HOST`、`SIM`（FaultSim）、`RTL`（XSim／Verilator）、`SYNTH`、`FORMAL_BOUNDED`、`PHYSICAL`／`BOARD_MEASURED`（K4_75 實板：v1 路徑與 2.0 目標）、`HISTORICAL`（封存數字，不當新量測）。
+- 遠端操作：本倉庫沒有設定任何 Git remote，沒有 push、tag 或 release；所有資料、展示與報告都留在本機。
+- 授權：生態系原始碼採 MIT（與硬體倉庫相同）；資料集、外部核心與工具鏈保留各自條款。 [ADR 0021](docs/adr/0021-owner-authorization-and-license.md)
+
+## 各模組
+
+E 數欄依序為 PASS／PARTIAL／NOT_RUN。
+
+| 模組 | E | 已驗證（證據等級） | 未達與原因 |
+| --- | --- | --- | --- |
+| Contract | 8/0/0 | v1 兩種目標契約、2.0 權威快照與遷移矩陣、鎖檔與雜湊、啟用依據每次重新核對（HOST） | — |
+| FaultSim | 8/0/0 | 194 組 CPU 案例、Spike 差分、UART／DMEM／DMA／DOT4（SIM，對 RTL 差分） | — |
+| FaultSDK | 7/1/0 | 韌體建置、v1 UART 啟動、custom wrapper、離線封包；2.0 使用者 C（Zmmul）經 FaultSim、RTL 到實板（SIM／RTL／BOARD_MEASURED） | SDK07：v1 實板 transport 的復原與改版 launcher 實跑 |
+| FaultNN | 6/0/0 | 可攜整數算子、串流 Conv1D、UBSan、獨立整數參考；2.0 state、FAST_GAP、epoch、B6 全量重算在 RTL 與實板每個 hop 一致（HOST／RTL／BOARD_MEASURED） | —（認證輸出在此目標停用，依規拒絕） |
+| FaultCC | 8/0/0 | 四個凍結模型由公開編譯器產出並通過 FaultSim 與兩次 RTL 開機；逐 pass 稽核 62 個已知突變全抓到；2.0 降階到綁定的 fv2c／fw2（HOST／SIM／RTL／BOARD_MEASURED） | —（B7、B8/B9、joint/adaptive 在此目標拒絕） |
+| FaultOS | 5/1/0 | 兩種協作排程、雙 AI 加非 AI 交錯、引擎所有權與復原；公開 `fv os build`；2.0 上不改程式碼通過 RTL 與實板（SIM／RTL／PHYSICAL） | OS03：2.0 上 FaultOS 沒有引擎 HAL，HAL 所有權、取消／drain 與完成唯一只在 v1 K4 驗證；2.0 串流中途重置只用綁定的 NN 韌體驗證 |
+| FaultDebug | 5/0/0 | 腳本、重播、故障定位、VCD、RTL profiler、離線 FIFO profile（SIM／RTL） | —（2.0 實板離線 profile 與 Studio API；physical single-step 停用，CPI／MAC 未擷取） |
+| FaultLab | 8/4/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11、LAB12 等 G10 與 2.0 凍結（LAB06 已通過獨立審查：2.0 形式證明只涵蓋 ring checker 與 dot engine，定序器 FSM 只有模擬） |
+| FaultStudio | 6/0/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試；2.0 面板顯示 RTL 與實板結果、2.0 建置工作（瀏覽器 E2E） | —（2.0 prepare／ingest 以封存實板紀錄離線驗證；板子存取已關閉，沒有 Studio 直連實板） |
+| Integration | 5/3/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL） | INT04：2.0 使用者 ABI 沒有 v1 DMA/DOT4 job HAL，FaultOS 聯合 AI 工作負載只在 v1 實板；INT05：G10；INT07：2.0 實板 epoch 與 bitstream 不符的負控制需新的上板授權 |
+| Release | 2/3/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL01／REL03／REL04 需在最終 commit 重跑（REL02 增量複審已修正並複驗、owner 於 2026-12-10 核准；REL05 已重新核准本報告） |
+
+各列的命令、輸出與雜湊見驗收矩陣，以及 [K0](docs/acceptance/K0_REPORT.md)–[K8](docs/acceptance/K8_REPORT.md) 各階段報告。
+
+## 已測與未測能力
+
+已測（有收據，可重跑）：
+
+- 一般 C 程式從 Studio 或 CLI 建置，經 FaultSim、FaultDebug、v1 RTL 到 K4_75 實板（情境 A）。
+- 四個凍結 ONNX 模型由公開編譯器自動部署，FaultSim 與兩次 RTL 開機的 logits 全部一致，兩個模型在 K4_75 上各開機兩次（情境 B）。
+- FaultOS 雙分類器加非 AI 任務的交錯排程與故障復原，RTL 與 K4_75 實板都已驗證（情境 C）。
+- 測試集指標的獨立重算：混淆矩陣、macro-F1、各軸承準確率、bootstrap 信賴區間與公布值完全相同。
+- 原版 v1 的 10 個測試檔、123 項全部實際執行，包括在釘選的 LibreLane 映像中執行的 ASIC 天線測試；B0–B2 新 RTL 重現原版的 5.20 倍。
+- 在 `7d2f77b` 的乾淨 checkout 重跑以上軟體與 RTL 主結果，產出的位元組與先前驗證過的版本相同。 [發布流程](evidence/k9-release-profile-20261210T073816Z-a31ce015/receipt.json)
+
+未測或不在範圍內：
+
+- 2.0 的認證輸出（SEQ_CERT=0）、B7、joint/adaptive 策略與 v1 DMA/DOT4 job HAL：此目標不提供，依規拒絕。
+- 2.0 實板 trace 分析、實板單步除錯、CPI 與 MAC 使用率。
+- B6–B11 正式配對消融（需 Claude 的 G10 registry 凍結與測試執行）、H2 實體設計 signoff。
+- 實板層級的 transport 鎖定與自動復原。
+
+## 研究結果與限制
+
+- 語音主模型 INT8 比 FP32 低 3.51 個百分點，超過 2 點的上限；GAP QAT 提高 1.89 點。兩者都如實保留。
+- Paderborn 留出軸承的泛化不足：flat INT8 54.52%、GAP INT8 46.47%，信賴區間很寬。
+- 主張與證據的對應記錄在 [CLAIMS.csv](docs/research/CLAIMS.csv)，共 16 項（含 2.0 的 RTL 與實板主張），每項都綁定 run ID 與收據雜湊，2.0 主張另核對目標契約與硬體 commit。核對工具拒絕了 10 個錯誤主張，包括把封存資料當成新的實板執行。 [限制](LIMITATIONS.md) · [相容性](COMPATIBILITY.md)
+
+## 跨倉庫與核准狀態
+
+| 項目 | 狀態 |
+| --- | --- |
+| Claude 核心工程與研究 | 由硬體專案判定；2026-12-10 checkpoint 為 `44b991a`，G10 stage-2 已凍結（`e2cd0de`），結果尚未產出 |
+| 2.0 目標契約 | owner 核准（ADR-0029），`ACTIVE`（ADR 0025） |
+| `ECOSYSTEM_COMPLETE` | 未達成 |
+| `ECOSYSTEM_RELEASE_CANDIDATE` | 未達成（需 79 項 E 技術通過） |
+| 獨立審核（REL02） | 獨立工作階段完成審核（本機分支 review/rel02-2026-12，fa9191c），R1–R9 修正並經審核者複驗；owner 2026-12-10 核准。審核之後新增的 2.0 實板與啟用結果尚待獨立複審 |
+| Owner 審核與核准（REL05） | 2026-12-10 核准 |
+| 競賽資格 | `UNKNOWN`，由主辦單位確認，不由 agent 判定 |
+
+[硬體交接](docs/coordination/HANDOFF.md) · [發行說明](RELEASE_NOTES.md) · [執行手冊](docs/RUNBOOK.md)

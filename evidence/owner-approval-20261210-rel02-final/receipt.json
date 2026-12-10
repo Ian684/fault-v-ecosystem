@@ -1,0 +1,35 @@
+{
+  "run_id": "owner-approval-20261210-rel02-final",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-10T15:36:28.326889+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-10",
+  "question": "REL02 要核准嗎？（增量複審中等以上發現已修正並複驗）",
+  "owner_messages": [
+    "都核准"
+  ],
+  "repository_head_at_approval": "27cd654e42b4acfe543228861c4fa78748bf7c74",
+  "rel02": {
+    "reviews": [
+      "review/rel02-2026-12 (first independent review, re-check ebd1814)",
+      "review/rel02-delta-2026-12 parts 1-5 (f6a7c80): D1-D20, R1-R2"
+    ],
+    "fixes": [
+      "39b0da0",
+      "080fd3a",
+      "5e21990",
+      "cec1354"
+    ],
+    "open_low_items": "four low-severity items listed in Part 5 of docs/review/REL02_DELTA_2026-12.md on the review branch; none blocking",
+    "release_profile": "k9-release-profile-20261210T144608Z-31f8cef3 passed at 5e21990"
+  },
+  "final_report": {
+    "sha256_at_approval": "385ee8af42db13d5a18f2bec60983a96bdf25702858f5d9cc358b30fb32330ff",
+    "sha256_after_status_update": "d46f674fb47e500a2b96d53f9d416d9d064baea7f6e1cb70139e065bf20a8932",
+    "note": "Only the E count line and the Release row changed after approval, to record REL02 itself as PASS; REL05 was re-approved in owner-approval-20261210-rel05-reapproval."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.at-approval.md": "385ee8af42db13d5a18f2bec60983a96bdf25702858f5d9cc358b30fb32330ff",
+    "FINAL_REPORT.after-rel02.md": "d46f674fb47e500a2b96d53f9d416d9d064baea7f6e1cb70139e065bf20a8932"
+  }
+}

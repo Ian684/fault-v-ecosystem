@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+REL02 改為 PASS：增量複審（兩個 review branch，第 5 部分 f6a7c80）中等以上的發現都已修正並複驗，owner 核准（原話「都核准」，[核准紀錄](evidence/owner-approval-20261210-rel02-final/receipt.json)）；四個低嚴重度項目仍列在複審文件中。E 列 68 PASS / 12 PARTIAL。
+
 REL05 改為 PASS：owner 重新核准目前的 FINAL_REPORT（原話「核准」，[核准紀錄](evidence/owner-approval-20261210-rel05-reapproval/receipt.json)）。E 列 67 PASS / 13 PARTIAL。
 
 LAB06 改為 PASS（E 列 66 PASS / 14 PARTIAL）。獨立審查（[收據](evidence/k5-lab06-v2-scope-review-20261210T143851Z-ae2309c0/receipt.json)，以 Yosys + ABC 重現所有封存結果）的結論是「有限度支持」：2.0 的形式證明涵蓋 ring checker（W=6、8 窮舉）與 dot engine（36 週期 BMC、縮小實例），定序器 FSM 本身沒有形式性質，只有模擬；實板用 W=16，證明的輸入範圍是軟體義務，RTL 不檢查。這些都寫進 LAB06 的限制。

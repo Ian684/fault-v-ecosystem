@@ -2,7 +2,7 @@
 
 狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。
 
-2026-12-10 驗收矩陣：80 項必驗（E）中 **67 項 PASS、13 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-10 驗收矩陣：80 項必驗（E）中 **68 項 PASS、12 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -28,7 +28,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | FaultLab | 8/4/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11、LAB12 等 G10 與 2.0 凍結（LAB06 已通過獨立審查：2.0 形式證明只涵蓋 ring checker 與 dot engine，定序器 FSM 只有模擬） |
 | FaultStudio | 6/0/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試；2.0 面板顯示 RTL 與實板結果、2.0 建置工作（瀏覽器 E2E） | —（2.0 prepare／ingest 以封存實板紀錄離線驗證；板子存取已關閉，沒有 Studio 直連實板） |
 | Integration | 5/3/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL） | INT04：2.0 使用者 ABI 沒有 v1 DMA/DOT4 job HAL，FaultOS 聯合 AI 工作負載只在 v1 實板；INT05：G10；INT07：2.0 實板 epoch 與 bitstream 不符的負控制需新的上板授權 |
-| Release | 1/4/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL02：增量複審中等以上發現已修正並複驗，待 owner 核准；REL01／REL03／REL04 需在最終 commit 重跑（REL05 已於 2026-12-10 重新核准本報告） |
+| Release | 2/3/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL01／REL03／REL04 需在最終 commit 重跑（REL02 增量複審已修正並複驗、owner 於 2026-12-10 核准；REL05 已重新核准本報告） |
 
 各列的命令、輸出與雜湊見驗收矩陣，以及 [K0](docs/acceptance/K0_REPORT.md)–[K8](docs/acceptance/K8_REPORT.md) 各階段報告。
 
