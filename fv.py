@@ -106,6 +106,32 @@ def verify_sources(profile, lock, hardware):
     return len(lock["source_sha256"])
 
 
+def verify_v2_targets(hardware, directory=CONTRACTS):
+    """Check each locked 2.0 target manifest; these are not build targets until adopted (spec 144)."""
+    registry = read_json((directory / "target.lock.json").read_bytes())
+    result = {}
+    for entry in registry.get("v2_targets", []):
+        name = entry["manifest"]
+        if Path(name).name != name or entry["status"] not in {"APPROVED_STAGED", "ACTIVE"}:
+            raise ValueError(f"invalid 2.0 target entry: {entry['id']}")
+        raw = (directory / name).read_bytes()
+        if sha(raw) != entry["contract_sha256"]:
+            raise ValueError(f"ABI_MISMATCH: {entry['id']} manifest hash")
+        manifest = read_json(raw)
+        if (manifest["id"] != entry["id"] or manifest["status"] != "APPROVED"
+                or manifest["owner_approval"]["approved"] is not True
+                or manifest["hardware_commit"] != entry["hardware_commit"]):
+            raise ValueError(f"ABI_MISMATCH: {entry['id']} identity or approval")
+        matches = None
+        if hardware:
+            matches = hardware_blob(hardware, entry["manifest_commit"], entry["manifest_path"]) == raw
+            if not matches:
+                raise ValueError(f"ABI_MISMATCH: {entry['id']} differs from the hardware commit")
+        result[entry["id"]] = {"status": entry["status"], "sha256": entry["contract_sha256"],
+                               "hardware_commit": entry["hardware_commit"], "matches_hardware_git": matches}
+    return result
+
+
 def hardware_blob(hardware, commit, path):
     return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=hardware, timeout=45)
 
@@ -507,6 +533,7 @@ def main():
                 result[target] = {"profile_valid": True, "sha256": lock["contract_sha256"],
                                   "verified_source_files": verify_sources(profile, lock, args.hardware)
                                   if args.hardware else None}
+            result["v2_targets"] = verify_v2_targets(args.hardware)
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return code
     except (ValueError, KeyError, OSError, TypeError, StopIteration, ImportError, subprocess.SubprocessError) as exc:

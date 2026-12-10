@@ -2,7 +2,7 @@
 
 狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`，**尚未經 owner 審核與核准**。本報告是技術草稿，不代表已發布或已結案。
 
-2026-12-10 驗收矩陣：80 項必驗（E）中 **53 項 PASS、22 項 PARTIAL、5 項 NOT_RUN**；8 項選配（O）均未執行。INT06 依獨立審核 R4 由 PASS 降為 PARTIAL（實板身分缺見證紀錄）。未通過的 27 項都需要下列至少一項，生態系這一端無法自行補上：核准的 2.0 目標契約、相符的實板部署、Claude 的 G10 凍結研究結果、H2 實體設計證據，以及人工審核。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-10 驗收矩陣：80 項必驗（E）中 **54 項 PASS、22 項 PARTIAL、4 項 NOT_RUN**；8 項選配（O）均未執行。INT06 依獨立審核 R4 由 PASS 降為 PARTIAL（實板身分缺見證紀錄）。2.0 目標契約已由 owner 核准（硬體 ADR-0029），經 staging 驗證後鎖定為 APPROVED_STAGED（ADR 0022），CT08 通過；各模組在 2.0 上通過前，它還不是建置目標。未通過的 26 項都需要下列至少一項，生態系這一端無法自行補上：核准的 2.0 目標契約、相符的實板部署、Claude 的 G10 凍結研究結果、H2 實體設計證據，以及人工審核。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 

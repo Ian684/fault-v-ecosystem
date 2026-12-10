@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fv import ROOT, read_json, sha
 
 sys.path.insert(0, str(ROOT / "packages/fault-lab"))
-from release_check import ledger_rows, locked_requirements, pass_receipt_issue, verified_receipt
+from release_check import ledger_rows, locked_requirements, pass_receipt_issue, v2_contract_issue, verified_receipt
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
     (folder / "preflight.stderr").write_bytes(actual.stderr)
     report = read_json(actual.stdout)
     if (actual.returncode != 1 or report["status"] != "RELEASE_BLOCKED"
-            or report["blockers"]["target"] != "APPROVED_V2_CONTRACT_REQUIRED"
+            or report["blockers"].get("target") not in {None, "APPROVED_V2_CONTRACT_REQUIRED"}
             or report["blockers"]["board"] != "PHYSICAL_ATTESTATION_REQUIRED"):
         raise ValueError("the live release check did not block the incomplete release")
     wrong_target = subprocess.run([*command[:-4], "--target", "fv2-unregistered", *command[-2:]],
@@ -111,6 +111,29 @@ def main():
         if status != "INVALID_PHYSICAL_PROVENANCE":
             raise ValueError(f"false physical provenance control {label} yielded {status!r}")
         rejected[label] = status
+    lock = read_json((ROOT / "contracts/target.lock.json").read_bytes())
+    if lock.get("v2_targets"):
+        contracts = work / "contracts"
+        contracts.mkdir()
+        entry = lock["v2_targets"][0]
+        manifest = (ROOT / "contracts" / entry["manifest"]).read_bytes()
+        (contracts / entry["manifest"]).write_bytes(manifest)
+        if v2_contract_issue(contracts, lock, sha, read_json) is not None:
+            raise ValueError("the locked 2.0 contract failed its own check")
+        for label, change in (
+            ("v2-manifest-tampered", lambda: (contracts / entry["manifest"]).write_bytes(manifest + b" ")),
+            ("v2-manifest-missing", lambda: (contracts / entry["manifest"]).unlink()),
+        ):
+            change()
+            status = v2_contract_issue(contracts, lock, sha, read_json)
+            if status != "V2_CONTRACT_INVALID":
+                raise ValueError(f"2.0 contract control {label} yielded {status!r}")
+            rejected[label] = status
+        for label, entries in (("v2-not-approved", [{**entry, "status": "PROPOSED"}]), ("v2-absent", [])):
+            status = v2_contract_issue(contracts, {**lock, "v2_targets": entries}, sha, read_json)
+            if status != "APPROVED_V2_CONTRACT_REQUIRED":
+                raise ValueError(f"2.0 contract control {label} yielded {status!r}")
+            rejected[label] = status
     result = {"run_id": run_id, "exit": 0, "release_exit": actual.returncode, "rejected": rejected,
               "files_sha256": {path.name: sha(path.read_bytes()) for path in folder.iterdir()}}
     (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")

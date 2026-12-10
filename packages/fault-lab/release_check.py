@@ -120,7 +120,32 @@ EXTERNAL_BLOCKERS = {"target": "APPROVED_V2_CONTRACT_REQUIRED", "board": "PHYSIC
                      "h2": "CORE_H2_IDENTITY_REQUIRED"}
 
 
-def preflight(root, specification, target, sha, read_json, external=EXTERNAL_BLOCKERS):
+def v2_contract_issue(contracts, lock, sha, read_json):
+    """None when the lock names an owner-approved 2.0 target whose manifest bytes still match."""
+    entries = lock.get("v2_targets") or []
+    if not entries:
+        return "APPROVED_V2_CONTRACT_REQUIRED"
+    for entry in entries:
+        if entry.get("status") not in {"APPROVED_STAGED", "ACTIVE"}:
+            return "APPROVED_V2_CONTRACT_REQUIRED"
+        name = entry["manifest"]
+        if "/" in name or "\\" in name or name.startswith("."):
+            return "V2_CONTRACT_INVALID"
+        try:
+            raw = (contracts / name).read_bytes()
+        except FileNotFoundError:
+            return "V2_CONTRACT_INVALID"
+        if sha(raw) != entry["contract_sha256"]:
+            return "V2_CONTRACT_INVALID"
+        manifest = read_json(raw)
+        if (manifest.get("id") != entry["id"] or manifest.get("status") != "APPROVED"
+                or manifest.get("owner_approval", {}).get("approved") is not True
+                or manifest.get("hardware_commit") != entry["hardware_commit"]):
+            return "V2_CONTRACT_INVALID"
+    return None
+
+
+def preflight(root, specification, target, sha, read_json, external=None):
     limits = read_json((root / "contracts/specs.lock.json").read_bytes())
     raw = specification.read_bytes()
     if sha(raw) != limits["Fault-V_Ecosystem_Codex_Development_Spec.md"]:
@@ -133,6 +158,18 @@ def preflight(root, specification, target, sha, read_json, external=EXTERNAL_BLO
                         for profile in lock["targets"]}
     if target not in target_contracts:
         raise ValueError(f"unknown release target: {target}")
+    issue = v2_contract_issue(root / "contracts", lock, sha, read_json)
+    if issue is None:
+        # Receipts may name a locked, approved 2.0 target; it is not a release target until ACTIVE.
+        target_contracts.update({entry["id"]: {"hardware_commit": entry["hardware_commit"],
+                                               "contract_sha256": entry["contract_sha256"]}
+                                 for entry in lock["v2_targets"]})
+    if external is None:
+        external = dict(EXTERNAL_BLOCKERS)
+        if issue:
+            external["target"] = issue
+        else:
+            del external["target"]
     status, blockers = decide(rows, receipts, target_contracts, external)
     return {"status": status, "target": target, **result, "blockers": blockers}
 

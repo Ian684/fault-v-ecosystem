@@ -86,7 +86,7 @@ FaultOS 的 OS06 已補齊三種 v1 負載的工程比較。兩種策略均完�
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **53 項 PASS、22 項 PARTIAL、5 項 NOT_RUN**（2026-12-10 REL02 獨立審核後，INT06 降為 PARTIAL）。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **54 項 PASS、22 項 PARTIAL、4 項 NOT_RUN**（2026-12-10：REL02 獨立審核後 INT06 降為 PARTIAL；2.0 契約 staging 後 CT08 通過）。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -163,3 +163,11 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - R6：判定邏輯抽成 `decide()`，並以單元測試涵蓋 candidate 路徑。
 - R7–R9：修正 CC07、CT03/CT06、LAB01 的文字；`fv doctor` 對無法執行的工具回報 TOOL_MISSING／TIMEOUT。
 - REL01 的乾淨 checkout 流程加入負控制、release-check 與六份板測紀錄重新稽核。
+
+## 2026-12-10 2.0 目標契約 staging 與鎖定
+
+- Owner 在硬體 ADR-0029 核准 `fv2-pynq-k4_75`（提交 2c76601，sha256 a77f2a9a…，hardware f7272017）。
+- 從 Git 物件放進 `contracts/staging/`，20 項獨立檢查與硬體端 verify 都通過（k7-v2-target-staging-20261210T093541Z-25e5b1cb）。
+- 寫入 `contracts/target.lock.json` 的 `v2_targets`，狀態 APPROVED_STAGED（ADR 0022）。依規範 §144，各模組在 2.0 上通過前，`fv` 仍以 UNSUPPORTED_TARGET 拒絕把它當建置目標。
+- 相容性比較與遷移計畫：[V2_COMPATIBILITY.md](docs/contracts/V2_COMPATIBILITY.md)。1.0 的 lock 與 profile 位元組不變。
+- release-check 的 target blocker 改由 lock 推導，現在只剩實板見證與 H2。

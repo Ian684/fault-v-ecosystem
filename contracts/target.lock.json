@@ -107,5 +107,19 @@
         "demo/fault-v-cnn-demo-v1.0/cnn_build/build_identity.json"
       ]
     }
+  ],
+  "v2_targets": [
+    {
+      "id": "fv2-pynq-k4_75",
+      "status": "APPROVED_STAGED",
+      "status_note": "Owner-approved contract identity, verified in staging. Not yet an active build target: fv rejects it until SDK/CC/Sim/OS/NN/Debug/Lab pass on it (spec section 144).",
+      "manifest": "fv2-pynq-k4_75.target.json",
+      "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+      "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+      "manifest_commit": "2c76601747652432d39952332fa1997a4de04174",
+      "manifest_path": "v2/contracts/fv2-pynq-k4_75.target.json",
+      "approval": "ADR-0029 in the hardware repository (owner, 2026-12-10)",
+      "staging_receipt": "k7-v2-target-staging-20261210T093541Z-25e5b1cb"
+    }
   ]
 }

@@ -1,0 +1,163 @@
+{
+  "run_id": "k7-v2-compatibility-20261210T093827Z-9d6aa1f0",
+  "exit": 0,
+  "evidence_level": "CONTRACT",
+  "scope": "1.0 to 2.0 staging diff",
+  "v2_target": {
+    "fv2-pynq-k4_75": {
+      "status": "APPROVED_STAGED",
+      "sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+      "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+      "matches_hardware_git": true
+    }
+  },
+  "v1_unchanged": {
+    "lock_targets_equal_baseline": true,
+    "profiles_equal_baseline": {
+      "fv1-asic-core": true,
+      "fv1-fpga-demo": true
+    },
+    "verified_v1_sources": {
+      "fv1-asic-core": 34,
+      "fv1-fpga-demo": 34
+    }
+  },
+  "diff": {
+    "isa": {
+      "v1_standard_count": 40,
+      "v2_march": "rv32i_zmmul",
+      "added": [
+        "MUL",
+        "MULH",
+        "MULHSU",
+        "MULHU"
+      ],
+      "removed": [],
+      "note": "the Fault-V 1.0 RV32I decoder, unchanged except four Zmmul rows (v2/rtl/v1_zmmul_p/decoder.sv)"
+    },
+    "custom_instructions": {
+      "same_names": true,
+      "only_v1": [],
+      "only_v2": [],
+      "v2_semantics": "identical to Fault-V 1.0 (same custom_exec.sv role); see the 1.0 contract"
+    },
+    "halt_causes_equal": true,
+    "memory": {
+      "shared": {
+        "imem": {
+          "v1": [
+            0,
+            16384
+          ],
+          "v2": [
+            0,
+            16384
+          ],
+          "equal": true
+        },
+        "dmem": {
+          "v1": [
+            268435456,
+            16384
+          ],
+          "v2": [
+            268435456,
+            16384
+          ],
+          "equal": true
+        },
+        "scratch": {
+          "v1": [
+            268500992,
+            4096
+          ],
+          "v2": [
+            268500992,
+            4096
+          ],
+          "equal": true
+        },
+        "status": {
+          "v1": [
+            536870912,
+            4
+          ],
+          "v2": [
+            536870912,
+            4
+          ],
+          "equal": true
+        }
+      },
+      "only_v1": {
+        "uart": [
+          536871168,
+          16
+        ],
+        "gpio": [
+          536871424,
+          16
+        ],
+        "dma": [
+          536871680,
+          32
+        ],
+        "accelerator": [
+          536871936,
+          32
+        ]
+      },
+      "only_v2": {
+        "sequencer_mmio": [
+          536875008,
+          4096
+        ],
+        "stream_io": [
+          536879104,
+          16
+        ]
+      }
+    },
+    "boot": {
+      "v1": {
+        "kind": "uart_crc32",
+        "sync_hex": "46560100",
+        "length_unit": "words",
+        "length_encoding": "u16_le",
+        "payload_encoding": "u32_le",
+        "min_words": 1,
+        "max_words": 4096,
+        "crc": "CRC-32/ISO-HDLC payload only, u32_le",
+        "inter_byte_timeout_cycles": 25000000,
+        "uart_clocks_per_bit": 217,
+        "reset_for_reload": true,
+        "zero_fill_unused_imem": true,
+        "arbitrary_board_firmware": false
+      },
+      "v2": "AXI4-Lite word loader in the PL wrapper (rtl/board/fv2_board_impl.sv), SoC held in reset"
+    },
+    "numeric": {
+      "v1": {
+        "custom_instructions": "isa.custom",
+        "accumulator_width": 32,
+        "cnn_quantization": "PENDING"
+      },
+      "v2": "faultv2-int8-causal-conv1d-v0"
+    },
+    "stream": {
+      "v1": {
+        "state_reuse": false,
+        "certified_output": false
+      },
+      "v2": {
+        "input": "IN_DATA (0x10): one 32-bit word = 4 int8 samples, sample t in byte (t mod 4); FIFO depth 512 words; the SoC reads them from stream_io +0x0",
+        "output_record": "per hop K+2 words: 0xF2000000|hop_index, K int32 logits, class (fw2 protocol, abi_v1.md section 5)",
+        "segments": "each segment starts from reset + boot (new epoch); hop index restarts at 0"
+      }
+    },
+    "build_target_status": "APPROVED_STAGED"
+  },
+  "files_sha256": {
+    "diff.json": "8b4835de242ef32d651ea1bc2d99e0506f80e3967a026038aeaa3ac4da392dc8"
+  }
+}
