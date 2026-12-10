@@ -27,3 +27,24 @@
 | 串流 DOT4 | [k2-sdk-20261203T104835Z-37ec1013](../../evidence/k2-sdk-20261203T104835Z-37ec1013/receipt.json) |
 
 Claude 的本機 ADR-0010 記錄 Speech Commands kws10 為主、CWRU fault9 為次。正式模型與資料的共同凍結 manifest 尚待硬體端完成。CWRU 官方頁提供資料下載與收集說明；本輪查核未找到資料授權條款，已向使用者請求授權依據或是否協調替代資料。Held-out 評估待共同凍結與使用依據明確後再執行。[CWRU 官方資料來源](https://engineering.case.edu/bearingdatacenter/download-data-file)
+
+## 測試集獨立推論（LAB02）
+
+FaultLab 新增 `int8_reference.py`，依凍結數值契約 §1–§3 重寫向量化 INT8 與 FP32 推論，不使用硬體端的串流引擎。資料讀取器、模型、FP32 權重和公布結果都從凍結提交讀取並核對雜湊；torch 只用來把 `.pt` 解成陣列。
+
+| 模型 | 測試樣本 | INT8 正確 | INT8 準確率 | macro-F1 | FP32 正確 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 語音 flat | 4,074 段 | 2,675 | 65.66% | 0.6561 | 2,818 |
+| 語音 GAP | 4,074 段 | 2,634 | 64.65% | 0.6456 | 2,557 |
+| Paderborn flat | 59,136 窗 | 32,240 | 54.52% | 0.5186 | 32,240 |
+| Paderborn GAP | 59,136 窗 | 27,481 | 46.47% | 0.4602 | 27,362 |
+
+四個模型的混淆矩陣逐格等於硬體端公布值，FP32 準確率、Paderborn 各軸承準確率與兩種 bootstrap 信賴區間也完全相同。20 個冷、暖視窗的 logits 與凍結 oracle 相同。480 份 Paderborn 原始 `.mat` 重新解碼後與快取逐值相同。說話者與軸承在 train、tune、test 之間沒有重疊。
+
+兩組故意錯誤的語音 flat 模型都無法重現公布矩陣：權重方向未反轉時只剩 1,295 筆正確，第一層 shift 加一時為 2,489 筆。兩次完整執行的預測與 logits 雜湊相同。這是只供稽核的重跑，沒有任何模型、門檻或凍結決定依賴它。語音 flat 比 FP32 低 3.51 個百分點，仍未達 2 個百分點上限；Paderborn 的泛化不足也維持原判。
+
+[完整重跑](../../evidence/k2-lab-test-reference-20261210T041302Z-9b5a5d88/receipt.json) · [首次執行](../../evidence/k2-lab-test-reference-20261210T040823Z-474d6fd0/receipt.json)
+
+```powershell
+python -I -B tests/run_lab_test_reference.py --hardware ../Fault_V2_Diamond/fault-v --data ../Fault_V2_Diamond/data --torch-python ../Fault_V2_Diamond/venv/Scripts/python.exe
+```

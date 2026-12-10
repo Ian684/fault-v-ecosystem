@@ -18,3 +18,7 @@ python -B fv.py lab sweep --manifest docs/baseline/picorv32-sweep.json --run --v
 ## Paired reporting
 
 The CLI preserves failed and timed-out counts and calculates medians, inclusive IQR and p95 over matched successful pairs. An interval requires at least three warmups per side, 30 intact pairs, a shared `analysis_plan` (relative path, SHA-256, seed and declared order), and matching `recording_id`, `execution_index` and `execution_order` on both sides. The interval uses 2,000 paired recording-block draws and the 2.5th and 97.5th percentiles of their median baseline-to-candidate ratios. The digest binds the saved plan bytes. The acquisition record must establish when the plan was registered and how the order was executed.
+
+## Test-split reference
+
+`int8_reference.py` implements the frozen causal Conv1D numeric contract (RQNT8, per-layer zero history, flat and frame-sum heads, lowest-index ties) and a float forward pass in batched numpy. `tests/run_lab_test_reference.py` uses it to rerun the four frozen models over both sealed test splits and compare every published metric. See [K2 report](../../docs/acceptance/K2_REPORT.md).
