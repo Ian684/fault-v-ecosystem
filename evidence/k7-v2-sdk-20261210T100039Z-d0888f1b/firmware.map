@@ -1,0 +1,66 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /tmp/cc16XRXq.o
+ .data          0x00000000        0x0 /tmp/cc16XRXq.o
+ .bss           0x00000000        0x0 /tmp/cc16XRXq.o
+ .riscv.attributes
+                0x00000000       0x23 /tmp/cc16XRXq.o
+ .text          0x00000000        0x0 /tmp/cclDUE1A.o
+ .data          0x00000000        0x0 /tmp/cclDUE1A.o
+ .bss           0x00000000        0x0 /tmp/cclDUE1A.o
+ .comment       0x00000000       0x23 /tmp/cclDUE1A.o
+ .riscv.attributes
+                0x00000000       0x25 /tmp/cclDUE1A.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/cc16XRXq.o
+LOAD /tmp/cclDUE1A.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000      0x190
+ *(.text.start)
+ .text.start    0x00000000       0x40 /tmp/cc16XRXq.o
+                0x00000000                _start
+ *(.text .text.*)
+ .text.startup.main
+                0x00000040      0x150 /tmp/cclDUE1A.o
+                0x00000040                main
+
+.rela.dyn       0x00000190        0x0
+ .rela.text.start
+                0x00000190        0x0 /tmp/cc16XRXq.o
+
+.data           0x10000000       0x14
+                0x10000000                        __data_start = .
+ *(.rodata .rodata.* .srodata .srodata.*)
+ .rodata.salt   0x10000000       0x10 /tmp/cclDUE1A.o
+ *(.data .data.* .sdata .sdata.*)
+ .data.fv2_example_counter
+                0x10000010        0x4 /tmp/cclDUE1A.o
+                0x10000010                fv2_example_counter
+                0x10000014                        . = ALIGN (0x4)
+                0x10000014                        __data_end = .
+
+.bss            0x10000014        0x0
+                0x10000014                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+                0x10000014                        . = ALIGN (0x4)
+                0x10000014                        __bss_end = .
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT (((__stack_top - __bss_end) >= 0x300), less than 768 bytes of stack)
+
+/DISCARD/
+ *(.comment)
+ *(.riscv.attributes)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(firmware.elf elf32-littleriscv)

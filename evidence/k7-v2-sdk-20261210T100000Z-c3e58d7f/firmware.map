@@ -1,0 +1,62 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /tmp/ccO8dYIQ.o
+ .data          0x00000000        0x0 /tmp/ccO8dYIQ.o
+ .bss           0x00000000        0x0 /tmp/ccO8dYIQ.o
+ .riscv.attributes
+                0x00000000       0x23 /tmp/ccO8dYIQ.o
+ .text          0x00000000        0x0 /tmp/ccEjcpLz.o
+ .data          0x00000000        0x0 /tmp/ccEjcpLz.o
+ .bss           0x00000000        0x0 /tmp/ccEjcpLz.o
+ .comment       0x00000000       0x23 /tmp/ccEjcpLz.o
+ .riscv.attributes
+                0x00000000       0x25 /tmp/ccEjcpLz.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccO8dYIQ.o
+LOAD /tmp/ccEjcpLz.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000       0xe8
+ *(.text.start)
+ .text.start    0x00000000       0x40 /tmp/ccO8dYIQ.o
+                0x00000000                _start
+ *(.text .text.*)
+ .text.startup.main
+                0x00000040       0xa8 /tmp/ccEjcpLz.o
+                0x00000040                main
+
+.rela.dyn       0x000000e8        0x0
+ .rela.text.start
+                0x000000e8        0x0 /tmp/ccO8dYIQ.o
+
+.data           0x10000000        0x0
+                0x10000000                        __data_start = .
+ *(.rodata .rodata.* .srodata .srodata.*)
+ *(.data .data.* .sdata .sdata.*)
+                0x10000000                        . = ALIGN (0x4)
+                0x10000000                        __data_end = .
+
+.bss            0x10000000        0x0
+                0x10000000                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+                0x10000000                        . = ALIGN (0x4)
+                0x10000000                        __bss_end = .
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT (((__stack_top - __bss_end) >= 0x300), less than 768 bytes of stack)
+
+/DISCARD/
+ *(.comment)
+ *(.riscv.attributes)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(firmware.elf elf32-littleriscv)

@@ -175,6 +175,68 @@ def doctor(wsl, vivado):
     return {"host": sys.platform, "python": sys.version, "tools": tools, "blockers": blockers}
 
 
+def staged_v2_target(target, allow):
+    """The locked 2.0 manifest, only on explicit request while it is APPROVED_STAGED (spec 144)."""
+    registry = read_json((CONTRACTS / "target.lock.json").read_bytes())
+    entry = next((item for item in registry.get("v2_targets", []) if item["id"] == target), None)
+    if entry is None:
+        raise ValueError(f"UNSUPPORTED_TARGET: {target}")
+    verify_v2_targets(None)
+    if entry["status"] != "ACTIVE" and not allow:
+        raise ValueError(f"UNSUPPORTED_TARGET: {target} is {entry['status']}; pass --allow-staged-target")
+    return entry, read_json((CONTRACTS / entry["manifest"]).read_bytes())
+
+
+def run_v2(args):
+    entry, manifest = staged_v2_target(args.target, args.allow_staged_target)
+    sys.path.insert(0, str(ROOT / "packages/fault-sdk"))
+    sys.path.insert(0, str(ROOT / "packages/fault-sim"))
+    if args.action == "build":
+        import build_v2
+        args.output_dir.mkdir(parents=True, exist_ok=False)
+        names = []
+        for source in args.sources:
+            if source.suffix not in {".c", ".h", ".S"} or (args.output_dir / source.name).exists():
+                raise ValueError(f"INVALID_INPUT: {source}")
+            (args.output_dir / source.name).write_bytes(source.read_bytes())
+            if source.suffix != ".h":
+                names.append(source.name)
+        (args.output_dir / "fault_v_isa.h").write_bytes((ROOT / "packages/fault-sdk/fault_v_isa.h").read_bytes())
+        linux = []
+        if sys.platform == "win32":
+            path = subprocess.check_output(["wsl", "-d", "Ubuntu-D", "--", "wslpath", "-a",
+                                            args.output_dir.resolve().as_posix()], text=True, timeout=60).strip()
+            linux = ["wsl", "-d", "Ubuntu-D", "--cd", path, "--"]
+
+        def execute(argv, path, name, timeout=300):
+            proc = subprocess.run(argv, cwd=path, capture_output=True, timeout=timeout)
+            (path / f"{name}.stdout").write_bytes(proc.stdout)
+            (path / f"{name}.stderr").write_bytes(proc.stderr)
+            if proc.returncode:
+                raise ValueError(f"{name} exited {proc.returncode}: {proc.stderr.decode(errors='replace')[-400:]}")
+            return proc.stdout.decode(errors="replace")
+
+        image, *_ = build_v2.build(args.output_dir, names, execute, manifest, entry, linux=linux)
+        return image, 0
+    from core import run
+    from soc_v2 import V2Bus
+    if not 1 <= args.max_steps <= 2_000_000:
+        raise ValueError("max steps must be between 1 and 2000000")
+    image = read_json((args.image_dir / "image.json").read_bytes())
+    if (image["target"], image["contract_sha256"]) != (entry["id"], entry["contract_sha256"]):
+        raise ValueError("ABI_MISMATCH: image built for a different target or contract")
+    loads = [tuple(int(part, 16) for part in line.split()) for line in
+             (args.image_dir / "load.hex").read_text(encoding="ascii").splitlines()]
+    imem = [word for addr, word in loads if addr < image["dmem_base"]]
+    inputs = [int(line, 16) for line in args.input.read_text(encoding="ascii").split()] if args.input else []
+    bus = V2Bus(manifest, inputs)
+    for addr, word in loads[len(imem):]:
+        bus.memory.write(addr, word, 4)
+    commits, halt = run(imem, bus, base=image["entry"], max_steps=args.max_steps, extensions={"zmmul"})
+    return {"target": entry["id"], "halt": list(halt), "retired": len(commits), "program_status": bus.program_status,
+            "consumed": bus.consumed, "output": [f"{word:08x}" for word in bus.output]}, int(halt[0] != 9)
+
+
 def run_firmware(args):
     sys.path.insert(0, str(ROOT/"packages/fault-sdk"))
     from firmware import MAX_ELF, MAX_PACKAGE, inspect, pack, read_bounded
@@ -381,10 +443,24 @@ def main():
     evidence = lab.add_parser("evidence").add_subparsers(dest="evidence_action", required=True)
     evidence_verify = evidence.add_parser("verify")
     evidence_verify.add_argument("--claims", type=Path, default=ROOT / "docs/research/CLAIMS.csv")
+    staged = commands.add_parser("v2", help="2.0 target (locked APPROVED_STAGED; needs --allow-staged-target)")
+    staged = staged.add_subparsers(dest="action", required=True)
+    v2_build = staged.add_parser("build")
+    v2_build.add_argument("sources", nargs="+", type=Path)
+    v2_build.add_argument("--output-dir", required=True, type=Path)
+    v2_sim = staged.add_parser("sim")
+    v2_sim.add_argument("image_dir", type=Path)
+    v2_sim.add_argument("--input", type=Path, help="hex words, one per line, for the stream input FIFO")
+    v2_sim.add_argument("--max-steps", type=int, default=200000)
+    for command in (v2_build, v2_sim):
+        command.add_argument("--target", required=True)
+        command.add_argument("--allow-staged-target", action="store_true")
     args = parser.parse_args()
     code = 0
     try:
-        if args.command in ("firmware", "sim"):
+        if args.command == "v2":
+            result, code = run_v2(args)
+        elif args.command in ("firmware", "sim"):
             result, code = run_firmware(args)
         elif args.command == "board":
             sys.path.insert(0, str(ROOT / "packages/fault-sdk"))

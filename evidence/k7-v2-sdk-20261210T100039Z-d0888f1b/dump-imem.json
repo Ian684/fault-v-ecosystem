@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/k7-v2-sdk-20261210T100039Z-d0888f1b",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".text",
+    "firmware.elf",
+    "imem.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.125
+}

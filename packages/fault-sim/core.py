@@ -1,4 +1,7 @@
-"""Functional architectural state and one-instruction stepping for Fault-V v1."""
+"""Functional architectural state and one-instruction stepping for Fault-V v1.
+
+`extensions={"zmmul"}` adds MUL, MULH, MULHSU and MULHU for the 2.0 target (rv32i_zmmul).
+Divide and remainder stay illegal. Without it the v1 decoder is unchanged."""
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +15,15 @@ CUSTOM = ("DOT4", "MUL16", "ADDSAT", "QNT8", "DOT4ACC", "MAC16", "ADD8SAT",
           "SUB8SAT", "RQNT8", "DOT2SAT", "DOT8", "DOT4SU")
 LOADS = {0: (1, True), 1: (2, True), 2: (4, True), 4: (1, False), 5: (2, False)}
 STORES = {0: 1, 1: 2, 2: 4}
+
+
+def multiply(op, left, right):
+    """Zmmul: low or high 32 bits of the 64-bit product, by signedness of each operand."""
+    if op == 0:
+        return left * right
+    a = signed(left, 32) if op in (1, 2) else left
+    b = signed(right, 32) if op == 1 else right
+    return (a * b) >> 32
 
 
 def alu(op, left, right, alternate=False):
@@ -44,7 +56,10 @@ class Snapshot:
 
 
 class Machine:
-    def __init__(self, words, bus=None, base=0):
+    def __init__(self, words, bus=None, base=0, extensions=frozenset()):
+        if not set(extensions) <= {"zmmul"}:
+            raise ValueError(f"unsupported ISA extensions: {sorted(extensions)}")
+        self.extensions = frozenset(extensions)
         self.words = tuple(words)
         self.bus = bus
         self.base = base
@@ -132,6 +147,8 @@ class Machine:
             value = alu(f3, left, rs2 if f3 in (1, 5) else immediate & MASK, f3 == 5 and f7 == 32)
         elif opcode == 0x33 and (f7 == 0 or (f7 == 32 and f3 in (0, 5))):
             value = alu(f3, left, right, f7 == 32)
+        elif opcode == 0x33 and f7 == 1 and f3 < 4 and "zmmul" in self.extensions:
+            value = multiply(f3, left, right)
         elif opcode == 0x0b and (f7 == 1 or (f7 == 0 and f3 < 4)):
             value = execute_custom(CUSTOM[f3 + (4 if f7 else 0)], left, right, self.registers[rd])
         elif opcode == 0x0f and f3 == 0:
@@ -150,8 +167,8 @@ class Machine:
         return pc, word, rd, value if rd else 0, int(bool(rd))
 
 
-def run(words, bus=None, *, base=0, max_steps=4096):
-    machine = Machine(words, bus, base)
+def run(words, bus=None, *, base=0, max_steps=4096, extensions=frozenset()):
+    machine = Machine(words, bus, base, extensions)
     commits = []
     for _ in range(max_steps):
         commit = machine.step()
