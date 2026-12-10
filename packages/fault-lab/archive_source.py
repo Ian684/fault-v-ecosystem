@@ -9,7 +9,7 @@ import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[2]
-SCOPE = (".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md", "COMPATIBILITY.md", "FINAL_REPORT.md",
+SCOPE = (".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md", "COMPATIBILITY.md", "FINAL_REPORT.md", "LICENSE",
          "LIMITATIONS.md", "README.md", "RELEASE_NOTES.md", "STATUS.md", "contracts", "docs", "examples",
          "fv.py", "packages", "tests")
 
