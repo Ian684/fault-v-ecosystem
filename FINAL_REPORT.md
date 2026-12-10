@@ -2,7 +2,7 @@
 
 狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。
 
-2026-12-10 驗收矩陣：80 項必驗（E）中 **59 項 PASS、21 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 維持 PARTIAL（實板身分缺見證紀錄）。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-10 驗收矩陣：80 項必驗（E）中 **60 項 PASS、20 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -27,7 +27,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | FaultDebug | 4/1/0 | 腳本、重播、故障定位、VCD、RTL profiler、離線 FIFO profile（SIM／RTL） | DBG05：2.0 實板 trace 與計數器 |
 | FaultLab | 6/6/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11 等 G10 與 2.0 凍結；LAB06 乘法正確性與採納目標的證明範圍；LAB09 跨倉庫證據遷移；LAB12 H2 |
 | FaultStudio | 5/1/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試；2.0 面板顯示 RTL 與實板結果、2.0 建置工作（瀏覽器 E2E） | UI04：2.0 實板 prepare／ingest |
-| Integration | 1/7/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL） | INT02–INT05、INT07、INT08：2.0 上的對應證據或 G10；INT06 需 owner 或裝置見證 |
+| Integration | 2/6/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL） | INT02–INT05、INT07、INT08：2.0 上的對應證據或 G10 |
 | Release | 1/4/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL02：owner 已核准，但審核後新增的 2.0 實板與啟用結果尚未經獨立複審；REL01／REL03／REL04 需在最終 commit 重跑與出套件 |
 
 各列的命令、輸出與雜湊見驗收矩陣，以及 [K0](docs/acceptance/K0_REPORT.md)–[K8](docs/acceptance/K8_REPORT.md) 各階段報告。

@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+INT06 改為 PASS。owner 在對話中見證 G8 實板執行（2026-12-05）是在本人的 PYNQ-Z2 上跑的，並提供該板的裝置紀錄（主機名、eth0 MAC、SD 卡 CID、kernel，截圖保留）；裝置紀錄只識別現在的板子，與 12-05 執行的連結依據是 owner 聲明。E 列目前 60 PASS / 20 PARTIAL。 [見證紀錄](evidence/owner-witness-20261210-int06-g8/receipt.json)
+
 owner 核准 REL02 與 REL05（原話「REL02核准」「REL05核准」，[核准紀錄](evidence/owner-approval-20261210-rel02-rel05/receipt.json)）。核准時 FINAL_REPORT 仍是啟用前的版本，已依矩陣與 ADR 更新為現況，兩個版本都封存在核准紀錄中。REL05 改為 PASS。REL02 由 NOT_RUN 改為 PARTIAL：獨立審核與修正複驗都已核准，但審核之後新增的 2.0 實板與啟用結果還沒經過獨立複審。E 列目前 59 PASS / 21 PARTIAL / 0 NOT_RUN。
 
 2.0 目標 `fv2-pynq-k4_75` 已啟用為 `ACTIVE`（ADR 0025，owner 選擇啟用）。鎖檔記錄啟用依據，`fv` 每次使用都會重新核對所列的實板與 RTL 收據是否存在、通過，且屬於這個目標；`fv v2` 不再需要 `--allow-staged-target`，尚未啟用的目標仍會被拒絕（有單元測試）。啟用後在 ACTIVE 下再跑一次完整實板，16/16 通過，收據標為 BOARD_MEASURED，claim 索引新增 V2-BOARD；第一次實板收據的證據等級寫成索引不接受的 `BOARD`，保留不改。除錯與 Studio 都改為不帶旗標執行並重新驗證。NN06、CC08、INT01 改為 PASS，E 列目前 58 PASS / 21 PARTIAL / 1 NOT_RUN。 [實板收據](evidence/k7-v2-board-20261210T115444Z-447ef5c5/receipt.json) · [Studio](evidence/k6-studio-v2-20261210T115830Z-affa4532/receipt.json) · [ADR 0025](docs/adr/0025-v2-target-activation.md)
