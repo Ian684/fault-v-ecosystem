@@ -1,0 +1,19 @@
+======================================================================
+ERROR: test_int8_reference (unittest.loader._FailedTest.test_int8_reference)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_int8_reference
+Traceback (most recent call last):
+  File "C:\Users\anton\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\anton\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "E:\Codex\fault-v-ecosystem\.tooling\release-4004022\tests\test_int8_reference.py", line 5, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.915s
+
+FAILED (errors=1, skipped=1)

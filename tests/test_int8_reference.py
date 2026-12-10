@@ -2,12 +2,17 @@ import sys
 from pathlib import Path
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError:  # The minimal host environment has no numpy; the Linux host suite runs these.
+    np = None
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/fault-lab"))
-from int8_reference import confusion, integer_head, integer_layers, macro_f1, relu_rqnt8, windows_at  # noqa: E402
+if np is not None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/fault-lab"))
+    from int8_reference import confusion, integer_head, integer_layers, macro_f1, relu_rqnt8, windows_at  # noqa: E402
 
 
+@unittest.skipIf(np is None, "numpy is not installed in this interpreter")
 class Int8ReferenceTest(unittest.TestCase):
     def test_rqnt8_rounds_half_away_from_zero_then_clamps(self):
         # acc*M = 3, 5, -3, 1000; shift 1 -> 1.5 -> 2, 2.5 -> 3, -1.5 -> -2 -> relu 0, 500 -> 127

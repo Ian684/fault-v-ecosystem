@@ -1,0 +1,64 @@
+{
+  "run_id": "k9-release-profile-20261210T073714Z-ec939d17",
+  "exit": 1,
+  "evidence_level": "RTL",
+  "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run",
+  "steps": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-4004022",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-4004022",
+      "exit": 0
+    },
+    "scenario-a": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_scenario_a_repro.py",
+        "--checkout",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-4004022",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin",
+        "--wsl",
+        "Ubuntu-D"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 1
+    }
+  },
+  "commit": "40040221645be144dc3fa7eb701e9b0ce9ae1c94",
+  "error": "scenario-a exited 1",
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "da1438549982c47bb5399717151b35ad35cb4605678fe2feae37530a062c3229",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "da1438549982c47bb5399717151b35ad35cb4605678fe2feae37530a062c3229",
+    "scenario-a.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scenario-a.stdout": "42019b101cdfc27eb51e0fc420aeaa08bfc023c35fe823c9c6b1d8011af71be8"
+  }
+}

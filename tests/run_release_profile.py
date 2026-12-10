@@ -66,6 +66,9 @@ def main():
         record = json.loads((ROOT / "evidence" / repro["run_id"] / "receipt.json").read_bytes())
         if record["exit"]:
             raise ValueError("Scenario A reproduction failed")
+        linux_log = (ROOT / "evidence" / repro["run_id"] / "linux-host.stderr").read_text(errors="replace")
+        if "skipped" in linux_log:
+            raise ValueError("the Linux host skipped tests; it must run the full host suite")
         result["scenario_a"] = {"run_id": repro["run_id"], "host_test_counts": record["host_test_counts"],
                                 "rtl_runs": record["runs"], "package_sha256": record["matching"]["package_sha256"]}
 
