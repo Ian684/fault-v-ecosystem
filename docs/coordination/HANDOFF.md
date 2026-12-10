@@ -1,4 +1,4 @@
-﻿# Hardware handoff
+# Hardware handoff
 
 - 2026-12-10 11:25Z: the owner authorized the agent to perform the 2.0 board runs (?????典???甈策雿? ADR 0024). The device runner `packages/fault-sdk/v2_board_run.py` (sha256 2c8c1d3d?? and the approved bitstream/HWH are in the board user's home; nothing has been programmed. The owner still has to install the runner root-owned at `/usr/local/sbin/fv2_board_run.py` and add the one NOPASSWD rule from ADR 0024. FaultStudio gained the 2.0 path (SIM evidence only). No hardware file was read or changed in this step, so no new checkpoint was taken. [ADR 0024](../adr/0024-v2-board-runs-by-agent.md) 繚 [Studio 2.0](../../evidence/k6-studio-v2-20261210T112443Z-f513e109/receipt.json)
 
