@@ -114,6 +114,18 @@ def verify_v2_targets(hardware, directory=CONTRACTS):
         name = entry["manifest"]
         if Path(name).name != name or entry["status"] not in {"APPROVED_STAGED", "ACTIVE"}:
             raise ValueError(f"invalid 2.0 target entry: {entry['id']}")
+        # An ACTIVE entry must name its activation decision and the passing board receipt it rests on.
+        activation = entry.get("activation") or {}
+        if entry["status"] == "ACTIVE" and not (activation.get("adr") and activation.get("board_receipt")
+                                                and activation.get("rtl_receipts")):
+            raise ValueError(f"invalid 2.0 target entry: {entry['id']} is ACTIVE without activation evidence")
+        if entry["status"] == "ACTIVE":
+            for run in [activation["board_receipt"], *activation["rtl_receipts"]]:
+                path = ROOT / "evidence" / Path(run).name / "receipt.json"
+                done = read_json(path.read_bytes()) if path.is_file() else {}
+                if (done.get("exit") != 0 or done.get("contract_sha256") != entry["contract_sha256"]
+                        or done.get("hardware_commit") != entry["hardware_commit"]):
+                    raise ValueError(f"invalid 2.0 target entry: activation receipt {run} does not pass on this target")
         raw = (directory / name).read_bytes()
         if sha(raw) != entry["contract_sha256"]:
             raise ValueError(f"ABI_MISMATCH: {entry['id']} manifest hash")
@@ -176,7 +188,7 @@ def doctor(wsl, vivado):
 
 
 def staged_v2_target(target, allow):
-    """The locked 2.0 manifest, only on explicit request while it is APPROVED_STAGED (spec 144)."""
+    """The locked 2.0 manifest; while not ACTIVE it is served only on explicit request (spec 144)."""
     registry = read_json((CONTRACTS / "target.lock.json").read_bytes())
     entry = next((item for item in registry.get("v2_targets", []) if item["id"] == target), None)
     if entry is None:
@@ -530,7 +542,7 @@ def main():
     evidence = lab.add_parser("evidence").add_subparsers(dest="evidence_action", required=True)
     evidence_verify = evidence.add_parser("verify")
     evidence_verify.add_argument("--claims", type=Path, default=ROOT / "docs/research/CLAIMS.csv")
-    staged = commands.add_parser("v2", help="2.0 target (locked APPROVED_STAGED; needs --allow-staged-target)")
+    staged = commands.add_parser("v2", help="2.0 target (fv2-pynq-k4_75; --allow-staged-target is needed only while a 2.0 target is not ACTIVE)")
     staged = staged.add_subparsers(dest="action", required=True)
     v2_build = staged.add_parser("build")
     v2_build.add_argument("sources", nargs="+", type=Path)

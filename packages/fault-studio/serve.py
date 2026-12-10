@@ -134,22 +134,34 @@ V2_RECEIPTS = {
     "os": ("k7-v2-os-20261210T101504Z-d1e484bb", "c838644f2344e8ed5158189d5d5917b58eea87cc21a860ab93d50fdd0fc07c1b"),
     "mutations": ("k7-v2-mutations-20261210T103218Z-09f35889",
                   "820dad557f789f0108734c16e7a54453a67e64bae78fe7a2d3890070794102ed"),
+    "board": ("k7-v2-board-20261210T115444Z-447ef5c5", "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14"),
 }
 
 
+def board_cell(case):
+    """One board case as shown in the panel: per-boot hop agreement (NN) or per-boot match, and the audit verdict."""
+    boots = [b.get("hops_matching_reference", b.get("matches_oracle", b.get("markers_match"))) for b in case["boots"]]
+    return {"boots": boots, "verdict": case["verdict"]}
+
+
 def v2_report():
-    """Hash-checked summary of the 2.0 RTL evidence; the target is labelled with its lock status."""
+    """Hash-checked summary of the 2.0 RTL and board evidence; the target is labelled with its lock status."""
     lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
     entry = next(item for item in lock["v2_targets"] if item["id"] == "fv2-pynq-k4_75")
     loaded = {}
     for key, (run, digest) in V2_RECEIPTS.items():
         data = json.loads(checked(ROOT / "evidence" / run / "receipt.json", digest))
-        if data["exit"] != 0 or data.get("contract_sha256") != entry["contract_sha256"]:
+        if (data["exit"] != 0 or data.get("contract_sha256") != entry["contract_sha256"]
+                or data.get("hardware_commit", entry["hardware_commit"]) != entry["hardware_commit"]):
             raise ValueError(f"2.0 receipt {run} is not a passing receipt for the locked target")
         loaded[key] = data
-    nn, os_, mut = loaded["nn"], loaded["os"], loaded["mutations"]
-    return {"verified": True, "target": entry["id"], "status": entry["status"], "evidence_level": "SIM",
-            "board": "NOT_RUN", "hardware_commit": entry["hardware_commit"],
+    nn, os_, mut, board = loaded["nn"], loaded["os"], loaded["mutations"], loaded["board"]
+    if board["evidence_level"] != "BOARD_MEASURED" or board["target"] != entry["id"]:
+        raise ValueError("2.0 board receipt is not a board run on the locked target")
+    return {"verified": True, "target": entry["id"], "status": entry["status"], "evidence_level": "BOARD_MEASURED",
+            "hardware_commit": entry["hardware_commit"],
+            "board": {"run": V2_RECEIPTS["board"][0], "passed": sum(c["verdict"] == "PASS" for c in board["cases"].values()),
+                      "total": len(board["cases"]), "cases": {name: board_cell(c) for name, c in board["cases"].items()}},
             "sdk": {"run": V2_RECEIPTS["sdk"][0], "boots": [b["matches_oracle"] for b in loaded["sdk"]["rtl_boots"]],
                     "registers": loaded["sdk"]["registers"]},
             "nn": {"run": V2_RECEIPTS["nn"][0],

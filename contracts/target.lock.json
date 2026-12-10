@@ -111,8 +111,9 @@
   "v2_targets": [
     {
       "id": "fv2-pynq-k4_75",
-      "status": "APPROVED_STAGED",
-      "status_note": "Owner-approved contract identity, verified in staging. Not yet an active build target: fv rejects it until SDK/CC/Sim/OS/NN/Debug/Lab pass on it (spec section 144).",
+      "status": "ACTIVE",
+      "status_note": "Active 2.0 build target since 2026-12-10 (ADR 0025): SDK/CC/Sim/OS/NN/Debug/Lab passed on 2.0 RTL and the SDK, NN and OS paths passed on the board.",
+      "activation": {"adr": "docs/adr/0025-v2-target-activation.md", "board_receipt": "k7-v2-board-20261210T115444Z-447ef5c5", "first_board_receipt": "k7-v2-board-20261210T114342Z-2d1e9a06", "rtl_receipts": ["k7-v2-sdk-20261210T100039Z-d0888f1b", "k7-v2-nn-20261210T102409Z-03684fef", "k7-v2-os-20261210T101504Z-d1e484bb", "k7-v2-debug-20261210T101850Z-915cbc92", "k7-v2-mutations-20261210T103218Z-09f35889"]},
       "manifest": "fv2-pynq-k4_75.target.json",
       "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
       "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",

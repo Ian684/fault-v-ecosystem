@@ -1,5 +1,5 @@
 "use strict";
-// Chromium check of the FaultStudio 2.0 path: the staged-target evidence panel, a 2.0 SDK build + FaultSim
+// Chromium check of the FaultStudio 2.0 path: the ACTIVE-target evidence panel with RTL and board results, a 2.0 SDK build + FaultSim
 // run whose outputs hash to the RTL-verified oracle, a 2.0 model compile equal to the RTL-verified case, CLI
 // parity for that compile, downloadable artifacts, and refusal of unsafe requests.
 // Usage: node tests/run_studio_v2.cjs SERVICE_PYTHON COMPILER_PYTHON BROWSER [PORT]
@@ -49,7 +49,7 @@ async function main() {
   const scratch = path.join(root, ".tooling", id);
   await fs.mkdir(output);
   await fs.mkdir(scratch);
-  const receipt = { run_id: id, exit: 1, target: "fv2-pynq-k4_75", evidence_level: "SIM", verified: [] };
+  const receipt = { run_id: id, exit: 1, target: "fv2-pynq-k4_75", verified: [] };
   const child = spawn(servicePython, ["-B", "packages/fault-studio/serve.py", "--port", port,
     "--compiler-python", compilerPython, "--compile-timeout", "300"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";
@@ -67,23 +67,31 @@ async function main() {
 
     const report = await (await page.request.get(service + "api/v2")).json();
     assert.equal(report.verified, true);
-    assert.equal(report.status, "APPROVED_STAGED");
-    assert.equal(report.board, "NOT_RUN");
+    assert.equal(report.status, "ACTIVE");
+    assert.equal(report.evidence_level, "BOARD_MEASURED");
+    assert.deepEqual([report.board.passed, report.board.total], [16, 16]);
+    receipt.lock_status = report.status;
     await page.locator("#v2-panel").waitFor({ state: "visible" });
-    await page.getByText("fv2-pynq-k4_75 · APPROVED_STAGED").waitFor();
+    await page.getByText("fv2-pynq-k4_75 · ACTIVE").waitFor();
+    await page.getByText("實板 16/16 通過", { exact: false }).waitFor();
     const rows = await page.locator("#v2-cases tr").count();
     assert.equal(rows, 1 + report.nn.cases.length + Object.keys(report.os.cases).length);
-    for (const item of report.nn.cases) assert.deepEqual(item.matching, [item.hops, item.hops]);
+    for (const item of report.nn.cases) {
+      assert.deepEqual(item.matching, [item.hops, item.hops]);
+      assert.deepEqual(report.board.cases[item.case], { boots: [item.hops, item.hops], verdict: "PASS" });
+    }
+    const pu3 = page.locator("#v2-cases tr").filter({ has: page.locator("td:first-child", { hasText: /^pu3_gap$/ }) });
+    assert.match(await pu3.innerText(), /40 \/ 40（PASS）/);
     await page.getByText("RTL 突變 9/9 被抓到", { exact: false }).waitFor();
     await fs.writeFile(path.join(output, "v2-report.json"), JSON.stringify(report, null, 2) + "\n");
     await page.locator("#v2-panel").screenshot({ path: path.join(output, "v2-panel.png") });
-    receipt.verified.push("2.0 panel shows the locked target as APPROVED_STAGED, board NOT_RUN, and every hash-checked RTL case at full hop agreement");
+    receipt.verified.push("2.0 panel shows the locked target as ACTIVE and, from hash-checked receipts, every RTL case and all 16 board cases at full agreement on both boots");
 
     const sourceText = await build(page, "v2-source", "FaultSim 輸出與 RTL 驗證過的 oracle 相同");
     const source = await lastJob(page, authorized, "v2-source");
     assert.equal(source.job.verification_scope, "V2_SDK_FAULTSIM");
     assert.equal(source.job.outputs, 81);
-    assert.match(sourceText, /APPROVED_STAGED，未上板/);
+    assert.match(sourceText, /fv2-pynq-k4_75（ACTIVE）/);
     const sdk = JSON.parse(await fs.readFile(path.join(root, "evidence", source.job.rtl_receipt, "receipt.json")));
     assert.equal(source.job.oracle_sha256, sdk.oracle_sha256);
     for (const name of ["load.hex", "faultsim.json"]) {
@@ -106,7 +114,7 @@ async function main() {
     const onnx = path.join(root, "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb/pu3_gap/model.onnx");
     const cli = path.join(scratch, "cli-compile");
     execFileSync(compilerPython, ["-B", "fv.py", "v2", "compile", onnx, "--hop", "64", "--variant", "state",
-      "--output-dir", cli, "--target", "fv2-pynq-k4_75", "--allow-staged-target"], { cwd: root, timeout: 300000 });
+      "--output-dir", cli, "--target", "fv2-pynq-k4_75"], { cwd: root, timeout: 300000 });
     assert.equal(hash(await fs.readFile(path.join(cli, "load.hex"))), network.job.artifacts["load.hex"]);
     await fs.writeFile(path.join(output, "v2-network-job.json"), JSON.stringify(network.job, null, 2) + "\n");
     await page.locator("#build-panel").screenshot({ path: path.join(output, "v2-build.png") });

@@ -5,7 +5,7 @@ Target `fv2-pynq-k4_75`: manifest sha256 `a77f2a9a…2855`, hardware commit `f72
 - Staging check: `k7-v2-target-staging-20261210T093541Z-25e5b1cb`. It made 20 independent checks: the manifest bytes, 16 bound files, 36 bitstream source blobs, the built-source list, bit/HWH bytes, build.json, the 1.0 recovery image and the archived board identity. The hardware repository's own verify also ran as a separate check.
 - Field diff: `k7-v2-compatibility-20261210T093827Z-9d6aa1f0` (`diff.json`).
 
-The target is locked as `APPROVED_STAGED`. `fv contract verify` checks it, but every build, sim and run command still rejects it with `UNSUPPORTED_TARGET`. Spec §144 allows the switch to `ACTIVE` only after SDK, CC, Sim, OS, NN, Debug and Lab pass on it.
+The target is `ACTIVE` since 2026-12-10 (ADR 0025). SDK, CC, Sim, OS, NN, Debug and Lab passed on the 2.0 RTL, and the SDK, NN and OS paths passed on the board (ADR 0024). `fv v2 build|compile|sim|debug` accept it without `--allow-staged-target`. `fv` re-checks the activation receipts every time it uses the lock.
 
 ## Compatibility matrix
 

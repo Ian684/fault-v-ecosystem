@@ -1,13 +1,15 @@
-"""The locked 2.0 target manifest is verified but stays unusable as a build target (CT08)."""
+"""The locked 2.0 target: manifest checks, ACTIVE only with passing activation evidence (ADR 0025), staged opt-in."""
 import json
 from pathlib import Path
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import CONTRACTS, load_profile, verify_v2_targets
+import fv
+from fv import CONTRACTS, load_profile, staged_v2_target, verify_v2_targets
 
 
 class V2TargetTests(unittest.TestCase):
@@ -22,7 +24,7 @@ class V2TargetTests(unittest.TestCase):
 
     def test_locked_manifest_verifies(self):
         result = verify_v2_targets(None, self.dir)["fv2-pynq-k4_75"]
-        self.assertEqual(result["status"], "APPROVED_STAGED")
+        self.assertEqual(result["status"], "ACTIVE")
         self.assertEqual(result["hardware_commit"], "f7272017389aeddd950f2be43f3a36c1217891fd")
 
     def test_tampered_manifest_rejected(self):
@@ -39,7 +41,33 @@ class V2TargetTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid 2.0 target entry"):
                 verify_v2_targets(None, self.dir)
 
-    def test_not_a_build_target_before_adoption(self):
+    def write_entry(self, **change):
+        lock = json.loads((self.dir / "target.lock.json").read_text(encoding="utf-8"))
+        entry = {**lock["v2_targets"][0], **change}
+        (self.dir / "target.lock.json").write_text(json.dumps({**lock, "v2_targets": [entry]}), encoding="utf-8")
+        return entry
+
+    def test_active_requires_activation_evidence(self):
+        entry = self.write_entry()
+        for activation in (None, {**entry["activation"], "board_receipt": ""},
+                           {**entry["activation"], "board_receipt": "k7-v2-board-20261210T999999Z-00000000"},
+                           # A receipt for another target or a failed run cannot activate it.
+                           {**entry["activation"], "rtl_receipts": ["k4-os-model-fit-20261204T100125Z-30784f6b"]}):
+            self.write_entry(activation=activation)
+            with self.assertRaisesRegex(ValueError, "invalid 2.0 target entry"):
+                verify_v2_targets(None, self.dir)
+
+    def test_staged_target_needs_explicit_opt_in(self):
+        self.write_entry(status="APPROVED_STAGED")
+        with mock.patch.object(fv, "CONTRACTS", self.dir):
+            with self.assertRaisesRegex(ValueError, "UNSUPPORTED_TARGET.*APPROVED_STAGED"):
+                staged_v2_target("fv2-pynq-k4_75", False)
+            self.assertEqual(staged_v2_target("fv2-pynq-k4_75", True)[0]["status"], "APPROVED_STAGED")
+
+    def test_active_target_needs_no_flag(self):
+        self.assertEqual(staged_v2_target("fv2-pynq-k4_75", False)[0]["status"], "ACTIVE")
+
+    def test_not_a_v1_profile(self):
         with self.assertRaisesRegex(ValueError, "UNSUPPORTED_TARGET"):
             load_profile("fv2-pynq-k4_75")
 

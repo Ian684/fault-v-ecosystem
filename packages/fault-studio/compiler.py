@@ -32,7 +32,7 @@ SOURCE_SHA256 = "d55c46bec07c1996d29296580db58fec11fda36cca6fa3a96e8faaa902e2ff9
 MODEL_RUN = "k3-cc-import-20261203T133248Z-5120b8e2"
 TARGET = "fv1-asic-core"
 ARTIFACTS = {"lowered.c", "app/firmware.elf", "app/firmware.map", "app/firmware.fvp"}
-# 2.0 target (locked APPROVED_STAGED): runs only through `fv v2 ... --allow-staged-target`.
+# 2.0 target (ACTIVE since ADR 0025); its lock status is read from the lock and shown with every 2.0 result.
 V2_TARGET = "fv2-pynq-k4_75"
 V2_SOURCE_JOB, V2_NETWORK_JOB = "v2-source", "v2-network"
 V2_SOURCE = "examples/v2-zmmul/main.c"
@@ -354,7 +354,11 @@ class BuildJobs:
         result.pop("error")
 
     def staged(self, *args):
-        return [self.python, "-B", str(ROOT / "fv.py"), "v2", *args, "--target", V2_TARGET, "--allow-staged-target"]
+        return [self.python, "-B", str(ROOT / "fv.py"), "v2", *args, "--target", V2_TARGET]
+
+    def v2_status(self):
+        lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
+        return next(item for item in lock["v2_targets"] if item["id"] == V2_TARGET)["status"]
 
     def build_v2_source(self, job, cancelled, result):
         sdk = json.loads(checked(ROOT / "evidence" / V2_SDK_RUN / "receipt.json", V2_SDK_SHA256))
@@ -391,7 +395,7 @@ class BuildJobs:
         (output / "faultsim.json").write_bytes(sim_stdout)
         artifacts["faultsim.json"] = sha256(sim_stdout).hexdigest()
         result.update(status="passed", verification_scope="V2_SDK_FAULTSIM", receipt=run, target=V2_TARGET,
-                      target_status=observed.get("target_status", "APPROVED_STAGED"), march=image["march"],
+                      target_status=self.v2_status(), march=image["march"],
                       zmmul_instructions=image["zmmul_instructions"], imem_words=image["imem_words"],
                       dmem_words=image["dmem_words"], outputs=len(observed["output"]), retired=observed["retired"],
                       oracle_sha256=sdk["oracle_sha256"], rtl_receipt=V2_SDK_RUN, artifacts=artifacts)
@@ -426,6 +430,7 @@ class BuildJobs:
             (output / item).write_bytes(data)
             artifacts[item] = sha256(data).hexdigest()
         result.update(status="passed", verification_scope="V2_COMPILE", receipt=run, target=V2_TARGET, network=name,
+                      target_status=self.v2_status(),
                       hop=hop, variant=image["variant"], classes=image["classes"], imem_words=image["imem_words"],
                       output_record=image["output_record"], lowered_sha256=lowered, rtl_receipt=V2_NN_RUN,
                       rtl_hops_matching=[b["hops_matching_reference"] for b in nn["boots"]], rtl_hops=nn["hops"],

@@ -163,7 +163,7 @@ def main():
     evidence.mkdir()
     lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
     entry = next(item for item in lock["v2_targets"] if item["id"] == TARGET)
-    report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD", "target": TARGET,
+    report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD_MEASURED", "target": TARGET,
               "target_status": entry["status"], "contract_sha256": entry["contract_sha256"],
               "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你)",
               "rtl_receipts": [SDK_RUN, NN_RUN, OS_RUN], "runner": RUNNER, "cases": {}}

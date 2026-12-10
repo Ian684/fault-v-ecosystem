@@ -1,5 +1,7 @@
 # Hardware handoff
 
+- 2026-12-10 12:00Z: the 2.0 target is ACTIVE in the ecosystem lock (ADR 0025); manifest bytes, contract hash and hardware commit are unchanged, and no hardware file was touched. A second board session under ACTIVE passed 16/16. [ADR 0025](../adr/0025-v2-target-activation.md) · [Board receipt](../../evidence/k7-v2-board-20261210T115444Z-447ef5c5/receipt.json)
+
 - 2026-12-10 11:47Z: the agent ran the 2.0 board session under ADR 0024 through the owner-installed runner (hash checked on the board): 16 cases, two boots each, all matching independent references; the hardware repository was not touched. The `faultv_board` key and the sudoers rule are still in place pending the activation decision; they are to be removed once 2.0 board work ends. [Board receipt](../../evidence/k7-v2-board-20261210T114342Z-2d1e9a06/receipt.json)
 
 - 2026-12-10 11:25Z: the owner authorized the agent to perform the 2.0 board runs (?????典???甈策雿? ADR 0024). The device runner `packages/fault-sdk/v2_board_run.py` (sha256 2c8c1d3d?? and the approved bitstream/HWH are in the board user's home; nothing has been programmed. The owner still has to install the runner root-owned at `/usr/local/sbin/fv2_board_run.py` and add the one NOPASSWD rule from ADR 0024. FaultStudio gained the 2.0 path (SIM evidence only). No hardware file was read or changed in this step, so no new checkpoint was taken. [ADR 0024](../adr/0024-v2-board-runs-by-agent.md) 繚 [Studio 2.0](../../evidence/k6-studio-v2-20261210T112443Z-f513e109/receipt.json)

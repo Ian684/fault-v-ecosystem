@@ -38,3 +38,5 @@ All RTL evidence uses exactly the manifest's `bitstream_sources` at the hardware
 | Claim index | `k5-evidence-index-20261210T103846Z-68987c25` (an earlier attempt stopped on an unlinked receipt before writing anything) |
 
 ADR 0022 point 3 ("every build, sim and run path still reject it") is superseded by point 1 above: the 2.0 paths run only with the explicit staged flag.
+
+Activation followed in ADR 0025; point 1's opt-in flag now applies only to targets that are not ACTIVE.

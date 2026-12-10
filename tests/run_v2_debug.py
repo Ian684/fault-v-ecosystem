@@ -104,8 +104,9 @@ def main():
                    lambda r, c, e: c != 0 and "SRAM" in e),
             script("reject_break_outside_code", [{"op": "break", "address": counter}],
                    lambda r, c, e: c != 0 and "instruction image" in e),
-            script("reject_staged_without_flag", [{"op": "regions"}],
-                   lambda r, c, e: c != 0 and "APPROVED_STAGED" in e, staged=False),
+            # ADR 0025: the target is ACTIVE, so the opt-in flag is no longer needed (staged refusal is unit-tested).
+            script("active_without_flag", [{"op": "regions"}],
+                   lambda r, c, e: c == 0 and r[0]["regions"]["sequencer_mmio"] == ["0x20001000", 4096], staged=False),
         ]
         tampered = scratch / "tampered"
         tampered.mkdir()
