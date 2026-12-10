@@ -17,3 +17,12 @@ The dispatch example has three engineering counter tasks. It checks quotas, roun
 Run `fv.py os status`, `fv.py os tasks` or `fv.py os memory` with the path to a completed run receipt for offline inspection. The v1 application uses UART TX for its completion marker. The monitor reads captured results.
 
 The three-mix engineering report includes completed work, throughput per million RTL cycles, logical ready-wait quantiles and code, static RAM and observed stack cost. It uses separate timing and dispatch-trace runs with matching workload identities. [Matched engineering report](../../evidence/k4-os-policy-20261207T115256Z-301608d5/receipt.json)
+
+Build the integrated application without the test harness:
+
+```sh
+python -B fv.py os build --target fv1-asic-core --models evidence/k4-os-model-fit-20261204T100125Z-30784f6b/receipt.json --output-dir build/faultos
+python -B fv.py sim run build/faultos/firmware.fvp --target fv1-asic-core --max-steps 2000000
+```
+
+`--policy` selects `round_robin` or `priority_aging`; `--mix` selects `balanced`, `speech_first` or `bearing_first`. The build recomputes every stored tune logit before writing `models.h`. A completed run halts with UART `I` and program status 1.

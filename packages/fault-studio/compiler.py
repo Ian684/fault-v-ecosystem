@@ -16,10 +16,16 @@ from refresh_demo import ROOT, read
 
 MODELS = {"speech": "speech_flat_head.onnx", "paderborn": "paderborn_flat_head.onnx"}
 NETWORKS = {"speech-network": "kws10_primary_flat", "paderborn-network": "pu3_gap"}
+# Backends whose packages passed FaultSim and two RTL boots (k8-scenario-b-audit-20261210T035958Z-8e1892f5).
+NETWORK_BACKENDS = {"kws10_primary_flat": "packed", "pu3_gap": "scalar"}
 NETWORK_RUN = "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
 NETWORK_SHA256 = "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a72"
 NATIVE_INPUTS = "k3-cc-native-20261204T094530Z-81baa670"
 SOURCE_JOB = "scenario-a"
+OS_JOB = "scenario-c"
+MODEL_FIT_RUN = "k4-os-model-fit-20261204T100125Z-30784f6b"
+MODEL_FIT_SHA256 = "9bf868d05c72588bfafd777353d7dd86a3fcc96ad6879a49398e73158ae5c8ea"
+OS_STEPS = 2_000_000
 SOURCE_SHA256 = "d55c46bec07c1996d29296580db58fec11fda36cca6fa3a96e8faaa902e2ff96"
 MODEL_RUN = "k3-cc-import-20261203T133248Z-5120b8e2"
 TARGET = "fv1-asic-core"
@@ -76,7 +82,7 @@ class BuildJobs:
         self.cancellation = None
 
     def start(self, model):
-        if model not in MODELS and model not in NETWORKS and model != SOURCE_JOB:
+        if model not in MODELS and model not in NETWORKS and model not in (SOURCE_JOB, OS_JOB):
             raise ValueError("unknown model")
         with self.lock:
             if self.running is not None:
@@ -110,6 +116,9 @@ class BuildJobs:
         try:
             if model == SOURCE_JOB:
                 self.build_source(job, cancelled, result)
+                return
+            if model == OS_JOB:
+                self.build_runtime(job, cancelled, result)
                 return
             if model in NETWORKS:
                 self.build_network(job, model, cancelled, result)
@@ -190,6 +199,53 @@ class BuildJobs:
                       artifacts=artifacts)
         result.pop("error")
 
+    def build_runtime(self, job, cancelled, result):
+        receipt = ROOT / "evidence" / MODEL_FIT_RUN / "receipt.json"
+        checked(receipt, MODEL_FIT_SHA256)
+        run = "studio-os-" + job
+        work = ROOT / ".tooling" / run
+        command = [self.python, "-B", str(ROOT / "fv.py"), "os", "build", "--target", TARGET,
+                   "--models", str(receipt), "--output-dir", str(work)]
+        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, compiler_exit=exit_code,
+                          error="FaultOS build cancelled" if stopped == "cancelled" else "FaultOS build exceeded the configured time limit")
+            return
+        if exit_code:
+            raise ValueError("FaultOS application build failed")
+        manifest = json.loads(stdout)
+        artifacts = {name: manifest["files_sha256"][name] for name in ("models.h", "firmware.elf", "firmware.map", "firmware.fvp")}
+        if artifacts["firmware.fvp"] != manifest["package_sha256"]:
+            raise ValueError("built package identity differs")
+        for filename, digest in artifacts.items():
+            checked(work / filename, digest)
+        simulate = [self.python, "-B", str(ROOT / "fv.py"), "sim", "run", str(work / "firmware.fvp"),
+                    "--target", TARGET, "--max-steps", str(OS_STEPS)]
+        stopped, sim_exit, sim_stdout = run_compiler(simulate, self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, simulator_exit=sim_exit,
+                          error="FaultSim cancelled" if stopped == "cancelled" else "FaultSim exceeded the configured time limit")
+            return
+        observed = json.loads(sim_stdout)
+        if (sim_exit or observed["halt"][0] != 9 or observed["output"] != manifest["completion"]
+                or observed["package_sha256"] != manifest["package_sha256"]):
+            raise ValueError("FaultOS application did not complete in FaultSim")
+        output = ROOT / "evidence" / run
+        output.mkdir()
+        for filename, digest in artifacts.items():
+            (output / filename).write_bytes(checked(work / filename, digest))
+        (output / "build.json").write_bytes(stdout)
+        (output / "faultsim.json").write_bytes(sim_stdout)
+        artifacts["build.json"] = sha256(stdout).hexdigest()
+        artifacts["faultsim.json"] = sha256(sim_stdout).hexdigest()
+        jobs = observed["accelerator_transactions"]
+        result.update(status="passed", verification_scope="FAULTOS_SIM", receipt=run, target=manifest["target"],
+                      policy=manifest["policy"], mix=manifest["mix"], models_sha256=manifest["models_sha256"],
+                      inputs_per_model=manifest["inputs_per_model"], package_sha256=manifest["package_sha256"],
+                      retired=observed["retirements"], accelerator_events=len(jobs),
+                      uart=chr(observed["output"]["uart_data"]), artifacts=artifacts)
+        result.pop("error")
+
     def build_network(self, job, model, cancelled, result):
         name = NETWORKS[model]
         folder = ROOT / "evidence" / NETWORK_RUN
@@ -202,6 +258,8 @@ class BuildJobs:
         work = ROOT / ".tooling" / run
         command = [self.python, "-B", str(ROOT / "fv.py"), "cc", "compile", str(graph), "--target", TARGET,
                    "--mode", "full", "--input", str(sample), "--out", str(work)]
+        if NETWORK_BACKENDS[name] == "packed":
+            command.extend(("--backend", "packed"))
         stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
         if stopped:
             result.update(status=stopped, compiler_exit=exit_code,

@@ -11,59 +11,12 @@ from run_rtl import ROOT, execute, load_profile, sha
 from run_sdk_smoke import module_at
 from run_soc_dma import run_rtl
 
-MIXES = {"balanced": (128, 128), "speech_first": (192, 64), "bearing_first": (64, 192)}
+_APP = module_at("faultos_build_app", ROOT / "packages/fault-os/build_app.py")
+MIXES = _APP.MIXES
 
 
 def prepare_inference(path, folder):
-    receipt = json.loads(path.read_bytes())
-    raw = path.with_name("models.json").read_bytes()
-    if receipt["exit"] or sha(raw) != receipt["files_sha256"]["models.json"]:
-        raise ValueError("training export identity check failed")
-    trained = json.loads(raw)
-    if trained["format"] != "faultos-engineering-linear/1" or trained["features"] != 8:
-        raise ValueError("unsupported runtime model format")
-
-    def words(values):
-        if len(values) != 8 or any(type(value) is not int or not -128 <= value < 128 for value in values):
-            raise ValueError("runtime vectors must be exactly eight signed INT8 values")
-        return [int.from_bytes(bytes(value & 255 for value in values[i:i + 4]), "little") for i in (0, 4)]
-
-    def table(name, data):
-        lines.append(f"const uint32_t {name}[][2] = {{")
-        for row in data:
-            lines.append("    { " + ", ".join(f"{word:#010x}u" for word in words(row)) + " },")
-        lines.append("};")
-
-    def vector(ctype, name, data):
-        lines.append(f"static const {ctype} {name}[] = {{ " + ", ".join(map(str, data)) + " };")
-
-    lines, definitions, models = [], [], []
-    for index, key in enumerate(("speech", "bearing")):
-        model = trained["models"][key]
-        weights, vectors, bias = model["weights"], model["vectors"], model["bias"]
-        classes = len(bias)
-        if (not 1 < classes <= 8 or len(weights) != classes or not vectors
-                or any(type(base) is not int or abs(base) + 8 * 128 * 128 >= 2**31 for base in bias)):
-            raise ValueError("runtime classifier dimensions are inconsistent")
-        expected, winners = [], []
-        for item in vectors:
-            logits = [base + sum(x * w for x, w in zip(item["input"], row, strict=True))
-                      for base, row in zip(bias, weights, strict=True)]
-            if logits != item["logits"] or logits.index(max(logits)) != item["class"]:
-                raise ValueError("frozen tune values do not match independently computed integers")
-            expected.extend(logits)
-            winners.append(item["class"])
-        table(f"input_{index}", [item["input"] for item in vectors])
-        table(f"weight_{index}", weights)
-        vector("int32_t", f"bias_{index}", bias)
-        vector("int32_t", f"expected_{index}", expected)
-        vector("uint8_t", f"winner_{index}", winners)
-        definitions.append(f"    {{ input_{index}, weight_{index}, bias_{index}, expected_{index}, winner_{index}, "
-                           f"{len(vectors)}, {classes} }},")
-        models.append(model)
-    lines.extend(("static const model_spec models[MODEL_COUNT] = {", *definitions, "};"))
-    (folder / "models.h").write_text("\n".join(lines) + "\n", encoding="ascii", newline="\n")
-    return models, sha(raw)
+    return _APP.prepare_inference(path, folder, sha)
 
 
 def check_inference_transactions(models, limits, symbols, scratch, observed):

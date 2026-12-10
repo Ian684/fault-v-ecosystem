@@ -126,6 +126,10 @@ async function main() {
       const explanation = JSON.parse(execFileSync(compilerPython, ["-B", "fv.py", "cc", "explain", firmware,
         "--target", "fv1-asic-core"], { cwd: root, encoding: "utf8" }));
       assert.deepEqual(manifest, explanation);
+      const audited = JSON.parse(await fs.readFile(path.join(root, "evidence",
+        "k8-scenario-b-audit-20261210T035958Z-8e1892f5", "receipt.json"), "utf8"));
+      const network = { "speech-network": "kws10_primary_flat", "paderborn-network": "pu3_gap" }[model];
+      assert.equal(job.package_sha256, audited.models[network].package_sha256);
       assert.equal((await page.request.get(prefix + "/debug")).status(), 404);
       assert.equal((await page.request.get(prefix + "/gpio-input.bin")).status(), 404);
       assert.equal(await page.getByRole("button", { name: "在 main 設斷點" }).isVisible(), false);
@@ -163,6 +167,38 @@ async function main() {
     await fs.writeFile(path.join(output, "c-source.json"), JSON.stringify({ sourceJob, execution }, null, 2) + "\n");
     await page.screenshot({ path: path.join(output, "c-source.png"), fullPage: true });
     receipt.verified.push("Scenario A C build matches the clean-checkout package and the same downloaded package runs in FaultSim");
+    await page.locator("#build-model").selectOption("scenario-c");
+    const runtimeCreated = page.waitForResponse((reply) => reply.url().endsWith("/api/build/scenario-c"));
+    await page.getByRole("button", { name: "編譯並驗證" }).click();
+    const runtimeQueue = await (await runtimeCreated).json();
+    const runtimePrefix = new URL("api/builds/" + runtimeQueue.id, service).href;
+    await page.getByText("FaultOS 韌體已建置並通過 FaultSim", { exact: true }).waitFor({ timeout: 120000 });
+    const runtimeJob = await (await page.request.get(runtimePrefix)).json();
+    assert.equal(runtimeJob.verification_scope, "FAULTOS_SIM");
+    assert.equal(runtimeJob.uart, "I");
+    assert.deepEqual(runtimeJob.inputs_per_model, { speech: 128, bearing: 128 });
+    for (const [name, digest] of Object.entries(runtimeJob.artifacts)) {
+      const downloaded = await page.request.get(runtimePrefix + "/" + name);
+      assert.equal(downloaded.status(), 200);
+      assert.equal(hash(await downloaded.body()), digest);
+    }
+    assert.equal((await page.request.get(runtimePrefix + "/debug")).status(), 404);
+    await page.locator("#build-result").filter({ hasText: "UART 完成標記  I" }).waitFor();
+    const cliDir = path.join(root, ".tooling", "studio-os-cli-" + randomBytes(4).toString("hex"));
+    const modelFit = path.join(root, "evidence", "k4-os-model-fit-20261204T100125Z-30784f6b", "receipt.json");
+    const cliBuild = JSON.parse(execFileSync("python", ["-B", "fv.py", "os", "build", "--target", "fv1-asic-core",
+      "--models", modelFit, "--output-dir", cliDir], { cwd: root, encoding: "utf8" }));
+    assert.equal(cliBuild.package_sha256, runtimeJob.package_sha256);
+    assert.equal(cliBuild.models_sha256, runtimeJob.models_sha256);
+    const cliRuntime = JSON.parse(execFileSync("python", ["-B", "fv.py", "sim", "run", path.join(cliDir, "firmware.fvp"),
+      "--target", "fv1-asic-core", "--max-steps", "2000000"], { cwd: root, encoding: "utf8", maxBuffer: 64 << 20 }));
+    const studioRuntime = JSON.parse(await fs.readFile(path.join(root, "evidence", runtimeJob.receipt, "faultsim.json"), "utf8"));
+    assert.deepEqual(cliRuntime, studioRuntime);
+    assert.equal(cliRuntime.retirements, runtimeJob.retired);
+    await fs.writeFile(path.join(output, "scenario-c.json"), JSON.stringify({ runtimeJob, cliBuild: { package_sha256: cliBuild.package_sha256,
+      models_sha256: cliBuild.models_sha256 }, cli_faultsim_halt: cliRuntime.halt, cli_faultsim_output: cliRuntime.output }, null, 2) + "\n");
+    await page.screenshot({ path: path.join(output, "scenario-c.png"), fullPage: true });
+    receipt.verified.push("Scenario C FaultOS two-model and non-AI build runs in FaultSim; a separate CLI build gives the same package and execution");
     const unsupported = await page.request.post(new URL("api/build/unknown", service).href);
     assert.equal(unsupported.status(), 400);
     assert.match(await page.locator("#report-target").textContent(), /此目標不支援任意韌體上板/);

@@ -70,6 +70,7 @@ async function initBuild() {
       status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時", cancelled: "編譯已取消",
         failed: "編譯或驗證失敗" }[result.status];
       if (result.status !== "passed") return;
+      const runtime = result.verification_scope === "FAULTOS_SIM";
       const sdkOnly = result.verification_scope !== "FaultSim";
       for (const node of result.graph ?? []) {
         const stage = document.createElement("li");
@@ -82,8 +83,17 @@ async function initBuild() {
       }
       graph.hidden = sdkOnly;
       const sections = "ELF  " + Object.entries(result.sections ?? {}).map(([name, size]) => name + " " + size + " B").join(" / ");
-      if (sdkOnly) status.textContent = "SDK 套件已建置並核對";
-      const sdkSummary = result.verification_scope === "SDK_SOURCE" ? [
+      if (sdkOnly) status.textContent = runtime ? "FaultOS 韌體已建置並通過 FaultSim" : "SDK 套件已建置並核對";
+      const sdkSummary = runtime ? [
+        "排程策略  " + result.policy + "  ·  負載 " + result.mix,
+        "每模型推論  語音 " + result.inputs_per_model.speech + " / 軸承 " + result.inputs_per_model.bearing,
+        "模型 SHA-256  " + result.models_sha256,
+        "套件 SHA-256  " + result.package_sha256,
+        "退休指令  " + result.retired,
+        "DMA／DOT4 事件  " + result.accelerator_events,
+        "UART 完成標記  " + result.uart,
+        "執行紀錄  " + result.receipt,
+      ] : result.verification_scope === "SDK_SOURCE" ? [
         "C 來源 SHA-256  " + result.source_sha256,
         "套件 SHA-256  " + result.package_sha256,
       ] : sdkOnly ? [

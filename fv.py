@@ -160,8 +160,8 @@ def run_firmware(args):
 
     raw = read_bounded(args.package, MAX_PACKAGE)
     manifest, rom = inspect(raw, profile, lock)
-    if not 1 <= args.max_steps <= 1_000_000:
-        raise ValueError("max steps must be between 1 and 1,000,000")
+    if not 1 <= args.max_steps <= 2_000_000:
+        raise ValueError("max steps must be between 1 and 2,000,000")
     sys.path.insert(0, str(ROOT/"packages/fault-sim"))
     from core import run
     from soc import WordBus
@@ -302,6 +302,12 @@ def main():
     os_commands = commands.add_parser("os").add_subparsers(dest="action", required=True)
     for view in ("status", "tasks", "memory"):
         os_commands.add_parser(view).add_argument("receipt", type=Path)
+    os_build = os_commands.add_parser("build")
+    os_build.add_argument("--target", required=True)
+    os_build.add_argument("--models", type=Path, required=True, help="model-fit receipt.json beside models.json")
+    os_build.add_argument("--output-dir", type=Path, required=True)
+    os_build.add_argument("--policy", choices=("round_robin", "priority_aging"), default="round_robin")
+    os_build.add_argument("--mix", choices=("balanced", "speech_first", "bearing_first"), default="balanced")
     debug = commands.add_parser("debug").add_subparsers(dest="action", required=True)
     script = debug.add_parser("script")
     script.add_argument("package", type=Path)
@@ -463,6 +469,12 @@ def main():
                 from sweep import run_sweep
                 result = run_sweep(ROOT, read_json(args.manifest.read_bytes()), args.vivado, args.run, sha, read_json)
                 code = result.get("exit", 0)
+        elif args.command == "os" and args.action == "build":
+            spec = importlib.util.spec_from_file_location("fault_os_build", ROOT / "packages/fault-os/build_app.py")
+            app = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(app)
+            profile, lock = load_profile(args.target)
+            result = app.build_inference(ROOT, args.models, args.output_dir, profile, lock, sha, args.policy, args.mix)
         elif args.command == "os":
             spec = importlib.util.spec_from_file_location("fault_os_monitor", ROOT / "packages/fault-os/monitor.py")
             monitor = importlib.util.module_from_spec(spec)

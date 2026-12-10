@@ -17,6 +17,8 @@ For compiler and PPA workflows, use `--compiler-python` with the interpreter tha
 
 The compiler panel can build the pinned complete speech and Paderborn GAP ONNX networks. It displays the memory plan and links to the verified deployment manifest, C, ELF, map, firmware package and UART boot frame. Full-network builds require the hash-matching tune windows from the [native compiler run](../../docs/acceptance/K3_REPORT.md). The panel reports SDK build verification for these networks. Its main breakpoint and FaultSim controls apply to classifier-head jobs.
 
+Select **情境 C 的 FaultOS 多任務韌體** to build the two-classifier and non-AI FaultOS application with `fv os build` and run it in FaultSim; the summary shows the policy, mix, package hash, retirements and the UART completion marker. Start the service with `.tooling/fault-debug-env/Scripts/python.exe`, which carries the pinned pyvcd used by the waveform check.
+
 Select **情境 A 的 C 韌體** to build the pinned C example with the local SDK and download its source, ELF, map and firmware package. Select **執行這份韌體** to run the exact build in FaultSim and inspect its observed GPIO, UART and program status.
 
 For local API calls that start work or cancel a job, fetch the current token from `GET /api/health` and send it in the `X-FaultStudio-Session` header. Use the same loopback origin. Restarting the service invalidates the token.
