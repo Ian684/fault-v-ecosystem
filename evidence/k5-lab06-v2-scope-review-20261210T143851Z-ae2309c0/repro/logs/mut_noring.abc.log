@@ -1,0 +1,16 @@
+ABC command line: "read_aiger out/mut_noring.aig; fold; strash; bmc3 -F 20 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1858/11/1455. And =  26105. Lev =    67. ObjNums = 14204.
+Params: FramesMax = 20. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.15 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.15 sec 
+   5 + : Var =    2127. Cla =     5968. Conf =    317. Learn =    316.    0 MB   4 MB     0.15 sec 
+   6 + : Var =    3976. Cla =    12096. Conf =   1031. Learn =   1028.    0 MB   4 MB     0.16 sec  
+Runtime:  CNF = 0.0 sec (9.4 %)  UNSAT = 0.0 sec (1.1 %)  SAT = 0.0 sec (3.8 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 3976  Used = 3976 (100.00 %)
+Buffs = 1014. Dups = 0.   Hash hits = 25.  Hash misses = 2857.  UniProps = 0.
+Output 7 of miter "out/mut_noring" was asserted in frame 6. Time =     0.18 sec

@@ -1,0 +1,15 @@
+ABC command line: "read_aiger out/mut_errissue.aig; fold; strash; bmc3 -F 20 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1886/11/1483. And =  26482. Lev =    67. ObjNums = 14410.
+Params: FramesMax = 20. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.08 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.08 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.08 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.08 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.08 sec 
+   5 + : Var =    1743. Cla =     5633. Conf =      0. Learn =      0.    0 MB   4 MB     0.08 sec  
+Runtime:  CNF = 0.0 sec (3.6 %)  UNSAT = 0.0 sec (0.0 %)  SAT = 0.0 sec (0.2 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 1743  Used = 1743 (100.00 %)
+Buffs = 250. Dups = 0.   Hash hits = 7.  Hash misses = 1339.  UniProps = 0.
+Output 3 of miter "out/mut_errissue" was asserted in frame 5. Time =     0.10 sec

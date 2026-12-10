@@ -1,0 +1,45 @@
+ABC command line: "read_aiger out/e2_bmc_p1.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1886/11/1483. And =  26479. Lev =    67. ObjNums = 14409.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.09 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.09 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.09 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.09 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.09 sec 
+   5 + : Var =    2229. Cla =     6297. Conf =    472. Learn =    471.    0 MB   4 MB     0.10 sec 
+   6 + : Var =    4182. Cla =    12793. Conf =   2158. Learn =   2154.    0 MB   4 MB     0.13 sec 
+   7 + : Var =    6774. Cla =    20154. Conf =   5515. Learn =   5506.    0 MB   5 MB     0.20 sec 
+   8 + : Var =    9034. Cla =    27550. Conf =  11444. Learn =   9446.    0 MB   6 MB     0.35 sec 
+   9 + : Var =   11356. Cla =    35124. Conf =  19021. Learn =  11811.    1 MB   6 MB     0.57 sec 
+  10 + : Var =   13715. Cla =    42826. Conf =  28337. Learn =  17372.    1 MB   8 MB     0.88 sec 
+  11 + : Var =   40404. Cla =   122943. Conf =  38950. Learn =  20167.    1 MB  13 MB     1.45 sec 
+  12 + : Var =   50392. Cla =   154370. Conf =  52064. Learn =  24051.    1 MB  17 MB     2.36 sec 
+  13 + : Var =   59457. Cla =   185567. Conf =  68428. Learn =  25735.    1 MB  19 MB     4.06 sec 
+  14 + : Var =   68562. Cla =   216927. Conf =  82324. Learn =  30077.    1 MB  22 MB     5.90 sec 
+  15 + : Var =   77766. Cla =   248590. Conf = 100626. Learn =  32248.    1 MB  23 MB    11.92 sec 
+  16 + : Var =   87088. Cla =   280623. Conf = 125575. Learn =  39693.    1 MB  27 MB    19.63 sec 
+  17 + : Var =   96518. Cla =   312991. Conf = 147677. Learn =  42958.    1 MB  28 MB    26.53 sec 
+  18 + : Var =  105982. Cla =   345541. Conf = 170771. Learn =  47295.    1 MB  35 MB    33.17 sec 
+  19 + : Var =  115453. Cla =   378122. Conf = 199618. Learn =  46326.    1 MB  36 MB    43.13 sec 
+  20 + : Var =  124929. Cla =   410717. Conf = 241655. Learn =  54486.    1 MB  38 MB    57.94 sec 
+  21 + : Var =  134413. Cla =   443319. Conf = 285310. Learn =  63379.    1 MB  41 MB    73.09 sec 
+  22 + : Var =  143905. Cla =   475927. Conf = 322955. Learn =  64176.    1 MB  44 MB    87.73 sec 
+  23 + : Var =  153397. Cla =   508537. Conf = 383120. Learn =  68494.    1 MB  44 MB   109.44 sec 
+  24 + : Var =  162889. Cla =   541147. Conf = 456034. Learn =  75471.    1 MB  48 MB   136.89 sec 
+  25 + : Var =  172381. Cla =   573757. Conf = 545477. Learn =  79990.    1 MB  49 MB   179.51 sec 
+  26 + : Var =  181873. Cla =   606367. Conf = 643000. Learn = 103675.    1 MB  55 MB   239.85 sec 
+  27 + : Var =  191365. Cla =   638977. Conf = 740569. Learn = 113250.    2 MB  59 MB   301.71 sec 
+  28 + : Var =  200857. Cla =   671587. Conf = 855349. Learn = 109934.    2 MB  71 MB   362.11 sec 
+  29 + : Var =  210349. Cla =   704197. Conf = 939250. Learn = 126157.    2 MB  77 MB   423.28 sec 
+  30 + : Var =  219841. Cla =   736807. Conf =1021035. Learn = 132469.    2 MB  82 MB   488.58 sec 
+  31 + : Var =  229333. Cla =   769417. Conf =1126083. Learn = 137081.    2 MB  83 MB   560.01 sec 
+  32 + : Var =  238825. Cla =   802027. Conf =1220255. Learn = 133321.    2 MB  84 MB   629.90 sec 
+  33 + : Var =  248317. Cla =   834637. Conf =1332200. Learn = 142154.    2 MB  85 MB   699.74 sec 
+  34 + : Var =  257809. Cla =   867247. Conf =1479154. Learn = 151476.    2 MB  89 MB   785.49 sec 
+  35 + : Var =  267301. Cla =   899857. Conf =1590678. Learn = 151428.    2 MB  90 MB   849.78 sec 
+Runtime:  CNF = 0.7 sec (0.1 %)  UNSAT = 848.9 sec (99.9 %)  SAT = 0.0 sec (0.0 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 83  Vars = 267301  Used = 265816 (99.44 %)
+Buffs = 59461. Dups = 0.   Hash hits = 733.  Hash misses = 211783.  UniProps = 0.
+No output asserted in 36 frames. Resource limit reached (conf limit 0). Time =   849.85 sec

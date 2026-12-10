@@ -1,0 +1,29 @@
+ABC command line: "read_aiger out/attr_noring_no_p9.aig; fold; strash; bmc3 -F 20 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1775/10/1374. And =  25379. Lev =    67. ObjNums = 13743.
+Params: FramesMax = 20. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   5 + : Var =    1744. Cla =     5614. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   6 + : Var =    3394. Cla =    11214. Conf =      4. Learn =      2.    0 MB   4 MB     0.11 sec 
+   7 + : Var =    5713. Cla =    17687. Conf =     14. Learn =      8.    0 MB   4 MB     0.11 sec 
+   8 + : Var =    7663. Cla =    24136. Conf =     34. Learn =     23.    0 MB   5 MB     0.12 sec 
+   9 + : Var =    9674. Cla =    30756. Conf =     61. Learn =     44.    1 MB   5 MB     0.13 sec 
+  10 + : Var =   11719. Cla =    37517. Conf =    135. Learn =    112.    1 MB   5 MB     0.13 sec 
+  11 + : Var =   38089. Cla =   116713. Conf =    319. Learn =    287.    1 MB   8 MB     0.16 sec 
+  12 + : Var =   47760. Cla =   147209. Conf =    681. Learn =    640.    1 MB   9 MB     0.21 sec 
+  13 + : Var =   56512. Cla =   177475. Conf =   1242. Learn =   1192.    1 MB  14 MB     0.29 sec 
+  14 + : Var =   65305. Cla =   207914. Conf =   2031. Learn =   1972.    1 MB  15 MB     0.38 sec 
+  15 + : Var =   74181. Cla =   238601. Conf =   3115. Learn =   3047.    1 MB  16 MB     0.53 sec 
+  16 + : Var =   83182. Cla =   269694. Conf =   4527. Learn =   4450.    1 MB  17 MB     0.78 sec 
+  17 + : Var =   92291. Cla =   301127. Conf =   6302. Learn =   6214.    1 MB  18 MB     1.07 sec 
+  18 + : Var =  101442. Cla =   332762. Conf =   9236. Learn =   9137.    1 MB  26 MB     1.69 sec 
+  19 + : Var =  110600. Cla =   364410. Conf =  12268. Learn =  10179.    1 MB  28 MB     2.38 sec 
+Runtime:  CNF = 0.2 sec (7.8 %)  UNSAT = 2.1 sec (87.7 %)  SAT = 0.0 sec (0.0 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 1  Vars = 110600  Used = 98607 (89.16 %)
+Buffs = 27096. Dups = 0.   Hash hits = 575.  Hash misses = 86356.  UniProps = 0.
+No output asserted in 20 frames. Resource limit reached (conf limit 0). Time =     2.40 sec

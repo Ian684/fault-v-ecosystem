@@ -1,0 +1,10 @@
+ABC command line: "read_aiger out/rc_c1_nonstale_across_wrap.aig; fold; strash; bmc3 -F 1 -v".
+
+Warning: The last 5 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 92/6/80. And =  12795. Lev =   484. ObjNums =  4711.
+Params: FramesMax = 1. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =    4053. Cla =    16887. Conf =  33389. Learn =  18698.    0 MB   8 MB     1.19 sec  
+Runtime:  CNF = 0.0 sec (0.3 %)  UNSAT = 1.1 sec (96.7 %)  SAT = 0.0 sec (0.1 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 5  Vars = 4053  Used = 4053 (100.00 %)
+Buffs = 321. Dups = 0.   Hash hits = 155.  Hash misses = 3974.  UniProps = 0.
+Output 5 of miter "out/rc_c1_nonstale_across_wrap" was asserted in frame 0. Time =     1.19 sec

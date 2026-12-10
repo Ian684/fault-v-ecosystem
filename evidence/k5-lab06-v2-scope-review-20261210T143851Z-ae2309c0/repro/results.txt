@@ -1,0 +1,29 @@
+attr_noring_only_p9 depth=20 yosys_rc=0 abc_rc=0 verdict=FAIL secs=5 :: Output 0 of miter "out/attr_noring_only_p9" was asserted in frame 6. Time =     0.07 sec
+attr_noring_no_p9 depth=20 yosys_rc=0 abc_rc=0 verdict=PASS secs=15 :: No output asserted in 20 frames. Resource limit reached (conf limit 0). Time =     2.40 sec
+attr_errissue_only_p6 depth=20 yosys_rc=0 abc_rc=0 verdict=FAIL secs=5 :: Output 0 of miter "out/attr_errissue_only_p6" was asserted in frame 5. Time =     0.05 sec
+attr_errissue_no_p6 depth=20 yosys_rc=0 abc_rc=0 verdict=FAIL secs=14 :: Output 6 of miter "out/attr_errissue_no_p6" was asserted in frame 5. Time =     0.09 sec
+e2_c10_p4_max_job depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=260 :: Output 11 of miter "out/e2_c10_p4_max_job" was asserted in frame 26. Time =   241.06 sec
+e2_c11_queue_ge2 depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=24 :: Output 11 of miter "out/e2_c11_queue_ge2" was asserted in frame 11. Time =     3.87 sec
+e2_c11_queue_ge4 depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=21 :: Output 11 of miter "out/e2_c11_queue_ge4" was asserted in frame 13. Time =     6.14 sec
+e2_c11_queue_ge6 depth=36 yosys_rc=0 abc_rc=0 verdict=PASS secs=504 :: No output asserted in 36 frames. Resource limit reached (conf limit 0). Time =   481.37 sec
+e2_c1_p4_antecedent depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=30 :: Output 11 of miter "out/e2_c1_p4_antecedent" was asserted in frame 12. Time =     6.05 sec
+e2_c2_p4_multi_group_raw depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=37 :: Output 11 of miter "out/e2_c2_p4_multi_group_raw" was asserted in frame 15. Time =    11.08 sec
+e2_c3_p4_rq_m5 depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=68 :: Output 11 of miter "out/e2_c3_p4_rq_m5" was asserted in frame 20. Time =    44.17 sec
+e2_c4_p9_antecedent depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=22 :: Output 11 of miter "out/e2_c4_p9_antecedent" was asserted in frame 6. Time =     0.16 sec
+e2_c5_p9_wrapjump depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=27 :: Output 11 of miter "out/e2_c5_p9_wrapjump" was asserted in frame 7. Time =     0.25 sec
+e2_c6_p7_antecedent depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=22 :: Output 11 of miter "out/e2_c6_p7_antecedent" was asserted in frame 7. Time =     0.19 sec
+e2_c7_p6_antecedent depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=27 :: Output 11 of miter "out/e2_c7_p6_antecedent" was asserted in frame 6. Time =     0.31 sec
+e2_c8_p3_antecedent depth=36 yosys_rc=0 abc_rc=0 verdict=FAIL secs=32 :: Output 11 of miter "out/e2_c8_p3_antecedent" was asserted in frame 11. Time =     5.47 sec
+e2_c9_queue_full depth=36 yosys_rc=0 abc_rc=0 verdict=PASS secs=679 :: No output asserted in 36 frames. Resource limit reached (conf limit 0). Time =   654.86 sec
+e2_bmc_p1 depth=36 yosys_rc=0 abc_rc=0 verdict=PASS secs=873 :: No output asserted in 36 frames. Resource limit reached (conf limit 0). Time =   849.85 sec
+e2_bmc_p4 depth=36 yosys_rc=0 abc_rc=0 verdict=PASS secs=1258 :: No output asserted in 36 frames. Resource limit reached (conf limit 0). Time =  1211.62 sec
+mut_errissue depth=20 yosys_rc=0 abc_rc=0 verdict=FAIL secs=22 :: Output 3 of miter "out/mut_errissue" was asserted in frame 5. Time =     0.10 sec
+mut_noring depth=20 yosys_rc=0 abc_rc=0 verdict=FAIL secs=21 :: Output 7 of miter "out/mut_noring" was asserted in frame 6. Time =     0.18 sec
+ring_chk_w10 depth=1 yosys_rc=0 abc_rc=143 verdict=ERROR secs=1929 :: 
+ring_chk_w12 depth=1 yosys_rc=0 abc_rc=143 verdict=ERROR secs=1929 :: 
+ring_chk_w16 depth=1 yosys_rc=0 abc_rc=143 verdict=ERROR secs=1929 :: 
+ring_chk_w6/w8/mut_nowrap/mut_unsigned: see logs/*.abc.log (run interactively, verdicts PASS/PASS/FAIL/FAIL)
+##   0:00:00  Assert failed in ring_chk_formal: src/ring_chk_formal.sv:36.28-37.44 ($assert$src/ring_chk_formal.sv:36$225)
+##   0:00:00  Assert failed in ring_chk_formal: src/ring_chk_formal.sv:37.45-38.39 ($assert$src/ring_chk_formal.sv:37$226)
+##   0:00:00  Assert failed in ring_chk_formal: src/ring_chk_formal.sv:33.35-34.32 ($assert$src/ring_chk_formal.sv:33$223)
+NOTE: ring_chk_w10/w12/w16 abc_rc=143 = SIGTERM by the reviewer after ~32 min of bmc3 on frame 0 with no verdict (INCONCLUSIVE, not a failure). Tools: WSL Ubuntu-D, Yosys 0.33 (git sha1 2584903a060), yosys-abc bmc3, yosys-smtbmc + z3; sby not installed. Sources: git show f7272017:<path>.

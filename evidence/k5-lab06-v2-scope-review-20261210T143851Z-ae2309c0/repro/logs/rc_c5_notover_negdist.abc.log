@@ -1,0 +1,10 @@
+ABC command line: "read_aiger out/rc_c5_notover_negdist.aig; fold; strash; bmc3 -F 1 -v".
+
+Warning: The last 5 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 92/6/80. And =  12784. Lev =   484. ObjNums =  4700.
+Params: FramesMax = 1. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =    4043. Cla =    16855. Conf =  32141. Learn =  16887.    0 MB   8 MB     0.98 sec  
+Runtime:  CNF = 0.0 sec (0.3 %)  UNSAT = 0.9 sec (96.0 %)  SAT = 0.0 sec (0.1 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 5  Vars = 4043  Used = 4043 (100.00 %)
+Buffs = 321. Dups = 0.   Hash hits = 154.  Hash misses = 3964.  UniProps = 0.
+Output 5 of miter "out/rc_c5_notover_negdist" was asserted in frame 0. Time =     0.98 sec

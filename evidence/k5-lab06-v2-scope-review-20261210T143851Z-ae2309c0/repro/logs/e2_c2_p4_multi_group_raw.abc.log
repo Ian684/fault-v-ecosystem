@@ -1,0 +1,25 @@
+ABC command line: "read_aiger out/e2_c2_p4_multi_group_raw.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1888/12/1501. And =  26580. Lev =    67. ObjNums = 14478.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   5 + : Var =    2229. Cla =     6294. Conf =    472. Learn =    471.    0 MB   4 MB     0.11 sec 
+   6 + : Var =    4182. Cla =    12787. Conf =   2146. Learn =   2142.    0 MB   4 MB     0.17 sec 
+   7 + : Var =    6881. Cla =    20211. Conf =   4821. Learn =   4812.    0 MB   5 MB     0.25 sec 
+   8 + : Var =    9172. Cla =    27654. Conf =   8939. Learn =   8924.    0 MB   6 MB     0.41 sec 
+   9 + : Var =   11525. Cla =    35275. Conf =  14459. Learn =  10026.    1 MB   6 MB     0.72 sec 
+  10 + : Var =   13915. Cla =    43023. Conf =  22218. Learn =  15008.    1 MB   8 MB     1.20 sec 
+  11 + : Var =   40635. Cla =   123177. Conf =  32333. Learn =  18197.    1 MB  12 MB     2.11 sec 
+  12 + : Var =   50654. Cla =   154669. Conf =  43349. Learn =  20675.    1 MB  16 MB     2.96 sec 
+  13 + : Var =   59750. Cla =   185931. Conf =  56556. Learn =  22733.    1 MB  18 MB     4.28 sec 
+  14 + : Var =   68886. Cla =   217356. Conf =  75818. Learn =  24290.    1 MB  19 MB     6.34 sec 
+  15 + : Var =   78121. Cla =   249084. Conf =  93226. Learn =  33162.    1 MB  23 MB    11.07 sec  
+Runtime:  CNF = 0.2 sec (1.6 %)  UNSAT = 10.7 sec (96.4 %)  SAT = 0.1 sec (1.1 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 12  Vars = 78121  Used = 78121 (100.00 %)
+Buffs = 22294. Dups = 0.   Hash hits = 545.  Hash misses = 59024.  UniProps = 0.
+Output 11 of miter "out/e2_c2_p4_multi_group_raw" was asserted in frame 15. Time =    11.08 sec

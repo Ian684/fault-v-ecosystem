@@ -1,0 +1,23 @@
+ABC command line: "read_aiger out/e2_c11_queue_ge4.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1888/12/1485. And =  26454. Lev =    67. ObjNums = 14409.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.18 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.18 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.18 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.18 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.18 sec 
+   5 + : Var =    2203. Cla =     6195. Conf =    364. Learn =    363.    0 MB   4 MB     0.19 sec 
+   6 + : Var =    4130. Cla =    12589. Conf =   2105. Learn =   2101.    0 MB   4 MB     0.24 sec 
+   7 + : Var =    6696. Cla =    19844. Conf =   5321. Learn =   5312.    0 MB   5 MB     0.39 sec 
+   8 + : Var =    8930. Cla =    27134. Conf =  10696. Learn =   8046.    0 MB   6 MB     0.80 sec 
+   9 + : Var =   11226. Cla =    34602. Conf =  17801. Learn =  12733.    1 MB   6 MB     1.32 sec 
+  10 + : Var =   13559. Cla =    42198. Conf =  27097. Learn =  15978.    1 MB   8 MB     1.87 sec 
+  11 + : Var =   40324. Cla =   122636. Conf =  37001. Learn =  18229.    1 MB  12 MB     2.56 sec 
+  12 + : Var =   50306. Cla =   154027. Conf =  50698. Learn =  22740.    1 MB  16 MB     3.89 sec 
+  13 + : Var =   59365. Cla =   185188. Conf =  69617. Learn =  26735.    1 MB  18 MB     6.12 sec  
+Runtime:  CNF = 0.1 sec (2.0 %)  UNSAT = 5.0 sec (81.0 %)  SAT = 0.8 sec (13.8 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 10  Vars = 59365  Used = 59365 (100.00 %)
+Buffs = 18531. Dups = 0.   Hash hits = 528.  Hash misses = 43968.  UniProps = 0.
+Output 11 of miter "out/e2_c11_queue_ge4" was asserted in frame 13. Time =     6.14 sec

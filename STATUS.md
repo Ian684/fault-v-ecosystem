@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+LAB06 改為 PASS（E 列 66 PASS / 14 PARTIAL）。獨立審查（[收據](evidence/k5-lab06-v2-scope-review-20261210T143851Z-ae2309c0/receipt.json)，以 Yosys + ABC 重現所有封存結果）的結論是「有限度支持」：2.0 的形式證明涵蓋 ring checker（W=6、8 窮舉）與 dot engine（36 週期 BMC、縮小實例），定序器 FSM 本身沒有形式性質，只有模擬；實板用 W=16，證明的輸入範圍是軟體義務，RTL 不檢查。這些都寫進 LAB06 的限制。
+
 REL02 增量複審第 4 部分的發現已處理（2026-12-10）。複審者認為 OS03 不該是 PASS（2.0 的重置測試用的是綁定的 NN 韌體，不是 FaultOS），已改回 PARTIAL；E 列現在 65 PASS / 15 PARTIAL。其他修正：NN 的 RTL 重跑保留並雜湊每個案例的載入清單與輸入串流，重稽核要求實板 bundle 同時等於 RTL 雜湊與實板紀錄；主張索引只接受符合 run schema 的 run；啟用依據的收據以雜湊釘住；Studio 先重新驗證鎖檔再顯示狀態；裝置端 runner 先把 SoC 拉回 reset 再清理；v1 release profile 在 5e21990 乾淨 checkout 通過（[收據](evidence/k9-release-profile-20261210T144608Z-31f8cef3/receipt.json)）。
 
 第一類與第二類待辦處理完（2026-12-10）。改為 PASS：DBG05（`fv debug board-profile-v2` 與 Studio `/api/v2-profile`，每次開機每個 hop 的 OUT_TS 週期，pu3_gap 實板與 RTL 一致）、UI04 與 INT08（`fv v2 board-prepare`／`board-ingest`，Studio 編譯產生的 bundle 與實板跑的 bundle 位元組相同，並匯入封存的實板 JSONL）、INT02、INT03（2.0 閉環）、LAB09（781 個證據 run 的 schema 普查，不改任何舊收據，[收據](evidence/k5-run-census-20261210T143733Z-407c48d1/receipt.json)）。仍為 PARTIAL：INT04（2.0 沒有 v1 job HAL，FaultOS 聯合 AI 工作負載無法在 2.0 跑）、INT07（2.0 實板負控制需要新的上板授權）、LAB06（2.0 定序器證明範圍的獨立審查進行中）。REL05 依增量複審 D7 改回 PARTIAL，等 owner 重新核准目前的 FINAL_REPORT。

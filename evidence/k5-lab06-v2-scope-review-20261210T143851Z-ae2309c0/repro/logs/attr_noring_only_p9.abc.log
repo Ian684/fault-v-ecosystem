@@ -1,0 +1,16 @@
+ABC command line: "read_aiger out/attr_noring_only_p9.aig; fold; strash; bmc3 -F 20 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 527/1/387. And =   5807. Lev =    48. ObjNums =  3394.
+Params: FramesMax = 20. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec 
+   4 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.04 sec 
+   5 + : Var =    2073. Cla =     5856. Conf =    370. Learn =    369.    0 MB   4 MB     0.06 sec 
+   6 + : Var =    3892. Cla =    11880. Conf =    918. Learn =    917.    0 MB   4 MB     0.06 sec  
+Runtime:  CNF = 0.0 sec (4.8 %)  UNSAT = 0.0 sec (18.1 %)  SAT = 0.0 sec (7.5 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 3892  Used = 3892 (100.00 %)
+Buffs = 941. Dups = 0.   Hash hits = 18.  Hash misses = 2808.  UniProps = 0.
+Output 0 of miter "out/attr_noring_only_p9" was asserted in frame 6. Time =     0.07 sec

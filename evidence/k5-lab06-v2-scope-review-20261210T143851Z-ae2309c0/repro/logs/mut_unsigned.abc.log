@@ -1,0 +1,10 @@
+ABC command line: "read_aiger out/mut_unsigned.aig; fold; strash; bmc3 -F 1 -v".
+
+Warning: The last 5 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 92/5/80. And =  12779. Lev =   484. ObjNums =  4699.
+Params: FramesMax = 1. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =     441. Cla =     1647. Conf =    309. Learn =    308.    0 MB   4 MB     0.04 sec  
+Runtime:  CNF = 0.0 sec (0.7 %)  UNSAT = 0.0 sec (3.6 %)  SAT = 0.0 sec (1.0 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 1000  Used = 1000 (100.00 %)
+Buffs = 72. Dups = 0.   Hash hits = 0.  Hash misses = 366.  UniProps = 0.
+Output 1 of miter "out/mut_unsigned" was asserted in frame 0. Time =     0.04 sec

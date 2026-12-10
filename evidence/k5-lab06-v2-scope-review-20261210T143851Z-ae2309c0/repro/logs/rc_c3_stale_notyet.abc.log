@@ -1,0 +1,10 @@
+ABC command line: "read_aiger out/rc_c3_stale_notyet.aig; fold; strash; bmc3 -F 1 -v".
+
+Warning: The last 5 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 92/6/80. And =  12779. Lev =   484. ObjNums =  4694.
+Params: FramesMax = 1. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =    4037. Cla =    16834. Conf =  33552. Learn =  19090.    0 MB   9 MB     1.21 sec  
+Runtime:  CNF = 0.0 sec (0.4 %)  UNSAT = 1.2 sec (96.5 %)  SAT = 0.0 sec (0.1 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 5  Vars = 4037  Used = 4037 (100.00 %)
+Buffs = 323. Dups = 0.   Hash hits = 154.  Hash misses = 3958.  UniProps = 0.
+Output 5 of miter "out/rc_c3_stale_notyet" was asserted in frame 0. Time =     1.21 sec

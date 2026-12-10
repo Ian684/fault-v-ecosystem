@@ -1,0 +1,21 @@
+ABC command line: "read_aiger out/e2_c11_queue_ge2.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1888/12/1485. And =  26456. Lev =    67. ObjNums = 14410.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.19 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.19 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.19 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.19 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.20 sec 
+   5 + : Var =    2203. Cla =     6195. Conf =    364. Learn =    363.    0 MB   4 MB     0.20 sec 
+   6 + : Var =    4130. Cla =    12589. Conf =   2105. Learn =   2101.    0 MB   4 MB     0.26 sec 
+   7 + : Var =    6696. Cla =    19844. Conf =   5321. Learn =   5312.    0 MB   5 MB     0.43 sec 
+   8 + : Var =    8930. Cla =    27134. Conf =  10696. Learn =   8046.    0 MB   6 MB     0.87 sec 
+   9 + : Var =   11226. Cla =    34602. Conf =  17801. Learn =  12733.    1 MB   6 MB     1.31 sec 
+  10 + : Var =   13559. Cla =    42198. Conf =  27097. Learn =  15978.    1 MB   8 MB     2.35 sec 
+  11 + : Var =   40325. Cla =   122639. Conf =  37098. Learn =  18326.    1 MB  12 MB     3.85 sec  
+Runtime:  CNF = 0.1 sec (2.2 %)  UNSAT = 3.5 sec (91.4 %)  SAT = 0.0 sec (1.3 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 6  Vars = 40325  Used = 40325 (100.00 %)
+Buffs = 13633. Dups = 0.   Hash hits = 478.  Hash misses = 29185.  UniProps = 0.
+Output 11 of miter "out/e2_c11_queue_ge2" was asserted in frame 11. Time =     3.87 sec

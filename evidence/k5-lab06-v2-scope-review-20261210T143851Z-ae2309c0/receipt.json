@@ -1,0 +1,205 @@
+{
+ "run_id": "k5-lab06-v2-scope-review-20261210T143851Z-ae2309c0",
+ "exit": 0,
+ "evidence_level": "FORMAL_BOUNDED",
+ "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+ "acceptance_row": "LAB06",
+ "scope": {
+  "reviewed": [
+   "v2/rtl/state/fv2_seq.sv",
+   "v2/rtl/state/fv2_ring_chk.sv",
+   "v2/evidence/g5/formal/*",
+   "v2/verify/formal/ring_chk/*",
+   "v2/verify/formal/engine2/*",
+   "v2/evidence/g6/formal/* (brief: fv2_cert_unit)",
+   "contracts/fv2-pynq-k4_75.target.json (ecosystem)"
+  ],
+  "adopted_target": {
+   "id": "fv2-pynq-k4_75",
+   "cand_id": 4,
+   "params": "0x90083128",
+   "params_decoded": {
+    "CPU_REQ_DEC": 1,
+    "SEQ_W": 16,
+    "SEQ_QD": 8,
+    "SEQ_P": 1,
+    "CPU_REQ_REG": 1,
+    "SEQ_CERT": 0,
+    "V1SOC": 0,
+    "IN_AW": 9,
+    "OUT_AW": 8
+   },
+   "seq_instance": "fv2_soc.sv:258 fv2_seq #(.AW(13),.P(1),.W(16),.NR(5),.NL(8),.CERT_EN(0),.QD(8))",
+   "seq_cert_0_confirmed": true
+  },
+  "sequencer_fsm_formally_checked": false,
+  "rtl_sha256_matches_manifest": {
+   "fv2_seq.sv": "69f28460dc0e54056ffe47285ca3fca45caa31a04ac07219fdb065c638d5d58c",
+   "fv2_ring_chk.sv": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+   "fv2_dot_engine2.sv": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed"
+  }
+ },
+ "properties": [
+  {
+   "id": "RC-LemmaW",
+   "unit": "fv2_ring_chk",
+   "harness": "v2/verify/formal/ring_chk/ring_chk_formal.sv",
+   "asserts": "stale, over, slot_n == wide-integer defs; slot_a, misalign == defs when !stale (lines 33-39)",
+   "assumes": "1<=cap<2^(W-2), 1<=k<2^(W-2), |hi-a|<2^(W-2), |n-rd|<2^(W-2), slot_hi consistent with true index (lines 13-14, 28-32)",
+   "method": "BMC depth 1 on combinational miter, all inputs anyconst = exhaustive proof for that W",
+   "config_checked": "W=6, W=8",
+   "config_adopted": "W=16",
+   "matches_target": false,
+   "vacuity": "not vacuous: 7 reachability witnesses reached (wrap, both stale kinds, slot correction, misalign)",
+   "mutants": [
+    {
+     "name": "mut_nowrap",
+     "non_equivalent": true,
+     "killed": true,
+     "by": "ring_chk_formal.sv:37,38"
+    },
+    {
+     "name": "mut_unsigned",
+     "non_equivalent": true,
+     "killed": true,
+     "by": "ring_chk_formal.sv:34"
+    }
+   ],
+   "gaps": "no mutant on stale/slot_n; W=10/12/16 attempts inconclusive (stopped ~32 min); preconditions not enforced by fv2_seq"
+  },
+  {
+   "id": "E2-P1..P9",
+   "unit": "fv2_dot_engine2 (not the sequencer)",
+   "harness": "v2/verify/formal/engine2/engine2_formal.sv",
+   "asserts": "P1 queue<=QD, P2 inflight<=QD, P3 stall stability, P4 completion write/issue counts, P5 idle no access, P6 error no access, P7 post-abort no access, P8 accept/done pairing, P9 ring-window reads",
+   "assumes": "groups<=3, outputs<=5; all else $anyseq",
+   "method": "BMC depth 36 from reset (bounded; no induction/PDR)",
+   "config_checked": "AW=6, QD=8, P=1 and P=4",
+   "config_adopted": "AW=13, QD=8, P=1, full layer sizes",
+   "matches_target": "partial (P, QD match; AW and job sizes do not)",
+   "vacuity": "P3/P4/P6/P7/P9 antecedents reachable (P4 first at frame 12, max job G3M5 at frame 26); queue>=6 and queue==QD NOT reachable within 36 -> P1/P2 never tested at the bound",
+   "mutants": [
+    {
+     "name": "mut_noring",
+     "non_equivalent": true,
+     "killed": true,
+     "by": "P9 only (engine2_formal.sv:69)"
+    },
+    {
+     "name": "mut_errissue",
+     "non_equivalent": true,
+     "killed": true,
+     "by": "P6 (engine2_formal.sv:65) and at least one other"
+    }
+   ]
+  },
+  {
+   "id": "SEQ-FSM",
+   "unit": "fv2_seq",
+   "asserts": "none",
+   "method": "none (SIM only: stream runs W=9/10/16, 11 sim mutants)",
+   "matches_target": "n/a"
+  },
+  {
+   "id": "G6-CERT",
+   "unit": "fv2_cert_unit (different unit)",
+   "method": "BMC depth 90 reduced instance + PDR",
+   "result": "PDR s0/s1 timeout; bsmall s0/s1 timeout ~frame 83; mut_nonstrict killed; mut_norelease survives (bsmall PASS, PDR timeout)",
+   "applies_to_target": false
+  }
+ ],
+ "reproduced": {
+  "tool": "WSL Ubuntu-D: Yosys 0.33 (2584903a060) + yosys-abc bmc3 + yosys-smtbmc/z3; sby NOT installed (hand-built sby-equivalent flow, repro/scripts/flow.sh)",
+  "scratch": "E:/Codex/fault-v-ecosystem/.tooling/lab06-ae2309c0",
+  "ring_chk_w6": "PASS (archived PASS)",
+  "ring_chk_w8": "PASS (archived PASS)",
+  "mut_nowrap": "FAIL out3 frame0 (archived identical)",
+  "mut_unsigned": "FAIL out1 frame0 (archived identical)",
+  "e2_bmc_p1_d36": "PASS 850 s (archived PASS)",
+  "e2_bmc_p4_d36": "PASS 1212 s (archived PASS)",
+  "mut_noring_d20": "FAIL out7 frame6 (archived identical)",
+  "mut_errissue_d20": "FAIL out3 frame5 (archived identical)",
+  "ring_chk_w10_w12_w16": "INCONCLUSIVE (stopped after ~32 min, no verdict)",
+  "witnesses": "ring_chk 7/7 reachable; engine 11/13 reachable, queue>=6 and queue==8 unreachable in 36",
+  "details": "repro/results.txt, repro/logs/"
+ },
+ "verdict": "supported with limits",
+ "top_findings": [
+  "F1 HIGH: no formal property targets fv2_seq; 'p1/p4 BMC' is fv2_dot_engine2 at P=1/P=4; sequencer is SIM-only",
+  "F2 HIGH/MED: Lemma W preconditions assumed, not enforced (RELEASE unchecked fv2_seq.sv:298, r_cap up to 2^(W-1)-1 fv2_seq.sv:108)",
+  "F3 MED: ring_chk proven only at W=6/8; adopted W=16; W=10/12/16 attempts inconclusive",
+  "F4 MED: engine BMC depth 36, AW=6, G<=3, M<=5; queue never exceeds 5/8 so P1/P2 untested at the bound",
+  "F7 LOW: manifest scope_limits mentions 'certificate unit' although SEQ_CERT=0 elaborates it out"
+ ],
+ "scope_statement": "At hardware commit f7272017, the formal evidence cited for the Fault-V 2.0 state sequencer covers two of its submodules, not the sequencer FSM (fv2_seq) itself. (1) fv2_ring_chk, the combinational ring-index checker that fv2_seq uses for STALE/OVERWRITE/slot/ALIGN decisions, is proven exhaustively (single-frame SAT over all inputs) to equal the true-integer definitions for index widths W=6 and W=8, under the Lemma W bounds (cap, k and live index distances below 2^(W-2)). The deployed W=16 rests on a width-uniform paper argument plus simulation, and the bounds are a software obligation that the RTL does not enforce (e.g. RELEASE and ring capacity are not range-checked). (2) fv2_dot_engine2 satisfies queue, stall-stability, completion-count, no-access-after-error/abort, accept/done and ring-window safety properties for every input behaviour up to 36 cycles after reset, on a reduced instance (AW=6, QD=8, P=1 and P=4, groups<=3, outputs<=5). This is bounded model checking, not a proof, and the full-queue boundary is not reached within the bound. Sequencer command handling, ring-state bookkeeping, commit/release and cancel are verified by simulation only (full-stream oracle comparison and 11 killed simulation mutants). All four formal mutants (2 ring_chk, 2 engine) are non-equivalent and killed, and this review reproduced every archived formal result with Yosys 0.33 + ABC bmc3. The G6 certified-head formal work targets fv2_cert_unit, is largely inconclusive (PDR timeouts, one surviving mutant), and does not apply to the adopted K4_75 board image, whose PARAMS 0x90083128 has SEQ_CERT=0, so the certificate hardware is elaborated out.",
+ "files_sha256": {
+  "REVIEW.md": "29572b623d4690655920a00f09ba15edfdb62753b771dbbacd0877f0e644b252",
+  "repro/results.txt": "72bfc1a07ff15ab54d384d0e843ab1628a360ece11c88a41647e67d46db374b0",
+  "repro/logs/attr_errissue_no_p6.abc.log": "a04aa5d6ba01d755ebbc491272340b61433ce9dd7c6911fbe708409c4038c284",
+  "repro/logs/attr_errissue_only_p6.abc.log": "c450e0c94c8d22908960bc9d834b4ee45648f09d058550203d4a47c59b39fb16",
+  "repro/logs/attr_noring_no_p9.abc.log": "ce751af80cd0d9f8a1a8fcc02062209c5adc6885d1407f1c2b41e8f1f385b508",
+  "repro/logs/attr_noring_only_p9.abc.log": "4d81be6e03e2e11c0b8d5c50a743f5a9bcf756a1619f57de47e7f288ab7b23bb",
+  "repro/logs/e2_bmc_p1.abc.log": "3336359c4b015981cff68edbccb2de4c0cbcb4c7ba1190811da919118d8205c5",
+  "repro/logs/e2_bmc_p4.abc.log": "bbe534251d08ab2bade6dbec238cc0f28b7cc2f179375fc31f8ed89b91183ef3",
+  "repro/logs/e2_c10_p4_max_job.abc.log": "fbe8d08400c208b6a8bdc34576d70292346ccfe412af9803783764d6a4374d6d",
+  "repro/logs/e2_c11_queue_ge2.abc.log": "3711d60a8d78a3ec20a67a9d84fef55f7346720e9d2b0b66f496453fec86ca89",
+  "repro/logs/e2_c11_queue_ge4.abc.log": "e408f0d415aaee130ffafa6954916b8d9ae85700516442851ef058039faf2d5c",
+  "repro/logs/e2_c11_queue_ge6.abc.log": "e37fe65e11190f8add5ec6ee7578b938e6b02785763c1c45007bcb8a4236249f",
+  "repro/logs/e2_c1_p4_antecedent.abc.log": "f554db2bab695d9179801e6977fc4ed5c4386044d56b0fb2c1f6193bd226d463",
+  "repro/logs/e2_c2_p4_multi_group_raw.abc.log": "ddd03c90483d99e09fafa80b8cf6de05b210a29f2b03c1bfb5a0c7b860f70ccd",
+  "repro/logs/e2_c3_p4_rq_m5.abc.log": "f66f0cf86f57fd602ef5220d49fb2ec44363313f49f005ca9cd71c342c10b469",
+  "repro/logs/e2_c4_p9_antecedent.abc.log": "5916558162c97eb82da77b3636877fc9e228ca23a90bfca57b79880c90f5b0ca",
+  "repro/logs/e2_c5_p9_wrapjump.abc.log": "1073921bc8f0651df6af9be380fe56016a527df1a637b8ff5705fecf9af103d2",
+  "repro/logs/e2_c6_p7_antecedent.abc.log": "05cbc8df7283818bd1b9d148326a742ba2e3a251dca10988fec62ca95c85c892",
+  "repro/logs/e2_c7_p6_antecedent.abc.log": "9a8732a2091bbc6bf1d3f78f32c5c50e517c6d379f02c14531b1df4002bbbe2d",
+  "repro/logs/e2_c8_p3_antecedent.abc.log": "c007921663cd27d05e872d22f685fc4aa6cae8c7481d7c9d2aaed8d409c4458a",
+  "repro/logs/e2_c9_queue_full.abc.log": "fe296a4950f9815280c37cf546ccf3a1df755343ac340e7c0d2017b8f6cd9f8f",
+  "repro/logs/mut_errissue.abc.log": "35511bfe7bfee0cc8179a1657fb47af1b7002b501a332630e5c53d5030a038c6",
+  "repro/logs/mut_noring.abc.log": "14089640f82b31daa2ca5ef5dd87eb87230835a62dc2b006c44ec9c7c56accca",
+  "repro/logs/mut_nowrap.abc.log": "fb2c562858cbba3140c1526ccca58c10cdbe4a39e35ca568c874d907eda03415",
+  "repro/logs/mut_unsigned.abc.log": "044a6e36ae4070a8a2fde1bb6819f7ff63a84f3813068aa63c944ceac03a8802",
+  "repro/logs/rc_c1_nonstale_across_wrap.abc.log": "649258de7fdc76068272f9145b9453048d2ae73498526c2c101a3bff6cb4f9f9",
+  "repro/logs/rc_c2_stale_overwritten.abc.log": "f6e79f2689e872cc48544b86467bbdaa0492da916e7a8b75452ba94bad5ebfe8",
+  "repro/logs/rc_c3_stale_notyet.abc.log": "91f17f87cbbe70f22194343cf87970e6fc173ee21beccc28a44025e8440fd796",
+  "repro/logs/rc_c4_over_across_wrap.abc.log": "d40e9cee09a90fedb19c8daccfa045a42e3437d494ca46e80ccb142f7b80d23e",
+  "repro/logs/rc_c5_notover_negdist.abc.log": "94c78a3ea24177c70f3a9ef6261c02bf4a6c1aaf020f14d34848b395e863a472",
+  "repro/logs/rc_c6_slot_wrapfix.abc.log": "91115eb370322be110034891075a236b26f6f8ef2cdb31a2dfc84de8385769c1",
+  "repro/logs/rc_c7_misalign_live.abc.log": "64f39a4ffb68f33b1ad8c3b5ccb83fc653f8d568fd49669fd981c96b4bebad35",
+  "repro/logs/ring_chk_w10.abc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "repro/logs/ring_chk_w12.abc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "repro/logs/ring_chk_w16.abc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "repro/logs/ring_chk_w6.abc.log": "b0ae16a3459880aa08e6975a960a02b089178e6b9d177d3cbcc119c2dcc98542",
+  "repro/logs/ring_chk_w8.abc.log": "a661cd43054cfa10596633b450495565baa48ad4d186611c44745711fcb89603",
+  "repro/logs/smt_mut_nowrap.smtbmc.log": "eca4e3a745751fbf76e7ec4d1ad55d9123feebe2a19ceaab57e4af796fff7e8d",
+  "repro/logs/smt_mut_unsigned.smtbmc.log": "5eb8a73e299c59c8980966bc6c8e814952a901e81bc978d1d2af4ad8fd2056ca",
+  "repro/scripts/flow.sh": "03544fd5c311ae122a2290805f05e0e9cf5c545de7f82c9a7b1294acc7562815",
+  "repro/scripts/run_attr.sh": "f2565a2d36df1b5b4485bcc8fcf4a91d60752d51cb09e522b6afeadba9623973",
+  "repro/scripts/run_engine.sh": "e61b6d21411e9998c8351d17de596065fea6c99f3d363266efb55d669a7cc49e",
+  "repro/scripts/run_q.sh": "5943dc22fb2b0c39f213e8d605cc4465a005f8431813af882158dcaa4643889a",
+  "repro/scripts/smt.sh": "ed429f7d486d5f6c8aa109af0f071168e956654f4ec79872cd74d48bef7ffbe0",
+  "repro/witness_harnesses/e2_c10_p4_max_job.sv": "117fc62b7e1902b2fd788e7f4495730fb751f735bf7e21513e7e73bee143434b",
+  "repro/witness_harnesses/e2_c11_queue_ge2.sv": "70b0512c7e2db0f4d8cbe6b648578bffae265e8aa040fdfc45f351e727775213",
+  "repro/witness_harnesses/e2_c11_queue_ge4.sv": "81db968a147c031a57b6063d88da37df2a54ee0259510116d3498c483836c45f",
+  "repro/witness_harnesses/e2_c11_queue_ge6.sv": "c3676bcf51561259ca2e9807b04a61a66ebaa2aad4a00dbf431d7f4d6dc1f8b7",
+  "repro/witness_harnesses/e2_c1_p4_antecedent.sv": "4674cf144ee98ee577c6435a98bc64a4818491811e2ede48897669fe43f115e3",
+  "repro/witness_harnesses/e2_c2_p4_multi_group_raw.sv": "2b97286549d8f23a81402ea8607d893e8e02bbb6d2d3ec32a2c11711b11c9bda",
+  "repro/witness_harnesses/e2_c3_p4_rq_m5.sv": "a77479735c251554445076384b7a918a923212b68499de493afd7341dfdd16db",
+  "repro/witness_harnesses/e2_c4_p9_antecedent.sv": "a4960a7e368f344c778ce5ced7b415171d9e9e2407dc4c4ec566d0025ad275b5",
+  "repro/witness_harnesses/e2_c5_p9_wrapjump.sv": "d14ccbe0fbc7bcc645b704f13b55cc15785bf6e29bb607fac492689ab418a3f5",
+  "repro/witness_harnesses/e2_c6_p7_antecedent.sv": "fdbb78ea6ff4af9169776dce302370ebc3717190c5b83989ed7eb5a64b1f31c1",
+  "repro/witness_harnesses/e2_c7_p6_antecedent.sv": "627c086999df70ca3b490d38432d464315f5ac65a5445d444ebae4f5faab6cc7",
+  "repro/witness_harnesses/e2_c8_p3_antecedent.sv": "1473210d2bf9d20209fd4396a21c12d80dba9fa6c19ca1a92f2a8536431640ad",
+  "repro/witness_harnesses/e2_c9_queue_full.sv": "31594e1fc80db8f262fd9fe6501635c121cd31f48b4f3f124d12b732ab7b7e23",
+  "repro/witness_harnesses/h_no_p6.sv": "736413446f19ee46bed813c5634e7043309981793ce9c0b7646d6182d753936d",
+  "repro/witness_harnesses/h_no_p9.sv": "ca41077d092b859d14e0e619d2ac90619de7885795e04896421ce14427281352",
+  "repro/witness_harnesses/h_only_p6.sv": "ce44acc14b6beb166ec263beb64105461383c79701d8327571a830a0ef496dab",
+  "repro/witness_harnesses/h_only_p9.sv": "fde4a9afd950993ecf97f9334a471775f6ec40437cc07560fd2f1e77e1f08e05",
+  "repro/witness_harnesses/rc_c1_nonstale_across_wrap.sv": "bcec099e1bdbccc6509b7c7686a37bbcd7e98c93204ca5737ff17942542bcaa9",
+  "repro/witness_harnesses/rc_c2_stale_overwritten.sv": "ba6c2869c37f5f3641048ac6de5630890a3147725a79fec806601e25a6df391b",
+  "repro/witness_harnesses/rc_c3_stale_notyet.sv": "cb6f6d4ac125873567d7b7e54bed4c3c93e1f8319468242fd8969e937f796608",
+  "repro/witness_harnesses/rc_c4_over_across_wrap.sv": "e571a34a1a7978a16f522e5fa36b5f460fe83d20a8c419e5d75a999b43e4eee3",
+  "repro/witness_harnesses/rc_c5_notover_negdist.sv": "e96d9f230fad097b2d748eb3afcd0a2fb9ddb2811e4aaba431a2845fe44b019f",
+  "repro/witness_harnesses/rc_c6_slot_wrapfix.sv": "ec1e6dc8a326467e681a7ae15d6705ef3f6e83e25aa26478d0fe3114ef05f58a",
+  "repro/witness_harnesses/rc_c7_misalign_live.sv": "6bb6cc6c386f40e5056625e4dc7ecd7a5ced3651e2e51bbec75ae87a6b37f02f"
+ }
+}

@@ -1,0 +1,10 @@
+ABC command line: "read_aiger out/ring_chk_w6.aig; fold; strash; bmc3 -F 1 -v".
+
+Warning: The last 5 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 92/5/80. And =  12780. Lev =   484. ObjNums =  4699.
+Params: FramesMax = 1. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =    4043. Cla =    16862. Conf =  31896. Learn =  16709.    0 MB   8 MB     0.99 sec 
+Runtime:  CNF = 0.0 sec (0.3 %)  UNSAT = 1.0 sec (96.2 %)  SAT = 0.0 sec (0.0 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 5  Vars = 4043  Used = 4043 (100.00 %)
+Buffs = 321. Dups = 0.   Hash hits = 154.  Hash misses = 3964.  UniProps = 0.
+No output asserted in 1 frames. Resource limit reached (conf limit 0). Time =     0.99 sec

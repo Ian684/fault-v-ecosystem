@@ -1,0 +1,30 @@
+ABC command line: "read_aiger out/e2_c3_p4_rq_m5.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1888/12/1501. And =  26582. Lev =    67. ObjNums = 14480.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   5 + : Var =    2229. Cla =     6293. Conf =    472. Learn =    471.    0 MB   4 MB     0.12 sec 
+   6 + : Var =    4182. Cla =    12785. Conf =   2146. Learn =   2142.    0 MB   4 MB     0.16 sec 
+   7 + : Var =    6883. Cla =    20214. Conf =   4821. Learn =   4812.    0 MB   5 MB     0.25 sec 
+   8 + : Var =    9176. Cla =    27662. Conf =  10078. Learn =   8068.    0 MB   6 MB     0.45 sec 
+   9 + : Var =   11531. Cla =    35288. Conf =  15393. Learn =  10929.    1 MB   6 MB     0.70 sec 
+  10 + : Var =   13923. Cla =    43070. Conf =  23839. Learn =  13316.    1 MB   7 MB     1.12 sec 
+  11 + : Var =   40645. Cla =   123229. Conf =  33762. Learn =  19693.    1 MB  13 MB     1.87 sec 
+  12 + : Var =   50666. Cla =   154726. Conf =  45591. Learn =  23032.    1 MB  16 MB     3.54 sec 
+  13 + : Var =   59764. Cla =   185993. Conf =  57839. Learn =  25102.    1 MB  18 MB     5.16 sec 
+  14 + : Var =   68902. Cla =   217423. Conf =  73474. Learn =  29204.    1 MB  20 MB     6.77 sec 
+  15 + : Var =   78139. Cla =   249156. Conf =  93962. Learn =  35431.    1 MB  23 MB     9.21 sec 
+  16 + : Var =   87494. Cla =   281259. Conf = 120662. Learn =  35351.    1 MB  25 MB    13.97 sec 
+  17 + : Var =   96957. Cla =   313677. Conf = 143060. Learn =  40323.    1 MB  28 MB    18.28 sec 
+  18 + : Var =  106454. Cla =   346310. Conf = 166044. Learn =  44181.    1 MB  35 MB    23.86 sec 
+  19 + : Var =  115958. Cla =   378964. Conf = 197604. Learn =  44699.    1 MB  35 MB    31.13 sec 
+  20 + : Var =  125467. Cla =   411629. Conf = 244222. Learn =  56185.    1 MB  38 MB    44.14 sec  
+Runtime:  CNF = 0.3 sec (0.6 %)  UNSAT = 41.9 sec (94.8 %)  SAT = 1.9 sec (4.2 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 26  Vars = 125467  Used = 125467 (100.00 %)
+Buffs = 31540. Dups = 0.   Hash hits = 598.  Hash misses = 97218.  UniProps = 0.
+Output 11 of miter "out/e2_c3_p4_rq_m5" was asserted in frame 20. Time =    44.17 sec

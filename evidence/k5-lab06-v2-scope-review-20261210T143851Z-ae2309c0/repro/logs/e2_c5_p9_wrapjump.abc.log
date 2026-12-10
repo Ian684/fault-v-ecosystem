@@ -1,0 +1,17 @@
+ABC command line: "read_aiger out/e2_c5_p9_wrapjump.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1895/12/1492. And =  26527. Lev =    67. ObjNums = 14443.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.14 sec 
+   5 + : Var =    2203. Cla =     6197. Conf =    364. Learn =    363.    0 MB   4 MB     0.15 sec 
+   6 + : Var =    4130. Cla =    12593. Conf =   1735. Learn =   1731.    0 MB   4 MB     0.17 sec 
+   7 + : Var =    6858. Cla =    20280. Conf =   4374. Learn =   4365.    0 MB   5 MB     0.24 sec  
+Runtime:  CNF = 0.0 sec (7.2 %)  UNSAT = 0.1 sec (30.9 %)  SAT = 0.0 sec (2.9 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 6858  Used = 6858 (100.00 %)
+Buffs = 2152. Dups = 0.   Hash hits = 42.  Hash misses = 4743.  UniProps = 0.
+Output 11 of miter "out/e2_c5_p9_wrapjump" was asserted in frame 7. Time =     0.25 sec

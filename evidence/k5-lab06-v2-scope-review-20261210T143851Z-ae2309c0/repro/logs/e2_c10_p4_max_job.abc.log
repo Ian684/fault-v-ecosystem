@@ -1,0 +1,36 @@
+ABC command line: "read_aiger out/e2_c10_p4_max_job.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1888/12/1501. And =  26555. Lev =    67. ObjNums = 14468.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec 
+   5 + : Var =    2216. Cla =     6247. Conf =    562. Learn =    561.    0 MB   4 MB     0.10 sec 
+   6 + : Var =    4156. Cla =    12693. Conf =   2424. Learn =   2420.    0 MB   4 MB     0.15 sec 
+   7 + : Var =    6843. Cla =    20076. Conf =   5298. Learn =   5289.    0 MB   5 MB     0.21 sec 
+   8 + : Var =    9122. Cla =    27478. Conf =   9511. Learn =   9497.    0 MB   6 MB     0.38 sec 
+   9 + : Var =   11463. Cla =    35037. Conf =  16572. Learn =  12176.    1 MB   6 MB     0.62 sec 
+  10 + : Var =   13841. Cla =    42745. Conf =  25102. Learn =  14733.    1 MB   8 MB     1.28 sec 
+  11 + : Var =   40558. Cla =   122865. Conf =  35987. Learn =  18007.    1 MB  12 MB     2.31 sec 
+  12 + : Var =   50567. Cla =   154316. Conf =  49400. Learn =  22144.    1 MB  16 MB     4.09 sec 
+  13 + : Var =   59653. Cla =   185537. Conf =  63510. Learn =  19963.    1 MB  17 MB     6.01 sec 
+  14 + : Var =   68779. Cla =   216921. Conf =  78863. Learn =  27162.    1 MB  20 MB     8.23 sec 
+  15 + : Var =   78004. Cla =   248619. Conf =  97971. Learn =  28906.    1 MB  22 MB    11.55 sec 
+  16 + : Var =   87347. Cla =   280676. Conf = 117993. Learn =  30688.    1 MB  24 MB    16.22 sec 
+  17 + : Var =   96798. Cla =   313080. Conf = 139726. Learn =  34257.    1 MB  26 MB    21.75 sec 
+  18 + : Var =  106283. Cla =   345667. Conf = 165930. Learn =  42073.    1 MB  34 MB    28.15 sec 
+  19 + : Var =  115775. Cla =   378275. Conf = 192694. Learn =  48796.    1 MB  37 MB    36.54 sec 
+  20 + : Var =  125272. Cla =   410894. Conf = 226332. Learn =  47100.    1 MB  38 MB    46.16 sec 
+  21 + : Var =  134777. Cla =   443520. Conf = 259394. Learn =  54445.    1 MB  41 MB    57.07 sec 
+  22 + : Var =  144290. Cla =   476152. Conf = 296279. Learn =  63725.    1 MB  45 MB    70.69 sec 
+  23 + : Var =  153803. Cla =   508786. Conf = 334215. Learn =  59252.    1 MB  45 MB    84.97 sec 
+  24 + : Var =  163316. Cla =   541420. Conf = 375531. Learn =  68112.    1 MB  48 MB   105.62 sec 
+  25 + : Var =  172829. Cla =   574054. Conf = 436195. Learn =  58902.    1 MB  47 MB   134.44 sec 
+  26 + : Var =  182342. Cla =   606688. Conf =1002442. Learn = 109674.    2 MB  57 MB   240.96 sec  
+Runtime:  CNF = 0.4 sec (0.2 %)  UNSAT = 153.3 sec (63.6 %)  SAT = 87.1 sec (36.1 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 60  Vars = 182342  Used = 182342 (100.00 %)
+Buffs = 42933. Dups = 0.   Hash hits = 653.  Hash misses = 142952.  UniProps = 0.
+Output 11 of miter "out/e2_c10_p4_max_job" was asserted in frame 26. Time =   241.06 sec

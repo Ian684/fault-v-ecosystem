@@ -1,0 +1,22 @@
+ABC command line: "read_aiger out/e2_c1_p4_antecedent.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1888/12/1485. And =  26431. Lev =    67. ObjNums = 14397.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.11 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.13 sec 
+   5 + : Var =    2216. Cla =     6247. Conf =    562. Learn =    561.    0 MB   4 MB     0.14 sec 
+   6 + : Var =    4156. Cla =    12693. Conf =   2354. Learn =   2350.    0 MB   4 MB     0.17 sec 
+   7 + : Var =    6738. Cla =    20007. Conf =   4717. Learn =   4708.    0 MB   5 MB     0.25 sec 
+   8 + : Var =    8988. Cla =    27356. Conf =   9648. Learn =   9633.    0 MB   6 MB     0.48 sec 
+   9 + : Var =   11300. Cla =    34883. Conf =  16704. Learn =  11902.    1 MB   6 MB     0.90 sec 
+  10 + : Var =   13649. Cla =    42566. Conf =  26255. Learn =  15358.    1 MB   8 MB     1.67 sec 
+  11 + : Var =   40256. Cla =   122286. Conf =  36639. Learn =  18050.    1 MB  12 MB     3.03 sec 
+  12 + : Var =   50225. Cla =   153645. Conf =  49047. Learn =  21272.    1 MB  16 MB     6.03 sec  
+Runtime:  CNF = 0.2 sec (3.4 %)  UNSAT = 5.6 sec (92.4 %)  SAT = 0.1 sec (2.2 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 8  Vars = 50225  Used = 50225 (100.00 %)
+Buffs = 16804. Dups = 0.   Hash hits = 520.  Hash misses = 36538.  UniProps = 0.
+Output 11 of miter "out/e2_c1_p4_antecedent" was asserted in frame 12. Time =     6.05 sec

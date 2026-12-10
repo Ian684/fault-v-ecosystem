@@ -1,0 +1,17 @@
+ABC command line: "read_aiger out/e2_c6_p7_antecedent.aig; fold; strash; bmc3 -F 36 -v".
+
+Warning: The last 2 outputs are interpreted as constraints.
+Running "bmc3". PI/PO/Reg = 1888/12/1485. And =  26455. Lev =    67. ObjNums = 14412.
+Params: FramesMax = 36. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+   0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.07 sec 
+   1 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.07 sec 
+   2 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.07 sec 
+   3 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.07 sec 
+   4 + : Var =     194. Cla =      297. Conf =      0. Learn =      0.    0 MB   4 MB     0.07 sec 
+   5 + : Var =    2203. Cla =     6203. Conf =    364. Learn =    363.    0 MB   4 MB     0.07 sec 
+   6 + : Var =    4130. Cla =    12605. Conf =   2105. Learn =   2101.    0 MB   4 MB     0.10 sec 
+   7 + : Var =    6700. Cla =    19876. Conf =   5592. Learn =   5583.    0 MB   5 MB     0.18 sec  
+Runtime:  CNF = 0.0 sec (5.1 %)  UNSAT = 0.1 sec (50.7 %)  SAT = 0.0 sec (3.0 %)  UNDEC = 0.0 sec (0.0 %)
+LStart(P) = 10000  LDelta(Q) = 2000  LRatio(R) = 80  ReduceDB = 0  Vars = 6700  Used = 6700 (100.00 %)
+Buffs = 2049. Dups = 0.   Hash hits = 41.  Hash misses = 4657.  UniProps = 0.
+Output 11 of miter "out/e2_c6_p7_antecedent" was asserted in frame 7. Time =     0.19 sec
