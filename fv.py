@@ -271,6 +271,16 @@ def run_v2(args):
     sys.path.insert(0, str(ROOT / "packages/fault-sim"))
     if args.action == "compile":
         return compile_v2(args, entry, manifest), 0
+    if args.action in ("board-prepare", "board-ingest"):
+        import v2_bundle
+        if entry["id"] != v2_bundle.TARGET:
+            raise ValueError("board bundles exist only for fv2-pynq-k4_75")
+        if args.action == "board-prepare":
+            words = [int(w, 16) for w in args.input.read_text(encoding="ascii").split()] if args.input else []
+            return v2_bundle.prepare(args.image_dir, words, args.mode, args.results, args.output_dir), 0
+        expected = [int(w, 16) for w in args.expected.read_text(encoding="ascii").split()]
+        result = v2_bundle.ingest(args.bundle_dir, args.jsonl, expected)
+        return result, 0 if result["verdict"] == "PASS" else 1
     if args.action == "build":
         import build_v2
         args.output_dir.mkdir(parents=True, exist_ok=False)
@@ -569,7 +579,17 @@ def main():
     v2_debug.add_argument("image_dir", type=Path)
     v2_debug.add_argument("commands", type=Path)
     v2_debug.add_argument("--input", type=Path, help="hex words for the stream input FIFO")
-    for command in (v2_build, v2_sim, v2_debug, v2_compile):
+    v2_prepare = staged.add_parser("board-prepare", help="board bundle (manifest, load list, input stream) for the device runner")
+    v2_prepare.add_argument("image_dir", type=Path)
+    v2_prepare.add_argument("--input", type=Path, help="hex words, one per line, for the stream input FIFO")
+    v2_prepare.add_argument("--mode", choices=("halt", "stream"), required=True)
+    v2_prepare.add_argument("--results", type=int, required=True, help="output words to collect per boot")
+    v2_prepare.add_argument("--output-dir", required=True, type=Path)
+    v2_ingest = staged.add_parser("board-ingest", help="check a returned board JSONL against its bundle and expected words")
+    v2_ingest.add_argument("bundle_dir", type=Path)
+    v2_ingest.add_argument("jsonl", type=Path)
+    v2_ingest.add_argument("--expected", required=True, type=Path, help="hex words each boot must output (e.g. from fv v2 sim)")
+    for command in (v2_build, v2_sim, v2_debug, v2_compile, v2_prepare, v2_ingest):
         command.add_argument("--target", required=True)
         command.add_argument("--allow-staged-target", action="store_true")
     args = parser.parse_args()

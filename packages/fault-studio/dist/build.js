@@ -139,6 +139,8 @@ async function initBuild() {
         "降階模型 SHA-256  " + result.lowered_sha256,
         "RTL 每 hop 比對  " + result.rtl_hops_matching.join(" / ") + " of " + result.rtl_hops + "  ·  " + result.rtl_receipt,
         "輸出格式  " + result.output_record,
+        "實板 bundle  " + (result.board.bundle_matches_board_run ? "與實板執行的 bundle 相同" : "與實板 bundle 不同") + "  ·  " + result.board.run,
+        "實板紀錄匯入  " + result.board.ingest_verdict + "  ·  兩次開機 " + result.board.boots.map((b) => b.matches_expected && b.counters_agree ? "相符" : "不符").join(" / ") + "（" + result.board.evidence_level + "）",
       ] : null;
       const sdkSummary = v2 ? v2Summary : runtime ? [
         "排程策略  " + result.policy + "  ·  負載 " + result.mix,

@@ -71,6 +71,24 @@ async function main() {
     assert.equal(report.evidence_level, "BOARD_MEASURED");
     assert.deepEqual([report.board.passed, report.board.total], [16, 16]);
     receipt.lock_status = report.status;
+    const profile = await (await page.request.get(service + "api/v2-profile")).json();
+    assert.equal(profile.target, "fv2-pynq-k4_75");
+    assert.equal(profile.physical_single_step, false);
+    assert.equal(profile.cpi, null);
+    assert.equal(profile.mac_active_utilization, null);
+    {
+      // Recompute pu3_gap's per-hop cycle intervals from the raw board JSONL, independently of the profiler.
+      const raw = await fs.readFile(path.join(root, "evidence", report.board.run, "pu3_gap.jsonl"), "utf8");
+      const boots = raw.split("\n").filter(Boolean).map(JSON.parse).filter((e) => e.event === "boot");
+      boots.forEach((boot, index) => {
+        const heads = boot.entries.filter((_, i) => i % 5 === 0).map((e) => e[0]);
+        const gaps = heads.slice(1).map((t, i) => t - heads[i]).sort((a, b) => a - b);
+        const mine = { min: gaps[0], median: gaps[Math.floor(gaps.length / 2)], max: gaps[gaps.length - 1] };
+        assert.deepEqual(profile.cases.pu3_gap.boots[index].cycles_per_hop, mine);
+      });
+      assert.deepEqual(profile.cases.pu3_gap.boots[0].cycles_per_hop, profile.cases.pu3_gap.rtl_boot0.cycles_per_hop);
+    }
+    receipt.verified.push("2.0 board trace profile API: physical single-step disabled, CPI/MAC not claimed; pu3_gap per-hop OUT_TS intervals recomputed from the raw board JSONL in the test equal the API, and equal the RTL bench's");
     await page.locator("#v2-panel").waitFor({ state: "visible" });
     await page.getByText("fv2-pynq-k4_75 · ACTIVE").waitFor();
     await page.getByText("實板 16/16 通過", { exact: false }).waitFor();
@@ -109,6 +127,11 @@ async function main() {
     assert.equal(network.job.verification_scope, "V2_COMPILE");
     assert.deepEqual(network.job.rtl_hops_matching, [network.job.rtl_hops, network.job.rtl_hops]);
     assert.match(networkText, /pu3_gap/);
+    assert.equal(network.job.board.bundle_matches_board_run, true);
+    assert.equal(network.job.board.ingest_verdict, "PASS");
+    assert.deepEqual(network.job.board.boots.map((b) => b.matches_expected && b.counters_agree), [true, true]);
+    assert.match(networkText, /實板紀錄匯入  PASS/);
+    receipt.verified.push("from the browser job, the 2.0 board bundle made from this compile equals the bundle the board ran, and the archived board JSONL passes ingest against the RTL bench words (both boots)");
     const loads = await (await page.request.get(network.prefix + "/load.hex")).body();
     assert.equal(hash(loads), network.job.artifacts["load.hex"]);
     const onnx = path.join(root, "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb/pu3_gap/model.onnx");

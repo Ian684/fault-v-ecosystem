@@ -1,0 +1,69 @@
+{
+  "run_id": "k5-run-census-20261210T143733Z-407c48d1",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "scope": "run-schema census of every evidence run (append-only, no receipt rewritten) and tamper controls",
+  "controls": {
+    "untouched copy": {
+      "expected": "CONFORMING",
+      "schema": "CONFORMING",
+      "claim_citable": true,
+      "problems": []
+    },
+    "modified artifact": {
+      "expected": "BROKEN",
+      "schema": "BROKEN",
+      "claim_citable": false,
+      "problems": [
+        "pu3_gap.jsonl: hash differs"
+      ]
+    },
+    "deleted artifact": {
+      "expected": "BROKEN",
+      "schema": "BROKEN",
+      "claim_citable": false,
+      "problems": [
+        "sdk.jsonl: missing"
+      ]
+    },
+    "run_id names another folder": {
+      "expected": "LEGACY",
+      "schema": "LEGACY",
+      "claim_citable": false,
+      "problems": [
+        "run_id differs from the folder"
+      ]
+    },
+    "artifact path escapes the run": {
+      "expected": "BROKEN",
+      "schema": "BROKEN",
+      "claim_citable": false,
+      "problems": [
+        "../outside.txt: escapes the run"
+      ]
+    },
+    "unknown evidence level": {
+      "expected": "LEGACY",
+      "schema": "LEGACY",
+      "claim_citable": false,
+      "problems": [
+        "unknown evidence_level BOARD_VERIFIED_BY_VIBES"
+      ]
+    }
+  },
+  "totals": {
+    "runs": 781,
+    "by_schema": {
+      "CONFORMING": 152,
+      "LEGACY": 515,
+      "NO_RECEIPT": 64,
+      "CONFORMING_RUN_ONLY": 50
+    },
+    "failed_runs_kept": 125,
+    "claim_citable": 112
+  },
+  "broken_or_invalid": [],
+  "files_sha256": {
+    "runs.jsonl": "8643788edc1033754cd501a15b523090f75717a2c676d14e28334925ded40fb5"
+  }
+}

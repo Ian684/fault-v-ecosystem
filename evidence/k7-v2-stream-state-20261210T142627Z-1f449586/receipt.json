@@ -1,0 +1,61 @@
+{
+  "run_id": "k7-v2-stream-state-20261210T142627Z-1f449586",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-k4_75",
+  "case": "pu3_gap",
+  "scope": "2.0 RTL: stream epoch, reset mid-stream, stale-record rejection, per-boot counters",
+  "scenarios": {
+    "A": {
+      "description": "reset after 10 hops, stream fully fed",
+      "interrupted_words_read": 50,
+      "interrupted_prefix_matches_reference": true,
+      "fifo_level_before_reset": 0,
+      "fifo_level_after_reset_and_load": 0,
+      "new_boot_words": 200,
+      "new_boot_equals_reference_from_reset": true,
+      "new_boot_first_word": "f2000000",
+      "count_and_crc_cover_new_boot_only": true,
+      "consumed_equals_pushed": true,
+      "verdict": "PASS"
+    },
+    "B": {
+      "description": "reset in the middle of hop 11's input",
+      "interrupted_words_read": 55,
+      "interrupted_prefix_matches_reference": true,
+      "fifo_level_before_reset": 0,
+      "fifo_level_after_reset_and_load": 0,
+      "new_boot_words": 200,
+      "new_boot_equals_reference_from_reset": true,
+      "new_boot_first_word": "f2000000",
+      "count_and_crc_cover_new_boot_only": true,
+      "consumed_equals_pushed": true,
+      "verdict": "PASS"
+    },
+    "C": {
+      "description": "reset with unread records in the output FIFO",
+      "interrupted_words_read": 0,
+      "interrupted_prefix_matches_reference": true,
+      "fifo_level_before_reset": 115,
+      "fifo_level_after_reset_and_load": 0,
+      "new_boot_words": 200,
+      "new_boot_equals_reference_from_reset": true,
+      "new_boot_first_word": "f2000000",
+      "count_and_crc_cover_new_boot_only": true,
+      "consumed_equals_pushed": true,
+      "records_pending_at_reset": true,
+      "verdict": "PASS"
+    }
+  },
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+  "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+  "target_status": "ACTIVE",
+  "inputs_sha256": {
+    "load_addr.hex": "3af23a1c6228e3fbb90c5da3dfe7437619ecbbc7ae152dcaa14d8f51d3c254f1",
+    "load_word.hex": "2628c2a42644f5fa62b4179df822c944e044829d944c51190482d6486b4774ab",
+    "stream.hex": "d6f5a0878446812957797aff0a616d6f8c0847e90513ec296d9e65f530478796"
+  },
+  "files_sha256": {
+    "verilator-run.stdout": "db417d7a27880dcafac44d9e6f09452885e28a3c5015ad9da3380bfb58ecb9fa"
+  }
+}

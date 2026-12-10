@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "E:\Codex\fault-v-ecosystem\packages\fault-studio\serve.py", line 15, in <module>
+    from compiler import (MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, V2_NETWORK_JOB, V2_SOURCE_JOB, WORKSPACE_JOB,
+  File "E:\Codex\fault-v-ecosystem\packages\fault-studio\compiler.py", line 455
+    (temp / "stream.hex").write_text("".join(f"{w:08x}
+                                             ^
+SyntaxError: unterminated f-string literal (detected at line 455)

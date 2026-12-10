@@ -37,3 +37,7 @@ The board clock reads 2026-09-24; receipts keep both that clock and host UTC.
 After activation the agent removed the `faultv-board` line from the board's `authorized_keys` (a key login is now refused) and deleted the key pair in WSL. The owner still has to remove `/etc/sudoers.d/fv2-board`, `/usr/local/sbin/fv2_board_run.py` and `~/.ssh/authorized_keys.bak`, and confirm no `~/fv2_*` files remain.
 
 The owner confirmed on 2026-12-10 that the sudoers rule and the installed runner were removed from the board.
+
+## Runner revision after the delta review (2026-12-10)
+
+The REL02 delta review found that the installed runner wrote its receipt to a caller-named path as root (D1), read bundle files twice (D2) and without size or type limits (D3). The runner in `packages/fault-sdk/v2_board_run.py` now reads the bundle by fixed names, regular files only, never through a link, each once and bounded; loads the bitstream from root-owned `/usr/local/share/fv2-board/`; and writes a plain-named receipt into root-owned `/var/lib/fv2-board/`. Its tests are `tests/test_v2_board_runner.py` (POSIX). The archived board receipts were produced by the earlier runner (sha256 69d358c6…); they pass the bundle-bound strict re-audit (`k7-v2-board-reaudit-20261210T142304Z-2b881a48`). Any new board session needs a new key and the owner to install the revised runner and sudo rule.

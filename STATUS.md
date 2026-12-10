@@ -1,5 +1,9 @@
 # Fault-V Ecosystem 開發狀態
 
+第一類與第二類待辦處理完（2026-12-10）。E 列 66 PASS / 14 PARTIAL。改為 PASS：DBG05（`fv debug board-profile-v2` 與 Studio `/api/v2-profile`，每次開機每個 hop 的 OUT_TS 週期，pu3_gap 實板與 RTL 一致）、UI04 與 INT08（`fv v2 board-prepare`／`board-ingest`，Studio 編譯產生的 bundle 與實板跑的 bundle 位元組相同，並匯入封存的實板 JSONL）、OS03（RTL 上三種中途重置後不會交出舊紀錄，[收據](evidence/k7-v2-stream-state-20261210T142627Z-1f449586/receipt.json)）、INT02、INT03（2.0 閉環）、LAB09（781 個證據 run 的 schema 普查，不改任何舊收據，[收據](evidence/k5-run-census-20261210T143733Z-407c48d1/receipt.json)）。仍為 PARTIAL：INT04（2.0 沒有 v1 job HAL，FaultOS 聯合 AI 工作負載無法在 2.0 跑）、INT07（2.0 實板負控制需要新的上板授權）、LAB06（2.0 定序器證明範圍的獨立審查進行中）。REL05 依增量複審 D7 改回 PARTIAL，等 owner 重新核准目前的 FINAL_REPORT。
+
+REL02 增量複審 D1–D4 已修正（39b0da0）：裝置端 runner 只從固定的 root 資料夾讀檔、不跟隨連結、單次有界讀取；稽核把每份實板 JSONL 綁定到 bundle 雜湊、模式、開機與計數器。兩份實板收據都通過嚴格離線重稽核，6 個竄改控制都被擋下（[收據](evidence/k7-v2-board-reaudit-20261210T142304Z-2b881a48/receipt.json)）。修正過程發現 `fv v2 compile` 原本省略 IMEM 尾端的零並在 Windows 寫 CRLF，因此 CC08 先前「逐字相同」的說法不精確；現在 12 個 NN 案例的載入清單與實板映像位元組相同。之後任何上板都要安裝新版 runner（新的固定路徑）。
+
 INT06 改為 PASS。owner 在對話中見證 G8 實板執行（2026-12-05）是在本人的 PYNQ-Z2 上跑的，並提供該板的裝置紀錄（主機名、eth0 MAC、SD 卡 CID、kernel，截圖保留）；裝置紀錄只識別現在的板子，與 12-05 執行的連結依據是 owner 聲明。E 列目前 60 PASS / 20 PARTIAL。 [見證紀錄](evidence/owner-witness-20261210-int06-g8/receipt.json)
 
 owner 核准 REL02 與 REL05（原話「REL02核准」「REL05核准」，[核准紀錄](evidence/owner-approval-20261210-rel02-rel05/receipt.json)）。核准時 FINAL_REPORT 仍是啟用前的版本，已依矩陣與 ADR 更新為現況，兩個版本都封存在核准紀錄中。REL05 改為 PASS。REL02 由 NOT_RUN 改為 PARTIAL：獨立審核與修正複驗都已核准，但審核之後新增的 2.0 實板與啟用結果還沒經過獨立複審。E 列目前 59 PASS / 21 PARTIAL / 0 NOT_RUN。

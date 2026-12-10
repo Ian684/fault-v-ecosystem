@@ -43,6 +43,8 @@ V2_SDK_INPUTS = [16, 0, 1, 0xFFFFFFFF, 0x80000000, 0x7FFFFFFF, 0x00010001, 0xFF7
 # Model cases that matched the contract reference on every hop of two 2.0 RTL boots.
 V2_NN_RUN, V2_NN_SHA256 = "k7-v2-nn-20261210T102409Z-03684fef", "5160362a70f4c18b98ed9f084ebe1ac257391468c4b6d14469cd460de28c9581"
 V2_NETWORK = ("pu3_gap", 64)
+V2_BOARD_RUN, V2_BOARD_SHA256 = ("k7-v2-board-20261210T115444Z-447ef5c5",
+                                 "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14")
 
 
 def checked(path, digest):
@@ -410,7 +412,8 @@ class BuildJobs:
         run = "studio-v2-network-" + job
         work = ROOT / ".tooling" / run
         stopped, exit_code, stdout = run_compiler(
-            self.staged("compile", str(graph), "--hop", str(hop), "--variant", "state", "--output-dir", str(work)),
+            self.staged("compile", str(graph), "--hop", str(hop), "--variant", "state", "--hops", str(nn["hops"]),
+                        "--output-dir", str(work)),
             self.timeout, cancelled)
         if stopped:
             result.update(status=stopped, compiler_exit=exit_code)
@@ -422,6 +425,7 @@ class BuildJobs:
         if (image["target"] != V2_TARGET or image["model_source_sha256"] != nn["ir_source_sha256"]
                 or lowered != nn["lowered_sha256"] or image["imem_words"] != nn["imem_words"]):
             raise ValueError("2.0 compile differs from the RTL-verified case")
+        board = self.v2_board_bundle(name, work, cancelled)
         output = ROOT / "evidence" / run
         output.mkdir()
         artifacts = {}
@@ -434,8 +438,42 @@ class BuildJobs:
                       hop=hop, variant=image["variant"], classes=image["classes"], imem_words=image["imem_words"],
                       output_record=image["output_record"], lowered_sha256=lowered, rtl_receipt=V2_NN_RUN,
                       rtl_hops_matching=[b["hops_matching_reference"] for b in nn["boots"]], rtl_hops=nn["hops"],
-                      artifacts=artifacts)
+                      board=board, artifacts=artifacts)
         result.pop("error")
+
+    def v2_board_bundle(self, name, image, cancelled):
+        """Board prepare/ingest for the compiled image, offline: the bundle made from this compile must hash as the
+        bundle the board ran, and the board's archived JSONL must pass ingest against the RTL bench's words."""
+        # The input stream is recomputed by the board runner's own definition, in the compiler environment (onnx).
+        code = ("import sys; sys.path.insert(0, 'tests'); import run_v2_board; "
+                "print(' '.join(f'{w:08x}' for w in run_v2_board.nn_reference(sys.argv[1])[1]))")
+        stopped, exit_code, out = run_compiler([self.python, "-B", "-c", code, name], self.timeout, cancelled)
+        if stopped or exit_code:
+            raise ValueError("2.0 input stream could not be recomputed")
+        stream = [int(word, 16) for word in out.split()]
+        archived = json.loads(checked(ROOT / "evidence" / V2_BOARD_RUN / "receipt.json", V2_BOARD_SHA256))
+        rtl = ROOT / "evidence" / V2_NN_RUN / name / "verilator-run.stdout"
+        expected = [line.split()[4] for line in rtl.read_text(encoding="ascii").splitlines() if line.startswith("V2_OUT 0 ")]
+        with TemporaryDirectory(dir=ROOT / ".tooling") as temp:
+            temp = Path(temp)
+            (temp / "stream.hex").write_text("".join(f"{w:08x}\n" for w in stream), encoding="ascii")
+            (temp / "expected.hex").write_text("\n".join(expected) + "\n", encoding="ascii")
+            stopped, code, out = run_compiler(self.staged(
+                "board-prepare", str(image), "--input", str(temp / "stream.hex"), "--mode", "stream",
+                "--results", str(len(expected)), "--output-dir", str(temp / "bundle")), self.timeout, cancelled)
+            if stopped or code:
+                raise ValueError("2.0 board bundle preparation failed")
+            bundle = json.loads(out)["files_sha256"]
+            stopped, code, out = run_compiler(self.staged(
+                "board-ingest", str(temp / "bundle"), str(ROOT / "evidence" / V2_BOARD_RUN / f"{name}.jsonl"),
+                "--expected", str(temp / "expected.hex")), self.timeout, cancelled)
+            if stopped:
+                raise ValueError("2.0 board ingest stopped")
+            ingest = json.loads(out)
+        return {"run": V2_BOARD_RUN, "evidence_level": "BOARD_MEASURED", "bundle_sha256": bundle,
+                "bundle_matches_board_run": bundle == archived["cases"][name]["bundle_sha256"],
+                "ingest_verdict": ingest["verdict"], "ingest_exit": code,
+                "boots": [{k: b[k] for k in ("boot", "words", "matches_expected", "counters_agree")} for b in ingest["boots"]]}
 
     def debug(self, result):
         folder = ROOT / "evidence" / result["receipt"]

@@ -1,0 +1,57 @@
+{
+  "id": "d853f2bd08d04eabb5332aa66c65b09c",
+  "model": "v2-network",
+  "status": "passed",
+  "verification_scope": "V2_COMPILE",
+  "receipt": "studio-v2-network-d853f2bd08d04eabb5332aa66c65b09c",
+  "target": "fv2-pynq-k4_75",
+  "network": "pu3_gap",
+  "target_status": "ACTIVE",
+  "hop": 64,
+  "variant": "state",
+  "classes": [
+    "healthy",
+    "outer_race",
+    "inner_race"
+  ],
+  "imem_words": 350,
+  "output_record": "per hop K+2 words: 0xF2000000|hop_index, K int32 logits, class (fw2 protocol, abi_v1.md section 5)",
+  "lowered_sha256": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+  "rtl_receipt": "k7-v2-nn-20261210T102409Z-03684fef",
+  "rtl_hops_matching": [
+    40,
+    40
+  ],
+  "rtl_hops": 40,
+  "board": {
+    "run": "k7-v2-board-20261210T115444Z-447ef5c5",
+    "evidence_level": "BOARD_MEASURED",
+    "bundle_sha256": {
+      "load.hex": "d9c34120b4172eb5dbc50ddba875991164f18f4c27836faeac80664dd0f23e37",
+      "stream.bin": "cfd647fe271f6538114eabde54ee06bcb76a514443280e2292918fd4f8f344a5"
+    },
+    "bundle_matches_board_run": true,
+    "ingest_verdict": "PASS",
+    "ingest_exit": 0,
+    "boots": [
+      {
+        "boot": 0,
+        "words": 200,
+        "matches_expected": true,
+        "counters_agree": true
+      },
+      {
+        "boot": 1,
+        "words": 200,
+        "matches_expected": true,
+        "counters_agree": true
+      }
+    ]
+  },
+  "artifacts": {
+    "model.json": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+    "fv2_model.h": "517e979eeaacef258d3609e9ccda342ca433629ee14858c79c0aa13b7a8d3e98",
+    "load.hex": "d9c34120b4172eb5dbc50ddba875991164f18f4c27836faeac80664dd0f23e37",
+    "image.json": "53e6e88261a2f04571cdc226d0ba5668656e5f47b013f6f47987f27733aef9d2"
+  }
+}

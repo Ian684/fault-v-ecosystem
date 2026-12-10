@@ -86,6 +86,13 @@ def physical_fifo_receipt(run, digest):
     return run_cli(cli_command("debug", "board-profile", str(source), "--receipt-sha256", digest))
 
 
+def v2_profile_report():
+    """Offline 2.0 board trace profile (DBG05): OUT_TS cycles per hop, per boot, beside the RTL bench."""
+    run, digest = V2_RECEIPTS["board"]
+    return run_cli(cli_command("debug", "board-profile-v2", str(ROOT / "evidence" / run / "receipt.json"),
+                               "--receipt-sha256", digest, "--rtl-evidence", str(ROOT / "evidence" / V2_RECEIPTS["nn"][0])))
+
+
 def physical_scenario_report():
     return physical_fifo_receipt("k8-k4-physical-a-20261207T061638Z-3625f0ff",
                                  "1ca195a9cadbd9d9aa188d8811d1c67b358d72b0c30e9f393411d99e7c91f02f")
@@ -294,6 +301,11 @@ class Studio(SimpleHTTPRequestHandler):
             try:
                 self.respond(v2_report())
             except (OSError, ValueError, KeyError, StopIteration):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/v2-profile":
+            try:
+                self.respond(v2_profile_report())
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
                 self.respond({"verified": False}, status=422)
         elif route == "/api/scenario-d":
             try:
