@@ -22,7 +22,8 @@ def main():
     rows = ledger_rows(ROOT / "docs/acceptance/ACCEPTANCE.csv", locked_requirements(raw))
     result, _ = audit(rows, ROOT / "evidence", sha, read_json)
     print(json.dumps(result, indent=2))
+    return 1 if result.get("missing_raw_evidence") else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
