@@ -16,7 +16,7 @@ from release_check import verified_receipt
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--onnx", required=True, type=Path)
-    cli.add_argument("--rtl", required=True, type=Path, nargs=2)
+    cli.add_argument("--rtl", required=True, type=Path, nargs="+")
     cli.add_argument("--allow-sim-only", action="store_true", help="Audit a partial result when one model has only a FaultSim run")
     args = cli.parse_args()
     run_id = datetime.now(timezone.utc).strftime("k8-scenario-b-audit-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -55,12 +55,13 @@ def main():
         outcomes[name] = {"onnx_sha256": wanted["onnx_sha256"], "package_sha256": raw["package_sha256"],
                           "firmware_run": raw["run_id"], "firmware_receipt_sha256": rtl_digest,
                           "faultsim": observations[0], "rtl_boots": observations[1:],
-                          "elf_sections": raw["elf_sections"], "lowering": raw["lowering"]}
+                          "elf_sections": raw["elf_sections"], "lowering": raw["lowering"],
+                          "public_compile_command": raw.get("deployment_command")}
     if outcomes.keys() != graph["models"].keys():
         raise ValueError("the two ONNX application domains must both supply genuine RTL results")
     receipt = {"run_id": run_id, "exit": 0, "evidence_level": "SIM",
                "status": "COMPLETE_V1_SIMULATION" if all(row["rtl_boots"] for row in outcomes.values()) else "PARTIAL",
-               "scope": "v1 GPIO and UART simulation; two frozen full models on tune inputs",
+               "scope": f"v1 GPIO and UART simulation; {len(outcomes)} frozen full models on tune inputs",
                "onnx_run": graph["run_id"], "onnx_receipt_sha256": onnx_digest, "models": outcomes,
                "files_sha256": {path.name: sha(path.read_bytes()) for path in out.iterdir()}}
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")

@@ -1,0 +1,13 @@
+{
+  "run_id": "k8-scenario-b-audit-20261210T033149Z-98715aac",
+  "exit": 1,
+  "evidence_level": "SIM",
+  "status": "FAILED",
+  "error": "the two ONNX application domains must both supply genuine RTL results",
+  "note": "Recorded afterwards from the console output. The audit passed identity and UART logit checks for kws10_primary_flat (k8-scenario-b-gpio-20261207T130453Z-4c97e506) and pu3_gap (k8-scenario-b-gpio-20261207T124347Z-8447eeda). It stopped because onnx run k8-scenario-b-onnx-20261207T123622Z-da4c8ddb lists four models and only two had RTL runs.",
+  "onnx_run": "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb",
+  "files_sha256": {
+    "kws10_primary_flat.fvp": "0d32373b0d94fbe31969f1730e427d8abe28e79cbd09ab548f1a63b572becadb",
+    "pu3_gap.fvp": "3ffadf03aeb91cad423e4c68eb63c28ff8f92f68c79d3ec9f1ed40fc2e4e7da7"
+  }
+}

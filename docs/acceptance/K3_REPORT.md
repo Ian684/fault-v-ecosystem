@@ -33,6 +33,8 @@ An opt-in pass removes internal all-zero INT32 biases while preserving named out
 
 The classifier lowering validates the typed dependency schedule at entry and after enabled transformations. Directed mutations of tensor type, producer order and output definition all fail validation. The quantized head also passed 131 reference vectors and 24 scalar output checks per RTL boot. [Schedule controls](../../evidence/k3-cc-import-20261207T131005Z-7ac3a576/receipt.json) · [Quantized reference](../../evidence/k3-cc-quant-20261207T131007Z-d73db537/receipt.json) · [Quantized RTL](../../evidence/k3-cc-v1-20261207T131012Z-5097b9e7/receipt.json)
 
+All four frozen networks now have firmware built by the public `fv cc compile` command. Speech GAP and Paderborn flat were added on 2026-12-10. Each package matched the independent ONNX logits and class in FaultSim and two Verilator boots, with stack peaks of 320, 368, 288 and 336 bytes. The deployment manifest previously listed only the registry recommendation for each dot width, which read as scalar even when the firmware was built with the packed flag. It now also records the applied path: DOT4 issues and scalar tail lanes per width, and RQNT8 or scalar requantization. Recompiling the four models produced packages byte-identical to the RTL-verified ones. The packed backend remains a whole-firmware flag. A first audit attempt stopped because it accepted only two RTL receipts while the ONNX receipt lists four models; its failure is kept. [Four-model audit](../../evidence/k8-scenario-b-audit-20261210T035958Z-8e1892f5/receipt.json) · [Applied kernels](../../evidence/k3-cc-applied-kernels-20261210T040055Z-01714da7/receipt.json) · [Stopped audit](../../evidence/k8-scenario-b-audit-20261210T033149Z-98715aac/receipt.json)
+
 Reproduction from the repository root on Windows with the documented WSL toolchain:
 
 ```powershell
@@ -42,4 +44,7 @@ python -B tests/run_cc_stack_rtl.py evidence/k8-scenario-b-audit-20261207T033622
 .tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_import.py --hardware ../Fault_V2_Diamond/fault-v
 .tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_v1.py evidence/k3-cc-import-20261207T123828Z-fda5581e/dead-operation.onnx --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
 .tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_v1.py evidence/k3-cc-import-20261207T123828Z-fda5581e/dead-operation.onnx --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin --keep-dead-nodes
+.tooling/fault-cc-env/Scripts/python.exe -B tests/run_scenario_b_gpio.py --model kws10_gap --hardware ../Fault_V2_Diamond/fault-v --verilator-wsl Ubuntu-D --onnx evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb/kws10_gap/model.onnx --packed
+.tooling/fault-cc-env/Scripts/python.exe -B tests/audit_scenario_b.py --onnx evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb/receipt.json --rtl evidence/k8-scenario-b-gpio-20261207T130453Z-4c97e506/receipt.json evidence/k8-scenario-b-gpio-20261210T033214Z-d88507ae/receipt.json evidence/k8-scenario-b-gpio-20261210T035438Z-e74a2e2b/receipt.json evidence/k8-scenario-b-gpio-20261207T124347Z-8447eeda/receipt.json
+.tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_applied_kernels.py evidence/k8-scenario-b-audit-20261210T035958Z-8e1892f5/receipt.json
 ```

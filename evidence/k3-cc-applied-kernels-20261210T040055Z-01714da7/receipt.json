@@ -1,0 +1,640 @@
+{
+  "run_id": "k3-cc-applied-kernels-20261210T040055Z-01714da7",
+  "exit": 0,
+  "evidence_level": "HOST",
+  "scope": "Public v1 deployment manifest kernel trace; firmware bytes must equal the RTL-verified packages",
+  "audit_run": "k8-scenario-b-audit-20261210T035958Z-8e1892f5",
+  "audit_receipt_sha256": "dbf9414d65437ac45ff26cf87bcb1039c482d87344944ca89b283e78706b6f12",
+  "models": {
+    "kws10_primary_flat": {
+      "package_sha256": "0d32373b0d94fbe31969f1730e427d8abe28e79cbd09ab548f1a63b572becadb",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261207T130453Z-4c97e506",
+      "backend": "packed",
+      "selection": "explicit packed request",
+      "applied": {
+        "requantize": "RQNT8",
+        "dot": {
+          "1": {
+            "dot4_issues": 0,
+            "scalar_lanes": 1
+          },
+          "2": {
+            "dot4_issues": 0,
+            "scalar_lanes": 2
+          },
+          "3": {
+            "dot4_issues": 0,
+            "scalar_lanes": 3
+          },
+          "4": {
+            "dot4_issues": 1,
+            "scalar_lanes": 0
+          },
+          "5": {
+            "dot4_issues": 1,
+            "scalar_lanes": 1
+          },
+          "6": {
+            "dot4_issues": 1,
+            "scalar_lanes": 2
+          },
+          "7": {
+            "dot4_issues": 1,
+            "scalar_lanes": 3
+          },
+          "8": {
+            "dot4_issues": 2,
+            "scalar_lanes": 0
+          },
+          "9": {
+            "dot4_issues": 2,
+            "scalar_lanes": 1
+          },
+          "10": {
+            "dot4_issues": 2,
+            "scalar_lanes": 2
+          },
+          "11": {
+            "dot4_issues": 2,
+            "scalar_lanes": 3
+          },
+          "12": {
+            "dot4_issues": 3,
+            "scalar_lanes": 0
+          },
+          "13": {
+            "dot4_issues": 3,
+            "scalar_lanes": 1
+          },
+          "14": {
+            "dot4_issues": 3,
+            "scalar_lanes": 2
+          },
+          "15": {
+            "dot4_issues": 3,
+            "scalar_lanes": 3
+          },
+          "16": {
+            "dot4_issues": 4,
+            "scalar_lanes": 0
+          },
+          "17": {
+            "dot4_issues": 4,
+            "scalar_lanes": 1
+          },
+          "18": {
+            "dot4_issues": 4,
+            "scalar_lanes": 2
+          },
+          "19": {
+            "dot4_issues": 4,
+            "scalar_lanes": 3
+          },
+          "20": {
+            "dot4_issues": 5,
+            "scalar_lanes": 0
+          },
+          "21": {
+            "dot4_issues": 5,
+            "scalar_lanes": 1
+          },
+          "22": {
+            "dot4_issues": 5,
+            "scalar_lanes": 2
+          },
+          "23": {
+            "dot4_issues": 5,
+            "scalar_lanes": 3
+          },
+          "24": {
+            "dot4_issues": 6,
+            "scalar_lanes": 0
+          },
+          "25": {
+            "dot4_issues": 6,
+            "scalar_lanes": 1
+          },
+          "26": {
+            "dot4_issues": 6,
+            "scalar_lanes": 2
+          },
+          "27": {
+            "dot4_issues": 6,
+            "scalar_lanes": 3
+          },
+          "28": {
+            "dot4_issues": 7,
+            "scalar_lanes": 0
+          },
+          "29": {
+            "dot4_issues": 7,
+            "scalar_lanes": 1
+          },
+          "30": {
+            "dot4_issues": 7,
+            "scalar_lanes": 2
+          },
+          "31": {
+            "dot4_issues": 7,
+            "scalar_lanes": 3
+          },
+          "32": {
+            "dot4_issues": 8,
+            "scalar_lanes": 0
+          },
+          "48": {
+            "dot4_issues": 12,
+            "scalar_lanes": 0
+          },
+          "64": {
+            "dot4_issues": 16,
+            "scalar_lanes": 0
+          },
+          "72": {
+            "dot4_issues": 18,
+            "scalar_lanes": 0
+          },
+          "80": {
+            "dot4_issues": 20,
+            "scalar_lanes": 0
+          },
+          "96": {
+            "dot4_issues": 24,
+            "scalar_lanes": 0
+          },
+          "112": {
+            "dot4_issues": 28,
+            "scalar_lanes": 0
+          },
+          "120": {
+            "dot4_issues": 30,
+            "scalar_lanes": 0
+          },
+          "128": {
+            "dot4_issues": 32,
+            "scalar_lanes": 0
+          },
+          "144": {
+            "dot4_issues": 36,
+            "scalar_lanes": 0
+          },
+          "168": {
+            "dot4_issues": 42,
+            "scalar_lanes": 0
+          },
+          "192": {
+            "dot4_issues": 48,
+            "scalar_lanes": 0
+          }
+        }
+      },
+      "registry_recommendations": {
+        "1": "scalar",
+        "2": "scalar",
+        "3": "scalar",
+        "4": "scalar",
+        "5": "scalar",
+        "6": "scalar",
+        "7": "scalar",
+        "8": "scalar",
+        "9": "scalar",
+        "10": "scalar",
+        "11": "scalar",
+        "12": "scalar",
+        "13": "scalar",
+        "14": "scalar",
+        "15": "scalar",
+        "16": "scalar",
+        "17": "scalar",
+        "18": "scalar",
+        "19": "scalar",
+        "20": "scalar",
+        "21": "scalar",
+        "22": "scalar",
+        "23": "scalar",
+        "24": "scalar",
+        "25": "scalar",
+        "26": "scalar",
+        "27": "scalar",
+        "28": "scalar",
+        "29": "scalar",
+        "30": "scalar",
+        "31": "scalar",
+        "32": "scalar",
+        "48": "scalar",
+        "64": "scalar",
+        "72": "scalar",
+        "80": "scalar",
+        "96": "scalar",
+        "112": "scalar",
+        "120": "scalar",
+        "128": "scalar",
+        "144": "scalar",
+        "168": "scalar",
+        "192": "scalar"
+      }
+    },
+    "kws10_gap": {
+      "package_sha256": "7df0729a3cd76a173d72c74d37edf898e6ec1c83d8249bc4347406fcbfa8e151",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261210T033214Z-d88507ae",
+      "backend": "packed",
+      "selection": "explicit packed request",
+      "applied": {
+        "requantize": "RQNT8",
+        "dot": {
+          "1": {
+            "dot4_issues": 0,
+            "scalar_lanes": 1
+          },
+          "2": {
+            "dot4_issues": 0,
+            "scalar_lanes": 2
+          },
+          "3": {
+            "dot4_issues": 0,
+            "scalar_lanes": 3
+          },
+          "4": {
+            "dot4_issues": 1,
+            "scalar_lanes": 0
+          },
+          "5": {
+            "dot4_issues": 1,
+            "scalar_lanes": 1
+          },
+          "6": {
+            "dot4_issues": 1,
+            "scalar_lanes": 2
+          },
+          "7": {
+            "dot4_issues": 1,
+            "scalar_lanes": 3
+          },
+          "8": {
+            "dot4_issues": 2,
+            "scalar_lanes": 0
+          },
+          "9": {
+            "dot4_issues": 2,
+            "scalar_lanes": 1
+          },
+          "10": {
+            "dot4_issues": 2,
+            "scalar_lanes": 2
+          },
+          "11": {
+            "dot4_issues": 2,
+            "scalar_lanes": 3
+          },
+          "12": {
+            "dot4_issues": 3,
+            "scalar_lanes": 0
+          },
+          "13": {
+            "dot4_issues": 3,
+            "scalar_lanes": 1
+          },
+          "14": {
+            "dot4_issues": 3,
+            "scalar_lanes": 2
+          },
+          "15": {
+            "dot4_issues": 3,
+            "scalar_lanes": 3
+          },
+          "16": {
+            "dot4_issues": 4,
+            "scalar_lanes": 0
+          },
+          "17": {
+            "dot4_issues": 4,
+            "scalar_lanes": 1
+          },
+          "18": {
+            "dot4_issues": 4,
+            "scalar_lanes": 2
+          },
+          "19": {
+            "dot4_issues": 4,
+            "scalar_lanes": 3
+          },
+          "20": {
+            "dot4_issues": 5,
+            "scalar_lanes": 0
+          },
+          "21": {
+            "dot4_issues": 5,
+            "scalar_lanes": 1
+          },
+          "22": {
+            "dot4_issues": 5,
+            "scalar_lanes": 2
+          },
+          "23": {
+            "dot4_issues": 5,
+            "scalar_lanes": 3
+          },
+          "24": {
+            "dot4_issues": 6,
+            "scalar_lanes": 0
+          },
+          "25": {
+            "dot4_issues": 6,
+            "scalar_lanes": 1
+          },
+          "26": {
+            "dot4_issues": 6,
+            "scalar_lanes": 2
+          },
+          "27": {
+            "dot4_issues": 6,
+            "scalar_lanes": 3
+          },
+          "28": {
+            "dot4_issues": 7,
+            "scalar_lanes": 0
+          },
+          "29": {
+            "dot4_issues": 7,
+            "scalar_lanes": 1
+          },
+          "30": {
+            "dot4_issues": 7,
+            "scalar_lanes": 2
+          },
+          "31": {
+            "dot4_issues": 7,
+            "scalar_lanes": 3
+          },
+          "32": {
+            "dot4_issues": 8,
+            "scalar_lanes": 0
+          },
+          "48": {
+            "dot4_issues": 12,
+            "scalar_lanes": 0
+          },
+          "64": {
+            "dot4_issues": 16,
+            "scalar_lanes": 0
+          },
+          "72": {
+            "dot4_issues": 18,
+            "scalar_lanes": 0
+          },
+          "80": {
+            "dot4_issues": 20,
+            "scalar_lanes": 0
+          },
+          "96": {
+            "dot4_issues": 24,
+            "scalar_lanes": 0
+          },
+          "112": {
+            "dot4_issues": 28,
+            "scalar_lanes": 0
+          },
+          "120": {
+            "dot4_issues": 30,
+            "scalar_lanes": 0
+          },
+          "128": {
+            "dot4_issues": 32,
+            "scalar_lanes": 0
+          },
+          "144": {
+            "dot4_issues": 36,
+            "scalar_lanes": 0
+          },
+          "168": {
+            "dot4_issues": 42,
+            "scalar_lanes": 0
+          },
+          "192": {
+            "dot4_issues": 48,
+            "scalar_lanes": 0
+          }
+        }
+      },
+      "registry_recommendations": {
+        "1": "scalar",
+        "2": "scalar",
+        "3": "scalar",
+        "4": "scalar",
+        "5": "scalar",
+        "6": "scalar",
+        "7": "scalar",
+        "8": "scalar",
+        "9": "scalar",
+        "10": "scalar",
+        "11": "scalar",
+        "12": "scalar",
+        "13": "scalar",
+        "14": "scalar",
+        "15": "scalar",
+        "16": "scalar",
+        "17": "scalar",
+        "18": "scalar",
+        "19": "scalar",
+        "20": "scalar",
+        "21": "scalar",
+        "22": "scalar",
+        "23": "scalar",
+        "24": "scalar",
+        "25": "scalar",
+        "26": "scalar",
+        "27": "scalar",
+        "28": "scalar",
+        "29": "scalar",
+        "30": "scalar",
+        "31": "scalar",
+        "32": "scalar",
+        "48": "scalar",
+        "64": "scalar",
+        "72": "scalar",
+        "80": "scalar",
+        "96": "scalar",
+        "112": "scalar",
+        "120": "scalar",
+        "128": "scalar",
+        "144": "scalar",
+        "168": "scalar",
+        "192": "scalar"
+      }
+    },
+    "pu3_flat": {
+      "package_sha256": "6904d6471c38d494aed0294d24b603cce34d0fdf2a3ec7a422510116fd0b2a08",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261210T035438Z-e74a2e2b",
+      "backend": "packed",
+      "selection": "explicit packed request",
+      "applied": {
+        "requantize": "RQNT8",
+        "dot": {
+          "1": {
+            "dot4_issues": 0,
+            "scalar_lanes": 1
+          },
+          "2": {
+            "dot4_issues": 0,
+            "scalar_lanes": 2
+          },
+          "3": {
+            "dot4_issues": 0,
+            "scalar_lanes": 3
+          },
+          "4": {
+            "dot4_issues": 1,
+            "scalar_lanes": 0
+          },
+          "5": {
+            "dot4_issues": 1,
+            "scalar_lanes": 1
+          },
+          "6": {
+            "dot4_issues": 1,
+            "scalar_lanes": 2
+          },
+          "7": {
+            "dot4_issues": 1,
+            "scalar_lanes": 3
+          },
+          "8": {
+            "dot4_issues": 2,
+            "scalar_lanes": 0
+          },
+          "16": {
+            "dot4_issues": 4,
+            "scalar_lanes": 0
+          },
+          "24": {
+            "dot4_issues": 6,
+            "scalar_lanes": 0
+          },
+          "32": {
+            "dot4_issues": 8,
+            "scalar_lanes": 0
+          },
+          "48": {
+            "dot4_issues": 12,
+            "scalar_lanes": 0
+          },
+          "64": {
+            "dot4_issues": 16,
+            "scalar_lanes": 0
+          }
+        }
+      },
+      "registry_recommendations": {
+        "1": "scalar",
+        "2": "scalar",
+        "3": "scalar",
+        "4": "scalar",
+        "5": "scalar",
+        "6": "scalar",
+        "7": "scalar",
+        "8": "scalar",
+        "16": "scalar",
+        "24": "scalar",
+        "32": "scalar",
+        "48": "scalar",
+        "64": "scalar"
+      }
+    },
+    "pu3_gap": {
+      "package_sha256": "3ffadf03aeb91cad423e4c68eb63c28ff8f92f68c79d3ec9f1ed40fc2e4e7da7",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261207T124347Z-8447eeda",
+      "backend": "scalar",
+      "selection": "scalar fallback",
+      "applied": {
+        "requantize": "scalar",
+        "dot": {
+          "1": {
+            "dot4_issues": 0,
+            "scalar_lanes": 1
+          },
+          "2": {
+            "dot4_issues": 0,
+            "scalar_lanes": 2
+          },
+          "3": {
+            "dot4_issues": 0,
+            "scalar_lanes": 3
+          },
+          "4": {
+            "dot4_issues": 0,
+            "scalar_lanes": 4
+          },
+          "5": {
+            "dot4_issues": 0,
+            "scalar_lanes": 5
+          },
+          "6": {
+            "dot4_issues": 0,
+            "scalar_lanes": 6
+          },
+          "7": {
+            "dot4_issues": 0,
+            "scalar_lanes": 7
+          },
+          "8": {
+            "dot4_issues": 0,
+            "scalar_lanes": 8
+          },
+          "16": {
+            "dot4_issues": 0,
+            "scalar_lanes": 16
+          },
+          "24": {
+            "dot4_issues": 0,
+            "scalar_lanes": 24
+          },
+          "32": {
+            "dot4_issues": 0,
+            "scalar_lanes": 32
+          },
+          "48": {
+            "dot4_issues": 0,
+            "scalar_lanes": 48
+          },
+          "64": {
+            "dot4_issues": 0,
+            "scalar_lanes": 64
+          }
+        }
+      },
+      "registry_recommendations": {
+        "1": "scalar",
+        "2": "scalar",
+        "3": "scalar",
+        "4": "scalar",
+        "5": "scalar",
+        "6": "scalar",
+        "7": "scalar",
+        "8": "scalar",
+        "16": "scalar",
+        "24": "scalar",
+        "32": "scalar",
+        "48": "scalar",
+        "64": "scalar"
+      }
+    }
+  },
+  "files_sha256": {
+    "kws10_gap-compile.json": "60ee90e4db01bf027f2c5a2854b134bc175b22e9c9a71c16c965e9d01a1b8a68",
+    "kws10_gap-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_gap-compile.stdout": "58f65c9adfb1c25a7ce5ab7a82a470396f432fa0497308f1980fbdc84c28071b",
+    "kws10_gap-deployment.json": "03dbd90b8755fb3baec2fe2a723c00caa4cd39946fced2d72e317dd3f886e8c1",
+    "kws10_primary_flat-compile.json": "d2317b8a19a323d6268da06358d383b3c56925851de453d9bd33c244dd876199",
+    "kws10_primary_flat-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kws10_primary_flat-compile.stdout": "7ef3c9599cf3156941401ab6a81610acc1a91ee379a571e46dea59a1311392e1",
+    "kws10_primary_flat-deployment.json": "d35631878fa35e23fb4cbea1b817ca6dcead0690afbd4d3ef7e06a66dacf165d",
+    "pu3_flat-compile.json": "321266cbaa2c3b9577c5887e9062d0e50165cca90011dbf4e5fb01e6af244588",
+    "pu3_flat-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat-compile.stdout": "d340dda4029522d4417a91d0a5dbdf9061f7176eb8202f1490d27800f236d1ff",
+    "pu3_flat-deployment.json": "95095ea6a01b9fb99d3c846389cfff52dd600c2f25477918f6f5bfe4472b1858",
+    "pu3_gap-compile.json": "55fcb2a39e2840d7299fe4e2113a4e7e7eb2b59f76b56c11aff71a7b9ae99656",
+    "pu3_gap-compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap-compile.stdout": "078aacab9140a7e02bddbafd708e6c2db34f186a6d998b5ec4c1e16b296e5aff",
+    "pu3_gap-deployment.json": "d606d5bb43747bc95bcd2c1f63918562548a9d32e763be58b856cb0a7fd0aede"
+  }
+}

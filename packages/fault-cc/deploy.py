@@ -32,6 +32,14 @@ def explain(package_path, profile, lock, read_json, sha):
     return manifest
 
 
+def applied_kernels(widths, backend):
+    """Describe the code path fault_nn.c takes for each dot width under the chosen build flag."""
+    if backend != "packed":
+        return {"requantize": "scalar", "dot": {str(w): {"dot4_issues": 0, "scalar_lanes": w} for w in sorted(widths)}}
+    return {"requantize": "RQNT8",
+            "dot": {str(w): {"dot4_issues": w // 4, "scalar_lanes": w % 4} for w in sorted(widths)}}
+
+
 def compile_model(root, model, input_path, work, profile, lock, sha, backend):
     if profile["id"] != "fv1-asic-core":
         raise ValueError("canonical ONNX deployment requires the v1 ASIC target")
@@ -84,7 +92,8 @@ def compile_model(root, model, input_path, work, profile, lock, sha, backend):
     result = {"target": profile["id"], "contract_sha256": lock["contract_sha256"],
               "hardware_commit": profile["hardware_commit"], "ir": ir, "lowering": lowering, "memory": memory,
               "kernel": {"backend": backend, "dot_width_decisions": kernel,
-                         "selection": "explicit packed request" if backend == "packed" else "scalar fallback"},
+                         "selection": "explicit packed request" if backend == "packed" else "scalar fallback",
+                         "applied": applied_kernels(widths, backend)},
               "gpio": {"parameter_bytes": len(parameters), "sample_bytes": count, "input_sha256": sha(sample)},
               "uart": {"encoding": "little-endian int32 logits, uint8 class, N terminal marker",
                        "bytes": 4 * len(ir["classes"]) + 2},

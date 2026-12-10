@@ -1,0 +1,291 @@
+{
+  "run_id": "k8-scenario-b-audit-20261210T035949Z-be9dbbc8",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "status": "COMPLETE_V1_SIMULATION",
+  "scope": "v1 GPIO and UART simulation; 4 frozen full models on tune inputs",
+  "onnx_run": "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb",
+  "onnx_receipt_sha256": "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a72",
+  "models": {
+    "kws10_primary_flat": {
+      "onnx_sha256": "3a0b7d07ff892290d8af9a4b0cb996ad88c722de40cb3938b19aede3b717d4ad",
+      "package_sha256": "0d32373b0d94fbe31969f1730e427d8abe28e79cbd09ab548f1a63b572becadb",
+      "firmware_run": "k8-scenario-b-gpio-20261207T130453Z-4c97e506",
+      "firmware_receipt_sha256": "024c93feb2803e70e9b582ac8d12ef786d1bbfbd7d5974d39cf4724e5938e7bc",
+      "faultsim": {
+        "logits": [
+          2955,
+          2366,
+          -4197,
+          1637,
+          1713,
+          1606,
+          -1705,
+          -3465,
+          -1638,
+          1283
+        ],
+        "class": 0
+      },
+      "rtl_boots": [
+        {
+          "logits": [
+            2955,
+            2366,
+            -4197,
+            1637,
+            1713,
+            1606,
+            -1705,
+            -3465,
+            -1638,
+            1283
+          ],
+          "class": 0
+        },
+        {
+          "logits": [
+            2955,
+            2366,
+            -4197,
+            1637,
+            1713,
+            1606,
+            -1705,
+            -3465,
+            -1638,
+            1283
+          ],
+          "class": 0
+        }
+      ],
+      "elf_sections": {
+        ".bss": 12272,
+        ".data": 112,
+        ".text": 3324
+      },
+      "lowering": {
+        "workspace_bytes": 864,
+        "ring_offsets": [
+          0,
+          32,
+          160,
+          352
+        ],
+        "ring_sizes": [
+          32,
+          128,
+          192,
+          512
+        ],
+        "weight_and_bias_bytes": 15336,
+        "output_elements": 10,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "scratch_weight": "conv1_weight",
+        "scratch_weight_bytes": 3072,
+        "parameter_dmem_bytes": 12264
+      }
+    },
+    "kws10_gap": {
+      "onnx_sha256": "230b2ea415d4274f1e4f5d86b095097a80b57206c4ee2b3765527270745ead51",
+      "package_sha256": "7df0729a3cd76a173d72c74d37edf898e6ec1c83d8249bc4347406fcbfa8e151",
+      "firmware_run": "k8-scenario-b-gpio-20261210T033214Z-d88507ae",
+      "firmware_receipt_sha256": "4d110660ca8dbb07ea811b7ea07d0a311afac15a2310f68dac89bfb932b01a0a",
+      "faultsim": {
+        "logits": [
+          1926,
+          1022,
+          -2918,
+          529,
+          1733,
+          1184,
+          -3863,
+          -4182,
+          -1407,
+          -247
+        ],
+        "class": 0
+      },
+      "rtl_boots": [
+        {
+          "logits": [
+            1926,
+            1022,
+            -2918,
+            529,
+            1733,
+            1184,
+            -3863,
+            -4182,
+            -1407,
+            -247
+          ],
+          "class": 0
+        },
+        {
+          "logits": [
+            1926,
+            1022,
+            -2918,
+            529,
+            1733,
+            1184,
+            -3863,
+            -4182,
+            -1407,
+            -247
+          ],
+          "class": 0
+        }
+      ],
+      "elf_sections": {
+        ".bss": 4336,
+        ".data": 112,
+        ".text": 3328
+      },
+      "lowering": {
+        "workspace_bytes": 864,
+        "ring_offsets": [
+          0,
+          32,
+          160,
+          352
+        ],
+        "ring_sizes": [
+          32,
+          128,
+          192,
+          512
+        ],
+        "weight_and_bias_bytes": 7400,
+        "output_elements": 10,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "scratch_weight": "conv1_weight",
+        "scratch_weight_bytes": 3072,
+        "parameter_dmem_bytes": 4328
+      }
+    },
+    "pu3_flat": {
+      "onnx_sha256": "83e039f8841f1c4340ff2273207ef452ce67287f5b74727b7172300f2eb3caa0",
+      "package_sha256": "6904d6471c38d494aed0294d24b603cce34d0fdf2a3ec7a422510116fd0b2a08",
+      "firmware_run": "k8-scenario-b-gpio-20261210T035438Z-e74a2e2b",
+      "firmware_receipt_sha256": "3740bec9bb4b26b59917cf5202b65c9480b353f0183953dc9037f45fa2007178",
+      "faultsim": {
+        "logits": [
+          1262,
+          -4104,
+          420
+        ],
+        "class": 0
+      },
+      "rtl_boots": [
+        {
+          "logits": [
+            1262,
+            -4104,
+            420
+          ],
+          "class": 0
+        },
+        {
+          "logits": [
+            1262,
+            -4104,
+            420
+          ],
+          "class": 0
+        }
+      ],
+      "elf_sections": {
+        ".bss": 9060,
+        ".data": 112,
+        ".text": 3324
+      },
+      "lowering": {
+        "workspace_bytes": 616,
+        "ring_offsets": [
+          0,
+          8,
+          40,
+          104
+        ],
+        "ring_sizes": [
+          8,
+          32,
+          64,
+          512
+        ],
+        "weight_and_bias_bytes": 10076,
+        "output_elements": 3,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "scratch_weight": "conv2_weight",
+        "scratch_weight_bytes": 1024,
+        "parameter_dmem_bytes": 9052
+      }
+    },
+    "pu3_gap": {
+      "onnx_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+      "package_sha256": "3ffadf03aeb91cad423e4c68eb63c28ff8f92f68c79d3ec9f1ed40fc2e4e7da7",
+      "firmware_run": "k8-scenario-b-gpio-20261207T124347Z-8447eeda",
+      "firmware_receipt_sha256": "87016a64ced6caa5a999753ce691ce81a954798dc7af2e3b56140ca7a1b45b30",
+      "faultsim": {
+        "logits": [
+          789,
+          -3094,
+          291
+        ],
+        "class": 0
+      },
+      "rtl_boots": [
+        {
+          "logits": [
+            789,
+            -3094,
+            291
+          ],
+          "class": 0
+        },
+        {
+          "logits": [
+            789,
+            -3094,
+            291
+          ],
+          "class": 0
+        }
+      ],
+      "elf_sections": {
+        ".bss": 1124,
+        ".data": 112,
+        ".text": 3704
+      },
+      "lowering": {
+        "workspace_bytes": 616,
+        "ring_offsets": [
+          0,
+          8,
+          40,
+          104
+        ],
+        "ring_sizes": [
+          8,
+          32,
+          64,
+          512
+        ],
+        "weight_and_bias_bytes": 2140,
+        "output_elements": 3,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "scratch_weight": "conv2_weight",
+        "scratch_weight_bytes": 1024,
+        "parameter_dmem_bytes": 1116
+      }
+    }
+  },
+  "files_sha256": {
+    "kws10_gap.fvp": "7df0729a3cd76a173d72c74d37edf898e6ec1c83d8249bc4347406fcbfa8e151",
+    "kws10_primary_flat.fvp": "0d32373b0d94fbe31969f1730e427d8abe28e79cbd09ab548f1a63b572becadb",
+    "pu3_flat.fvp": "6904d6471c38d494aed0294d24b603cce34d0fdf2a3ec7a422510116fd0b2a08",
+    "pu3_gap.fvp": "3ffadf03aeb91cad423e4c68eb63c28ff8f92f68c79d3ec9f1ed40fc2e4e7da7"
+  }
+}

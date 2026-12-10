@@ -1,5 +1,7 @@
 # Hardware handoff
 
+- The read-only checkpoint on 2026-12-10 found hardware HEAD `22f249c` (G10 B0–B9 baseline work), nine added and three modified watched paths, and no scope change. No new freeze or target was adopted; the v1 pin is unchanged. [Checkpoint](../../evidence/handoff-20261210T033135Z-6911d5aa/receipt.json)
+
 - The latest read-only checkpoint during the Studio and compiler work found HEAD `9247097` and unchanged digests for all 293 watched paths. The approved v1 target pin remains the source for software simulation. [Checkpoint](../../evidence/handoff-20261207T131655Z-0e80b4b0/receipt.json)
 
 - FaultCC now checks all four frozen network identities against the ONNX reference and calculates each v1 streaming memory layout. The testbench measures register x2 against the same v1 SDK stack reservation. Paderborn GAP used 336 bytes on each of two boots. [Four-model proof scope](../acceptance/K3_REPORT.md)
