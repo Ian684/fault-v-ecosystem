@@ -25,10 +25,55 @@ def wsl(distro, script, timeout=900):
     return subprocess.run(["wsl", "-d", distro, "--", "bash", "-lc", script], capture_output=True, timeout=timeout)
 
 
+ANTENNA_ODB = "runs/routed_desktop_residual_four_20261026_174504/final/odb/fault_v_asic_top.odb"
+ANTENNA_ODB_SHA256 = "196e8c9b7d74a0000d8b0869b9b6d2cc9ad7a73b7b44b6a3f389ce25d758cc16"
+
+
+def run_antenna(args, work, base, path, logs):
+    """Run the committed antenna test in the layout it was written for.
+
+    The test mounts its parent folder as /work and the checker reads /work/routing, so the exported
+    asic_routing folder is staged as <stage>/routing. The test file and checker are not modified;
+    only the gitignored ODB is supplied, after its hash is checked against the hash the test asserts.
+    """
+    raw = args.antenna_odb.read_bytes()
+    if sha(raw) != ANTENNA_ODB_SHA256:
+        return {"status": "FAIL", "reason": "supplied ODB hash differs from the hash the test asserts"}
+    committed = work / "src" / "history/22_asic_routing_antenna/asic_routing"
+    stage = work / "antenna-stage"
+    routing = stage / "routing"
+    import shutil
+    shutil.copytree(committed, routing)
+    target = routing / ANTENNA_ODB
+    target.parent.mkdir(parents=True)
+    target.write_bytes(raw)
+    image = wsl(args.wsl, f"docker image inspect --format '{{{{.Id}}}}' {ANTENNA_IMAGE}")
+    folder = f"{base}/../antenna-stage/routing/scripts"
+    run = wsl(args.wsl, f"cd {json.dumps(folder)} && PYTHONDONTWRITEBYTECODE=1 timeout 1200 python3 -B "
+                        f"{Path(path).name}", timeout=1500)
+    output = run.stdout + run.stderr
+    (logs / (path.replace("/", "__") + ".log")).write_bytes(output)
+    receipt_path = routing / "reports/antenna_model/negative_coverage.json"
+    coverage = json.loads(receipt_path.read_bytes()) if receipt_path.exists() else None
+    if coverage is not None:
+        (logs / "antenna_negative_coverage.json").write_bytes(receipt_path.read_bytes())
+    log_path = routing / "reports/antenna_model/negative_coverage.log"
+    if log_path.exists():
+        (logs / "antenna_negative_coverage.log").write_bytes(log_path.read_bytes())
+    passed = run.returncode == 0 and coverage is not None and coverage.get("pass") is True
+    return {"status": "PASS" if passed else "FAIL", "exit": run.returncode, "tests": 1,
+            "outcome": "script assertions passed" if passed else "script failed",
+            "image_id": image.stdout.decode().strip(), "odb_sha256": ANTENNA_ODB_SHA256,
+            "layout": "exported asic_routing staged as routing; test and checker unmodified",
+            "log_sha256": sha(output)}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--hardware", type=Path, required=True)
     parser.add_argument("--wsl", default="Ubuntu-D")
+    parser.add_argument("--antenna-odb", type=Path,
+                        help="local copy of the gitignored routed ODB the antenna test reads; runs that test unmodified")
     args = parser.parse_args()
     profile, _ = load_profile("fv1-fpga-demo")
     commit = profile["hardware_commit"]
@@ -60,6 +105,10 @@ def main():
         blob = subprocess.run(["git", "-C", str(hardware), "show", f"{full}:{path}"], capture_output=True, check=True).stdout
         exported = (work / "src" / path).read_bytes()
         entry = {"test": path, "sha256": sha(blob), "export_matches_commit": sha(exported) == sha(blob)}
+        if path == ANTENNA and args.antenna_odb:
+            entry.update(run_antenna(args, work, base, path, logs))
+            results.append(entry)
+            continue
         if path == ANTENNA:
             entry.update(status="HISTORICAL_ONLY", reason=(
                 "Reads runs/routed_desktop_residual_four_20261026_174504/final/odb/fault_v_asic_top.odb, which the "

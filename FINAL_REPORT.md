@@ -10,6 +10,7 @@
 - 模型與資料：語音 G1 凍結 `120ffe9`、Paderborn G1 凍結 `5d4b261`；測試集結果以 `f068da4`、`a5a1389` 公布，生態系獨立重算一致（LAB02）。
 - 證據等級：`HOST`、`SIM`（FaultSim）、`RTL`（XSim／Verilator）、`SYNTH`、`FORMAL_BOUNDED`、`PHYSICAL`（K4_75 實板，v1 路徑）、`HISTORICAL`（封存數字，不當新量測）。
 - 遠端操作：本倉庫沒有設定任何 Git remote，沒有 push、tag 或 release；所有資料、展示與報告都留在本機。
+- 授權：生態系原始碼採 MIT（與硬體倉庫相同）；資料集、外部核心與工具鏈保留各自條款。 [ADR 0021](docs/adr/0021-owner-authorization-and-license.md)
 
 ## 各模組
 
@@ -39,7 +40,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 - 四個凍結 ONNX 模型由公開編譯器自動部署，FaultSim 與兩次 RTL 開機的 logits 全部一致，兩個模型在 K4_75 上各開機兩次（情境 B）。
 - FaultOS 雙分類器加非 AI 任務的交錯排程與故障復原，RTL 與 K4_75 實板都已驗證（情境 C）。
 - 測試集指標的獨立重算：混淆矩陣、macro-F1、各軸承準確率、bootstrap 信賴區間與公布值完全相同。
-- 原版 v1 的 10 個測試檔中 9 個實際執行；B0–B2 新 RTL 重現原版的 5.20 倍。
+- 原版 v1 的 10 個測試檔、123 項全部實際執行，包括在釘選的 LibreLane 映像中執行的 ASIC 天線測試；B0–B2 新 RTL 重現原版的 5.20 倍。
 - 在 `7d2f77b` 的乾淨 checkout 重跑以上軟體與 RTL 主結果，產出的位元組與先前驗證過的版本相同。 [發布流程](evidence/k9-release-profile-20261210T073816Z-a31ce015/receipt.json)
 
 未測或不在範圍內：

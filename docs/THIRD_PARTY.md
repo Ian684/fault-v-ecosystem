@@ -6,4 +6,4 @@ The hardware checkout, PicoRV32 and CV32E40P remain separate inputs. The source 
 
 The frozen data share uses Speech Commands for primary evaluation and Paderborn for the secondary domain. CWRU is limited to pilot engineering evidence. The archive scope excludes the dataset and board-data directories. [Data authorities](baseline/PRIMARY_DATA.md) · [Paderborn attribution](coordination/PADERBORN_PERMISSION.md)
 
-The ecosystem publication license and the final release dependency and license review require the owner's approval. This source archive serves local review.
+Ecosystem source is under the MIT license in LICENSE, matching the owner's hardware repository (ADR 0021). It does not cover the data sets, external cores, toolchains or the hardware checkout, which keep their own terms. The final release dependency review is part of the release bundle that follows full acceptance.

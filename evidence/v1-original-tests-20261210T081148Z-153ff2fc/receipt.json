@@ -1,0 +1,142 @@
+{
+  "run_id": "v1-original-tests-20261210T081148Z-153ff2fc",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "hardware_tree": "68da9fd1af7716bf3ae76de59953c6db98c1693d",
+  "exported_paths": [
+    "demo",
+    "final/design",
+    "history/22_asic_routing_antenna/asic_routing"
+  ],
+  "host": [
+    "Linux 6.6.87.2-microsoft-standard-WSL2",
+    "Python 3.12.3",
+    "numpy 1.26.4",
+    "paramiko 2.12.0"
+  ],
+  "evidence_level": "HOST_TESTS",
+  "scope": "Original committed host-level tests: packet protocol, validators, board-result checks and deployment helpers with fakes. They do not rerun the board; B0-B2 cycle counts come from the fresh RTL run v1-cnn-20261203T101811Z-58b6d760 and archived board numbers stay HISTORICAL.",
+  "test_files": 10,
+  "executed_files": 10,
+  "passed_files": 10,
+  "tests_run": 123,
+  "results": [
+    {
+      "test": "demo/fault-v-cnn-demo-v0.1/test_demo.py",
+      "sha256": "e25588ec6f5e96a7cb89348554398de28d4cf9bc2c5dd1a301cfe6426d7a76c0",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 8,
+      "outcome": "OK",
+      "log_sha256": "f1d5d558dad264548e1f4bdcb516f36067f16a221fdabef684f072045f158835",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v0.2/test_demo.py",
+      "sha256": "e25588ec6f5e96a7cb89348554398de28d4cf9bc2c5dd1a301cfe6426d7a76c0",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 8,
+      "outcome": "OK",
+      "log_sha256": "f1d5d558dad264548e1f4bdcb516f36067f16a221fdabef684f072045f158835",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v0.3/test_demo.py",
+      "sha256": "e25588ec6f5e96a7cb89348554398de28d4cf9bc2c5dd1a301cfe6426d7a76c0",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 8,
+      "outcome": "OK",
+      "log_sha256": "f1d5d558dad264548e1f4bdcb516f36067f16a221fdabef684f072045f158835",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v0.4/test_demo.py",
+      "sha256": "886b7f814e690c861a69bc27e4576b880124d2b0e646a31447e957091ca085f9",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 8,
+      "outcome": "OK",
+      "log_sha256": "602eedfd37a48dc4ac0f5951374652238dc4be72e9a91c5d064ab7fee43ba70b",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v0.5/test_demo.py",
+      "sha256": "cd0b52b215e01f745e6a877244524a2c7aa316e0b7f020ed40d1fe3842529b77",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 12,
+      "outcome": "OK",
+      "log_sha256": "36d3237073a3419502436d4146502f74fbade260323abf0c3da550ea176fa67b",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v0.6/test_demo.py",
+      "sha256": "177d5ef016f6f42c85f866f9730a4e1f738c393fe8a417849283f3bebd21853c",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 19,
+      "outcome": "OK",
+      "log_sha256": "839f9930625448869253bbf12805667492ef4c64a80f06d7ea430a7b30236c55",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v0.7/test_demo.py",
+      "sha256": "4908b94ff9e75c370e41b297d6b12f3df14fb8cf663e78b518ff9ca7e297771e",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 23,
+      "outcome": "OK",
+      "log_sha256": "f887cd9c8dbdba19890dec51724e64fa246b627dffc912a383924660cba1cbe0",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v1.0/test_demo.py",
+      "sha256": "4908b94ff9e75c370e41b297d6b12f3df14fb8cf663e78b518ff9ca7e297771e",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 23,
+      "outcome": "OK",
+      "log_sha256": "da89924b56329a86266b93e895579a0abb4f513c7ac44c84fb561091272c1f9c",
+      "status": "PASS"
+    },
+    {
+      "test": "demo/fault-v-cnn-demo-v1.0/test_v10.py",
+      "sha256": "eaaa8f5931f2d372c92d3473822eb8ea6e844c0995234dc88d004544b4558fea",
+      "export_matches_commit": true,
+      "exit": 0,
+      "tests": 13,
+      "outcome": "OK",
+      "log_sha256": "3be055e219fe7e107ae4e374cb4a27f0c412f926255bf85e0cad55e60e64ce5c",
+      "status": "PASS"
+    },
+    {
+      "test": "history/22_asic_routing_antenna/asic_routing/scripts/test_antenna_metadata_gate.py",
+      "sha256": "4d1d84fa967d6a414d08b72026da48a991575ebac70799bfd76d37c6a7098a91",
+      "export_matches_commit": true,
+      "status": "PASS",
+      "exit": 0,
+      "tests": 1,
+      "outcome": "script assertions passed",
+      "image_id": "sha256:62371fe70faeb48f0d9dc142636f9e03729e85e8ad7d72b7a42b4d90a9cb3590",
+      "odb_sha256": "196e8c9b7d74a0000d8b0869b9b6d2cc9ad7a73b7b44b6a3f389ce25d758cc16",
+      "layout": "exported asic_routing staged as routing; test and checker unmodified",
+      "log_sha256": "dcd6b17152f578d824dfb736bc7dd6a5902475ed4ee7b0455eaef34be2d2440f"
+    }
+  ],
+  "exit": 0,
+  "files_sha256": {
+    "logs/antenna_negative_coverage.json": "dcd6b17152f578d824dfb736bc7dd6a5902475ed4ee7b0455eaef34be2d2440f",
+    "logs/antenna_negative_coverage.log": "0c6abe45b4b1695353ad9ffc51f0c9f32b577bef02ed52619d8ec57f7d6f6123",
+    "logs/demo__fault-v-cnn-demo-v0.1__test_demo.py.log": "f1d5d558dad264548e1f4bdcb516f36067f16a221fdabef684f072045f158835",
+    "logs/demo__fault-v-cnn-demo-v0.2__test_demo.py.log": "f1d5d558dad264548e1f4bdcb516f36067f16a221fdabef684f072045f158835",
+    "logs/demo__fault-v-cnn-demo-v0.3__test_demo.py.log": "f1d5d558dad264548e1f4bdcb516f36067f16a221fdabef684f072045f158835",
+    "logs/demo__fault-v-cnn-demo-v0.4__test_demo.py.log": "602eedfd37a48dc4ac0f5951374652238dc4be72e9a91c5d064ab7fee43ba70b",
+    "logs/demo__fault-v-cnn-demo-v0.5__test_demo.py.log": "36d3237073a3419502436d4146502f74fbade260323abf0c3da550ea176fa67b",
+    "logs/demo__fault-v-cnn-demo-v0.6__test_demo.py.log": "839f9930625448869253bbf12805667492ef4c64a80f06d7ea430a7b30236c55",
+    "logs/demo__fault-v-cnn-demo-v0.7__test_demo.py.log": "f887cd9c8dbdba19890dec51724e64fa246b627dffc912a383924660cba1cbe0",
+    "logs/demo__fault-v-cnn-demo-v1.0__test_demo.py.log": "da89924b56329a86266b93e895579a0abb4f513c7ac44c84fb561091272c1f9c",
+    "logs/demo__fault-v-cnn-demo-v1.0__test_v10.py.log": "3be055e219fe7e107ae4e374cb4a27f0c412f926255bf85e0cad55e60e64ce5c",
+    "logs/history__22_asic_routing_antenna__asic_routing__scripts__test_antenna_metadata_gate.py.log": "dcd6b17152f578d824dfb736bc7dd6a5902475ed4ee7b0455eaef34be2d2440f"
+  }
+}

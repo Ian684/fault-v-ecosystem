@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+經 owner 授權下載固定 digest 的 LibreLane 映像，原版天線測試在原本的布局下不修改地執行並通過，原版 10 個測試檔、123 項全部跑過。生態系原始碼改採與硬體倉庫相同的 MIT 授權。授權的適用範圍記錄在 ADR 0021。 [執行紀錄](evidence/v1-original-tests-20261210T081148Z-153ff2fc/receipt.json)
+
 在 `7d2f77b` 的乾淨 checkout 跑完 v1 發布流程：Windows 與 Linux 主機測試、情境 A 的 RTL，以及情境 B、C 的公開建置，產出的位元組都和先前驗證過的版本相同（REL01，仍缺 2.0 與實板）。第一次執行發現新增的單元測試在 Windows 除錯環境缺 numpy，已修正，失敗紀錄保留。FINAL_REPORT 已重寫為技術草稿，REL05 改為 PARTIAL，等待 owner 審核。 [發布流程](evidence/k9-release-profile-20261210T073816Z-a31ce015/receipt.json)
 
 UI01、CC02、LAB03 已通過。Studio 可用 `--workspace` 指定許可的資料夾，從選定資料夾建置使用者的 C 檔並在 FaultSim 執行，結果與 CLI 相同，11 種不安全或未列出的請求都被拒絕。FaultCC 三個 graph pass 逐一做前後驗證，62 個已知錯誤版本全部被抓到；過程中發現 onnx 1.20.1 參考實作在 QLinearMatMul 超出範圍時會繞回而非飽和。原版 commit 的 10 個測試檔中，9 個在 Linux 實際執行，122 項全過；另一個是需要外部映像的 ASIC 佈線腳本，標為僅歷史紀錄。新的 RTL 重跑重現了原版的 5.20 倍。
