@@ -81,7 +81,12 @@ def main():
     from pynq.ps import Clocks
     with open("/run/lock/fault-v-board.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        with args.receipt.open("x", encoding="ascii", buffering=1) as output:
+        # Root may only create a new, non-link receipt inside the board user's home.
+        receipt = args.receipt.parent.resolve() / args.receipt.name
+        if Path("/home/xilinx") not in receipt.parents:
+            raise ValueError("receipt must be inside /home/xilinx")
+        descriptor = os.open(receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+        with os.fdopen(descriptor, "w", encoding="ascii", buffering=1) as output:
             def log(event, **values):
                 output.write(json.dumps({"event": event, "utc": datetime.now(timezone.utc).isoformat(), **values}) + "\n")
 
