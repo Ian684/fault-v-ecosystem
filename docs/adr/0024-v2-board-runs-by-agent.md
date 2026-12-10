@@ -35,3 +35,5 @@ The board clock reads 2026-09-24; receipts keep both that clock and host UTC.
 ## Closure (2026-12-10)
 
 After activation the agent removed the `faultv-board` line from the board's `authorized_keys` (a key login is now refused) and deleted the key pair in WSL. The owner still has to remove `/etc/sudoers.d/fv2-board`, `/usr/local/sbin/fv2_board_run.py` and `~/.ssh/authorized_keys.bak`, and confirm no `~/fv2_*` files remain.
+
+The owner confirmed on 2026-12-10 that the sudoers rule and the installed runner were removed from the board.
