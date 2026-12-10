@@ -248,13 +248,17 @@ def compile_v2(args, entry, manifest):
     mem = {name: int(item[0], 16) for name, item in manifest["abi"]["memory_map"].items()}
     if len(imem) * 4 > manifest["abi"]["memory_map"]["imem"][1] or (len(dmem), len(scratch)) != (4096, 1024):
         raise ValueError("compiled images do not fit the 2.0 memory map")
+    program_words = len(imem)
+    # Write the whole IMEM: a stray jump past the program then halts on an illegal (zero) word instead of running
+    # code a previous boot left behind. This is also the image the RTL study and the board ran.
+    imem += [0] * (manifest["abi"]["memory_map"]["imem"][1] // 4 - len(imem))
     loads = ([(mem["imem"] + 4 * i, w) for i, w in enumerate(imem)]
              + [(mem["dmem"] + 4 * i, w) for i, w in enumerate(dmem)]
              + [(mem["scratchpad"] + 4 * i, w) for i, w in enumerate(scratch)])
-    (out / "load.hex").write_text("".join(f"{a:08x} {w:08x}\n" for a, w in loads), encoding="ascii")
+    (out / "load.hex").write_text("".join(f"{a:08x} {w:08x}\n" for a, w in loads), encoding="ascii", newline="\n")
     image = {"target": entry["id"], "contract_sha256": entry["contract_sha256"], "target_status": entry["status"],
              "model_source_sha256": ir["source_sha256"], "variant": args.variant, "firmware_flags": flags,
-             "hop": args.hop, "epoch_at": epoch_at, "classes": ir["classes"], "imem_words": len(imem),
+             "hop": args.hop, "epoch_at": epoch_at, "classes": ir["classes"], "imem_words": program_words,
              "output_record": manifest["stream"]["output_record"],
              "host_feed": [list(item) for item in ranges], "load_sha256": sha((out / "load.hex").read_bytes())}
     (out / "image.json").write_text(json.dumps(image, indent=2) + "\n", encoding="ascii")
@@ -526,6 +530,10 @@ def main():
     board_profile = debug.add_parser("board-profile")
     board_profile.add_argument("receipt", type=Path)
     board_profile.add_argument("--receipt-sha256", required=True)
+    board_profile_v2 = debug.add_parser("board-profile-v2", help="offline 2.0 board trace profile (no physical stepping)")
+    board_profile_v2.add_argument("receipt", type=Path)
+    board_profile_v2.add_argument("--receipt-sha256", required=True)
+    board_profile_v2.add_argument("--rtl-evidence", type=Path, help="RTL NN evidence folder for side-by-side intervals")
     lab = commands.add_parser("lab").add_subparsers(dest="action", required=True)
     bench = lab.add_parser("bench")
     bench.add_argument("baseline", type=Path)
@@ -599,6 +607,10 @@ def main():
                 sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from board_profile import summarize_k4
                 result = summarize_k4(args.receipt, args.receipt_sha256)
+            elif args.action == "board-profile-v2":
+                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
+                from board_profile import summarize_v2
+                result = summarize_v2(args.receipt, args.receipt_sha256, args.rtl_evidence)
             else:
                 sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from profiler import summarize

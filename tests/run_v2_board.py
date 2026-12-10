@@ -28,7 +28,7 @@ from lower_v2 import variant  # noqa: E402
 import stream_v2  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
-RUNNER, RUNNER_SHA256 = "/usr/local/sbin/fv2_board_run.py", "69d358c6e8e575826633455cab45c333eb4a33f5a6e3a751de96b0a224127a58"
+RUNNER, RUNNER_SHA256 = "/usr/local/sbin/fv2_board_run.py", "52a1978629ace49ffddbad9366fb8ccf25e59ee15057c7a6a6109df9c0137a58"
 SDK_RUN, NN_RUN, OS_RUN = ("k7-v2-sdk-20261210T100039Z-d0888f1b", "k7-v2-nn-20261210T102409Z-03684fef",
                            "k7-v2-os-20261210T101504Z-d1e484bb")
 RECEIPT_SHA256 = {SDK_RUN: "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948",
@@ -90,17 +90,19 @@ def plan(args):
         if sha(b"".join(w.to_bytes(4, "little") for w in expected)) != sdk["oracle_sha256"]:
             raise ValueError("SDK oracle differs from the RTL receipt")
         cases.append(("sdk", "halt", ROOT / ".tooling" / SDK_RUN, inputs, len(expected),
-                      {"outputs": expected, "crc": zlib.crc32(b"".join(w.to_bytes(4, "little") for w in expected))}))
+                      {"outputs": expected, "results": len(expected),
+                       "crc": zlib.crc32(b"".join(w.to_bytes(4, "little") for w in expected))}))
     for case in (c for c, *_ in NN_CASES if c in args.cases):
         reference, stream, classes, hops = nn_reference(case)
         if sha(json.dumps(reference).encode()) != nn["models"][case]["reference_sha256"]:
             raise ValueError(f"{case}: recomputed reference differs from the RTL receipt")
         results = hops * (classes + 2)
         cases.append((case, "stream", ROOT / ".tooling" / NN_RUN / case, stream, results,
-                      {"reference": reference, "classes": classes, "hops": hops}))
+                      {"reference": reference, "classes": classes, "hops": hops, "results": results}))
     for case in (c for c in OS_CASES if c in args.cases):
         markers = os_["cases"][case]["expected_markers"]
-        cases.append((case, "halt", ROOT / ".tooling" / OS_RUN / case, [0], len(markers), {"markers": markers}))
+        cases.append((case, "halt", ROOT / ".tooling" / OS_RUN / case, [0], len(markers),
+                      {"markers": markers, "results": len(markers)}))
     return cases
 
 
@@ -118,27 +120,42 @@ def bundle(folder, mode, rtl, inputs, results):
     return files
 
 
-def audit(kind, case, events, expect):
-    begin = events[0]
+def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
+    """Judge one case's raw JSONL. Binds it to the uploaded bundle (files, inputs, mode) and to the independent
+    expectation; device counters (count, CRC, pushed/consumed) must agree with the words actually read."""
+    begin = events[0] if events else {}
     identity = next((e for e in events if e["event"] == "identity"), None)
     boots = [e for e in events if e["event"] == "boot"]
-    end = events[-1]
+    end = events[-1] if events else {}
     found = {"identity": identity and [identity["id"], identity["candidate"], identity["params"]],
              "end": end.get("ok"), "error": end.get("error"), "boots": []}
-    ok = (begin["event"] == "begin" and end["event"] == "end" and end["ok"] is True and len(boots) == 2
-          and found["identity"] == [0xF2B00100, 4, 0x90083128])
+    ok = (begin.get("event") == "begin" and end.get("event") == "end" and end.get("ok") is True
+          and [b["boot"] for b in boots] == [0, 1] and found["identity"] == [0xF2B00100, 4, 0x90083128]
+          and begin.get("target") == TARGET)
+    if files is not None:
+        bound = (begin.get("files_sha256") == files and begin.get("mode") == mode
+                 and begin.get("inputs") == len(inputs) and begin.get("results") == expect["results"])
+        found["bundle_bound"] = bound
+        ok = ok and bound
     for boot in boots:
         words = [word for _, word in boot["entries"]]
         stamps = [stamp for stamp, _ in boot["entries"]]
+        raw = b"".join(word.to_bytes(4, "little") for word in words)
         row = {"boot": boot["boot"], "status": f"{boot['status']:08x}", "pstat": boot["pstat"], "words": len(words),
                "consumed": boot["consumed"], "pushed": boot["pushed"], "seconds": boot["seconds"],
-               "stamps_increase": all(a < b for a, b in zip(stamps, stamps[1:]))}
+               "stamps_increase": all(a < b for a, b in zip(stamps, stamps[1:])),
+               "counters_agree": (boot["count"] == len(words) and boot["crc"] == zlib.crc32(raw)
+                                  and not boot["status"] & 0xE0
+                                  and (inputs is None or boot["pushed"] == boot["consumed"] == len(inputs)))}
         if kind == "sdk":
             row["matches_oracle"] = words == expect["outputs"]
             good = (row["matches_oracle"] and boot["status"] & 1 and (boot["status"] >> 16) & 255 == 9
                     and boot["pstat"] == 1 and boot["crc"] == expect["crc"] and boot["consumed"] == boot["pushed"])
         elif kind == "nn":
-            got = records(words, expect["classes"])
+            try:
+                got = records(words, expect["classes"])
+            except ValueError:
+                got = []
             reference = expect["reference"]
             matching = sum((index, logits, best) == (h, reference[h][0], reference[h][1])
                            for h, (index, logits, best) in enumerate(got))
@@ -147,7 +164,7 @@ def audit(kind, case, events, expect):
         else:
             row["markers_match"] = words == expect["markers"]
             good = row["markers_match"] and boot["status"] & 1 and (boot["status"] >> 16) & 255 == 9 and boot["pstat"] == 1
-        row["verdict"] = "PASS" if good and row["stamps_increase"] else "FAIL"
+        row["verdict"] = "PASS" if good and row["stamps_increase"] and row["counters_agree"] else "FAIL"
         ok = ok and row["verdict"] == "PASS"
         found["boots"].append(row)
     found["verdict"] = "PASS" if ok else "FAIL"
@@ -188,13 +205,14 @@ def main():
                                     capture_output=True, timeout=300)
             if copied.returncode:
                 raise ValueError(f"upload failed: {copied.stderr.decode(errors='replace')}")
-            code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {folder} {folder}/board.jsonl --program",
+            receipt_name = f"{run_id}-{case}.jsonl"
+            code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {folder} {receipt_name} --program",
                                     timeout=900)
-            _, raw, _ = remote(f"cat {folder}/board.jsonl")
+            _, raw, _ = remote(f"cat /var/lib/fv2-board/{receipt_name}")
             (evidence / f"{case}.jsonl").write_text(raw, encoding="utf-8", newline="\n")
             (evidence / f"{case}.stderr").write_text(err, encoding="utf-8", newline="\n")
             events = [json.loads(line) for line in raw.splitlines() if line.strip()]
-            found = audit(kind, case, events, expect) if events else {"verdict": "FAIL", "error": err[-400:]}
+            found = audit(kind, case, events, expect, files, inputs, mode) if events else {"verdict": "FAIL", "error": err[-400:]}
             found.update(runner_exit=code, bundle_sha256=files, remote_folder=folder,
                          **({"rtl_receipt": SDK_RUN} if kind == "sdk" else {"rtl_receipt": OS_RUN} if kind == "os"
                             else {"rtl_receipt": NN_RUN}))

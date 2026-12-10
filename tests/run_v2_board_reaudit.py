@@ -1,0 +1,134 @@
+"""Offline re-audit of the archived 2.0 board receipts with the bundle-bound audit (REL02 delta review D4).
+
+For every case in each board receipt it:
+- rebuilds the bundle from the RTL-verified inputs and requires the same hashes as the receipt and as the
+  board's own JSONL `begin` record (the board ran exactly the bundle that was audited);
+- for SDK and every NN case, rebuilds the load list with the public CLI (`fv v2 build` / `fv v2 compile`) and
+  requires it to equal the bundle's load list (the program is the compiler's output, not a replay image);
+- re-judges the raw JSONL with the strict audit: bundle hashes, mode and counts, boots 0 and 1, pushed = consumed
+  = inputs, OUT_COUNT and OUT_CRC equal to the words read, no error status, and the independent reference.
+Controls: a different bundle hash, a renumbered boot, a short push, a wrong CRC and an extra output word must
+all fail. No board access. Usage: python tests/run_v2_board_reaudit.py
+"""
+import copy
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from uuid import uuid4
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+import run_v2_board as board  # noqa: E402
+from run_v2_nn import CASES as NN_CASES, MODELS, ONNX  # noqa: E402
+
+RECEIPTS = {"k7-v2-board-20261210T114342Z-2d1e9a06": "b74aa3072788813d3dc5d4b13a42d67fe3e5c85aefaa5863d8493eab05da240f",
+            "k7-v2-board-20261210T115444Z-447ef5c5": "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14"}
+SDK_SOURCE = ROOT / "examples/v2-zmmul/main.c"
+
+
+def sha(data):
+    return sha256(data).hexdigest()
+
+
+def cli_load_list(case, scratch):
+    """The load list the public CLI produces for this case, or None for cases the CLI does not build (OS)."""
+    out = scratch / f"cli-{case}"
+    if case == "sdk":
+        command = ["v2", "build", str(SDK_SOURCE)]
+    elif case in board.OS_CASES:
+        return None
+    else:
+        _, name, kind, hops = next(item for item in NN_CASES if item[0] == case)
+        command = ["v2", "compile", str(ONNX / name / "model.onnx"), "--hop", str(MODELS[name][0]),
+                   "--variant", "state" if kind == "full_scale" else kind, "--hops", str(hops)]
+    subprocess.run([sys.executable, "-B", str(ROOT / "fv.py"), *command, "--output-dir", str(out),
+                    "--target", board.TARGET], cwd=ROOT, check=True, capture_output=True, timeout=900)
+    return (out / "load.hex").read_bytes()
+
+
+def main():
+    run_id = datetime.now(timezone.utc).strftime("k7-v2-board-reaudit-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    evidence = ROOT / "evidence" / run_id
+    evidence.mkdir()
+    report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD_RECORD_REVIEW", "target": board.TARGET,
+              "scope": "offline bundle-bound re-audit of archived 2.0 board JSONL (REL02 delta D4)",
+              "receipts": {}, "cli_rebuild": {}, "controls": {}}
+    lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
+    entry = next(item for item in lock["v2_targets"] if item["id"] == board.TARGET)
+    report.update(contract_sha256=entry["contract_sha256"], hardware_commit=entry["hardware_commit"])
+    failures = []
+    try:
+        plan = {case: rest for case, *rest in board.plan(type("A", (), {"cases": ["sdk", *(c for c, *_ in NN_CASES),
+                                                                                *board.OS_CASES]})())}
+        with tempfile.TemporaryDirectory(dir=ROOT / ".tooling") as temp:
+            scratch = Path(temp)
+            bundles = {}
+            for case, (mode, rtl, inputs, results, expect) in plan.items():
+                files = board.bundle(scratch / "bundle" / case, mode, rtl, inputs, results)
+                cli = cli_load_list(case, scratch)
+                same = None if cli is None else cli == (scratch / "bundle" / case / "load.hex").read_bytes()
+                report["cli_rebuild"][case] = same
+                if same is False:
+                    failures.append(f"{case}: CLI load list differs")
+                bundles[case] = files
+            for run, digest in RECEIPTS.items():
+                folder = ROOT / "evidence" / run
+                raw = (folder / "receipt.json").read_bytes()
+                if sha(raw) != digest:
+                    raise ValueError(f"{run}: receipt hash differs")
+                archived = json.loads(raw)
+                verdicts = {}
+                for case, (mode, rtl, inputs, results, expect) in plan.items():
+                    events = [json.loads(line) for line in (folder / f"{case}.jsonl").read_text().splitlines() if line]
+                    kind = "sdk" if case == "sdk" else "os" if case in board.OS_CASES else "nn"
+                    if archived["cases"][case]["bundle_sha256"] != bundles[case]:
+                        failures.append(f"{run}/{case}: archived bundle hashes differ from the rebuilt bundle")
+                    found = board.audit(kind, case, events, expect, bundles[case], inputs, mode)
+                    verdicts[case] = {"verdict": found["verdict"], "bundle_bound": found["bundle_bound"],
+                                      "boots": [{k: b[k] for k in ("boot", "verdict", "counters_agree")} for b in found["boots"]]}
+                    if found["verdict"] != "PASS":
+                        failures.append(f"{run}/{case}: strict audit failed")
+                report["receipts"][run] = {"receipt_sha256": digest, "cases": verdicts}
+            # Controls on one real record: each alteration must be rejected by the strict audit.
+            mode, rtl, inputs, results, expect = plan["pu3_gap"]
+            events = [json.loads(line) for line in (ROOT / "evidence" / next(iter(RECEIPTS)) / "pu3_gap.jsonl")
+                      .read_text().splitlines() if line]
+
+            def altered(change):
+                copied = copy.deepcopy(events)
+                change(copied)
+                return copied
+
+            def boot(e, i):
+                return [x for x in e if x["event"] == "boot"][i]
+
+            controls = {
+                "untouched": (events, bundles["pu3_gap"], "PASS"),
+                "other bundle hash": (events, {**bundles["pu3_gap"], "load.hex": "0" * 64}, "FAIL"),
+                "boot renumbered": (altered(lambda e: boot(e, 1).__setitem__("boot", 0)), bundles["pu3_gap"], "FAIL"),
+                "short push": (altered(lambda e: boot(e, 0).__setitem__("pushed", len(inputs) - 1)), bundles["pu3_gap"], "FAIL"),
+                "wrong CRC": (altered(lambda e: boot(e, 0).__setitem__("crc", boot(e, 0)["crc"] ^ 1)), bundles["pu3_gap"], "FAIL"),
+                "extra word": (altered(lambda e: boot(e, 1)["entries"].append([10 ** 9, 0])), bundles["pu3_gap"], "FAIL"),
+                "error status": (altered(lambda e: boot(e, 0).__setitem__("status", boot(e, 0)["status"] | 0x80)), bundles["pu3_gap"], "FAIL"),
+            }
+            for name, (record, files, wanted) in controls.items():
+                verdict = board.audit("nn", "pu3_gap", record, expect, files, inputs, mode)["verdict"]
+                report["controls"][name] = {"expected": wanted, "verdict": verdict}
+                if verdict != wanted:
+                    failures.append(f"control {name}: {verdict}")
+        if failures:
+            raise ValueError("; ".join(failures))
+        report["exit"] = 0
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        report["error"] = str(error)
+    (evidence / "receipt.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(run_id, report["exit"], report.get("error", ""))
+    return report["exit"]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

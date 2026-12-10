@@ -1,0 +1,581 @@
+{
+  "run_id": "k7-v2-board-reaudit-20261210T142304Z-2b881a48",
+  "exit": 0,
+  "evidence_level": "BOARD_RECORD_REVIEW",
+  "target": "fv2-pynq-k4_75",
+  "scope": "offline bundle-bound re-audit of archived 2.0 board JSONL (REL02 delta D4)",
+  "receipts": {
+    "k7-v2-board-20261210T114342Z-2d1e9a06": {
+      "receipt_sha256": "b74aa3072788813d3dc5d4b13a42d67fe3e5c85aefaa5863d8493eab05da240f",
+      "cases": {
+        "sdk": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "round_robin": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "priority_aging": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "directed_negative": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        }
+      }
+    },
+    "k7-v2-board-20261210T115444Z-447ef5c5": {
+      "receipt_sha256": "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14",
+      "cases": {
+        "sdk": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "round_robin": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "priority_aging": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "directed_negative": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cli_rebuild": {
+    "sdk": true,
+    "pu3_gap": true,
+    "pu3_flat": true,
+    "kws10_gap": true,
+    "kws10_primary_flat": true,
+    "pu3_gap-fast_gap": true,
+    "kws10_gap-fast_gap": true,
+    "pu3_gap-epoch": true,
+    "kws10_primary_flat-epoch": true,
+    "pu3_gap-dense": true,
+    "pu3_flat-dense": true,
+    "pu3_gap-full_scale": true,
+    "pu3_flat-full_scale": true,
+    "round_robin": null,
+    "priority_aging": null,
+    "directed_negative": null
+  },
+  "controls": {
+    "untouched": {
+      "expected": "PASS",
+      "verdict": "PASS"
+    },
+    "other bundle hash": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "boot renumbered": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "short push": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "wrong CRC": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "extra word": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "error status": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    }
+  },
+  "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd"
+}
