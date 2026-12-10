@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+REL05 改為 PASS：owner 重新核准目前的 FINAL_REPORT（原話「核准」，[核准紀錄](evidence/owner-approval-20261210-rel05-reapproval/receipt.json)）。E 列 67 PASS / 13 PARTIAL。
+
 LAB06 改為 PASS（E 列 66 PASS / 14 PARTIAL）。獨立審查（[收據](evidence/k5-lab06-v2-scope-review-20261210T143851Z-ae2309c0/receipt.json)，以 Yosys + ABC 重現所有封存結果）的結論是「有限度支持」：2.0 的形式證明涵蓋 ring checker（W=6、8 窮舉）與 dot engine（36 週期 BMC、縮小實例），定序器 FSM 本身沒有形式性質，只有模擬；實板用 W=16，證明的輸入範圍是軟體義務，RTL 不檢查。這些都寫進 LAB06 的限制。
 
 REL02 增量複審第 4 部分的發現已處理（2026-12-10）。複審者認為 OS03 不該是 PASS（2.0 的重置測試用的是綁定的 NN 韌體，不是 FaultOS），已改回 PARTIAL；E 列現在 65 PASS / 15 PARTIAL。其他修正：NN 的 RTL 重跑保留並雜湊每個案例的載入清單與輸入串流，重稽核要求實板 bundle 同時等於 RTL 雜湊與實板紀錄；主張索引只接受符合 run schema 的 run；啟用依據的收據以雜湊釘住；Studio 先重新驗證鎖檔再顯示狀態；裝置端 runner 先把 SoC 拉回 reset 再清理；v1 release profile 在 5e21990 乾淨 checkout 通過（[收據](evidence/k9-release-profile-20261210T144608Z-31f8cef3/receipt.json)）。
