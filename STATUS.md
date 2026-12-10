@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+UI01、CC02、LAB03 已通過。Studio 可用 `--workspace` 指定許可的資料夾，從選定資料夾建置使用者的 C 檔並在 FaultSim 執行，結果與 CLI 相同，11 種不安全或未列出的請求都被拒絕。FaultCC 三個 graph pass 逐一做前後驗證，62 個已知錯誤版本全部被抓到；過程中發現 onnx 1.20.1 參考實作在 QLinearMatMul 超出範圍時會繞回而非飽和。原版 commit 的 10 個測試檔中，9 個在 Linux 實際執行，122 項全過；另一個是需要外部映像的 ASIC 佈線腳本，標為僅歷史紀錄。新的 RTL 重跑重現了原版的 5.20 倍。
+
 UI05 已通過。新增公開的 `fv os build`，FaultStudio 可從乾淨工作區建置情境 C 的 FaultOS 多任務韌體並在 FaultSim 執行，另一次 CLI 建置得到相同的韌體與執行結果。瀏覽器重跑時發現 Studio 的語音完整模型原本產生未通過驗證的 scalar 套件，已改用 packed，兩個完整模型的 Studio 套件現與通過 RTL 的版本逐位元組相同。單次 Chromium 執行涵蓋 13 組案例。 [瀏覽器收據](evidence/k6-studio-compiler-20261210T042342Z-24de65de/receipt.json)
 
 LAB02 已通過。FaultLab 依凍結數值契約另寫獨立的 INT8 與 FP32 推論，跑完語音 4,074 段與 Paderborn 每模型 59,136 個測試視窗。四個模型的混淆矩陣、準確率、F1、FP32 結果與信賴區間都與硬體端公布值完全相同，兩組錯誤模型對照均無法重現。原有的語音 INT8 落差與軸承泛化不足維持不變。 [測試集重跑](evidence/k2-lab-test-reference-20261210T041302Z-9b5a5d88/receipt.json)
@@ -80,7 +82,7 @@ FaultOS 的 OS06 已補齊三種 v1 負載的工程比較。兩種策略均完�
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **51 項 PASS、23 項 PARTIAL、6 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **54 項 PASS、20 項 PARTIAL、6 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 

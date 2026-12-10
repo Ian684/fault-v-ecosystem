@@ -13,6 +13,7 @@ from time import monotonic
 from uuid import uuid4
 
 from refresh_demo import ROOT, read
+from workspace import WORKSPACE_SOURCE
 
 MODELS = {"speech": "speech_flat_head.onnx", "paderborn": "paderborn_flat_head.onnx"}
 NETWORKS = {"speech-network": "kws10_primary_flat", "paderborn-network": "pu3_gap"}
@@ -23,6 +24,7 @@ NETWORK_SHA256 = "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a
 NATIVE_INPUTS = "k3-cc-native-20261204T094530Z-81baa670"
 SOURCE_JOB = "scenario-a"
 OS_JOB = "scenario-c"
+WORKSPACE_JOB = "workspace-source"
 MODEL_FIT_RUN = "k4-os-model-fit-20261204T100125Z-30784f6b"
 MODEL_FIT_SHA256 = "9bf868d05c72588bfafd777353d7dd86a3fcc96ad6879a49398e73158ae5c8ea"
 OS_STEPS = 2_000_000
@@ -81,9 +83,11 @@ class BuildJobs:
         self.running = None
         self.cancellation = None
 
-    def start(self, model):
-        if model not in MODELS and model not in NETWORKS and model not in (SOURCE_JOB, OS_JOB):
+    def start(self, model, source=None):
+        if model not in MODELS and model not in NETWORKS and model not in (SOURCE_JOB, OS_JOB, WORKSPACE_JOB):
             raise ValueError("unknown model")
+        if (model == WORKSPACE_JOB) != (source is not None):
+            raise ValueError("a workspace source must be given only for workspace builds")
         with self.lock:
             if self.running is not None:
                 return None
@@ -94,8 +98,10 @@ class BuildJobs:
             cancelled = Event()
             self.cancellation = cancelled
             record = {"id": job, "model": model, "status": "running"}
+            if source is not None:
+                record.update(workspace=source["workspace"], source=source["name"])
             self.jobs[job] = record
-        Thread(target=self.build, args=(job, model, cancelled), daemon=True).start()
+        Thread(target=self.build, args=(job, model, cancelled, source), daemon=True).start()
         return record.copy()
 
     def get(self, job):
@@ -111,9 +117,14 @@ class BuildJobs:
             self.cancellation.set()
             return True
 
-    def build(self, job, model, cancelled):
+    def build(self, job, model, cancelled, source=None):
         result = {"id": job, "model": model, "status": "failed", "error": "FaultCC build or verification failed"}
+        if source is not None:
+            result.update(workspace=source["workspace"], source=source["name"])
         try:
+            if model == WORKSPACE_JOB:
+                self.build_workspace(job, source, cancelled, result)
+                return
             if model == SOURCE_JOB:
                 self.build_source(job, cancelled, result)
                 return
@@ -197,6 +208,43 @@ class BuildJobs:
         result.update(status="passed", verification_scope="SDK_SOURCE", receipt=run, target=manifest["target"],
                       source_sha256=manifest["source_sha256"], package_sha256=manifest["package_sha256"],
                       artifacts=artifacts)
+        result.pop("error")
+
+    def build_workspace(self, job, source, cancelled, result):
+        """Build a snapshot of one C file read from an allowlisted workspace."""
+        digest = sha256(source["bytes"]).hexdigest()
+        if digest != source["sha256"] or not WORKSPACE_SOURCE.fullmatch(source["name"]):
+            raise ValueError("workspace source snapshot differs")
+        run = "studio-workspace-" + job
+        work = ROOT / ".tooling" / run
+        (work / "input").mkdir(parents=True)
+        snapshot = work / "input" / source["name"]
+        snapshot.write_bytes(source["bytes"])
+        command = [self.python, "-B", str(ROOT / "fv.py"), "firmware", "build", "--source", str(snapshot),
+                   "--target", TARGET, "--output-dir", str(work / "out")]
+        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, compiler_exit=exit_code,
+                          error="SDK build cancelled" if stopped == "cancelled" else "SDK build exceeded the configured time limit")
+            return
+        if exit_code:
+            result.update(error="The SDK rejected this C source", compiler_exit=exit_code)
+            return
+        manifest = json.loads(stdout)
+        if manifest["source_sha256"] != digest:
+            raise ValueError("compiled C source identity differs")
+        files = ("application.c", "firmware.elf", "firmware.map", "firmware.fvp")
+        artifacts = {name: manifest["files_sha256"][name] for name in files}
+        if artifacts["firmware.fvp"] != manifest["package_sha256"]:
+            raise ValueError("built package identity differs")
+        output = ROOT / "evidence" / run
+        output.mkdir()
+        for filename, file_digest in artifacts.items():
+            (output / filename).write_bytes(checked(work / "out" / filename, file_digest))
+        (output / "build.json").write_bytes(stdout)
+        artifacts["build.json"] = sha256(stdout).hexdigest()
+        result.update(status="passed", verification_scope="SDK_WORKSPACE_SOURCE", receipt=run, target=manifest["target"],
+                      source_sha256=digest, package_sha256=manifest["package_sha256"], artifacts=artifacts)
         result.pop("error")
 
     def build_runtime(self, job, cancelled, result):

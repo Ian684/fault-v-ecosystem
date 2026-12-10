@@ -25,6 +25,26 @@ FaultSim 的 DMA 模型在讀取狀態時完成傳輸。這輪驗收比對的是
 
 這些是四組固定合成輸入的 RTL 週期。實板計數、正式共同工作負載、輸入彙整及統計比較各自需要後續證據。原 ASIC 的 744 組回歸已於 K0 重跑。
 
+## 原版測試與基準設定（LAB03）
+
+從 v1 釘選 commit `78ac5da` 用 `git archive` 匯出乾淨副本，原版共提交 10 個測試檔。其中 9 個在 Linux 主機（WSL Ubuntu、Python 3.12）實際執行，122 項全部通過，匯出檔與 commit 逐位元組相同。這些是封包協定、結果驗證器與部署流程（以假 SSH 取代實板）的主機端測試，不代表重跑實板。第一次執行因本機 Git 的 `core.autocrlf=true` 把匯出檔轉成 CRLF，雜湊比對失敗，收據保留；關閉轉換後重跑通過。
+
+第 10 個 `history/22_asic_routing_antenna/asic_routing/scripts/test_antenna_metadata_gate.py` 標為僅歷史紀錄，沒有執行。它讀取被 `.gitignore` 排除的 `runs/` 佈線結果，把 Docker 工作目錄寫成 `/work/routing`（commit 內的資料夾名是 `asic_routing`），也需要本機沒有的 LibreLane 映像。它屬於 Week24 ASIC 佈線流程，不是 v1 基準。該 ODB 在本機 Week24 工作區找得到且雜湊相符，但要執行仍需下載映像。
+
+B0–B2 的設定如下，三者使用同一份原版固定 ROM、同四組合成輸入、同 50 MHz 時脈與同一計時邊界；每次執行都核對 UART 輸出。
+
+| 基準 | 執行方式 | 加速器使用 | 平均週期 | 相對 B0 |
+| --- | --- | --- | ---: | ---: |
+| B0 | RV32I 純軟體 | 無 | 58,912.5 | 1.000× |
+| B1 | Custom ISA（DOT4 指令） | 無 DMA | 11,563.5 | 5.095× |
+| B2 | DMA + DOT4 串流 | 每次 1 次 DMA、4 次加速器 | 11,326.5 | 5.201× |
+
+新的 RTL 執行重現了原版文件記載的實板結果：B2 相對 B0 為 5.20 倍、週期減少 80.77%，四組輸入分別為 5.200–5.202 倍。原版 README 中的 195 輪壓力測試、844 次效能比較等數字仍是 HISTORICAL，本次沒有在板上重跑。限制：工作負載只有四組固定合成訊號，週期是 RTL 模擬值；真實資料集上的共同工作負載與外部核心比較屬 LAB04。[原版測試](../../evidence/v1-original-tests-20261210T073337Z-cf881227/receipt.json) · [CRLF 失敗](../../evidence/v1-original-tests-20261210T073315Z-7415da3a/receipt.json) · [B0–B2 RTL](../../evidence/v1-cnn-20261203T101811Z-58b6d760/receipt.json)
+
+```sh
+python -B tests/run_v1_original_tests.py --hardware ../Fault_V2_Diamond/fault-v --wsl Ubuntu-D
+```
+
 ## 資料與後續
 
 [共用資料盤點](../baseline/PRIMARY_DATA.md)保留兩域身份、來源與凍結狀態。正式 primary 模型與 train/tune/test 身份需要硬體端核准後接入。下一階段將擴大 RV32I 標準指令差分、MMIO 與 DMA 的正負案例，並整合共同基準韌體。

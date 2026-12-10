@@ -1,0 +1,38 @@
+{
+  "run_id": "k6-studio-workspace-links-20261210T072709Z-4b2a3042",
+  "exit": 0,
+  "runs": {
+    "windows": {
+      "command": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_studio_workspace",
+        "-v"
+      ],
+      "exit": 0
+    },
+    "linux": {
+      "command": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "bash",
+        "-lc",
+        "cd /mnt/e/Codex/fault-v-ecosystem && uname -sr && python3 --version && python3 -B -m unittest tests.test_studio_workspace -v"
+      ],
+      "exit": 0
+    }
+  },
+  "software_sha256": {
+    "packages/fault-studio/workspace.py": "2859ba5e6c4c9960e598306821781aae7476ff47d54dfd0c10cbb0c4dbbd23d5",
+    "tests/test_studio_workspace.py": "f8a559750de49eb3c91c2e43ce1f5d8aab097d4f359362c1a547fb9b72472e49"
+  },
+  "note": "Windows cannot create the symbolic link fixture without privilege, so the link case runs only on the Linux host; there it is created and rejected.",
+  "files_sha256": {
+    "linux.log": "dd8b61f1b2059078da4e2d0275fcc8aa71bd169484de1582417df9a21fff14c5",
+    "windows.log": "83427f976d84529ccfada3032e645eba33c65ee2bf660e19e9fa7ecf40b98103"
+  }
+}

@@ -1,0 +1,44 @@
+http://127.0.0.1:8771/
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /evidence.js HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /build.js HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /studio.js HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /report.js HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /api/target HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /api/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /api/targets/fv1-asic-core HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "GET /api/workspace HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:02] "POST /api/build/workspace/w0/blink.c HTTP/1.1" 202 -
+127.0.0.1 - - [10/Dec/2026 15:26:03] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:03] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:03] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:04] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:04] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:04] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:05] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648 HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:05] "GET /api/builds/0ad1dcdef4304a78bfa5bca1b5590648/firmware.fvp HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:05] "POST /api/builds/0ad1dcdef4304a78bfa5bca1b5590648/simulate HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:07] "POST /api/build/workspace/w0/broken.c HTTP/1.1" 202 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] "GET /api/builds/875cfc07055747a0a8dab3ee64a3446f HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] "GET /api/builds/875cfc07055747a0a8dab3ee64a3446f HTTP/1.1" 200 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/huge.c HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/link.c HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/folder.c HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/outside.c HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w9/blink.c HTTP/1.1" 404 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] code 400, message Bad Request
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/notes.txt HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] code 400, message Bad Request
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/..%2Foutside.c HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] code 400, message Bad Request
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/%2E%2E%5Coutside.c HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] code 400, message Bad Request
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/blink.c?x=1 HTTP/1.1" 400 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] code 403, message Forbidden
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/blink.c HTTP/1.1" 403 -
+127.0.0.1 - - [10/Dec/2026 15:26:08] code 403, message Forbidden
+127.0.0.1 - - [10/Dec/2026 15:26:08] "POST /api/build/workspace/w0/blink.c HTTP/1.1" 403 -

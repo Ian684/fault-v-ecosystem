@@ -48,3 +48,15 @@ python -B tests/run_cc_stack_rtl.py evidence/k8-scenario-b-audit-20261207T033622
 .tooling/fault-cc-env/Scripts/python.exe -B tests/audit_scenario_b.py --onnx evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb/receipt.json --rtl evidence/k8-scenario-b-gpio-20261207T130453Z-4c97e506/receipt.json evidence/k8-scenario-b-gpio-20261210T033214Z-d88507ae/receipt.json evidence/k8-scenario-b-gpio-20261210T035438Z-e74a2e2b/receipt.json evidence/k8-scenario-b-gpio-20261207T124347Z-8447eeda/receipt.json
 .tooling/fault-cc-env/Scripts/python.exe -B tests/run_cc_applied_kernels.py evidence/k8-scenario-b-audit-20261210T035958Z-8e1892f5/receipt.json
 ```
+
+## 逐 pass 稽核（CC02）
+
+三個 graph pass 各自做前後驗證：匯入時的量化比例折疊（QLinearMatMul 比例轉為移位）、零偏置折疊、死節點消除。測試涵蓋 24 張隨機合法小圖與兩個封存分類頭。每次 pass 前後都檢查型別排程；最終輸出要等於 ONNX `ReferenceEvaluator`；每個保留下來的運算子，其輸入與輸出也要和原圖對應張量相同。三個階段的 IR 序列化在新的 Python 行程中重算，雜湊一致；關閉 pass 時排程不變。
+
+每個 pass 都植入已知錯誤版本：移位多 1、折疊非零偏置、折疊命名輸出、刪掉活節點。62 個非等價突變全部被抓到。零偏置折疊共移除 33 個節點，死節點消除共移除 18 個。
+
+稽核中發現 onnx 1.20.1 的 `ReferenceEvaluator` 在 QLinearMatMul 結果超出 INT8 時會溢位繞回，而 ONNX 運算子規格要求飽和。這 398 個向量改用照規格寫的 numpy 公式比對，該公式在其餘 1,240 個範圍內向量上與 ONNX 逐一相同。前三次稽核失敗都保留：第一次是這個參考實作差異；後兩次把只折掉死節點的等價突變誤算成漏抓。[逐 pass 稽核](../../evidence/k3-cc-pass-audit-20261210T073040Z-31845289/receipt.json)
+
+```sh
+cd tests && ../.tooling/fault-cc-env/Scripts/python.exe -B run_cc_pass_audit.py
+```

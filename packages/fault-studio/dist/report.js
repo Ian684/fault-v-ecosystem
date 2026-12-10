@@ -36,6 +36,27 @@ async function initWorkspace() {
   }
   selection.addEventListener("change", showTarget);
   await showTarget();
+  const folders = workspace.workspaces ?? [];
+  const folderSelect = document.getElementById("workspace-folder");
+  const sourceStatus = document.getElementById("workspace-sources");
+  const group = document.createElement("optgroup");
+  group.label = "工作區 C 原始檔";
+  function showFolder() {
+    const folder = folders.find((item) => item.id === folderSelect.value);
+    group.replaceChildren(...folder.sources.map((source) =>
+      new Option(folder.name + " / " + source.name, "workspace/" + folder.id + "/" + source.name)));
+    if (group.children.length && !group.parentNode) buildModel.append(group);
+    if (!group.children.length) group.remove();
+    sourceStatus.textContent = folder.error ? "無法讀取這個資料夾" : folder.sources.length
+      ? folder.sources.length + " 個 C 原始檔可建置：" + folder.sources.map((source) => source.name + "（" + source.bytes + " B）").join("、")
+      : "這個資料夾沒有可建置的 C 原始檔";
+  }
+  if (folders.length) {
+    for (const folder of folders) folderSelect.add(new Option(folder.name, folder.id));
+    folderSelect.addEventListener("change", showFolder);
+    showFolder();
+    document.getElementById("workspace-folders").hidden = false;
+  }
   document.getElementById("workspace-panel").hidden = false;
 }
 

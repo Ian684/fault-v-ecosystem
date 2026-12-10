@@ -1,0 +1,78 @@
+{
+  "job": {
+    "id": "0ad1dcdef4304a78bfa5bca1b5590648",
+    "model": "workspace-source",
+    "status": "passed",
+    "workspace": "w0",
+    "source": "blink.c",
+    "verification_scope": "SDK_WORKSPACE_SOURCE",
+    "receipt": "studio-workspace-0ad1dcdef4304a78bfa5bca1b5590648",
+    "target": "fv1-asic-core",
+    "source_sha256": "2f0df3b98c1fdd474ece5a184729d5fc5e99f188a035d96193874e41491e015e",
+    "package_sha256": "3d4a9ba02805a55c86922c47d681239cf43216b8873e1d0e9a02e654a3d33392",
+    "artifacts": {
+      "application.c": "2f0df3b98c1fdd474ece5a184729d5fc5e99f188a035d96193874e41491e015e",
+      "firmware.elf": "378c18f574d3c311abcabc84d54157cd664303748214cfcd5561cded93b2c5cf",
+      "firmware.map": "2a07a370a51cb18973909eec0b1f6f221296ae69a7ea3fb39c6acd6e02a68f96",
+      "firmware.fvp": "3d4a9ba02805a55c86922c47d681239cf43216b8873e1d0e9a02e654a3d33392",
+      "build.json": "0b9cf16396c9d39a9d567078665280ae7f5062640073ab5e555df3c9798b3509"
+    }
+  },
+  "execution": {
+    "source": "FaultSim",
+    "package_sha256": "3d4a9ba02805a55c86922c47d681239cf43216b8873e1d0e9a02e654a3d33392",
+    "result": {
+      "type": "halt",
+      "schema": "fault-v-trace/1",
+      "target": "fv1-asic-core",
+      "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+      "package_sha256": "3d4a9ba02805a55c86922c47d681239cf43216b8873e1d0e9a02e654a3d33392",
+      "seq": 29,
+      "halt": [
+        9,
+        56,
+        0
+      ],
+      "output": {
+        "gpio_out": 8,
+        "uart_data": 87,
+        "program_status": 1
+      },
+      "retirements": 29,
+      "dma_transactions": [],
+      "accelerator_transactions": [],
+      "timing": {
+        "model": "functional",
+        "cycles": null
+      }
+    }
+  },
+  "cli": {
+    "package_sha256": "3d4a9ba02805a55c86922c47d681239cf43216b8873e1d0e9a02e654a3d33392",
+    "simulation": {
+      "type": "halt",
+      "schema": "fault-v-trace/1",
+      "target": "fv1-asic-core",
+      "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+      "package_sha256": "3d4a9ba02805a55c86922c47d681239cf43216b8873e1d0e9a02e654a3d33392",
+      "seq": 29,
+      "halt": [
+        9,
+        56,
+        0
+      ],
+      "output": {
+        "gpio_out": 8,
+        "uart_data": 87,
+        "program_status": 1
+      },
+      "retirements": 29,
+      "dma_transactions": [],
+      "accelerator_transactions": [],
+      "timing": {
+        "model": "functional",
+        "cycles": null
+      }
+    }
+  }
+}

@@ -69,7 +69,9 @@ async function initBuild() {
       }
       status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時", cancelled: "編譯已取消",
         failed: "編譯或驗證失敗" }[result.status];
+      if (result.status === "failed" && result.error === "The SDK rejected this C source") status.textContent = "SDK 拒絕這份 C 原始檔";
       if (result.status !== "passed") return;
+      const workspaceSource = result.verification_scope === "SDK_WORKSPACE_SOURCE";
       const runtime = result.verification_scope === "FAULTOS_SIM";
       const sdkOnly = result.verification_scope !== "FaultSim";
       for (const node of result.graph ?? []) {
@@ -93,6 +95,10 @@ async function initBuild() {
         "DMA／DOT4 事件  " + result.accelerator_events,
         "UART 完成標記  " + result.uart,
         "執行紀錄  " + result.receipt,
+      ] : workspaceSource ? [
+        "工作區原始檔  " + result.source,
+        "C 來源 SHA-256  " + result.source_sha256,
+        "套件 SHA-256  " + result.package_sha256,
       ] : result.verification_scope === "SDK_SOURCE" ? [
         "C 來源 SHA-256  " + result.source_sha256,
         "套件 SHA-256  " + result.package_sha256,
@@ -121,7 +127,7 @@ async function initBuild() {
         links.append(link);
       }
       debug.hidden = sdkOnly;
-      simulate.hidden = result.verification_scope !== "SDK_SOURCE";
+      simulate.hidden = result.verification_scope !== "SDK_SOURCE" && !workspaceSource;
     } catch {
       status.textContent = "無法讀取本機編譯結果";
     } finally {

@@ -12,7 +12,8 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from refresh_demo import COMPILE, DIST, INTEGRATION_B, INTEGRATION_C, ROOT, RUNTIME, WAVE, read
-from compiler import MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, BuildJobs, checked
+from compiler import MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, WORKSPACE_JOB, BuildJobs, checked
+from workspace import workspace_snapshot, workspace_sources
 from sweep_report import verified_sweep
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
@@ -195,7 +196,14 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/target":
             self.respond(self.server.target)
         elif route == "/api/workspace":
-            self.respond({"project": "Fault-V Ecosystem", "targets": list(self.server.targets.values())})
+            folders = []
+            for ident, folder in self.server.workspaces.items():
+                try:
+                    folders.append({"id": ident, "name": folder.name, "sources": workspace_sources(folder)})
+                except OSError:
+                    folders.append({"id": ident, "name": folder.name, "sources": [], "error": "unreadable"})
+            self.respond({"project": "Fault-V Ecosystem", "targets": list(self.server.targets.values()),
+                          "workspaces": folders})
         elif match := re.fullmatch(r"/api/targets/([a-z0-9-]+)", route):
             if match[1] in self.server.targets:
                 self.respond(self.server.targets[match[1]])
@@ -264,13 +272,14 @@ class Studio(SimpleHTTPRequestHandler):
             return
         model = self.path.removeprefix("/api/build/")
         is_build = self.path.startswith("/api/build/") and (model in MODELS or model in NETWORKS or model in (SOURCE_JOB, OS_JOB))
+        workspace_build = re.fullmatch(r"/api/build/workspace/(w[0-9]{1,2})/([A-Za-z0-9_-]{1,64}\.c)", self.path)
         is_report = self.path == "/api/rtl-report"
         is_ppa = self.path == "/api/ppa"
         is_transport = self.path == "/api/rtl-transport"
         is_doctor = self.path == "/api/doctor"
         cancel = re.fullmatch(r"/api/builds/([0-9a-f]{32})/cancel", self.path)
         sim = re.fullmatch(r"/api/builds/([0-9a-f]{32})/simulate", self.path)
-        if ((not is_build and not is_report and not is_ppa and not is_doctor and not is_transport and not cancel
+        if ((not is_build and not workspace_build and not is_report and not is_ppa and not is_doctor and not is_transport and not cancel
              and not sim and self.path not in self.server.commands)
                 or self.headers.get("Content-Length", "0") != "0"
                 or self.headers.get("Transfer-Encoding") is not None
@@ -282,6 +291,22 @@ class Studio(SimpleHTTPRequestHandler):
         if ((origin is not None and origin != f"http://{self.headers['Host']}")
                 or not token.isascii() or not compare_digest(token, self.server.session_token)):
             self.send_error(403)
+            return
+        if workspace_build:
+            folder = self.server.workspaces.get(workspace_build[1])
+            try:
+                if folder is None:
+                    raise ValueError("unknown workspace")
+                source = workspace_snapshot(folder, workspace_build[2])
+            except (OSError, ValueError):
+                self.respond({"error": "This workspace source cannot be built"}, 404)
+                return
+            source["workspace"] = workspace_build[1]
+            result = self.server.builds.start(WORKSPACE_JOB, source)
+            if result is None:
+                self.respond({"error": "FaultCC is busy"}, 409)
+            else:
+                self.respond(result, 202)
             return
         if is_build:
             result = self.server.builds.start(model)
@@ -297,11 +322,15 @@ class Studio(SimpleHTTPRequestHandler):
         try:
             if sim:
                 job = self.server.builds.get(sim[1])
-                if job is None or job["status"] != "passed" or job["verification_scope"] != "SDK_SOURCE":
+                if job is None or job["status"] != "passed" or job["verification_scope"] not in ("SDK_SOURCE", "SDK_WORKSPACE_SOURCE"):
                     self.send_error(404)
                     return
                 package = ROOT / "evidence" / job["receipt"] / "firmware.fvp"
                 checked(package, job["package_sha256"])
+                if job["verification_scope"] == "SDK_WORKSPACE_SOURCE":
+                    report = run_cli(cli_command("sim", "run", str(package), "--target", TARGET, "--max-steps", "100000"))
+                    self.respond({"source": "FaultSim", "package_sha256": job["package_sha256"], "result": report})
+                    return
                 report = run_cli(cli_command("sim", "run", str(package), "--target", TARGET, "--max-steps", "1024"))
                 if report["output"] != {"gpio_out": 14, "uart_data": 65, "program_status": 1}:
                     raise ValueError("Scenario A package did not produce the expected device outputs")
@@ -395,7 +424,15 @@ def main():
     cli.add_argument("--compiler-python", type=Path, default=Path(sys.executable))
     cli.add_argument("--hardware", type=Path)
     cli.add_argument("--compile-timeout", type=float, default=120)
+    cli.add_argument("--workspace", type=Path, action="append", default=[],
+                     help="allow C sources from this folder to be listed and built (repeatable, at most 16)")
     args = cli.parse_args()
+    workspaces = {}
+    for index, folder in enumerate(args.workspace):
+        resolved = folder.resolve(strict=True)
+        if not resolved.is_dir() or index >= 16:
+            cli.error("--workspace must name at most 16 existing folders")
+        workspaces[f"w{index}"] = resolved
     if not 0 < args.compile_timeout <= 300:
         cli.error("--compile-timeout must be >0 and <=300 seconds")
     wave_dir, audit = read(WAVE)
@@ -417,6 +454,7 @@ def main():
     runtime = read(RUNTIME)[0] / "receipt.json"
     with ThreadingHTTPServer(("127.0.0.1", args.port), Studio) as server:
         server.session_token = token_urlsafe(32)
+        server.workspaces = workspaces
         server.wave = committed_wave
         server.hardware = args.hardware.resolve() if args.hardware else None
         server.report = (runtime, sha256(runtime.read_bytes()).hexdigest())
