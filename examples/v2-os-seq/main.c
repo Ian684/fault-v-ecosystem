@@ -8,9 +8,12 @@
      F5030000|cause<<8|epoch   injected STALE error reported once, submits refused until EPOCH, old ticket refused
      hop records 2..HOPS-1     after the EPOCH the stream restarts at time 0
      F5040000|checks           drain: a cancelled owner's job is drained, nobody is woken, the HAL is reusable
-     F5070000|checks           stale epoch: a result across an EPOCH is dropped, not delivered, ticket refused
-     F5050000|checks           cancel through the HAL: completion marked cancelled exactly once
-     F5E0000x                  info: hardware abort observed on a direct register cancel (1) or not (0)
+     F5070000|checks           stale epoch: a result across a foreign EPOCH is dropped, not delivered; the next job
+                               runs in the new epoch without recover
+     F5050000|checks           cancel through the HAL: FC1 cancel accepted, completes (no abort possible from a task,
+                               see fault_os_seq.h), marked cancelled, delivered once (low byte); cancel of an
+                               INPUT refused, job completes, not cancelled (second byte)
+     F5E0000x                  hardware abort observed on a direct register cancel of FC2 (1) or not (0)
      F5060000|checks           after the direct cancel the sequencer is idle, error-free and usable
      F5A00000|sum16            non-AI task result
      F5FF0000|failures         end; main returns 1 */
@@ -133,6 +136,11 @@ static fv_os_action ai_task(fv_os *o, fv_os_id self, unsigned char *workspace)
     }
     if (fv_os_seq_submit(&seq, o, self, op, id, arg, &s->ticket) != FV_OS_OK)
         return FV_OS_FAIL;
+    if (s->hop == 0 && s->step == 1) {             /* the owner's previous ticket, while its newer job is out */
+        fv_os_seq_completion old;
+        fail_if(&s->checks, fv_os_seq_take(&seq, o, self, s->ticket - 1, &old) != FV_OS_INVALID, 8);
+        fail_if(&s->checks, fv_os_seq_cancel(&seq, o, self, s->ticket - 1) != FV_OS_INVALID, 16);
+    }
     s->waiting = 1;
     return FV_OS_WAIT;
 }
@@ -171,24 +179,31 @@ static fv_os_action counter_report(fv_os *o, fv_os_id self, unsigned char *works
     return a;
 }
 
-/* One spare FC2 job (DENSE_BUF: reads the head buffer, writes the logit buffer; touches no ring). */
+/* One HAL job; w[0] ticket, w[1] submitted, w[2] mode, w[3] failed checks.
+   mode 0: FC2 (DENSE_BUF: head buffer -> logit buffer, touches no ring), must complete (one engine job).
+   mode 1: FC1 (DENSE_RING over the last frames, the longest dense job) cancelled through the HAL right after
+           submit: the cancel is accepted, but the CPU's data accesses wait while the sequencer is busy, so it
+           arrives after FC1 finished: completed (one engine job), marked cancelled, delivered exactly once.
+   mode 2: INPUT 0,0 (no hardware abort exists for it): the cancel is refused, the job completes, not cancelled. */
 static fv_os_action spare_job(fv_os *o, fv_os_id self, unsigned char *workspace)
 {
-    uint32_t *w = (uint32_t *)workspace;           /* w[0] ticket, w[1] submitted, w[2] cancel after submit */
+    uint32_t *w = (uint32_t *)workspace;
     if (!w[1]) {
-        if (fv_os_seq_submit(&seq, o, self, FV_SEQ_OP_RUN, FV2_E_FC2, 0, &w[0]) != FV_OS_OK)
+        uint32_t op = w[2] == 2 ? FV_SEQ_OP_INPUT : FV_SEQ_OP_RUN;
+        uint32_t id = w[2] == 1 ? FV2_E_FC1 : w[2] == 2 ? 0 : FV2_E_FC2;
+        if (fv_os_seq_submit(&seq, o, self, op, id, 0, &w[0]) != FV_OS_OK)
             return FV_OS_FAIL;
         w[1] = 1;
-        if (w[2] && fv_os_seq_cancel(&seq, o, self, w[0]) != FV_OS_OK)
-            return FV_OS_FAIL;
+        fv_os_status c = w[2] ? fv_os_seq_cancel(&seq, o, self, w[0]) : FV_OS_OK;
+        fail_if(&w[3], c != (w[2] == 2 ? FV_OS_INVALID : FV_OS_OK), 32);
         return FV_OS_WAIT;
     }
     fv_os_seq_completion done;
-    uint32_t checks = 0;
+    uint32_t checks = w[3];
     fail_if(&checks, fv_os_seq_take(&seq, o, self, w[0], &done) != FV_OS_OK, 1);
-    fail_if(&checks, done.cancelled != (w[2] != 0), 2);
-    fail_if(&checks, done.outcome == FV_OS_SEQ_FAILED, 4);
-    fail_if(&checks, done.outcome == FV_OS_SEQ_DONE ? done.jobs_delta != 1 : done.jobs_delta != 0, 8);
+    fail_if(&checks, done.cancelled != (w[2] == 1), 2);
+    fail_if(&checks, done.outcome != FV_OS_SEQ_DONE, 4);
+    fail_if(&checks, done.jobs_delta != (w[2] == 2 ? 0u : 1u), 8);
     fail_if(&checks, fv_os_seq_take(&seq, o, self, w[0], &done) != FV_OS_INVALID, 16);
     w[3] = checks;
     return FV_OS_FINISH;
@@ -249,7 +264,8 @@ int main(void)
     fv_os_release(&os, spare);
 
     /* Stale epoch: an EPOCH underneath an outstanding job (as after a reset of the sequencer state). The result
-       must be dropped: the owner is not woken and nothing is delivered; recover resynchronises the epoch. */
+       must be dropped: the owner is not woken and nothing is delivered. Without any recover call, the next job
+       runs in the new epoch and is delivered normally. */
     checks = 0;
     if (fv_os_start(&os, spare_job, 1, 100, zero, sizeof zero, &spare) != FV_OS_OK
             || fv_os_dispatch(&os, 0) != FV_OS_OK)
@@ -267,22 +283,31 @@ int main(void)
                     != FV_OS_INVALID, 4);
     }
     fail_if(&checks, fv_os_cancel(&os, spare) != FV_OS_OK || fv_os_release(&os, spare) != FV_OS_OK, 8);
-    fail_if(&checks, fv_os_seq_recover(&seq) != FV_OS_OK || seq.epoch != (FV_SEQ_STAT(0) >> 16), 16);
+    if (fv_os_start(&os, spare_job, 1, 100, zero, sizeof zero, &spare) != FV_OS_OK)
+        return 2;
+    run_until_idle(1000);
+    fail_if(&checks, fv_os_get_state(&os, spare, &state) != FV_OS_OK || state != FV_OS_DONE
+                || ((uint32_t *)os.workspace[spare.slot].bytes)[3] != 0, 16);
+    fail_if(&checks, seq.epoch != (FV_SEQ_STAT(0) >> 16), 32);
+    fv_os_release(&os, spare);
     failures += checks != 0;
     SIO_OUT = 0xF5070000u | checks;
 
-    /* Cancel through the HAL right after submit. */
-    uint32_t cancel_first[4] = {0, 0, 1, 0};
-    if (fv_os_start(&os, spare_job, 1, 100, cancel_first, sizeof cancel_first, &spare) != FV_OS_OK)
-        return 2;
-    run_until_idle(1000);
+    /* Cancel through the HAL: accepted for a dense job, refused for an INPUT. */
     {
-        fv_os_get_state(&os, spare, &state);
-        uint32_t c = state == FV_OS_DONE ? ((uint32_t *)os.workspace[spare.slot].bytes)[3] : 0x80u;
+        uint32_t c = 0;
+        for (uint32_t mode = 1; mode <= 2; mode++) {
+            uint32_t init[4] = {0, 0, mode, 0};
+            if (fv_os_start(&os, spare_job, 1, 100, init, sizeof init, &spare) != FV_OS_OK)
+                return 2;
+            run_until_idle(1000);
+            fv_os_get_state(&os, spare, &state);
+            c |= (state == FV_OS_DONE ? ((uint32_t *)os.workspace[spare.slot].bytes)[3] : 0x80u) << (8 * (mode - 1));
+            fv_os_release(&os, spare);
+        }
         failures += c != 0;
         SIO_OUT = 0xF5050000u | c;
     }
-    fv_os_release(&os, spare);
 
     /* Direct register cancel right after a DENSE command: the hardware abort path. */
     {

@@ -1,0 +1,306 @@
+{
+  "run_id": "k7-v2-os-seq-20261210T155645Z-32abea60",
+  "exit": 1,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-k4_75",
+  "model": "pu3_flat",
+  "scope": "FaultOS sequencer HAL on 2.0 RTL: ownership, error/EPOCH, stale tickets, drain, cancel, single completion, reset; hop records against stream_v2",
+  "builds": {
+    "hal": {
+      "imem_words": 1968,
+      "fw_data_bytes": 328,
+      "load_sha256": "bce0882fec9404209dd9b78bb2dbda653e0a399546d9c90d28cc0fe91af72b11",
+      "boots": [
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 30,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "16bff18f96cd230e21328cc3c61f7af3c02a495a11b9d94c24ea8fc2ad445a86"
+        },
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 30,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "16bff18f96cd230e21328cc3c61f7af3c02a495a11b9d94c24ea8fc2ad445a86"
+        }
+      ]
+    },
+    "mutant owner not checked": {
+      "imem_words": 1960,
+      "fw_data_bytes": 328,
+      "load_sha256": "36cadbec0b26c98d7d8287ac63e8a8b44822bc8f5fda3681537c0a2000973f09",
+      "boots": [
+        {
+          "words": 8,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 1,
+          "hardware_abort_info": null,
+          "words_sha256": "5c845fb4b900284d7565f5d47801d725b943c7eddf5f95554dddc7ebb2975c79"
+        },
+        {
+          "words": 8,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 1,
+          "hardware_abort_info": null,
+          "words_sha256": "5c845fb4b900284d7565f5d47801d725b943c7eddf5f95554dddc7ebb2975c79"
+        }
+      ],
+      "detected": true
+    },
+    "mutant ticket not checked": {
+      "imem_words": 1964,
+      "fw_data_bytes": 328,
+      "load_sha256": "7ff66a03aa90c90fdf754b181c9ccca59e95c1f43809f25763884333ecc00d8f",
+      "boots": [
+        {
+          "words": 8,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 1,
+          "hardware_abort_info": null,
+          "words_sha256": "5c845fb4b900284d7565f5d47801d725b943c7eddf5f95554dddc7ebb2975c79"
+        },
+        {
+          "words": 8,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 1,
+          "hardware_abort_info": null,
+          "words_sha256": "5c845fb4b900284d7565f5d47801d725b943c7eddf5f95554dddc7ebb2975c79"
+        }
+      ],
+      "detected": true
+    },
+    "mutant sticky error not enforced": {
+      "imem_words": 1962,
+      "fw_data_bytes": 328,
+      "load_sha256": "1889711b1b786bf98125b92a88b0e36a8babd6f52e3af88079ad95eaeead0eb4",
+      "boots": [
+        {
+          "words": 20,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 12,
+          "hardware_abort_info": null,
+          "words_sha256": "f7cae6179869b8854adae2994e7605ec94ef6818ccb8a46a50b541ed3aec4d20"
+        },
+        {
+          "words": 20,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 12,
+          "hardware_abort_info": null,
+          "words_sha256": "f7cae6179869b8854adae2994e7605ec94ef6818ccb8a46a50b541ed3aec4d20"
+        }
+      ],
+      "detected": true
+    },
+    "mutant stale epoch not dropped": {
+      "imem_words": 1965,
+      "fw_data_bytes": 328,
+      "load_sha256": "9a6b63290eb46a569c107aebca260bdc275964941662e8b0a8544c3071988ff4",
+      "boots": [
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 29,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "7bd9c0a3355f8a7c3dbe6aed4bf094732e146ea22bfd8bed1e7272483fe30c02"
+        },
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 29,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "7bd9c0a3355f8a7c3dbe6aed4bf094732e146ea22bfd8bed1e7272483fe30c02"
+        }
+      ],
+      "detected": true
+    },
+    "mutant epoch not taken at submit": {
+      "imem_words": 1965,
+      "fw_data_bytes": 328,
+      "load_sha256": "002299dad9a7c0f1f4fb20aceb0e6ab2f71f15bf15d2d9dbb74de7be0bf96a84",
+      "boots": [
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 29,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "1c4901c0208a2e3205aa29ac5655b6bf148a227e32642ce71d59c9b019de3c21"
+        },
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 29,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "1c4901c0208a2e3205aa29ac5655b6bf148a227e32642ce71d59c9b019de3c21"
+        }
+      ],
+      "detected": true
+    },
+    "mutant single completion not enforced": {
+      "imem_words": 1967,
+      "fw_data_bytes": 328,
+      "load_sha256": "fd2eedcc998f02190d4cf76cba43e2805d43edd38356cbfc645e1cc6751ce86e",
+      "boots": [
+        {
+          "words": 8,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 1,
+          "hardware_abort_info": null,
+          "words_sha256": "00200d754798ea484a6dfe1d3b75902425ea8f1a3bcb0f813ed4ad98b164624c"
+        },
+        {
+          "words": 8,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 1,
+          "hardware_abort_info": null,
+          "words_sha256": "00200d754798ea484a6dfe1d3b75902425ea8f1a3bcb0f813ed4ad98b164624c"
+        }
+      ],
+      "detected": true
+    },
+    "mutant drain wakes a cancelled owner": {
+      "imem_words": 1966,
+      "fw_data_bytes": 328,
+      "load_sha256": "02ba441aeb5d1ba8eb4d7152d948d05a61b5b2e0da4ca3562cfa02c8404b33c4",
+      "boots": [
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 28,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "8ed2e4d144a236929f43992d442ae6c060ee997f02d07d6f65d79fb8a7820a31"
+        },
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 28,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "8ed2e4d144a236929f43992d442ae6c060ee997f02d07d6f65d79fb8a7820a31"
+        }
+      ],
+      "detected": true
+    },
+    "mutant cancel accepted for any job": {
+      "imem_words": 1966,
+      "fw_data_bytes": 328,
+      "load_sha256": "f45d99dcd500000c99bef5ea46fca4caacd52983eb24ca4e4aa6309747ea7c05",
+      "boots": [
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 30,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "081077f141bdcb32c4aec76ea95c93595539078a56c0baacd018a861b54f8d13"
+        },
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 30,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "081077f141bdcb32c4aec76ea95c93595539078a56c0baacd018a861b54f8d13"
+        }
+      ],
+      "detected": true
+    },
+    "mutant abort reported as done": {
+      "imem_words": 1957,
+      "fw_data_bytes": 328,
+      "load_sha256": "cba183e8a86c907e66f9338413375bdaff29dfd832bc68fce357c20d185b95ba",
+      "boots": [
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 30,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "16bff18f96cd230e21328cc3c61f7af3c02a495a11b9d94c24ea8fc2ad445a86"
+        },
+        {
+          "words": 35,
+          "status": "00090101",
+          "equals_expected": false,
+          "first_difference": 30,
+          "hardware_abort_info": "f5e00001",
+          "words_sha256": "16bff18f96cd230e21328cc3c61f7af3c02a495a11b9d94c24ea8fc2ad445a86"
+        }
+      ],
+      "detected": true
+    }
+  },
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+  "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+  "target_status": "ACTIVE",
+  "reference_sha256": "fbced7f355bde7b6f63312030b3344433471cccc6f481a163c63f9670fa84c0a",
+  "expected_words": 35,
+  "epoch_discriminates": true,
+  "sources_sha256": {
+    "packages/fault-os/fault_os.c": "43709caf2ac4dd8b1b0aee2d1a97dc56313a0c19340e28c523118d2e0e5cb473",
+    "packages/fault-os/fault_os_seq.c": "adbaf98ae3c9470ca00bf50c5308983fc3ebf46487203ac5c8136411f989434c",
+    "examples/v2-os-seq/main.c": "2866f785c3234b6a7d2197dcf9c4538fe2c75d589a4f719a060bcef5d65835c2",
+    "packages/fault-os/fault_os.h": "d17747a433cd6a801b56252549f0b41d9b5ba107589093ecead5922eefed6f2e",
+    "packages/fault-os/fault_os_seq.h": "f271f9054f0a00bed2203e74767eb72fcde81b896975a3d000dc214bde730c87",
+    "tests/run_v2_os_seq.py": "a1e2313099b5929441c79eb0d8d3f751fcf2b4f2cc6b03b908904126fb7eb21d"
+  },
+  "error": "the HAL run or a control did not behave as required",
+  "files_sha256": {
+    "hal/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hal/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hal/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hal/verilator-run.stdout": "9a01de9a8bcec38d68c486323c1df7653f12a77a64696a62c43c488aed816152",
+    "mutant_abort_reported_as_done/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_abort_reported_as_done/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_abort_reported_as_done/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_abort_reported_as_done/verilator-run.stdout": "e8f096fbe378ce323093961daf4cecbf81b93729ead244e3e5502e8775df110a",
+    "mutant_cancel_accepted_for_any_job/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_cancel_accepted_for_any_job/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_cancel_accepted_for_any_job/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_cancel_accepted_for_any_job/verilator-run.stdout": "8909aeeb1fab54b290c26ba85f77219cfd613a11d9fd1ca6860c210ca091f64e",
+    "mutant_drain_wakes_a_cancelled_owner/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_drain_wakes_a_cancelled_owner/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_drain_wakes_a_cancelled_owner/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_drain_wakes_a_cancelled_owner/verilator-run.stdout": "96b86b908180516e236e38d24194f962f857decf64faa9de452d02c60b2bde18",
+    "mutant_epoch_not_taken_at_submit/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_epoch_not_taken_at_submit/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_epoch_not_taken_at_submit/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_epoch_not_taken_at_submit/verilator-run.stdout": "0fea849352fc2e5d7cbe66a0ad3240eeb798fb0a366b5304bc8fd89da0da003b",
+    "mutant_owner_not_checked/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_owner_not_checked/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_owner_not_checked/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_owner_not_checked/verilator-run.stdout": "7da751a055cb2f7a9f5c706e6b5fba5fcee12f8addf8f7b9bfe346a60b083dff",
+    "mutant_single_completion_not_enforced/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_single_completion_not_enforced/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_single_completion_not_enforced/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_single_completion_not_enforced/verilator-run.stdout": "8bb9dbc774c6246d3db9e001e5398b9baf4818ed0b1d32b597475f3794bbcdd5",
+    "mutant_stale_epoch_not_dropped/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_stale_epoch_not_dropped/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_stale_epoch_not_dropped/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_stale_epoch_not_dropped/verilator-run.stdout": "3a1a717cfc0593ea77957225db5255ab2e6a4fae8a16994cd3964a1c2701ad84",
+    "mutant_sticky_error_not_enforced/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_sticky_error_not_enforced/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_sticky_error_not_enforced/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_sticky_error_not_enforced/verilator-run.stdout": "8f45b5c7dbe7ca76aa044d0b90b05a80ceb527f81832b70c6de0fc85aab2b32d",
+    "mutant_ticket_not_checked/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_ticket_not_checked/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_ticket_not_checked/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mutant_ticket_not_checked/verilator-run.stdout": "aa1b87826bfe362336aad5f92c40014b6b1a9ccccaec5f43bb0ba384e3b719ad"
+  }
+}

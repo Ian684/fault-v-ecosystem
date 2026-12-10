@@ -8,9 +8,9 @@ fv2c; the firmware is linked with the bound fw2 crt0/link.ld (firmware region ra
 Pass: on two RTL boots the output words equal, word for word, the sequence built here independently: the hop
 records from packages/fault-nn/stream_v2.py with the stream restarting at hop 2 (the firmware's EPOCH), the fixed
 check markers (all checks passed), the non-AI checksum computed in Python, and the epoch number 1 after every
-reset. The one informational word (hardware abort observed or not) is recorded, not judged.
-Controls: one-line HAL mutants (MUTANTS: owner not checked, sticky error not enforced, single completion not
-enforced, stale epoch not dropped) must each change the output. Usage: python tests/run_v2_os_seq.py --hardware ../Fault_V2_Diamond/fault-v
+reset, and a hardware abort observed on the direct register cancel.
+Controls: nine one-line HAL mutants (MUTANTS) must each change the output. Revised after the independent review
+evidence/k5-os03-review-20261210 (M1 cancel/abort classification, M2 foreign EPOCH, M3 HAL abort judged, L1, L5). Usage: python tests/run_v2_os_seq.py --hardware ../Fault_V2_Diamond/fault-v
 """
 import argparse
 from datetime import datetime, timezone
@@ -41,11 +41,19 @@ OS_SOURCES = ["packages/fault-os/fault_os.c", "packages/fault-os/fault_os_seq.c"
 MUTANTS = {
     "owner not checked": ("fault_os_seq.c", "&& owner.slot == manager->owner.slot && owner.generation == manager->owner.generation",
                           ""),
+    "ticket not checked": ("fault_os_seq.c", " && ticket == manager->generation", ""),
     "sticky error not enforced": ("fault_os_seq.c", "if (manager->faulted || (FV_SEQ_STAT(0) & FV_SEQ_ERROR))\n        return FV_OS_INVALID;",
                                   ""),
-    "stale epoch not dropped": ("fault_os_seq.c", "if (status >> 16 != manager->epoch) {", "if (0) {"),
+    "stale epoch not dropped": ("fault_os_seq.c", "if (status >> 16 != manager->job_epoch) {", "if (0) {"),
+    "epoch not taken at submit": ("fault_os_seq.c", "manager->epoch = manager->job_epoch = FV_SEQ_STAT(0) >> 16;",
+                                  "manager->job_epoch = manager->epoch;"),
     "single completion not enforced": ("fault_os_seq.c", "    *completion = manager->completion;\n    manager->state = FV_OS_SEQ_FREE;",
                                        "    *completion = manager->completion;"),
+    "drain wakes a cancelled owner": ("fault_os_seq.c", "    if (!has_owner) {\n        manager->state = FV_OS_SEQ_FREE;\n        return FV_OS_OK;\n    }\n    manager->completion.status",
+                                      "    manager->completion.status"),
+    "cancel accepted for any job": ("fault_os_seq.c", "    if (!manager->job_cancellable)\n        return FV_OS_INVALID;", ""),
+    "cancel not marked": ("fault_os_seq.c", "manager->completion.cancelled = manager->state == FV_OS_SEQ_DRAINING;",
+                          "manager->completion.cancelled = 0;"),
 }
 
 
@@ -60,7 +68,7 @@ def expected_words(ir, x, hop):
     words = [0xF5010001, *record(0), *record(1), 0xF5020000, 0xF5030000 | 1 << 8 | 2]
     for h in range(EPOCH_HOP, HOPS):
         words += record(h)
-    return words + [0xF5040000, 0xF5070000, 0xF5050000, None, 0xF5060000, 0xF5A00000 | (total & 0xFFFF), 0xF5FF0000], reference
+    return words + [0xF5040000, 0xF5070000, 0xF5050000, 0xF5E00001, 0xF5060000, 0xF5A00000 | (total & 0xFFFF), 0xF5FF0000], reference
 
 
 def main():
@@ -207,6 +215,9 @@ def main():
             return {"imem_words": len(imem), "fw_data_bytes": len(data), "load_sha256": sha(
                 "".join(f"{a:08x} {v:08x}\n" for a, v in loads).encode()), "boots": boots}
 
+        report["sources_sha256"] = {name: sha((ROOT / name).read_bytes()) for name in
+                                    [*OS_SOURCES, "packages/fault-os/fault_os.h", "packages/fault-os/fault_os_seq.h",
+                                     "tests/run_v2_os_seq.py"]}
         result = build_and_run("hal")
         report["builds"]["hal"] = result
         # Halted (bit 0) by the EBREAK after main (cause 9 in [23:16]), no loader error (bit 7).

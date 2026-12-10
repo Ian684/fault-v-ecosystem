@@ -8,11 +8,19 @@
    - Ownership: only the submitting task, with its current ticket, may cancel or take; anyone else is refused.
    - Errors: the sequencer's error is sticky until EPOCH. The HAL reports it once (FV_OS_SEQ_FAILED with the status
      word) and refuses further submits until fv_os_seq_recover() issues EPOCH.
-   - Epoch / stale results: EPOCH (recover, or a reset) starts a new epoch. A completion observed in another epoch
-     than its submit is dropped, never delivered, and every ticket issued before is refused afterwards.
-   - Cancel: marks the job as cancelled and asks the hardware to abort it. The sequencer aborts only DENSE/CERT
-     jobs (a CONV job always finishes, its ring slot would be half written), so a cancelled job either completes or
-     is aborted (FV_OS_SEQ_ABORTED, no job counted). Either way it is drained before the sequencer is reused.
+   - Epoch / stale results: every job records the epoch it was submitted in. A completion observed in another epoch
+     (an EPOCH or reset underneath it) is dropped, never delivered, and its ticket is refused afterwards. An EPOCH
+     issued outside the HAL does not stall it: the next submit runs in, and is judged against, the new epoch.
+   - Cancel: only a RUN of a dense entry (DENSE_RING, DENSE_BUF, CERT) can be cancelled, because the sequencer aborts
+     only those (a CONV job always finishes, its ring slot would be half written; INPUT/RELEASE take effect at
+     once); cancel of anything else is refused. A cancelled job is marked cancelled and drained before the
+     sequencer is reused; its completion is still delivered once, with cancelled = 1.
+     On fv2-pynq-k4_75 the CPU's DMEM/scratchpad accesses wait while the sequencer is busy (fv2-abi-v1), and a
+     task's code always touches DMEM (stack, this manager), so a cancel from a task reaches the hardware only after
+     the job has finished: it never aborts the engine on this target. The hardware abort path is reachable only
+     by a cancel store issued right after the command store with no data access in between (the 2.0 test does
+     this directly and checks it); the HAL does not report an abort outcome, and the status 0x03 cancelled bit,
+     which stays set after an abort until a CERT job starts, is not used.
    - Drain: if the owner is cancelled or ends, the job is drained and freed without waking anyone.
    - Completion: jobs_delta is the sequencer's job counter difference over the command (CONV may run several). */
 
@@ -31,7 +39,7 @@ typedef enum {
 } fv_os_seq_state;
 
 typedef enum {
-    FV_OS_SEQ_DONE, FV_OS_SEQ_FAILED, FV_OS_SEQ_ABORTED
+    FV_OS_SEQ_DONE, FV_OS_SEQ_FAILED
 } fv_os_seq_outcome;
 
 typedef struct {
@@ -45,10 +53,12 @@ typedef struct {
     fv_os_seq_state state;
     fv_os_id owner;
     uint32_t generation;
-    uint32_t epoch;
+    uint32_t epoch;       /* hardware epoch at init/recover/last submit */
+    uint32_t job_epoch;   /* epoch of the outstanding job */
     uint32_t jobs_before;
+    uint8_t job_cancellable;
+    uint8_t kinds[16];    /* entry kind from the configuration (0 CONV, 1 DENSE_RING, 2 DENSE_BUF, 3 CERT, 0xFF none) */
     uint8_t faulted;
-    uint8_t abort_requested;
     fv_os_seq_completion completion;
 } fv_os_seq_manager;
 

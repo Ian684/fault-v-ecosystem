@@ -40,10 +40,14 @@ fv_os_status fv_os_seq_init(fv_os_seq_manager *manager, const uint16_t *addresse
         return FV_OS_INVALID;
     if (FV_SEQ_STAT(0) & FV_SEQ_BUSY)
         return FV_OS_BUSY;
+    for (uint32_t i = 0; i < 16; ++i)
+        manager->kinds[i] = 0xFFu;
     for (uint32_t i = 0; i < count; ++i) {
         if (addresses[i] > 0xFFu)
             return FV_OS_INVALID;
         FV_SEQ_CFG(addresses[i]) = values[i];
+        if (addresses[i] >= 0x40u && (addresses[i] & 7u) == 0 && addresses[i] < 0x40u + 8u * 16u)   /* entry kind */
+            manager->kinds[(addresses[i] - 0x40u) >> 3] = (uint8_t)(values[i] & 3u);
     }
     manager->state = FV_OS_SEQ_FREE;
     manager->generation = 0;
@@ -62,9 +66,10 @@ fv_os_status fv_os_seq_submit(fv_os_seq_manager *manager, const fv_os *os, fv_os
         return FV_OS_INVALID;                     /* sticky error: recover (EPOCH) first */
     if (manager->generation == UINT32_MAX)
         return FV_OS_FULL;
+    manager->epoch = manager->job_epoch = FV_SEQ_STAT(0) >> 16;
+    manager->job_cancellable = op == FV_SEQ_OP_RUN && manager->kinds[id] != 0xFFu && manager->kinds[id] != 0;
     manager->jobs_before = FV_SEQ_STAT(1);
     manager->owner = owner;
-    manager->abort_requested = 0;
     manager->state = FV_OS_SEQ_ACTIVE;
     *ticket = ++manager->generation;
     FV_SEQ_CMD = op << 20 | id << 16 | argument;  /* the store completes when the idle sequencer accepts it */
@@ -77,8 +82,9 @@ fv_os_status fv_os_seq_cancel(fv_os_seq_manager *manager, const fv_os *os, fv_os
         return FV_OS_INVALID;
     if (manager->state != FV_OS_SEQ_ACTIVE)
         return FV_OS_BUSY;
-    FV_SEQ_CANCEL = 1;                            /* the hardware aborts DENSE/CERT jobs only */
-    manager->abort_requested = 1;
+    if (!manager->job_cancellable)
+        return FV_OS_INVALID;                     /* INPUT/RELEASE/CONV: the hardware cannot abort them */
+    FV_SEQ_CANCEL = 1;                            /* a no-op unless the job still runs (see the header) */
     manager->state = FV_OS_SEQ_DRAINING;
     return FV_OS_OK;
 }
@@ -98,7 +104,7 @@ fv_os_status fv_os_seq_service(fv_os_seq_manager *manager, fv_os *os)
     uint32_t status = FV_SEQ_STAT(0);
     if (status & FV_SEQ_BUSY)
         return FV_OS_BUSY;
-    if (status >> 16 != manager->epoch) {         /* reset or EPOCH underneath: the result belongs to no one */
+    if (status >> 16 != manager->job_epoch) {         /* reset or EPOCH underneath: the result belongs to no one */
         manager->state = FV_OS_SEQ_FREE;
         return FV_OS_OK;
     }
@@ -112,8 +118,7 @@ fv_os_status fv_os_seq_service(fv_os_seq_manager *manager, fv_os *os)
     manager->completion.status = status;
     manager->completion.jobs_delta = jobs;
     manager->completion.cancelled = manager->state == FV_OS_SEQ_DRAINING;
-    manager->completion.outcome = (status & FV_SEQ_ERROR) ? FV_OS_SEQ_FAILED
-        : manager->abort_requested && !jobs && (FV_SEQ_STAT(3) & 0x10u) ? FV_OS_SEQ_ABORTED : FV_OS_SEQ_DONE;
+    manager->completion.outcome = (status & FV_SEQ_ERROR) ? FV_OS_SEQ_FAILED : FV_OS_SEQ_DONE;
     manager->state = FV_OS_SEQ_RESULT;
     fv_os_wake(os, manager->owner);
     return FV_OS_OK;
