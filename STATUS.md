@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+2.0 模組移植完成模擬層驗證，目標仍是 `APPROVED_STAGED`，`fv v2` 指令必須加 `--allow-staged-target` 才會執行（ADR 0023）。SDK 以 rv32i_zmmul 建置使用者 C 程式，在 FaultSim 與 2.0 RTL（取自 manifest 綁定的 36 個原始檔，經板子的 AXI 載入器、兩次開機）都與獨立整數 oracle 相同。四個 Scenario B 的 ONNX 模型經 FaultCC 降階到綁定的 fv2c 與 fw2，12 組模型、韌體變體與輸入組合在 RTL 上每個 hop 都與依數值契約另寫的參考相同，包含 FAST_GAP、串流中途重設 epoch（附負控制）、B6 全量重算與滿幅輸入。FaultOS 不改程式碼直接以 2.0 SDK 建置，兩種排程與負面測試在 FaultSim 與 RTL 都通過；v1 的 DMA/DOT4 job HAL 在 2.0 沒有對應引擎，建置時即被拒絕。2.0 除錯有 9 個情境與 5 個拒絕控制。認證輸出（B8/B9）因鎖定的 PARAMS 中 SEQ_CERT=0 而拒絕，B7 因 `fv2_b7.c` 未被綁定而拒絕。採納目標的證據範圍：9 個 RTL 突變全部被抓到（第一次研究在 ±60 輸入下漏掉 clamp 突變，紀錄保留，加入滿幅輸入後抓到），claim 索引新增 2.0 目標連結檢查，並發現兩份收據缺目標識別而補跑。實板仍需 owner 操作與逐次授權。 [NN](evidence/k7-v2-nn-20261210T102409Z-03684fef/receipt.json) · [SDK](evidence/k7-v2-sdk-20261210T100039Z-d0888f1b/receipt.json) · [OS](evidence/k7-v2-os-20261210T101504Z-d1e484bb/receipt.json) · [Debug](evidence/k7-v2-debug-20261210T101850Z-915cbc92/receipt.json)
+
 經 owner 授權下載固定 digest 的 LibreLane 映像，原版天線測試在原本的布局下不修改地執行並通過，原版 10 個測試檔、123 項全部跑過。生態系原始碼改採與硬體倉庫相同的 MIT 授權。授權的適用範圍記錄在 ADR 0021。 [執行紀錄](evidence/v1-original-tests-20261210T081148Z-153ff2fc/receipt.json)
 
 在 `7d2f77b` 的乾淨 checkout 跑完 v1 發布流程：Windows 與 Linux 主機測試、情境 A 的 RTL，以及情境 B、C 的公開建置，產出的位元組都和先前驗證過的版本相同（REL01，仍缺 2.0 與實板）。第一次執行發現新增的單元測試在 Windows 除錯環境缺 numpy，已修正，失敗紀錄保留。FINAL_REPORT 已重寫為技術草稿，REL05 改為 PARTIAL，等待 owner 審核。 [發布流程](evidence/k9-release-profile-20261210T073816Z-a31ce015/receipt.json)

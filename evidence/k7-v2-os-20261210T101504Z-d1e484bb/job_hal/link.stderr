@@ -1,0 +1,242 @@
+In file included from fault_os_job.h:5,
+                 from jobs.c:1:
+fault_v_job.h: In function 'fv_job_base':
+fault_v_job.h:21:16: error: 'DMA_BASE' undeclared (first use in this function)
+   21 |         return DMA_BASE;
+      |                ^~~~~~~~
+fault_v_job.h:21:16: note: each undeclared identifier is reported only once for each function it appears in
+fault_v_job.h:23:16: error: 'ACC_BASE' undeclared (first use in this function)
+   23 |         return ACC_BASE;
+      |                ^~~~~~~~
+In file included from fault_v_job.h:5:
+fault_v_job.h: In function 'fv_job_submit':
+fault_v_job.h:35:22: error: 'JOB_STATUS' undeclared (first use in this function)
+   35 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                      ^~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:35:36: error: 'JOB_BUSY' undeclared (first use in this function); did you mean 'FV_JOB_BUSY'?
+   35 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                                    ^~~~~~~~
+      |                                    FV_JOB_BUSY
+fault_v_job.h:37:18: error: 'JOB_SRC_A' undeclared (first use in this function)
+   37 |     REG32(base + JOB_SRC_A) = src_a;
+      |                  ^~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:39:22: error: 'JOB_SRC_B' undeclared (first use in this function)
+   39 |         REG32(base + JOB_SRC_B) = src_b;
+      |                      ^~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:40:18: error: 'JOB_DST' undeclared (first use in this function)
+   40 |     REG32(base + JOB_DST) = destination;
+      |                  ^~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:41:18: error: 'JOB_COUNT' undeclared (first use in this function)
+   41 |     REG32(base + JOB_COUNT) = count;
+      |                  ^~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:42:18: error: 'JOB_CONTROL' undeclared (first use in this function)
+   42 |     REG32(base + JOB_CONTROL) = JOB_START;
+      |                  ^~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:42:33: error: 'JOB_START' undeclared (first use in this function)
+   42 |     REG32(base + JOB_CONTROL) = JOB_START;
+      |                                 ^~~~~~~~~
+fault_v_job.h: In function 'fv_job_wait':
+fault_v_job.h:54:40: error: 'JOB_STATUS' undeclared (first use in this function)
+   54 |         uint32_t status = REG32(base + JOB_STATUS);
+      |                                        ^~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:55:22: error: 'JOB_DONE' undeclared (first use in this function); did you mean 'FV_OS_DONE'?
+   55 |         if (status & JOB_DONE) {
+      |                      ^~~~~~~~
+      |                      FV_OS_DONE
+fault_v_job.h:57:47: error: 'JOB_PROGRESS' undeclared (first use in this function)
+   57 |             observed->progress = REG32(base + JOB_PROGRESS);
+      |                                               ^~~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:58:52: error: 'JOB_FAULT_ADDR' undeclared (first use in this function)
+   58 |             observed->fault_address = REG32(base + JOB_FAULT_ADDR);
+      |                                                    ^~~~~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:59:29: error: 'JOB_ERROR' undeclared (first use in this function); did you mean 'FV_JOB_ERROR'?
+   59 |             return status & JOB_ERROR ? FV_JOB_ERROR : FV_JOB_OK;
+      |                             ^~~~~~~~~
+      |                             FV_JOB_ERROR
+fault_v_job.h:62:24: error: 'JOB_BUSY' undeclared (first use in this function); did you mean 'FV_JOB_BUSY'?
+   62 |         if (!(status & JOB_BUSY))
+      |                        ^~~~~~~~
+      |                        FV_JOB_BUSY
+fault_v_job.h: In function 'fv_job_clear':
+fault_v_job.h:73:22: error: 'JOB_STATUS' undeclared (first use in this function)
+   73 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                      ^~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:73:36: error: 'JOB_BUSY' undeclared (first use in this function); did you mean 'FV_JOB_BUSY'?
+   73 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                                    ^~~~~~~~
+      |                                    FV_JOB_BUSY
+fault_v_job.h:75:18: error: 'JOB_CONTROL' undeclared (first use in this function)
+   75 |     REG32(base + JOB_CONTROL) = JOB_CLEAR;
+      |                  ^~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:75:33: error: 'JOB_CLEAR' undeclared (first use in this function)
+   75 |     REG32(base + JOB_CONTROL) = JOB_CLEAR;
+      |                                 ^~~~~~~~~
+jobs.c: In function 'main':
+jobs.c:41:75: error: 'DMEM_BASE' undeclared (first use in this function)
+   41 |             || fv_os_job_submit(&jobs, &runtime, first, FV_JOB_DMA, a, 0, DMEM_BASE + DMEM_SIZE - 4, 1,
+      |                                                                           ^~~~~~~~~
+jobs.c:41:87: error: 'DMEM_SIZE' undeclared (first use in this function)
+   41 |             || fv_os_job_submit(&jobs, &runtime, first, FV_JOB_DMA, a, 0, DMEM_BASE + DMEM_SIZE - 4, 1,
+      |                                                                                       ^~~~~~~~~
+jobs.c:43:75: error: 'SCRATCH_BASE' undeclared (first use in this function)
+   43 |             || fv_os_job_submit(&jobs, &runtime, first, FV_JOB_DMA, a, 0, SCRATCH_BASE + SCRATCH_SIZE - 4, 2,
+      |                                                                           ^~~~~~~~~~~~
+jobs.c:43:90: error: 'SCRATCH_SIZE' undeclared (first use in this function)
+   43 |             || fv_os_job_submit(&jobs, &runtime, first, FV_JOB_DMA, a, 0, SCRATCH_BASE + SCRATCH_SIZE - 4, 2,
+      |                                                                                          ^~~~~~~~~~~~
+In file included from fault_os_job.h:5,
+                 from fault_os_job.c:1:
+fault_v_job.h: In function 'fv_job_base':
+fault_v_job.h:21:16: error: 'DMA_BASE' undeclared (first use in this function)
+   21 |         return DMA_BASE;
+      |                ^~~~~~~~
+fault_v_job.h:21:16: note: each undeclared identifier is reported only once for each function it appears in
+fault_v_job.h:23:16: error: 'ACC_BASE' undeclared (first use in this function)
+   23 |         return ACC_BASE;
+      |                ^~~~~~~~
+In file included from fault_v_job.h:5:
+fault_v_job.h: In function 'fv_job_submit':
+fault_v_job.h:35:22: error: 'JOB_STATUS' undeclared (first use in this function)
+   35 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                      ^~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:35:36: error: 'JOB_BUSY' undeclared (first use in this function); did you mean 'FV_JOB_BUSY'?
+   35 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                                    ^~~~~~~~
+      |                                    FV_JOB_BUSY
+fault_v_job.h:37:18: error: 'JOB_SRC_A' undeclared (first use in this function)
+   37 |     REG32(base + JOB_SRC_A) = src_a;
+      |                  ^~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:39:22: error: 'JOB_SRC_B' undeclared (first use in this function)
+   39 |         REG32(base + JOB_SRC_B) = src_b;
+      |                      ^~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:40:18: error: 'JOB_DST' undeclared (first use in this function)
+   40 |     REG32(base + JOB_DST) = destination;
+      |                  ^~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:41:18: error: 'JOB_COUNT' undeclared (first use in this function)
+   41 |     REG32(base + JOB_COUNT) = count;
+      |                  ^~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:42:18: error: 'JOB_CONTROL' undeclared (first use in this function)
+   42 |     REG32(base + JOB_CONTROL) = JOB_START;
+      |                  ^~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:42:33: error: 'JOB_START' undeclared (first use in this function)
+   42 |     REG32(base + JOB_CONTROL) = JOB_START;
+      |                                 ^~~~~~~~~
+fault_v_job.h: In function 'fv_job_wait':
+fault_v_job.h:54:40: error: 'JOB_STATUS' undeclared (first use in this function)
+   54 |         uint32_t status = REG32(base + JOB_STATUS);
+      |                                        ^~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:55:22: error: 'JOB_DONE' undeclared (first use in this function); did you mean 'FV_OS_DONE'?
+   55 |         if (status & JOB_DONE) {
+      |                      ^~~~~~~~
+      |                      FV_OS_DONE
+fault_v_job.h:57:47: error: 'JOB_PROGRESS' undeclared (first use in this function)
+   57 |             observed->progress = REG32(base + JOB_PROGRESS);
+      |                                               ^~~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:58:52: error: 'JOB_FAULT_ADDR' undeclared (first use in this function)
+   58 |             observed->fault_address = REG32(base + JOB_FAULT_ADDR);
+      |                                                    ^~~~~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:59:29: error: 'JOB_ERROR' undeclared (first use in this function); did you mean 'FV_JOB_ERROR'?
+   59 |             return status & JOB_ERROR ? FV_JOB_ERROR : FV_JOB_OK;
+      |                             ^~~~~~~~~
+      |                             FV_JOB_ERROR
+fault_v_job.h:62:24: error: 'JOB_BUSY' undeclared (first use in this function); did you mean 'FV_JOB_BUSY'?
+   62 |         if (!(status & JOB_BUSY))
+      |                        ^~~~~~~~
+      |                        FV_JOB_BUSY
+fault_v_job.h: In function 'fv_job_clear':
+fault_v_job.h:73:22: error: 'JOB_STATUS' undeclared (first use in this function)
+   73 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                      ^~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:73:36: error: 'JOB_BUSY' undeclared (first use in this function); did you mean 'FV_JOB_BUSY'?
+   73 |     if (REG32(base + JOB_STATUS) & JOB_BUSY)
+      |                                    ^~~~~~~~
+      |                                    FV_JOB_BUSY
+fault_v_job.h:75:18: error: 'JOB_CONTROL' undeclared (first use in this function)
+   75 |     REG32(base + JOB_CONTROL) = JOB_CLEAR;
+      |                  ^~~~~~~~~~~
+mmio.h:4:53: note: in definition of macro 'REG32'
+    4 | #define REG32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+      |                                                     ^
+fault_v_job.h:75:33: error: 'JOB_CLEAR' undeclared (first use in this function)
+   75 |     REG32(base + JOB_CONTROL) = JOB_CLEAR;
+      |                                 ^~~~~~~~~
+fault_os_job.c: In function 'job_buffer':
+fault_os_job.c:29:21: error: 'DMEM_BASE' undeclared (first use in this function)
+   29 |     return contains(DMEM_BASE, DMEM_SIZE - 1024, address, bytes)
+      |                     ^~~~~~~~~
+fault_os_job.c:29:32: error: 'DMEM_SIZE' undeclared (first use in this function)
+   29 |     return contains(DMEM_BASE, DMEM_SIZE - 1024, address, bytes)
+      |                                ^~~~~~~~~
+fault_os_job.c:30:21: error: 'SCRATCH_BASE' undeclared (first use in this function)
+   30 |         || contains(SCRATCH_BASE, SCRATCH_SIZE, address, bytes);
+      |                     ^~~~~~~~~~~~
+fault_os_job.c:30:35: error: 'SCRATCH_SIZE' undeclared (first use in this function)
+   30 |         || contains(SCRATCH_BASE, SCRATCH_SIZE, address, bytes);
+      |                                   ^~~~~~~~~~~~
+fault_os_job.c:31:1: error: control reaches end of non-void function [-Werror=return-type]
+   31 | }
+      | ^
+cc1: all warnings being treated as errors

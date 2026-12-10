@@ -1,0 +1,366 @@
+{
+  "run_id": "k7-v2-nn-20261210T102735Z-f4f861be",
+  "exit": 1,
+  "evidence_level": "SIM_MUTANT",
+  "target": "fv2-pynq-k4_75",
+  "scope": "FaultCC IR -> bound fv2c + fw2 -> 2.0 RTL via the board AXI loader; per-hop exact check",
+  "models": {
+    "pu3_gap": {
+      "model": "pu3_gap",
+      "firmware_variant": "state",
+      "firmware_flags": "",
+      "epoch_at": null,
+      "input_words": 640,
+      "onnx_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+      "ir_source_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+      "lowered_sha256": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+      "hop": 64,
+      "hops": 40,
+      "classes": 3,
+      "head": "gap",
+      "imem_words": 350,
+      "budget": {
+        "dmem_total": 16384,
+        "firmware_reserved": 2048,
+        "model_dmem_used": 3024,
+        "scratch_total": 4096,
+        "model_scratch_used": 0,
+        "model_total": 3024,
+        "model_capacity": 18432,
+        "weights_bytes": 1904,
+        "bias_bytes": 236,
+        "ring_bytes": 804
+      },
+      "reference_sha256": "bea26375ba480f82b85d986347d3c4918e61fe68b3f3f81651d7c0bbcdf93763",
+      "hardware_oracle_cross_check": [
+        true,
+        true,
+        true
+      ],
+      "boots": [
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 1,
+          "first_mismatch": 0
+        },
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 1,
+          "first_mismatch": 0
+        }
+      ],
+      "classes_seen": [
+        0,
+        1
+      ],
+      "engine_saturating_frames": [
+        0,
+        0,
+        0
+      ],
+      "epoch_control_discriminates": null,
+      "verdict": "FAIL"
+    },
+    "pu3_flat": {
+      "model": "pu3_flat",
+      "firmware_variant": "state",
+      "firmware_flags": "",
+      "epoch_at": null,
+      "input_words": 640,
+      "onnx_sha256": "83e039f8841f1c4340ff2273207ef452ce67287f5b74727b7172300f2eb3caa0",
+      "ir_source_sha256": "83e039f8841f1c4340ff2273207ef452ce67287f5b74727b7172300f2eb3caa0",
+      "lowered_sha256": "4c5b086a2421d402b570700f39b0d3427a4d802ccb07377b61179de1cf5ad929",
+      "hop": 64,
+      "hops": 40,
+      "classes": 3,
+      "head": "flat",
+      "imem_words": 212,
+      "budget": {
+        "dmem_total": 16384,
+        "firmware_reserved": 2048,
+        "model_dmem_used": 10960,
+        "scratch_total": 4096,
+        "model_scratch_used": 0,
+        "model_total": 10960,
+        "model_capacity": 18432,
+        "weights_bytes": 9840,
+        "bias_bytes": 236,
+        "ring_bytes": 804
+      },
+      "reference_sha256": "f0fabd1f61e4a693d8afaa6781059169b0205dc2dc2da8d776153a248bb5ab0d",
+      "hardware_oracle_cross_check": [
+        true,
+        true,
+        true
+      ],
+      "boots": [
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 16,
+          "first_mismatch": 0
+        },
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 16,
+          "first_mismatch": 0
+        }
+      ],
+      "classes_seen": [
+        0,
+        2
+      ],
+      "engine_saturating_frames": [
+        0,
+        0,
+        0
+      ],
+      "epoch_control_discriminates": null,
+      "verdict": "FAIL"
+    },
+    "pu3_gap-full_scale": {
+      "model": "pu3_gap",
+      "firmware_variant": "full_scale",
+      "firmware_flags": "",
+      "epoch_at": null,
+      "input_words": 640,
+      "onnx_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+      "ir_source_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+      "lowered_sha256": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+      "hop": 64,
+      "hops": 40,
+      "classes": 3,
+      "head": "gap",
+      "imem_words": 350,
+      "budget": {
+        "dmem_total": 16384,
+        "firmware_reserved": 2048,
+        "model_dmem_used": 3024,
+        "scratch_total": 4096,
+        "model_scratch_used": 0,
+        "model_total": 3024,
+        "model_capacity": 18432,
+        "weights_bytes": 1904,
+        "bias_bytes": 236,
+        "ring_bytes": 804
+      },
+      "reference_sha256": "f8fe002ed2708c0bd8e73488bc9a71895916d8f24e761eb9314f687e14bc4d73",
+      "hardware_oracle_cross_check": [
+        true,
+        true,
+        true
+      ],
+      "boots": [
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 5,
+          "first_mismatch": 1
+        },
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 5,
+          "first_mismatch": 1
+        }
+      ],
+      "classes_seen": [
+        0,
+        1
+      ],
+      "engine_saturating_frames": [
+        7,
+        1,
+        41
+      ],
+      "epoch_control_discriminates": null,
+      "verdict": "FAIL"
+    },
+    "pu3_flat-full_scale": {
+      "model": "pu3_flat",
+      "firmware_variant": "full_scale",
+      "firmware_flags": "",
+      "epoch_at": null,
+      "input_words": 640,
+      "onnx_sha256": "83e039f8841f1c4340ff2273207ef452ce67287f5b74727b7172300f2eb3caa0",
+      "ir_source_sha256": "83e039f8841f1c4340ff2273207ef452ce67287f5b74727b7172300f2eb3caa0",
+      "lowered_sha256": "4c5b086a2421d402b570700f39b0d3427a4d802ccb07377b61179de1cf5ad929",
+      "hop": 64,
+      "hops": 40,
+      "classes": 3,
+      "head": "flat",
+      "imem_words": 212,
+      "budget": {
+        "dmem_total": 16384,
+        "firmware_reserved": 2048,
+        "model_dmem_used": 10960,
+        "scratch_total": 4096,
+        "model_scratch_used": 0,
+        "model_total": 10960,
+        "model_capacity": 18432,
+        "weights_bytes": 9840,
+        "bias_bytes": 236,
+        "ring_bytes": 804
+      },
+      "reference_sha256": "5b70adf729267b7fa4033efb587711120637efc7172b40dc550a56f9d7786135",
+      "hardware_oracle_cross_check": [
+        true,
+        true,
+        true
+      ],
+      "boots": [
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 20,
+          "first_mismatch": 0
+        },
+        {
+          "status": "00000100",
+          "words": 200,
+          "hops": 40,
+          "consumed": 640,
+          "hops_matching_reference": 20,
+          "first_mismatch": 0
+        }
+      ],
+      "classes_seen": [
+        0,
+        2
+      ],
+      "engine_saturating_frames": [
+        90,
+        31,
+        9
+      ],
+      "epoch_control_discriminates": null,
+      "verdict": "FAIL"
+    }
+  },
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+  "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+  "target_status": "APPROVED_STAGED",
+  "hardware_files_sha256": {
+    "v2/tools/fv2c.py": "2d7a1cef1a2cb78a3738ea87d474c69f1a118a5ddc5da4dfa95e55804c2e19b9",
+    "v2/runtime/fw2/build.sh": "a0aee68343b6c83a705f775416ea2d6cab29f2ce7573b9f6bc5afa950665f9bd",
+    "v2/runtime/fw2/crt0.S": "957c6e1a4e7fd60a6faafb5e6ac45be2a7c1afcd9281ee91625739b52c3f0c40",
+    "v2/runtime/fw2/fv2_main.c": "124680d1d7f755e314637937aaf45e8426b3d8a92b67536655a77379b67f6a53",
+    "v2/runtime/fw2/link.ld": "5f062b39acf00c0cdeaa51e0cd88bb525f46bdb69e7764bf16fa2bcf5ca3e6da",
+    "v2/reference/oracle.py": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d"
+  },
+  "rtl_patch": {
+    "file": "fv2_dot_engine2.sv",
+    "old": "else if (rl && v < 0) y = 8'd0;",
+    "new": "else if (rl && v < -1) y = 8'd0;",
+    "mutant": "relu_keeps_minus_one",
+    "staged_sha256": "31813048023482d0fb832c225667219697a4b018fc1b1c2b6238d2f208602a36"
+  },
+  "error": "models differ from the reference: ['pu3_gap', 'pu3_flat', 'pu3_gap-full_scale', 'pu3_flat-full_scale']",
+  "files_sha256": {
+    "pu3_flat/firmware.json": "95f4158d38fbc58c4b0838ea4754fdab900baeeb0869b522e080ba4acc0f021d",
+    "pu3_flat/firmware.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/firmware.stdout": "4e6b199ae5c765df6a4e72e69443c9117dd39a45ff4164c17ddb67554d7ba1f5",
+    "pu3_flat/fv2_model.h": "40cc0ea715bd2363267c3e6ea29af28e16be5fb8d98cb33692bd66bc4aa9ca98",
+    "pu3_flat/fv2c.json": "3d89f0ab3790f1bc1a6ad27267ba1d4e0360a6a0b5f775ce6bc9f708c2334892",
+    "pu3_flat/fv2c.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/fv2c.stdout": "0cce5337fc366ed4f86852115f26ae570221d2865ba380cf17c96de319274219",
+    "pu3_flat/manifest.json": "5d03e4e29c63c9cbffa8d14f778fd9fdb23a57b44ef9cc412677672b438925ba",
+    "pu3_flat/model.json": "4c5b086a2421d402b570700f39b0d3427a4d802ccb07377b61179de1cf5ad929",
+    "pu3_flat/verilator-run.json": "9185c9119c19ff2e378d3e46d0a94fb680c35c64982170e5060b0f369606c466",
+    "pu3_flat/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat/verilator-run.stdout": "246059472709156d01782d49e01e0b9833f0148ad3b4ebe10cb865ea68170c6b",
+    "pu3_flat-full_scale/firmware.json": "6984cd8644bd503577eaae4511193172071549dfc19a247f67b62d6da231fc36",
+    "pu3_flat-full_scale/firmware.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat-full_scale/firmware.stdout": "271868e540ca94609f10fc4ddf7c077c419698e68d4f9196a8eabd8c079f466f",
+    "pu3_flat-full_scale/fv2_model.h": "40cc0ea715bd2363267c3e6ea29af28e16be5fb8d98cb33692bd66bc4aa9ca98",
+    "pu3_flat-full_scale/fv2c.json": "1a9d00b9c9169f4234d3f63d9b8d659a11bc262ecdb939b128cdd1491126d078",
+    "pu3_flat-full_scale/fv2c.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat-full_scale/fv2c.stdout": "0cce5337fc366ed4f86852115f26ae570221d2865ba380cf17c96de319274219",
+    "pu3_flat-full_scale/manifest.json": "25814a1b47e497cb1ed9a2986ac3a2d1c798a29df7e5d7369b01504cceb6ddc6",
+    "pu3_flat-full_scale/model.json": "4c5b086a2421d402b570700f39b0d3427a4d802ccb07377b61179de1cf5ad929",
+    "pu3_flat-full_scale/verilator-run.json": "71b7068d54ce2d705ad4f45467e24eaccec098d87745bb3f8c3d79c8cd7a9a6f",
+    "pu3_flat-full_scale/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_flat-full_scale/verilator-run.stdout": "85745db228dcf4bfd4dfd9cd9b7a0760edfa80e94a153f259f8fbc96bc890594",
+    "pu3_gap/firmware.json": "37429c9f3f37176f3001aa46a709482553ceeef73b123cfc7af2b6025aca2db6",
+    "pu3_gap/firmware.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/firmware.stdout": "068837dd36f43d529331e4f146de668982ba7738854cc254f16e3f5035645e00",
+    "pu3_gap/fv2_model.h": "517e979eeaacef258d3609e9ccda342ca433629ee14858c79c0aa13b7a8d3e98",
+    "pu3_gap/fv2c.json": "e531220050d6ca5d136a5cf0d404aa3327196bf5fdb927a55e04e5890aad16b3",
+    "pu3_gap/fv2c.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/fv2c.stdout": "cb124ec5711659c8a72f96eca4cc8425881f24268883455f7d61c3fe6de432c5",
+    "pu3_gap/manifest.json": "5b344a0d418be524a33aa7b1f7941b33686372cc5a09329dcefd95d264741de3",
+    "pu3_gap/model.json": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+    "pu3_gap/verilator-run.json": "66f296bec9ef5dd21290df5b04559ff8e667d6a07268173cdfcf07ea427d878d",
+    "pu3_gap/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap/verilator-run.stdout": "d6a200f190bb2751473547ded676e79f56431e990bf7916ad910a9f144b71902",
+    "pu3_gap-full_scale/firmware.json": "d73aa556576b226e0f7ca22989941e4dcccef75291c8333dc1d11c1c85fa6bbf",
+    "pu3_gap-full_scale/firmware.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap-full_scale/firmware.stdout": "170614e5293c8c2f5eb0a393ee4922c97e46681c05a1e2e62bb24017f38f589a",
+    "pu3_gap-full_scale/fv2_model.h": "517e979eeaacef258d3609e9ccda342ca433629ee14858c79c0aa13b7a8d3e98",
+    "pu3_gap-full_scale/fv2c.json": "8a14713a56f6c8bc9013f202e0ccc4a02c41a4b7f5e03b9795713ea65499f88c",
+    "pu3_gap-full_scale/fv2c.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap-full_scale/fv2c.stdout": "cb124ec5711659c8a72f96eca4cc8425881f24268883455f7d61c3fe6de432c5",
+    "pu3_gap-full_scale/manifest.json": "176cf3fbda406f1ce7b96408ec82ec0acc2ed55b99928df5b6cf1b7b4a142fcc",
+    "pu3_gap-full_scale/model.json": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+    "pu3_gap-full_scale/verilator-run.json": "55b861fc2e03fd3c89d87e4effc2d3c7759e382e02e2b2bf92dfd05eff774e60",
+    "pu3_gap-full_scale/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pu3_gap-full_scale/verilator-run.stdout": "f2df99e39221ed95ee97eaf13fdc043acec37cf616b737ec61841188b98c476c",
+    "rtl/a_stream_pkg.sv": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+    "rtl/alu.sv": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418",
+    "rtl/branch_compare.sv": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+    "rtl/control_fsm.sv": "fbac271b049e87353c1c5324923a73938dd8533bf13cf37a76db3b7033c05ee4",
+    "rtl/custom_exec.sv": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b",
+    "rtl/decoder.sv": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+    "rtl/fault_v_accelerator.sv": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+    "rtl/fault_v_cpu.sv": "1cf6acfbf9d06f79083574ec47efb051ce1d25e4c7135bccea2a1be952726b51",
+    "rtl/fault_v_dma.sv": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+    "rtl/fault_v_dot_pipeline.sv": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+    "rtl/fault_v_io.sv": "b20d76f181ed3b15266bbbb529b929590634bd28958178e7faa368a7f2f72700",
+    "rtl/fault_v_job_regs.sv": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+    "rtl/fault_v_loader.sv": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+    "rtl/fault_v_mem_arbiter.sv": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+    "rtl/fault_v_memory.sv": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+    "rtl/fault_v_pkg.sv": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507",
+    "rtl/fault_v_uart_rx.sv": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+    "rtl/fv2_board_impl.sv": "6f78f6a503b978e1eb212f27e7396f8e8e63e51b476060a6cfd78f81f87c8cb5",
+    "rtl/fv2_cert_unit.sv": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571",
+    "rtl/fv2_dot_engine2.sv": "31813048023482d0fb832c225667219697a4b018fc1b1c2b6238d2f208602a36",
+    "rtl/fv2_mem.sv": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313",
+    "rtl/fv2_mmio.sv": "ae33047cad08da7d66662ccd512d2c208ab2cb8eb88ac99a2f2ca4f4b44c838b",
+    "rtl/fv2_ring_chk.sv": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+    "rtl/fv2_seq.sv": "69f28460dc0e54056ffe47285ca3fca45caa31a04ac07219fdb065c638d5d58c",
+    "rtl/fv2_soc.sv": "ac700f10fc652256b971dbbf737cb00078252ddad12745675a28c82a59db844a",
+    "rtl/imm_gen.sv": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+    "rtl/load_extract.sv": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+    "rtl/pc_reg.sv": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+    "rtl/regfile.sv": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+    "rtl/sky130_sram_fpga.sv": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3",
+    "rtl/store_align.sv": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+    "rtl/tb_board.sv": "f9b8c4c1214d23657e7f6b15e0b98a71192e778ca0d4d7cb8acf294e1069f175",
+    "rtl/top.sv": "e6e4dd2b318bf720aa71dfba70d4e76e272e2f1649d0c6d65b95713e5b26523b",
+    "rtl/uart_tx.sv": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+    "rtl/verilator-build.json": "0c3ca851c8fe88f4c5f930da5249f790814d8312bf4c8533856a9ba9ebe911a6",
+    "rtl/verilator-build.stderr": "0dd25d3dd9c20f6e89a7e70cff00a542240757f01099d278a2b0139b8ada1454",
+    "rtl/verilator-build.stdout": "4a48c7dff851b30fb082df4ced3ef0d1e99b11126d53ff94d805cbeea28d53e6",
+    "wslpath.json": "f856a4d901b1055d36b4f5e29d158dacbdba0a42844b11178716861e213d1cca",
+    "wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wslpath.stdout": "abd725af82db264073ada3d80ccd86bbc8f6df9dcc1b9861fe7a3f8add0920b9"
+  }
+}

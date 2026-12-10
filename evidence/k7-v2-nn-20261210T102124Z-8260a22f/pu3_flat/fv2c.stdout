@@ -1,0 +1,4 @@
+OK {"dmem_total": 16384, "firmware_reserved": 2048, "model_dmem_used": 10960, "scratch_total": 4096, "model_scratch_used": 0, "model_total": 10960, "model_capacity": 18432, "weights_bytes": 9840, "bias_bytes": 236, "ring_bytes": 804}
+  graph: 3 causal conv layers, S=32, T=32, hop=64 (multiple of S)
+  rings: capacities [68, 16, 6, 32] (Theorem R ¡±5), all < 2^(W-2) = 16384
+  budget: model 10960 B of 18432 B (DMEM 10960/14336, scratch 0/4096); firmware 2048 B at DMEM top

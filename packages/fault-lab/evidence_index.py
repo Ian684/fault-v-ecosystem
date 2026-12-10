@@ -24,6 +24,19 @@ def receipt_level(receipt):
     return next(iter(levels)) if len(levels) == 1 else None
 
 
+def v2_linkage(root, receipt, read_json):
+    """A claim on a 2.0 receipt must name a locked v2 target, its contract and hardware commit."""
+    target = receipt.get("target")
+    if not isinstance(target, str) or not target.startswith("fv2-"):
+        return None
+    registry = read_json((root / "contracts" / "target.lock.json").read_bytes())
+    entry = next((item for item in registry.get("v2_targets", []) if item["id"] == target), None)
+    if (entry is None or receipt.get("contract_sha256") != entry["contract_sha256"]
+            or receipt.get("hardware_commit") != entry["hardware_commit"]):
+        raise ValueError(f"2.0 receipt is not linked to the locked target: {target}")
+    return entry["status"]
+
+
 def verify_claims(root, index, sha, read_json):
     with index.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
@@ -49,6 +62,10 @@ def verify_claims(root, index, sha, read_json):
             if (child.get("exit") != 0 or child.get("variant") != candidate["id"]
                     or receipt_level(child) != row["evidence_level"]):
                 raise ValueError(f"invalid child receipt: {ident}")
+        try:
+            linked = v2_linkage(root, receipt, read_json)
+        except ValueError as error:
+            raise ValueError(f"{error}: {ident}") from error
         parent = (root / "evidence" / row["run_id"]).resolve()
         if row["evidence_level"] == "BOARD_RECORD_REVIEW":
             raw = read_json((parent / "audit.json").read_bytes())
@@ -56,4 +73,6 @@ def verify_claims(root, index, sha, read_json):
                     or receipt["normal"]["distinct_windows"] + receipt["replays"] != receipt["sustained"]["windows"]):
                 raise ValueError(f"archived board counts or audit identity differ: {ident}")
         claims[ident] = {key: row[key] for key in FIELDS if key != "claim_id"}
+        if linked:
+            claims[ident]["v2_target_status"] = linked
     return {"status": "VERIFIED", "scope": "Local receipt and declared evidence-level integrity", "claims": claims}

@@ -58,8 +58,27 @@ class DebugBus(WordBus):
         self.access = {"kind": "write", "address": addr, "size": size, "value": value}
 
 
+def tracking(bus):
+    """Record the last data access of any bus (the 2.0 bus included) for watchpoints."""
+    read, write = bus.read, bus.write
+
+    def traced_read(addr, size=4):
+        value = read(addr, size)
+        bus.access = {"kind": "read", "address": addr, "size": size, "value": value}
+        return value
+
+    def traced_write(addr, value, size=4):
+        write(addr, value, size)
+        bus.access = {"kind": "write", "address": addr, "size": size, "value": value}
+
+    bus.access, bus.read, bus.write = None, traced_read, traced_write
+    return bus
+
+
 class Session:
-    def __init__(self, image, base, profile, symbols, listing):
+    def __init__(self, image, base, profile, symbols, listing, factory=None):
+        """factory(words, base) -> Machine replaces the v1 machine (the 2.0 target passes its own bus)."""
+        self.factory = factory
         self.words = [int.from_bytes(image[i:i + 4], "little") for i in range(0, len(image), 4)]
         self.profile, self.base, self.symbols = profile, base, symbols
         self.listing = listing
@@ -68,7 +87,8 @@ class Session:
         self.reset()
 
     def reset(self):
-        self.machine = Machine(self.words, DebugBus(self.profile), self.base)
+        self.machine = (self.factory(self.words, self.base) if self.factory
+                        else Machine(self.words, DebugBus(self.profile), self.base))
         self.history = deque(maxlen=64)
         self.retirements = 0
 
@@ -172,10 +192,10 @@ class Session:
         raise ValueError(f"unsupported debug operation: {operation}")
 
 
-def execute(image, base, profile, symbols, listing, commands):
+def execute(image, base, profile, symbols, listing, commands, factory=None):
     if not isinstance(commands, list) or not 0 < len(commands) <= 256:
         raise ValueError("debug script must contain 1..256 commands")
-    session = Session(image, base, profile, symbols, listing)
+    session = Session(image, base, profile, symbols, listing, factory)
     results = []
     for index, command in enumerate(commands):
         if not isinstance(command, dict) or not isinstance(command.get("op"), str):

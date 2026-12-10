@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/k7-v2-os-20261210T101504Z-d1e484bb/directed_negative",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".text",
+    "firmware.elf",
+    "imem.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.14100000000325963
+}

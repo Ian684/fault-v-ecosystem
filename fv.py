@@ -187,10 +187,74 @@ def staged_v2_target(target, allow):
     return entry, read_json((CONTRACTS / entry["manifest"]).read_bytes())
 
 
+def compile_v2(args, entry, manifest):
+    sys.path.insert(0, str(ROOT / "packages/fault-cc"))
+    import lower_v2
+    if args.model.suffix == ".onnx":
+        import native_onnx
+        ir = native_onnx.import_model(args.model)
+    else:
+        import native
+        ir = native.import_model(args.model)
+    if not 1 <= args.hops <= 4096:
+        raise ValueError("hops must be between 1 and 4096")
+    flags, epoch_at, ranges = lower_v2.variant(ir, args.variant, args.hop, args.hops)
+    fv2c, build = lower_v2.bound_tools(manifest)
+    out = args.output_dir
+    out.mkdir(parents=True, exist_ok=False)
+    (out / "model.json").write_text(json.dumps(lower_v2.lower(ir)), encoding="ascii")
+    proc = subprocess.run([sys.executable, "-B", str(fv2c), str(out / "model.json"), str(out), f"--hop={args.hop}"],
+                          capture_output=True, timeout=300)
+    (out / "fv2c.stdout").write_bytes(proc.stdout)
+    (out / "fv2c.stderr").write_bytes(proc.stderr)
+    if proc.returncode:
+        raise ValueError(f"fv2c refused the model: {proc.stdout.decode(errors='replace')[-300:]}"
+                         f"{proc.stderr.decode(errors='replace')[-300:]}")
+    linux = []
+    paths = [build, out]
+    if sys.platform == "win32":
+        paths = [subprocess.check_output(["wsl", "-d", "Ubuntu-D", "--", "wslpath", "-a", path.resolve().as_posix()],
+                                         text=True, timeout=60).strip() for path in paths]
+        linux = ["wsl", "-d", "Ubuntu-D", "--"]
+    proc = subprocess.run([*linux, "bash", *map(str, paths), flags, "2048"], capture_output=True, timeout=300)
+    (out / "firmware.stdout").write_bytes(proc.stdout)
+    (out / "firmware.stderr").write_bytes(proc.stderr)
+    if proc.returncode:
+        raise ValueError(f"fw2 build failed: {proc.stderr.decode(errors='replace')[-400:]}")
+    text = (out / "fw.imem.bin").read_bytes()
+    text += b"\0" * (-len(text) % 4)
+    imem = [int.from_bytes(text[i:i + 4], "little") for i in range(0, len(text), 4)]
+    dmem = [int(line, 16) for line in (out / "dmem.hex").read_text(encoding="ascii").split()]
+    data = (out / "fw.data.bin").read_bytes()
+    data += b"\0" * (-len(data) % 4)
+    base = len(dmem) - 2048 // 4
+    for i in range(0, len(data), 4):
+        if dmem[base + i // 4]:
+            raise ValueError("model image overlaps the firmware region")
+        dmem[base + i // 4] = int.from_bytes(data[i:i + 4], "little")
+    scratch = [int(line, 16) for line in (out / "scratch.hex").read_text(encoding="ascii").split()]
+    mem = {name: int(item[0], 16) for name, item in manifest["abi"]["memory_map"].items()}
+    if len(imem) * 4 > manifest["abi"]["memory_map"]["imem"][1] or (len(dmem), len(scratch)) != (4096, 1024):
+        raise ValueError("compiled images do not fit the 2.0 memory map")
+    loads = ([(mem["imem"] + 4 * i, w) for i, w in enumerate(imem)]
+             + [(mem["dmem"] + 4 * i, w) for i, w in enumerate(dmem)]
+             + [(mem["scratchpad"] + 4 * i, w) for i, w in enumerate(scratch)])
+    (out / "load.hex").write_text("".join(f"{a:08x} {w:08x}\n" for a, w in loads), encoding="ascii")
+    image = {"target": entry["id"], "contract_sha256": entry["contract_sha256"], "target_status": entry["status"],
+             "model_source_sha256": ir["source_sha256"], "variant": args.variant, "firmware_flags": flags,
+             "hop": args.hop, "epoch_at": epoch_at, "classes": ir["classes"], "imem_words": len(imem),
+             "output_record": manifest["stream"]["output_record"],
+             "host_feed": [list(item) for item in ranges], "load_sha256": sha((out / "load.hex").read_bytes())}
+    (out / "image.json").write_text(json.dumps(image, indent=2) + "\n", encoding="ascii")
+    return image
+
+
 def run_v2(args):
     entry, manifest = staged_v2_target(args.target, args.allow_staged_target)
     sys.path.insert(0, str(ROOT / "packages/fault-sdk"))
     sys.path.insert(0, str(ROOT / "packages/fault-sim"))
+    if args.action == "compile":
+        return compile_v2(args, entry, manifest), 0
     if args.action == "build":
         import build_v2
         args.output_dir.mkdir(parents=True, exist_ok=False)
@@ -218,10 +282,8 @@ def run_v2(args):
 
         image, *_ = build_v2.build(args.output_dir, names, execute, manifest, entry, linux=linux)
         return image, 0
-    from core import run
+    from core import Machine, run
     from soc_v2 import V2Bus
-    if not 1 <= args.max_steps <= 2_000_000:
-        raise ValueError("max steps must be between 1 and 2000000")
     image = read_json((args.image_dir / "image.json").read_bytes())
     if (image["target"], image["contract_sha256"]) != (entry["id"], entry["contract_sha256"]):
         raise ValueError("ABI_MISMATCH: image built for a different target or contract")
@@ -229,9 +291,34 @@ def run_v2(args):
              (args.image_dir / "load.hex").read_text(encoding="ascii").splitlines()]
     imem = [word for addr, word in loads if addr < image["dmem_base"]]
     inputs = [int(line, 16) for line in args.input.read_text(encoding="ascii").split()] if args.input else []
-    bus = V2Bus(manifest, inputs)
-    for addr, word in loads[len(imem):]:
-        bus.memory.write(addr, word, 4)
+
+    def machine(words, base):
+        bus = V2Bus(manifest, inputs)
+        for addr, word in loads[len(imem):]:
+            bus.memory.write(addr, word, 4)
+        return Machine(words, bus, base, extensions={"zmmul"})
+
+    if args.action == "debug":
+        sys.path.insert(0, str(ROOT / "packages/fault-debug"))
+        from session import code_listing, code_symbols, execute, tracking
+        raw = b"".join(word.to_bytes(4, "little") for word in imem)
+        symbols = code_symbols((args.image_dir / "symbols.stdout").read_text(encoding="utf-8"))
+        listing = code_listing((args.image_dir / "disassembly.stdout").read_text(encoding="utf-8"), raw,
+                               image["entry"])
+        profile = {"memory_map": manifest["abi"]["memory_map"]}
+        commands = read_json((args.commands).read_bytes()[:64 * 1024 + 1])
+
+        def traced(words, base):
+            built = machine(words, base)
+            tracking(built.bus)
+            return built
+
+        return {"source": "faultsim", "target": entry["id"], "target_status": entry["status"],
+                "results": execute(raw, image["entry"], profile, symbols, listing, commands, traced)}, 0
+    if not 1 <= args.max_steps <= 2_000_000:
+        raise ValueError("max steps must be between 1 and 2000000")
+    built = machine(imem, image["entry"])
+    bus = built.bus
     commits, halt = run(imem, bus, base=image["entry"], max_steps=args.max_steps, extensions={"zmmul"})
     return {"target": entry["id"], "halt": list(halt), "retired": len(commits), "program_status": bus.program_status,
             "consumed": bus.consumed, "output": [f"{word:08x}" for word in bus.output]}, int(halt[0] != 9)
@@ -452,7 +539,17 @@ def main():
     v2_sim.add_argument("image_dir", type=Path)
     v2_sim.add_argument("--input", type=Path, help="hex words, one per line, for the stream input FIFO")
     v2_sim.add_argument("--max-steps", type=int, default=200000)
-    for command in (v2_build, v2_sim):
+    v2_compile = staged.add_parser("compile", help="ONNX/native model -> bound fv2c + fw2 images and load list")
+    v2_compile.add_argument("model", type=Path)
+    v2_compile.add_argument("--hop", required=True, type=int)
+    v2_compile.add_argument("--variant", default="state")
+    v2_compile.add_argument("--hops", type=int, default=16, help="stream length the host feed plan covers")
+    v2_compile.add_argument("--output-dir", required=True, type=Path)
+    v2_debug = staged.add_parser("debug")
+    v2_debug.add_argument("image_dir", type=Path)
+    v2_debug.add_argument("commands", type=Path)
+    v2_debug.add_argument("--input", type=Path, help="hex words for the stream input FIFO")
+    for command in (v2_build, v2_sim, v2_debug, v2_compile):
         command.add_argument("--target", required=True)
         command.add_argument("--allow-staged-target", action="store_true")
     args = parser.parse_args()

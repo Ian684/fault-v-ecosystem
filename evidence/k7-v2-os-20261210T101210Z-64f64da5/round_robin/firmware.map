@@ -1,0 +1,144 @@
+Archive member included to satisfy reference by file (symbol)
+
+/usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+                              /tmp/cc4jrybI.o (__umodsi3)
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /tmp/ccZFReiE.o
+ .data          0x00000000        0x0 /tmp/ccZFReiE.o
+ .bss           0x00000000        0x0 /tmp/ccZFReiE.o
+ .riscv.attributes
+                0x00000000       0x23 /tmp/ccZFReiE.o
+ .text          0x00000000        0x0 /tmp/cc4jrybI.o
+ .data          0x00000000        0x0 /tmp/cc4jrybI.o
+ .bss           0x00000000        0x0 /tmp/cc4jrybI.o
+ .comment       0x00000000       0x23 /tmp/cc4jrybI.o
+ .riscv.attributes
+                0x00000000       0x25 /tmp/cc4jrybI.o
+ .text          0x00000000        0x0 /tmp/ccUZivjO.o
+ .data          0x00000000        0x0 /tmp/ccUZivjO.o
+ .bss           0x00000000        0x0 /tmp/ccUZivjO.o
+ .comment       0x00000000       0x23 /tmp/ccUZivjO.o
+ .riscv.attributes
+                0x00000000       0x25 /tmp/ccUZivjO.o
+ .data          0x00000000        0x0 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .bss           0x00000000        0x0 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+ .riscv.attributes
+                0x00000000       0x1a /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccZFReiE.o
+LOAD /tmp/cc4jrybI.o
+LOAD /tmp/ccUZivjO.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000      0xfb8
+ *(.text.start)
+ .text.start    0x00000000       0x40 /tmp/ccZFReiE.o
+                0x00000000                _start
+ *(.text .text.*)
+ .text.damage_guard
+                0x00000040       0x2c /tmp/cc4jrybI.o
+ .text.mailbox_step
+                0x0000006c       0xdc /tmp/cc4jrybI.o
+ .text.counted_step
+                0x00000148       0x84 /tmp/cc4jrybI.o
+ .text.startup.main
+                0x000001cc      0x6a8 /tmp/cc4jrybI.o
+                0x000001cc                main
+ .text.fv_os_init
+                0x00000874       0x48 /tmp/ccUZivjO.o
+                0x00000874                fv_os_init
+ .text.fv_os_reset
+                0x000008bc       0x38 /tmp/ccUZivjO.o
+                0x000008bc                fv_os_reset
+ .text.fv_os_start
+                0x000008f4      0x110 /tmp/ccUZivjO.o
+                0x000008f4                fv_os_start
+ .text.fv_os_get_state
+                0x00000a04       0x58 /tmp/ccUZivjO.o
+                0x00000a04                fv_os_get_state
+ .text.fv_os_dispatch
+                0x00000a5c      0x230 /tmp/ccUZivjO.o
+                0x00000a5c                fv_os_dispatch
+ .text.fv_os_cancel
+                0x00000c8c       0x70 /tmp/ccUZivjO.o
+                0x00000c8c                fv_os_cancel
+ .text.fv_os_release
+                0x00000cfc       0x64 /tmp/ccUZivjO.o
+                0x00000cfc                fv_os_release
+ .text.fv_os_send
+                0x00000d60       0xa8 /tmp/ccUZivjO.o
+                0x00000d60                fv_os_send
+ .text.fv_os_receive
+                0x00000e08       0xa0 /tmp/ccUZivjO.o
+                0x00000e08                fv_os_receive
+ .text.fv_os_wake
+                0x00000ea8       0x5c /tmp/ccUZivjO.o
+                0x00000ea8                fv_os_wake
+ .text          0x00000f04       0xb4 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+                0x00000f04                __divsi3
+                0x00000f0c                __hidden___udivsi3
+                0x00000f0c                __udivsi3
+                0x00000f54                __umodsi3
+                0x00000f88                __modsi3
+
+.rela.dyn       0x00000fb8        0x0
+ .rela.text.start
+                0x00000fb8        0x0 /tmp/ccZFReiE.o
+
+.data           0x10000000        0x0
+                0x10000000                        __data_start = .
+ *(.rodata .rodata.* .srodata .srodata.*)
+ *(.data .data.* .sdata .sdata.*)
+                0x10000000                        . = ALIGN (0x4)
+                0x10000000                        __data_end = .
+
+.bss            0x10000000      0x2f0
+                0x10000000                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss.counters  0x10000000        0xc /tmp/cc4jrybI.o
+ *fill*         0x1000000c        0x4 
+ .bss.runtime   0x10000010      0x2e0 /tmp/cc4jrybI.o
+                0x100002f0                        . = ALIGN (0x4)
+                0x100002f0                        __bss_end = .
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT (((__stack_top - __bss_end) >= 0x300), less than 768 bytes of stack)
+
+/DISCARD/
+ *(.comment)
+ *(.riscv.attributes)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(firmware.elf elf32-littleriscv)
+
+.debug_line     0x00000000      0x153
+ .debug_line    0x00000000      0x153 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+
+.debug_line_str
+                0x00000000       0xa2
+ .debug_line_str
+                0x00000000       0xa2 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+
+.debug_info     0x00000000       0x5f
+ .debug_info    0x00000000       0x5f /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+
+.debug_abbrev   0x00000000       0x28
+ .debug_abbrev  0x00000000       0x28 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+
+.debug_aranges  0x00000000       0x20
+ .debug_aranges
+                0x00000000       0x20 /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+
+.debug_str      0x00000000       0xdd
+ .debug_str     0x00000000       0xdd /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a(div.o)
+                                 0xe7 (size before relaxing)

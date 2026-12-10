@@ -1,0 +1,52 @@
+{
+  "source": "faultsim",
+  "target": "fv2-pynq-k4_75",
+  "target_status": "APPROVED_STAGED",
+  "results": [
+    {
+      "op": "disassemble",
+      "instructions": [
+        {
+          "pc": 64,
+          "word": 536881079,
+          "from_listing": "lui\ta5,0x20002"
+        },
+        {
+          "pc": 68,
+          "word": 501763,
+          "from_listing": "lw\ta6,0(a5) # 20002000 <__stack_top+0xfffe000>"
+        },
+        {
+          "pc": 72,
+          "word": 66062099,
+          "from_listing": "li\ta4,63"
+        },
+        {
+          "pc": 76,
+          "word": 2098451,
+          "from_listing": "li\ta0,2"
+        },
+        {
+          "pc": 80,
+          "word": 4294444691,
+          "from_listing": "addi\ta3,a6,-1"
+        },
+        {
+          "pc": 84,
+          "word": 316107875,
+          "from_listing": "bltu\ta4,a3,18c <main+0x14c>"
+        },
+        {
+          "pc": 88,
+          "word": 501507,
+          "from_listing": "lw\ta4,0(a5)"
+        },
+        {
+          "pc": 92,
+          "word": 2654439095,
+          "from_listing": "lui\ta3,0x9e378"
+        }
+      ]
+    }
+  ]
+}

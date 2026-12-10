@@ -1,0 +1,389 @@
+{
+  "run_id": "k7-v2-mutations-20261210T103218Z-09f35889",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-k4_75",
+  "harness": "tests/run_v2_nn.py --cases pu3_gap pu3_flat pu3_gap-full_scale pu3_flat-full_scale",
+  "mutants": {
+    "round_truncates": {
+      "kind": "math",
+      "file": "fv2_dot_engine2.sv",
+      "old": "(48'd1 << (rqsh_r - 5'd1))",
+      "new": "48'd0",
+      "run_id": "k7-v2-nn-20261210T103307Z-71240079",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {
+        "pu3_gap": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        }
+      },
+      "error": "models differ from the reference: ['pu3_gap', 'pu3_flat', 'pu3_gap-full_scale', 'pu3_flat-full_scale']",
+      "detection": "reference_mismatch",
+      "receipt_sha256": "975baafe13291629cdac39b4a172d34ea625af8045e895c6d819d30e575aa616",
+      "verdict": "KILLED"
+    },
+    "clamp_126": {
+      "kind": "math",
+      "file": "fv2_dot_engine2.sv",
+      "old": "if (v > 49'sd127) y = 8'd127;",
+      "new": "if (v > 49'sd126) y = 8'd126;",
+      "run_id": "k7-v2-nn-20261210T103349Z-56d32fc4",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {
+        "pu3_gap": {
+          "verdict": "PASS",
+          "hops_matching": [
+            40,
+            40
+          ],
+          "hops": 40
+        },
+        "pu3_flat": {
+          "verdict": "PASS",
+          "hops_matching": [
+            40,
+            40
+          ],
+          "hops": 40
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            10,
+            10
+          ],
+          "hops": 40
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            25,
+            25
+          ],
+          "hops": 40
+        }
+      },
+      "error": "models differ from the reference: ['pu3_gap-full_scale', 'pu3_flat-full_scale']",
+      "detection": "reference_mismatch",
+      "receipt_sha256": "5a0dd48786b28a0ff8a64e324503b59b5f11c0880205753e8dc7d71055365661",
+      "verdict": "KILLED"
+    },
+    "relu_keeps_minus_one": {
+      "kind": "math",
+      "file": "fv2_dot_engine2.sv",
+      "old": "else if (rl && v < 0) y = 8'd0;",
+      "new": "else if (rl && v < -1) y = 8'd0;",
+      "run_id": "k7-v2-nn-20261210T103425Z-a76d17bb",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {
+        "pu3_gap": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            1,
+            1
+          ],
+          "hops": 40
+        },
+        "pu3_flat": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            16,
+            16
+          ],
+          "hops": 40
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            5,
+            5
+          ],
+          "hops": 40
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            20,
+            20
+          ],
+          "hops": 40
+        }
+      },
+      "error": "models differ from the reference: ['pu3_gap', 'pu3_flat', 'pu3_gap-full_scale', 'pu3_flat-full_scale']",
+      "detection": "reference_mismatch",
+      "receipt_sha256": "752935892a8a8eaaf9788dcc87543f21138733cf6c79a46e2af74d968c79ccec",
+      "verdict": "KILLED"
+    },
+    "dot4_lane3_duplicates_lane2": {
+      "kind": "math",
+      "file": "fv2_dot_engine2.sv",
+      "old": "18'(p2[k][2]) + 18'(p2[k][3])",
+      "new": "18'(p2[k][2]) + 18'(p2[k][2])",
+      "run_id": "k7-v2-nn-20261210T103507Z-2d6d58de",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {
+        "pu3_gap": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        }
+      },
+      "error": "models differ from the reference: ['pu3_gap', 'pu3_flat', 'pu3_gap-full_scale', 'pu3_flat-full_scale']",
+      "detection": "reference_mismatch",
+      "receipt_sha256": "ce723f62cb27ce06e96ae820f2d42b3f6b0f4e3985edd3e20bc7dbe451223709",
+      "verdict": "KILLED"
+    },
+    "dot4_operand_b_unsigned": {
+      "kind": "math",
+      "file": "fv2_dot_engine2.sv",
+      "old": "$signed(rb_data[j*8 +: 8])",
+      "new": "$signed({1'b0, rb_data[j*8 +: 8]})",
+      "run_id": "k7-v2-nn-20261210T103545Z-b7a3af14",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {
+        "pu3_gap": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        }
+      },
+      "error": "models differ from the reference: ['pu3_gap', 'pu3_flat', 'pu3_gap-full_scale', 'pu3_flat-full_scale']",
+      "detection": "reference_mismatch",
+      "receipt_sha256": "c91ddba2eb7b36fe6188737db8813d2224cbaec80ec5f0dd99ca22cabb282c9a",
+      "verdict": "KILLED"
+    },
+    "bias_table_dropped": {
+      "kind": "math",
+      "file": "fv2_dot_engine2.sv",
+      "old": "s3[k] <= b2 ? bq2[k] :",
+      "new": "s3[k] <= b2 ? 32'sd0 :",
+      "run_id": "k7-v2-nn-20261210T103623Z-db579962",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {
+        "pu3_gap": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        }
+      },
+      "error": "models differ from the reference: ['pu3_gap', 'pu3_flat', 'pu3_gap-full_scale', 'pu3_flat-full_scale']",
+      "detection": "reference_mismatch",
+      "receipt_sha256": "f4503e8068fb8e0aed636fa19e0efbf8f9d89cad548783288538e989d71cfc4f",
+      "verdict": "KILLED"
+    },
+    "mulh_high_word_shifted": {
+      "kind": "math",
+      "file": "fault_v_cpu.sv",
+      "old": "mul_p2[31:0]:mul_p2[63:32]",
+      "new": "mul_p2[31:0]:mul_p2[62:31]",
+      "run_id": "k7-v2-nn-20261210T103701Z-67537793",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {
+        "pu3_gap": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat": {
+          "verdict": "PASS",
+          "hops_matching": [
+            40,
+            40
+          ],
+          "hops": 40
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "FAIL",
+          "hops_matching": [
+            0,
+            0
+          ],
+          "hops": 40
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "PASS",
+          "hops_matching": [
+            40,
+            40
+          ],
+          "hops": 40
+        }
+      },
+      "error": "models differ from the reference: ['pu3_gap', 'pu3_gap-full_scale']",
+      "detection": "reference_mismatch",
+      "receipt_sha256": "44e4933f2cf58370ef51dc780d08e4274c89a7681597498fa29e5d47d44d37f2",
+      "verdict": "KILLED"
+    },
+    "ring_write_wraps_early": {
+      "kind": "functional",
+      "file": "fv2_ring_chk.sv",
+      "old": "+ 1'b1 == {1'b0, cap_o})",
+      "new": "+ 2'd2 == {1'b0, cap_o})",
+      "run_id": "k7-v2-nn-20261210T103748Z-a3e0c8bc",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {},
+      "error": "unexpected record word ee010345 at 0",
+      "detection": "error_record",
+      "receipt_sha256": "b5c76165f50589c9ea697e19c0a7c2b7d2feee66cb3e114fff962a5908afcc51",
+      "verdict": "KILLED"
+    },
+    "ring_read_wrap_off_by_one": {
+      "kind": "functional",
+      "file": "fv2_ring_chk.sv",
+      "old": "(W-1)'(sb + {2'b00, cap_i})",
+      "new": "(W-1)'(sb + {2'b00, cap_i} - 1'b1)",
+      "run_id": "k7-v2-nn-20261210T103809Z-ff0b562e",
+      "exit": 1,
+      "applied": true,
+      "outcomes": {},
+      "error": "unexpected record word ee010035 at 0",
+      "detection": "error_record",
+      "receipt_sha256": "8759458b315e9baab01aad79e5063b5f525b4950d65cb6e6f6e3a6fb84fa2639",
+      "verdict": "KILLED"
+    }
+  },
+  "control": {
+    "run_id": "k7-v2-nn-20261210T103218Z-2604b8f8",
+    "exit": 0,
+    "receipt_sha256": "bf3f77b758133396e916299733486bc2cbc6d91b3b7256c96d7b74cad9b49168"
+  },
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+  "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+  "target_status": "APPROVED_STAGED",
+  "killed": 9,
+  "killed_math": 7,
+  "killed_by_reference_mismatch": 7,
+  "survived": [],
+  "files_sha256": {
+    "bias_table_dropped.json": "43ed8404d63a51b8e03525bb06b113e304ff7a400fd18c12cd4233d838639c2d",
+    "clamp_126.json": "d6f6fef58efbde4bb88964cd7cffd0ad47e421a56bb6b60745a73095b8372546",
+    "dot4_lane3_duplicates_lane2.json": "8d1740c8940a6d6c284afdd5d6efeb34968739b59b7c53db2a3a14233d079e41",
+    "dot4_operand_b_unsigned.json": "84b4627320494b18f0bf8963b8415c5dd4cf6557788c2777bd9ff591b7cf33bc",
+    "mulh_high_word_shifted.json": "972583c1b940f4c0219670713421920ce0f74a9c66b66f7d0e9e7babde810833",
+    "relu_keeps_minus_one.json": "2d67947218da4c8dd587119d9d3f221ba527e5ebd7bec58ee6c5cdbb458b0b96",
+    "ring_read_wrap_off_by_one.json": "2ff0c37c940c6ccc7253b914b5c9228898ec353eb8eed6c48af9650223342e20",
+    "ring_write_wraps_early.json": "6eb575069cd6a98d00ecc8f011863a41930c6186da6c6242d28c8a5f4fee4d1e",
+    "round_truncates.json": "32586f7756ec81e43d8c502983894c3024656cf89bcfd5174e23ced4f189bbda"
+  }
+}

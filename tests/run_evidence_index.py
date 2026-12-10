@@ -40,6 +40,11 @@ def main():
     controls["archive-as-live"] = [
         {**row, "evidence_level": "BOARD_MEASURED"} if row is archived else row for row in rows
     ]
+    v2 = next(row for row in rows if row["claim_id"].startswith("V2-"))
+    failed_v2 = "k7-v2-sdk-20261210T095930Z-0e088c7c"
+    controls["v2-failed-run"] = [{**v2, "run_id": failed_v2, "receipt_sha256": sha(
+        (ROOT / "evidence" / failed_v2 / "receipt.json").read_bytes())} if row is v2 else row for row in rows]
+    controls["v2-sim-as-board"] = [{**row, "evidence_level": "BOARD_MEASURED"} if row is v2 else row for row in rows]
     rejected = {}
     for name, data in controls.items():
         path = folder / f"{name}.csv"

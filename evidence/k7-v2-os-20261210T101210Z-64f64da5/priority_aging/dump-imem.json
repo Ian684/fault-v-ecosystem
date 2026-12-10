@@ -1,0 +1,19 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/k7-v2-os-20261210T101210Z-64f64da5/priority_aging",
+    "--",
+    "riscv64-unknown-elf-objcopy",
+    "-O",
+    "binary",
+    "-j",
+    ".text",
+    "firmware.elf",
+    "imem.bin"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.13999999999941792
+}

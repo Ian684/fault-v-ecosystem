@@ -1,0 +1,36 @@
+{
+  "source": "faultsim",
+  "target": "fv2-pynq-k4_75",
+  "target_status": "APPROVED_STAGED",
+  "results": [
+    {
+      "op": "regions",
+      "regions": {
+        "imem": [
+          "0x00000000",
+          16384
+        ],
+        "dmem": [
+          "0x10000000",
+          16384
+        ],
+        "scratchpad": [
+          "0x10010000",
+          4096
+        ],
+        "program_status": [
+          "0x20000000",
+          4
+        ],
+        "sequencer_mmio": [
+          "0x20001000",
+          4096
+        ],
+        "stream_io": [
+          "0x20002000",
+          16
+        ]
+      }
+    }
+  ]
+}

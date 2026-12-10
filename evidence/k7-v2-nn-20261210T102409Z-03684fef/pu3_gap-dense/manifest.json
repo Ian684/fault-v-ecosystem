@@ -1,0 +1,201 @@
+{
+ "abi": "fv2-abi-v1",
+ "tool": "fv2c 1",
+ "model": "E:\\Codex\\fault-v-ecosystem\\.tooling\\k7-v2-nn-20261210T102409Z-03684fef\\pu3_gap-dense\\model.json",
+ "model_sha256": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+ "status": "OK",
+ "hop": 64,
+ "S": 32,
+ "T": 32,
+ "C": 16,
+ "H": 16,
+ "K": 3,
+ "gap": true,
+ "P": 1,
+ "W": 16,
+ "n_conv": 3,
+ "cums": [
+  4,
+  16,
+  32
+ ],
+ "rings": [
+  {
+   "C": 68,
+   "fb": 1,
+   "base": 632
+  },
+  {
+   "C": 16,
+   "fb": 8,
+   "base": 576
+  },
+  {
+   "C": 6,
+   "fb": 16,
+   "base": 608
+  },
+  {
+   "C": 32,
+   "fb": 16,
+   "base": 384
+  }
+ ],
+ "hbuf": 752,
+ "lbuf": 700,
+ "e_fc1": null,
+ "e_fc2": 3,
+ "adv": 2,
+ "budget": {
+  "dmem_total": 16384,
+  "firmware_reserved": 2048,
+  "model_dmem_used": 3024,
+  "scratch_total": 4096,
+  "model_scratch_used": 0,
+  "model_total": 3024,
+  "model_capacity": 18432,
+  "weights_bytes": 1904,
+  "bias_bytes": 236,
+  "ring_bytes": 804
+ },
+ "checks": [
+  "graph: 3 causal conv layers, S=32, T=32, hop=64 (multiple of S)",
+  "rings: capacities [68, 16, 6, 32] (Theorem R \u00a75), all < 2^(W-2) = 16384",
+  "budget: model 3024 B of 18432 B (DMEM 3024/14336, scratch 0/4096); firmware 2048 B at DMEM top"
+ ],
+ "blobs": [
+  {
+   "name": "conv2.weight",
+   "word": 0,
+   "words": 256,
+   "bytes": 1024,
+   "region": "DMEM",
+   "sha256": "ef7cc2f6f08abd16"
+  },
+  {
+   "name": "conv1.weight",
+   "word": 256,
+   "words": 128,
+   "bytes": 512,
+   "region": "DMEM",
+   "sha256": "0430f42fef8215be"
+  },
+  {
+   "name": "ring3",
+   "word": 384,
+   "words": 128,
+   "bytes": 512,
+   "region": "DMEM",
+   "sha256": "4f53cda18c2baa0c"
+  },
+  {
+   "name": "fc1.weight_cpu",
+   "word": 512,
+   "words": 64,
+   "bytes": 256,
+   "region": "DMEM",
+   "sha256": "2dd3aed95b78bb64"
+  },
+  {
+   "name": "ring1",
+   "word": 576,
+   "words": 32,
+   "bytes": 128,
+   "region": "DMEM",
+   "sha256": "4f53cda18c2baa0c"
+  },
+  {
+   "name": "ring2",
+   "word": 608,
+   "words": 24,
+   "bytes": 96,
+   "region": "DMEM",
+   "sha256": "4f53cda18c2baa0c"
+  },
+  {
+   "name": "ring0",
+   "word": 632,
+   "words": 17,
+   "bytes": 68,
+   "region": "DMEM",
+   "sha256": "4f53cda18c2baa0c"
+  },
+  {
+   "name": "conv0.weight",
+   "word": 652,
+   "words": 16,
+   "bytes": 64,
+   "region": "DMEM",
+   "sha256": "40da011f5abf4874"
+  },
+  {
+   "name": "conv1.bias",
+   "word": 668,
+   "words": 16,
+   "bytes": 64,
+   "region": "DMEM",
+   "sha256": "1d5345f3cd763445"
+  },
+  {
+   "name": "conv2.bias",
+   "word": 684,
+   "words": 16,
+   "bytes": 64,
+   "region": "DMEM",
+   "sha256": "45458bec4c86231c"
+  },
+  {
+   "name": "logits",
+   "word": 700,
+   "words": 16,
+   "bytes": 64,
+   "region": "DMEM",
+   "sha256": "4f53cda18c2baa0c"
+  },
+  {
+   "name": "fc1.bias_cpu",
+   "word": 716,
+   "words": 16,
+   "bytes": 64,
+   "region": "DMEM",
+   "sha256": "6b2046c50c43ca44"
+  },
+  {
+   "name": "fc2.weight",
+   "word": 732,
+   "words": 12,
+   "bytes": 48,
+   "region": "DMEM",
+   "sha256": "57143274ed9e5b56"
+  },
+  {
+   "name": "conv0.bias",
+   "word": 744,
+   "words": 8,
+   "bytes": 32,
+   "region": "DMEM",
+   "sha256": "2e8e4a3f4e6ea432"
+  },
+  {
+   "name": "h",
+   "word": 752,
+   "words": 4,
+   "bytes": 16,
+   "region": "DMEM",
+   "sha256": "4f53cda18c2baa0c"
+  },
+  {
+   "name": "fc2.bias",
+   "word": 756,
+   "words": 3,
+   "bytes": 12,
+   "region": "DMEM",
+   "sha256": "a86a9101929f5ee9"
+  }
+ ],
+ "w1c": 512,
+ "b1c": 716,
+ "M1": 21370,
+ "S1": 24,
+ "cfg_words": 44
+}
