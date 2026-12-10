@@ -19,5 +19,15 @@ This is a standing authorization for the agent to perform the 2.0 board runs its
 
 ## Consequences
 
-- Until the owner installs the runner and the sudoers rule, `sudo -n` on the board fails and no 2.0 board run happens; rows that need the board stay PARTIAL.
+- The owner installed the runner (sha256 69d358c6…) and the rule on 2026-12-10; each board session records the installed hash and the sudo rules.
 - Activation (`ACTIVE`) still needs its own ADR after the board receipts pass audit.
+
+## Evidence
+
+| Run | Receipt |
+| --- | --- |
+| First board run (SDK only) | `k7-v2-board-20261210T114313Z-1247c09b` |
+| 16 cases: SDK, 12 NN, 3 FaultOS, two boots each | `k7-v2-board-20261210T114342Z-2d1e9a06` |
+| Audit controls (7 tampered JSONL rejected) | `k7-v2-board-audit-controls-20261210T114717Z-3753a6bf` |
+
+The board clock reads 2026-09-24; receipts keep both that clock and host UTC.

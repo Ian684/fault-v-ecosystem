@@ -1,0 +1,74 @@
+{
+  "run_id": "k7-v2-board-20261210T114313Z-1247c09b",
+  "exit": 0,
+  "evidence_level": "BOARD",
+  "target": "fv2-pynq-k4_75",
+  "target_status": "APPROVED_STAGED",
+  "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+  "authorization": "ADR 0024 (owner: 上版的部分我授權給你)",
+  "rtl_receipts": [
+    "k7-v2-sdk-20261210T100039Z-d0888f1b",
+    "k7-v2-nn-20261210T102409Z-03684fef",
+    "k7-v2-os-20261210T101504Z-d1e484bb"
+  ],
+  "runner": "/usr/local/sbin/fv2_board_run.py",
+  "cases": {
+    "sdk": {
+      "identity": [
+        4071620864,
+        4,
+        2416455976
+      ],
+      "end": true,
+      "error": null,
+      "boots": [
+        {
+          "boot": 0,
+          "status": "00090101",
+          "pstat": 1,
+          "words": 81,
+          "consumed": 17,
+          "pushed": 17,
+          "seconds": 0.004,
+          "stamps_increase": true,
+          "matches_oracle": true,
+          "verdict": "PASS"
+        },
+        {
+          "boot": 1,
+          "status": "00090101",
+          "pstat": 1,
+          "words": 81,
+          "consumed": 17,
+          "pushed": 17,
+          "seconds": 0.004,
+          "stamps_increase": true,
+          "matches_oracle": true,
+          "verdict": "PASS"
+        }
+      ],
+      "verdict": "PASS",
+      "runner_exit": 0,
+      "bundle_sha256": {
+        "load.hex": "833d622853e2ed0959deff406f807534524cb40bcd11c82a64169148a32e0c5d",
+        "stream.bin": "cbdee5aced03b2bb4d886c825ebaa88f388b4592fbb16b43dd87f3efa72672ac"
+      },
+      "remote_folder": "/home/xilinx/fv2_run_23aWWe9c",
+      "rtl_receipt": "k7-v2-sdk-20261210T100039Z-d0888f1b"
+    }
+  },
+  "board": {
+    "runner_sha256": "69d358c6e8e575826633455cab45c333eb4a33f5a6e3a751de96b0a224127a58",
+    "board_clock_utc": "2026-09-24T05:37:43Z",
+    "kernel": "4.19.0-xilinx-v2019.1",
+    "host_utc": "2026-12-10T11:43:15.382351+00:00",
+    "sudo_rules": [
+      "(root) NOPASSWD: /usr/bin/python3 /usr/local/sbin/fv2_board_run.py *"
+    ]
+  },
+  "files_sha256": {
+    "sdk.jsonl": "8bb80bd1415498369a5200bac127f8a18a7d29003f1b2305ae6b57a0ac5dea8e",
+    "sdk.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

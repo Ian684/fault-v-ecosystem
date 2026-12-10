@@ -1,0 +1,41 @@
+{
+  "run_id": "k7-v2-board-audit-controls-20261210T114717Z-3753a6bf",
+  "exit": 0,
+  "board_receipt": "k7-v2-board-20261210T114342Z-2d1e9a06",
+  "board_receipt_sha256": "b74aa3072788813d3dc5d4b13a42d67fe3e5c85aefaa5863d8493eab05da240f",
+  "scope": "audit of run_v2_board.py must reject altered board JSONL",
+  "controls": {
+    "untouched pu3_gap": {
+      "expected": "PASS",
+      "verdict": "PASS"
+    },
+    "one logit changed on boot 1": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "last record dropped": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "second boot missing": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "wrong PARAMS": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "runner reported failure": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "OS marker changed": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "OS not halted": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    }
+  }
+}
