@@ -2,6 +2,34 @@
 
 if (location.protocol === "http:") {
   initBuild().catch(() => {});
+  initV2().catch(() => {});
+}
+
+async function initV2() {
+  const panel = document.getElementById("v2-panel");
+  try {
+    const response = await fetch("/api/v2");
+    if (!response.ok) return;
+    const report = await response.json();
+    if (!report.verified) return;
+    document.getElementById("v2-status").textContent = report.target + " · " + report.status;
+    document.getElementById("v2-summary").textContent = "證據等級 " + report.evidence_level + "，實板 " + report.board +
+      "，hardware " + report.hardware_commit.slice(0, 12);
+    const body = document.getElementById("v2-cases");
+    const row = (cells) => {
+      const tr = document.createElement("tr");
+      for (const value of cells) { const td = document.createElement("td"); td.textContent = value; tr.append(td); }
+      body.append(tr);
+    };
+    row(["SDK 使用者 C", "—", report.sdk.boots.map((ok) => ok ? "符合" : "不符").join(" / ")]);
+    for (const item of report.nn.cases) row([item.case, item.variant, item.matching.join(" / ") + " of " + item.hops]);
+    for (const [name, verdict] of Object.entries(report.os.cases)) row(["FaultOS " + name, "—", verdict]);
+    document.getElementById("v2-notes").textContent = "RTL 突變 " + report.mutations.killed + "/" + report.mutations.total +
+      " 被抓到。" + report.os.job_hal + "。";
+    panel.hidden = false;
+  } catch {
+    panel.hidden = true;
+  }
 }
 
 async function initBuild() {
@@ -74,6 +102,7 @@ async function initBuild() {
       const workspaceSource = result.verification_scope === "SDK_WORKSPACE_SOURCE";
       const runtime = result.verification_scope === "FAULTOS_SIM";
       const sdkOnly = result.verification_scope !== "FaultSim";
+      const v2 = result.verification_scope?.startsWith("V2_");
       for (const node of result.graph ?? []) {
         const stage = document.createElement("li");
         const title = document.createElement("strong");
@@ -86,7 +115,25 @@ async function initBuild() {
       graph.hidden = sdkOnly;
       const sections = "ELF  " + Object.entries(result.sections ?? {}).map(([name, size]) => name + " " + size + " B").join(" / ");
       if (sdkOnly) status.textContent = runtime ? "FaultOS 韌體已建置並通過 FaultSim" : "SDK 套件已建置並核對";
-      const sdkSummary = runtime ? [
+      if (v2) status.textContent = result.verification_scope === "V2_SDK_FAULTSIM"
+        ? "2.0 韌體已建置，FaultSim 輸出與 RTL 驗證過的 oracle 相同" : "2.0 模型已編譯，與 RTL 驗證過的版本相同";
+      const v2Summary = result.verification_scope === "V2_SDK_FAULTSIM" ? [
+        "目標  " + result.target + "（APPROVED_STAGED，未上板）",
+        "ISA  " + result.march + "  ·  Zmmul 指令 " + result.zmmul_instructions,
+        "IMEM " + result.imem_words + " words  ·  DMEM " + result.dmem_words + " words",
+        "FaultSim 輸出  " + result.outputs + " words  ·  退休指令 " + result.retired,
+        "oracle SHA-256  " + result.oracle_sha256,
+        "RTL 收據  " + result.rtl_receipt,
+      ] : result.verification_scope === "V2_COMPILE" ? [
+        "目標  " + result.target + "（APPROVED_STAGED，未上板）",
+        "模型  " + result.network + "  ·  hop " + result.hop + "  ·  韌體 " + result.variant,
+        "類別  " + result.classes.join(" / "),
+        "IMEM  " + result.imem_words + " words",
+        "降階模型 SHA-256  " + result.lowered_sha256,
+        "RTL 每 hop 比對  " + result.rtl_hops_matching.join(" / ") + " of " + result.rtl_hops + "  ·  " + result.rtl_receipt,
+        "輸出格式  " + result.output_record,
+      ] : null;
+      const sdkSummary = v2 ? v2Summary : runtime ? [
         "排程策略  " + result.policy + "  ·  負載 " + result.mix,
         "每模型推論  語音 " + result.inputs_per_model.speech + " / 軸承 " + result.inputs_per_model.bearing,
         "模型 SHA-256  " + result.models_sha256,
@@ -126,7 +173,7 @@ async function initBuild() {
         link.download = "";
         links.append(link);
       }
-      debug.hidden = sdkOnly;
+      debug.hidden = sdkOnly || v2;
       simulate.hidden = result.verification_scope !== "SDK_SOURCE" && !workspaceSource;
     } catch {
       status.textContent = "無法讀取本機編譯結果";

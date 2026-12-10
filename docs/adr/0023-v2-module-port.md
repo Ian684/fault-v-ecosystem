@@ -34,6 +34,7 @@ All RTL evidence uses exactly the manifest's `bitstream_sources` at the hardware
 | OS | `k7-v2-os-20261210T101504Z-d1e484bb` (first attempt `…101210Z-64f64da5` ran out of bench polls, kept) |
 | Debug | `k7-v2-debug-20261210T101850Z-915cbc92` (earlier `…101039Z-3c802736` lacked target identity) |
 | RTL mutations | `k7-v2-mutations-20261210T103218Z-09f35889` (first study `…101820Z-502d3d12`, exit 1, kept) |
+| FaultStudio 2.0 path (Chromium) | `k6-studio-v2-20261210T112443Z-f513e109` (first run `…112424Z-b9ef823d` stopped on a job-record field clash, kept) |
 | Claim index | `k5-evidence-index-20261210T103846Z-68987c25` (an earlier attempt stopped on an unlinked receipt before writing anything) |
 
 ADR 0022 point 3 ("every build, sim and run path still reject it") is superseded by point 1 above: the 2.0 paths run only with the explicit staged flag.

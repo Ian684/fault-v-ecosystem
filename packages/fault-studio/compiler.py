@@ -32,6 +32,17 @@ SOURCE_SHA256 = "d55c46bec07c1996d29296580db58fec11fda36cca6fa3a96e8faaa902e2ff9
 MODEL_RUN = "k3-cc-import-20261203T133248Z-5120b8e2"
 TARGET = "fv1-asic-core"
 ARTIFACTS = {"lowered.c", "app/firmware.elf", "app/firmware.map", "app/firmware.fvp"}
+# 2.0 target (locked APPROVED_STAGED): runs only through `fv v2 ... --allow-staged-target`.
+V2_TARGET = "fv2-pynq-k4_75"
+V2_SOURCE_JOB, V2_NETWORK_JOB = "v2-source", "v2-network"
+V2_SOURCE = "examples/v2-zmmul/main.c"
+# SDK user C that passed FaultSim and two 2.0 RTL boots; its oracle hash binds the Studio run's outputs.
+V2_SDK_RUN, V2_SDK_SHA256 = "k7-v2-sdk-20261210T100039Z-d0888f1b", "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948"
+V2_SDK_INPUTS = [16, 0, 1, 0xFFFFFFFF, 0x80000000, 0x7FFFFFFF, 0x00010001, 0xFF7F8001, 0x12345678,
+                 0xDEADBEEF, 0x01020304, 0x80808080, 0x7F7F7F7F, 0x0000FFFF, 0xFFFF0000, 0x55AA55AA, 0xC0FFEE00]
+# Model cases that matched the contract reference on every hop of two 2.0 RTL boots.
+V2_NN_RUN, V2_NN_SHA256 = "k7-v2-nn-20261210T102409Z-03684fef", "5160362a70f4c18b98ed9f084ebe1ac257391468c4b6d14469cd460de28c9581"
+V2_NETWORK = ("pu3_gap", 64)
 
 
 def checked(path, digest):
@@ -84,7 +95,8 @@ class BuildJobs:
         self.cancellation = None
 
     def start(self, model, source=None):
-        if model not in MODELS and model not in NETWORKS and model not in (SOURCE_JOB, OS_JOB, WORKSPACE_JOB):
+        if model not in MODELS and model not in NETWORKS and model not in (SOURCE_JOB, OS_JOB, WORKSPACE_JOB,
+                                                                            V2_SOURCE_JOB, V2_NETWORK_JOB):
             raise ValueError("unknown model")
         if (model == WORKSPACE_JOB) != (source is not None):
             raise ValueError("a workspace source must be given only for workspace builds")
@@ -133,6 +145,12 @@ class BuildJobs:
                 return
             if model in NETWORKS:
                 self.build_network(job, model, cancelled, result)
+                return
+            if model == V2_SOURCE_JOB:
+                self.build_v2_source(job, cancelled, result)
+                return
+            if model == V2_NETWORK_JOB:
+                self.build_v2_network(job, cancelled, result)
                 return
             source, verified = read(MODEL_RUN)
             filename = MODELS[model]
@@ -333,6 +351,85 @@ class BuildJobs:
                       target=manifest["target"], workspace=manifest["memory"]["scratch"],
                       sections={item["name"]: item["size"] for item in manifest["segments"]},
                       package_sha256=artifacts["firmware.fvp"], artifacts=artifacts)
+        result.pop("error")
+
+    def staged(self, *args):
+        return [self.python, "-B", str(ROOT / "fv.py"), "v2", *args, "--target", V2_TARGET, "--allow-staged-target"]
+
+    def build_v2_source(self, job, cancelled, result):
+        sdk = json.loads(checked(ROOT / "evidence" / V2_SDK_RUN / "receipt.json", V2_SDK_SHA256))
+        source = ROOT / V2_SOURCE
+        run = "studio-v2-source-" + job
+        work = ROOT / ".tooling" / run
+        stopped, exit_code, stdout = run_compiler(self.staged("build", str(source), "--output-dir", str(work)),
+                                                  self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, compiler_exit=exit_code)
+            return
+        if exit_code:
+            raise ValueError("2.0 SDK build failed")
+        image = json.loads(stdout)
+        if (image["target"], image["contract_sha256"]) != (V2_TARGET, sdk["contract_sha256"]):
+            raise ValueError("2.0 image identity differs from the locked target")
+        (work / "input.hex").write_text("".join(f"{w:08x}\n" for w in V2_SDK_INPUTS), encoding="ascii")
+        stopped, sim_exit, sim_stdout = run_compiler(
+            self.staged("sim", str(work), "--input", str(work / "input.hex")), self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, simulator_exit=sim_exit)
+            return
+        observed = json.loads(sim_stdout)
+        words = b"".join(int(w, 16).to_bytes(4, "little") for w in observed["output"])
+        if sim_exit or observed["halt"][0] != 9 or sha256(words).hexdigest() != sdk["oracle_sha256"]:
+            raise ValueError("2.0 FaultSim output differs from the RTL-verified oracle")
+        output = ROOT / "evidence" / run
+        output.mkdir()
+        artifacts = {}
+        for name in ("main.c", "firmware.elf", "firmware.map", "load.hex", "image.json"):
+            data = (work / name).read_bytes()
+            (output / name).write_bytes(data)
+            artifacts[name] = sha256(data).hexdigest()
+        (output / "faultsim.json").write_bytes(sim_stdout)
+        artifacts["faultsim.json"] = sha256(sim_stdout).hexdigest()
+        result.update(status="passed", verification_scope="V2_SDK_FAULTSIM", receipt=run, target=V2_TARGET,
+                      target_status=observed.get("target_status", "APPROVED_STAGED"), march=image["march"],
+                      zmmul_instructions=image["zmmul_instructions"], imem_words=image["imem_words"],
+                      dmem_words=image["dmem_words"], outputs=len(observed["output"]), retired=observed["retired"],
+                      oracle_sha256=sdk["oracle_sha256"], rtl_receipt=V2_SDK_RUN, artifacts=artifacts)
+        result.pop("error")
+
+    def build_v2_network(self, job, cancelled, result):
+        name, hop = V2_NETWORK
+        nn = json.loads(checked(ROOT / "evidence" / V2_NN_RUN / "receipt.json", V2_NN_SHA256))["models"][name]
+        folder = ROOT / "evidence" / NETWORK_RUN
+        graph = folder / name / "model.onnx"
+        checked(graph, nn["onnx_sha256"])
+        run = "studio-v2-network-" + job
+        work = ROOT / ".tooling" / run
+        stopped, exit_code, stdout = run_compiler(
+            self.staged("compile", str(graph), "--hop", str(hop), "--variant", "state", "--output-dir", str(work)),
+            self.timeout, cancelled)
+        if stopped:
+            result.update(status=stopped, compiler_exit=exit_code)
+            return
+        if exit_code:
+            raise ValueError("2.0 model compilation failed")
+        image = json.loads(stdout)
+        lowered = sha256((work / "model.json").read_bytes()).hexdigest()
+        if (image["target"] != V2_TARGET or image["model_source_sha256"] != nn["ir_source_sha256"]
+                or lowered != nn["lowered_sha256"] or image["imem_words"] != nn["imem_words"]):
+            raise ValueError("2.0 compile differs from the RTL-verified case")
+        output = ROOT / "evidence" / run
+        output.mkdir()
+        artifacts = {}
+        for item in ("model.json", "fv2_model.h", "load.hex", "image.json"):
+            data = (work / item).read_bytes()
+            (output / item).write_bytes(data)
+            artifacts[item] = sha256(data).hexdigest()
+        result.update(status="passed", verification_scope="V2_COMPILE", receipt=run, target=V2_TARGET, network=name,
+                      hop=hop, variant=image["variant"], classes=image["classes"], imem_words=image["imem_words"],
+                      output_record=image["output_record"], lowered_sha256=lowered, rtl_receipt=V2_NN_RUN,
+                      rtl_hops_matching=[b["hops_matching_reference"] for b in nn["boots"]], rtl_hops=nn["hops"],
+                      artifacts=artifacts)
         result.pop("error")
 
     def debug(self, result):

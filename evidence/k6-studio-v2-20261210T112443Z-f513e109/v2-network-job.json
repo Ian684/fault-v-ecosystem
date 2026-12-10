@@ -1,0 +1,31 @@
+{
+  "id": "62212b72776146038f7bba9674660d31",
+  "model": "v2-network",
+  "status": "passed",
+  "verification_scope": "V2_COMPILE",
+  "receipt": "studio-v2-network-62212b72776146038f7bba9674660d31",
+  "target": "fv2-pynq-k4_75",
+  "network": "pu3_gap",
+  "hop": 64,
+  "variant": "state",
+  "classes": [
+    "healthy",
+    "outer_race",
+    "inner_race"
+  ],
+  "imem_words": 350,
+  "output_record": "per hop K+2 words: 0xF2000000|hop_index, K int32 logits, class (fw2 protocol, abi_v1.md section 5)",
+  "lowered_sha256": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+  "rtl_receipt": "k7-v2-nn-20261210T102409Z-03684fef",
+  "rtl_hops_matching": [
+    40,
+    40
+  ],
+  "rtl_hops": 40,
+  "artifacts": {
+    "model.json": "52780946a855eed3fa8e07b1d120fc8055e39fc71e74fd5c1f386cf1040bdab7",
+    "fv2_model.h": "517e979eeaacef258d3609e9ccda342ca433629ee14858c79c0aa13b7a8d3e98",
+    "load.hex": "1f7184ac917ca3389f7e05f75255f04f7050d7d2cfbb2931cd2fe5427a79ad60",
+    "image.json": "9ec055e520294d71f1565470a301aa750a91fd24712f27edd7f40fea6d9f3fc1"
+  }
+}

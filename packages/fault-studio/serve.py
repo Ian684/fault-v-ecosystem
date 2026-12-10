@@ -12,7 +12,8 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from refresh_demo import COMPILE, DIST, INTEGRATION_B, INTEGRATION_C, ROOT, RUNTIME, WAVE, read
-from compiler import MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, WORKSPACE_JOB, BuildJobs, checked
+from compiler import (MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, V2_NETWORK_JOB, V2_SOURCE_JOB, WORKSPACE_JOB,
+                      BuildJobs, checked)
 from workspace import workspace_snapshot, workspace_sources
 from sweep_report import verified_sweep
 
@@ -125,6 +126,39 @@ def physical_model_reports():
                           "class": category, "words": input_row["consumed"], "crc": fifo["crc"]})
         reports.append({"model": model, "run_id": run, "boots": boots})
     return {"evidence_level": "BOARD_MEASURED", "target": "PYNQ-Z2 K4_75", "models": reports}
+
+
+V2_RECEIPTS = {
+    "sdk": ("k7-v2-sdk-20261210T100039Z-d0888f1b", "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948"),
+    "nn": ("k7-v2-nn-20261210T102409Z-03684fef", "5160362a70f4c18b98ed9f084ebe1ac257391468c4b6d14469cd460de28c9581"),
+    "os": ("k7-v2-os-20261210T101504Z-d1e484bb", "c838644f2344e8ed5158189d5d5917b58eea87cc21a860ab93d50fdd0fc07c1b"),
+    "mutations": ("k7-v2-mutations-20261210T103218Z-09f35889",
+                  "820dad557f789f0108734c16e7a54453a67e64bae78fe7a2d3890070794102ed"),
+}
+
+
+def v2_report():
+    """Hash-checked summary of the 2.0 RTL evidence; the target is labelled with its lock status."""
+    lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
+    entry = next(item for item in lock["v2_targets"] if item["id"] == "fv2-pynq-k4_75")
+    loaded = {}
+    for key, (run, digest) in V2_RECEIPTS.items():
+        data = json.loads(checked(ROOT / "evidence" / run / "receipt.json", digest))
+        if data["exit"] != 0 or data.get("contract_sha256") != entry["contract_sha256"]:
+            raise ValueError(f"2.0 receipt {run} is not a passing receipt for the locked target")
+        loaded[key] = data
+    nn, os_, mut = loaded["nn"], loaded["os"], loaded["mutations"]
+    return {"verified": True, "target": entry["id"], "status": entry["status"], "evidence_level": "SIM",
+            "board": "NOT_RUN", "hardware_commit": entry["hardware_commit"],
+            "sdk": {"run": V2_RECEIPTS["sdk"][0], "boots": [b["matches_oracle"] for b in loaded["sdk"]["rtl_boots"]],
+                    "registers": loaded["sdk"]["registers"]},
+            "nn": {"run": V2_RECEIPTS["nn"][0],
+                   "cases": [{"case": case, "variant": item["firmware_variant"], "hops": item["hops"],
+                              "matching": [b["hops_matching_reference"] for b in item["boots"]]}
+                             for case, item in nn["models"].items()]},
+            "os": {"run": V2_RECEIPTS["os"][0], "cases": {case: item["verdict"] for case, item in os_["cases"].items()},
+                   "job_hal": os_["job_hal"]["decision"]},
+            "mutations": {"run": V2_RECEIPTS["mutations"][0], "killed": mut["killed"], "total": len(mut["mutants"])}}
 
 
 def cli_command(*args):
@@ -244,6 +278,11 @@ class Studio(SimpleHTTPRequestHandler):
                 self.respond(verified_sweep())
             except (OSError, ValueError, KeyError):
                 self.respond({"verified": False}, status=422)
+        elif route == "/api/v2":
+            try:
+                self.respond(v2_report())
+            except (OSError, ValueError, KeyError, StopIteration):
+                self.respond({"verified": False}, status=422)
         elif route == "/api/scenario-d":
             try:
                 self.respond(scenario_d_report())
@@ -271,7 +310,7 @@ class Studio(SimpleHTTPRequestHandler):
             self.send_error(403)
             return
         model = self.path.removeprefix("/api/build/")
-        is_build = self.path.startswith("/api/build/") and (model in MODELS or model in NETWORKS or model in (SOURCE_JOB, OS_JOB))
+        is_build = self.path.startswith("/api/build/") and (model in MODELS or model in NETWORKS or model in (SOURCE_JOB, OS_JOB, V2_SOURCE_JOB, V2_NETWORK_JOB))
         workspace_build = re.fullmatch(r"/api/build/workspace/(w[0-9]{1,2})/([A-Za-z0-9_-]{1,64}\.c)", self.path)
         is_report = self.path == "/api/rtl-report"
         is_ppa = self.path == "/api/ppa"

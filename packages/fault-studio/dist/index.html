@@ -63,7 +63,7 @@
       </div>
       <form id="build-form" class="controls">
         <label for="build-model">建置項目</label>
-        <select id="build-model"><option value="speech">語音分類頭</option><option value="paderborn">Paderborn 分類頭</option><option value="speech-network">語音完整模型</option><option value="paderborn-network">Paderborn GAP 完整模型</option><option value="scenario-a">情境 A 的 C 韌體</option><option value="scenario-c">情境 C 的 FaultOS 多任務韌體</option></select>
+        <select id="build-model"><option value="speech">語音分類頭</option><option value="paderborn">Paderborn 分類頭</option><option value="speech-network">語音完整模型</option><option value="paderborn-network">Paderborn GAP 完整模型</option><option value="scenario-a">情境 A 的 C 韌體</option><option value="scenario-c">情境 C 的 FaultOS 多任務韌體</option><option value="v2-source">2.0：Zmmul 使用者 C（staged）</option><option value="v2-network">2.0：Paderborn GAP 串流模型（staged）</option></select>
         <button class="button primary" id="start-build">編譯並驗證</button>
         <button class="button secondary" type="button" id="cancel-build" hidden>取消編譯</button>
         <button class="button secondary" type="button" id="debug-build" hidden>在 main 設斷點</button>
@@ -76,6 +76,14 @@
       <pre id="debug-result" hidden aria-label="FaultDebug 結果"></pre>
       <div class="controls"><button class="button secondary" type="button" id="check-tools">檢查本機工具</button></div>
       <p class="secondary-text build-status" id="tools-status" role="status"></p>
+    </section>
+    <section class="console build-panel" id="v2-panel" hidden aria-label="Fault-V 2.0 目標">
+      <div class="panel-head">
+        <div><h2>Fault-V 2.0 目標</h2><p class="secondary-text" id="v2-summary"></p></div>
+        <span class="badge" id="v2-status">fv2-pynq-k4_75</span>
+      </div>
+      <table class="v2-table" aria-label="2.0 RTL 驗證"><thead><tr><th>項目</th><th>韌體變體</th><th>符合的 hop（兩次開機）</th></tr></thead><tbody id="v2-cases"></tbody></table>
+      <p class="secondary-text" id="v2-notes"></p>
     </section>
     <section class="console build-panel" id="report-panel" hidden aria-label="RTL 任務與效能報表">
       <div class="panel-head">
