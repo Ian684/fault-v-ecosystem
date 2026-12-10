@@ -2,7 +2,7 @@
 
 狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。
 
-2026-12-10 驗收矩陣：80 項必驗（E）中 **66 項 PASS、14 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-10 驗收矩陣：80 項必驗（E）中 **65 項 PASS、15 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -23,7 +23,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | FaultSDK | 7/1/0 | 韌體建置、v1 UART 啟動、custom wrapper、離線封包；2.0 使用者 C（Zmmul）經 FaultSim、RTL 到實板（SIM／RTL／BOARD_MEASURED） | SDK07：v1 實板 transport 的復原與改版 launcher 實跑 |
 | FaultNN | 6/0/0 | 可攜整數算子、串流 Conv1D、UBSan、獨立整數參考；2.0 state、FAST_GAP、epoch、B6 全量重算在 RTL 與實板每個 hop 一致（HOST／RTL／BOARD_MEASURED） | —（認證輸出在此目標停用，依規拒絕） |
 | FaultCC | 8/0/0 | 四個凍結模型由公開編譯器產出並通過 FaultSim 與兩次 RTL 開機；逐 pass 稽核 62 個已知突變全抓到；2.0 降階到綁定的 fv2c／fw2（HOST／SIM／RTL／BOARD_MEASURED） | —（B7、B8/B9、joint/adaptive 在此目標拒絕） |
-| FaultOS | 6/0/0 | 兩種協作排程、雙 AI 加非 AI 交錯、引擎所有權與復原；公開 `fv os build`；2.0 上不改程式碼通過 RTL 與實板（SIM／RTL／PHYSICAL） | —（2.0 串流 epoch／中途重置只在 RTL 驗證；實板驗了 epoch 與兩次開機間重置） |
+| FaultOS | 5/1/0 | 兩種協作排程、雙 AI 加非 AI 交錯、引擎所有權與復原；公開 `fv os build`；2.0 上不改程式碼通過 RTL 與實板（SIM／RTL／PHYSICAL） | OS03：2.0 上 FaultOS 沒有引擎 HAL，HAL 所有權、取消／drain 與完成唯一只在 v1 K4 驗證；2.0 串流中途重置只用綁定的 NN 韌體驗證 |
 | FaultDebug | 5/0/0 | 腳本、重播、故障定位、VCD、RTL profiler、離線 FIFO profile（SIM／RTL） | —（2.0 實板離線 profile 與 Studio API；physical single-step 停用，CPI／MAC 未擷取） |
 | FaultLab | 7/5/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11、LAB12 等 G10 與 2.0 凍結；LAB06 乘法正確性與 2.0 定序器證明範圍的獨立審查 |
 | FaultStudio | 6/0/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試；2.0 面板顯示 RTL 與實板結果、2.0 建置工作（瀏覽器 E2E） | —（2.0 prepare／ingest 以封存實板紀錄離線驗證；板子存取已關閉，沒有 Studio 直連實板） |

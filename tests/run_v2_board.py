@@ -28,7 +28,7 @@ from lower_v2 import variant  # noqa: E402
 import stream_v2  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
-RUNNER, RUNNER_SHA256 = "/usr/local/sbin/fv2_board_run.py", "52a1978629ace49ffddbad9366fb8ccf25e59ee15057c7a6a6109df9c0137a58"
+RUNNER, RUNNER_SHA256 = "/usr/local/sbin/fv2_board_run.py", "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6"
 SDK_RUN, NN_RUN, OS_RUN = ("k7-v2-sdk-20261210T100039Z-d0888f1b", "k7-v2-nn-20261210T102409Z-03684fef",
                            "k7-v2-os-20261210T101504Z-d1e484bb")
 RECEIPT_SHA256 = {SDK_RUN: "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948",

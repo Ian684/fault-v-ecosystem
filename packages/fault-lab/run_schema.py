@@ -10,7 +10,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from evidence_index import LEVELS
+from evidence_index import LEVELS, receipt_level
 
 # Levels that describe a run but cannot back a public claim (tests, contracts, owner records, mutants, snapshots).
 RUN_ONLY_LEVELS = {"SIM_MUTANT", "FORMAL_REACHABILITY", "HOST", "HOST_TESTS", "CONTRACT", "OWNER_RECORD",
@@ -39,7 +39,8 @@ def classify(folder):
     exit_code = receipt.get("exit")
     if type(exit_code) is not int:
         problems.append("exit is not an integer")
-    level = receipt.get("evidence_level")
+    # A sweep without its own level is described by the single level all its candidates share (as the claim index does).
+    level = receipt_level(receipt)
     if level is None:
         problems.append("no evidence_level")
     elif level not in LEVELS and level not in RUN_ONLY_LEVELS:

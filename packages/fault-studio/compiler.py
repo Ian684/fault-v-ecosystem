@@ -41,7 +41,7 @@ V2_SDK_RUN, V2_SDK_SHA256 = "k7-v2-sdk-20261210T100039Z-d0888f1b", "90ba72336fdf
 V2_SDK_INPUTS = [16, 0, 1, 0xFFFFFFFF, 0x80000000, 0x7FFFFFFF, 0x00010001, 0xFF7F8001, 0x12345678,
                  0xDEADBEEF, 0x01020304, 0x80808080, 0x7F7F7F7F, 0x0000FFFF, 0xFFFF0000, 0x55AA55AA, 0xC0FFEE00]
 # Model cases that matched the contract reference on every hop of two 2.0 RTL boots.
-V2_NN_RUN, V2_NN_SHA256 = "k7-v2-nn-20261210T102409Z-03684fef", "5160362a70f4c18b98ed9f084ebe1ac257391468c4b6d14469cd460de28c9581"
+V2_NN_RUN, V2_NN_SHA256 = "k7-v2-nn-20261210T144949Z-8bcd8c50", "bcd80d2acbcfa416a8d17ab928f46c126b13f9a41b81feca66ed57ee4af5f635"
 V2_NETWORK = ("pu3_gap", 64)
 V2_BOARD_RUN, V2_BOARD_SHA256 = ("k7-v2-board-20261210T115444Z-447ef5c5",
                                  "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14")
@@ -423,7 +423,9 @@ class BuildJobs:
         image = json.loads(stdout)
         lowered = sha256((work / "model.json").read_bytes()).hexdigest()
         if (image["target"] != V2_TARGET or image["model_source_sha256"] != nn["ir_source_sha256"]
-                or lowered != nn["lowered_sha256"] or image["imem_words"] != nn["imem_words"]):
+                or lowered != nn["lowered_sha256"] or image["imem_words"] != nn["imem_words"]
+                # REL02 delta D10: the load list must be the one the RTL run simulated, not just the CLI's.
+                or sha256((work / "load.hex").read_bytes()).hexdigest() != nn["load_sha256"]):
             raise ValueError("2.0 compile differs from the RTL-verified case")
         board = self.v2_board_bundle(name, work, cancelled)
         output = ROOT / "evidence" / run

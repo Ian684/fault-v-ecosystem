@@ -251,9 +251,9 @@ def main():
                 t_end = (h + 1) * hop - 1 - start
                 ref = oracle.window(np.array(x[start:(h + 1) * hop], dtype=np.int64), t_end)
                 cross.append([int(v) for v in ref["logits"]] == reference[h][0] and int(ref["cls"]) == reference[h][1])
-            (work / "load_addr.hex").write_text("".join(f"{a:08x}\n" for a, _ in loads), encoding="ascii")
-            (work / "load_word.hex").write_text("".join(f"{w:08x}\n" for _, w in loads), encoding="ascii")
-            (work / "stream.hex").write_text("".join(f"{w:08x}\n" for w in stream_words), encoding="ascii")
+            (work / "load_addr.hex").write_text("".join(f"{a:08x}\n" for a, _ in loads), encoding="ascii", newline="\n")
+            (work / "load_word.hex").write_text("".join(f"{w:08x}\n" for _, w in loads), encoding="ascii", newline="\n")
+            (work / "stream.hex").write_text("".join(f"{w:08x}\n" for w in stream_words), encoding="ascii", newline="\n")
             output = execute([*wsl, "--cd", work_linux, "--", f"{rtl_linux}/obj_dir/Vtop",
                               f"+inputs={len(stream_words)}", f"+results={len(expected)}"],
                              work, "verilator-run", timeout=1800)
@@ -273,6 +273,9 @@ def main():
                       "input_words": len(stream_words), "onnx_sha256": receipts["models"][name]["onnx_sha256"], "ir_source_sha256": ir["source_sha256"],
                       "lowered_sha256": sha((work / "model.json").read_bytes()), "hop": hop, "hops": hops,
                       "classes": classes, "head": ir["head"], "imem_words": len(imem),
+                      # Hashes in the board bundle's own encoding, so a board run can be tied to this RTL run.
+                      "load_sha256": sha("".join(f"{a:08x} {w:08x}\n" for a, w in loads).encode("ascii")),
+                      "stream_sha256": sha(b"".join(w.to_bytes(4, "little") for w in stream_words)),
                       "budget": plan.get("budget"), "reference_sha256": sha(json.dumps(reference).encode()),
                       "hardware_oracle_cross_check": cross, "boots": boots,
                       "classes_seen": sorted({best for _, best, _ in reference}),
@@ -292,7 +295,8 @@ def main():
     except (OSError, RuntimeError, ValueError, KeyError, StopIteration, ImportError) as error:
         report["error"] = str(error)
     for path in sorted(scratch.rglob("*")):
-        if path.is_file() and path.suffix in {".stdout", ".stderr", ".json", ".h", ".sv"} and "obj_dir" not in path.parts:
+        if path.is_file() and (path.suffix in {".stdout", ".stderr", ".json", ".h", ".sv"}
+                                or path.name in {"load_addr.hex", "load_word.hex", "stream.hex"}) and "obj_dir" not in path.parts:
             target = evidence / path.relative_to(scratch)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(path.read_bytes())

@@ -155,11 +155,16 @@ def v2_report():
     """Hash-checked summary of the 2.0 RTL and board evidence; the target is labelled with its lock status."""
     lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
     entry = next(item for item in lock["v2_targets"] if item["id"] == "fv2-pynq-k4_75")
+    # The status shown is the one the CLI accepts: the lock and its activation evidence are re-verified first.
+    sys.path.insert(0, str(ROOT))
+    from fv import verify_v2_targets
+    if verify_v2_targets(None)[entry["id"]]["status"] != entry["status"]:
+        raise ValueError("2.0 lock status could not be verified")
     loaded = {}
     for key, (run, digest) in V2_RECEIPTS.items():
         data = json.loads(checked(ROOT / "evidence" / run / "receipt.json", digest))
         if (data["exit"] != 0 or data.get("contract_sha256") != entry["contract_sha256"]
-                or data.get("hardware_commit", entry["hardware_commit"]) != entry["hardware_commit"]):
+                or data.get("hardware_commit") != entry["hardware_commit"]):
             raise ValueError(f"2.0 receipt {run} is not a passing receipt for the locked target")
         loaded[key] = data
     nn, os_, mut, board = loaded["nn"], loaded["os"], loaded["mutations"], loaded["board"]

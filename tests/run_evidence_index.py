@@ -56,7 +56,7 @@ def main():
         (folder / f"{name}.stderr").write_bytes(run.stderr)
         rejected[name] = run.returncode
     code = int(any(value != 1 for value in rejected.values()))
-    receipt = {"run_id": run_id, "exit": code, "claims_sha256": sha((ROOT / "docs/research/CLAIMS.csv").read_bytes()),
+    receipt = {"run_id": run_id, "exit": code, "evidence_level": "HOST_TESTS", "claims_sha256": sha((ROOT / "docs/research/CLAIMS.csv").read_bytes()),
                "claims": list(report["claims"]), "rejection_codes": rejected,
                "files_sha256": {path.name: sha(path.read_bytes()) for path in folder.iterdir()}}
     (folder / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")

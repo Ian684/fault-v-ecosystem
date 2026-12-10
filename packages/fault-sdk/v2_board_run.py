@@ -24,6 +24,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import socket
 import stat
 import tempfile
@@ -235,14 +236,10 @@ def run(cli, args):
                 log("end", ok=False, error=type(error).__name__)
                 return 1
             finally:
-                for name in BITSTREAM:
-                    try:
-                        os.unlink(Path(private) / name)
-                    except OSError:
-                        pass
-                os.rmdir(private)
+                # Hold the SoC in reset first: a cleanup error below must never leave it released.
                 if identified:
                     mmio.write(CTRL, 0)
+                shutil.rmtree(private, ignore_errors=True)
             log("end", ok=True)
     return 0
 

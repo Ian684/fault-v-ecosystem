@@ -49,7 +49,7 @@ async function main() {
   const scratch = path.join(root, ".tooling", id);
   await fs.mkdir(output);
   await fs.mkdir(scratch);
-  const receipt = { run_id: id, exit: 1, target: "fv2-pynq-k4_75", verified: [] };
+  const receipt = { run_id: id, exit: 1, evidence_level: "HOST_TESTS", target: "fv2-pynq-k4_75", verified: [] };
   const child = spawn(servicePython, ["-B", "packages/fault-studio/serve.py", "--port", port,
     "--compiler-python", compilerPython, "--compile-timeout", "300"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
   let log = "";

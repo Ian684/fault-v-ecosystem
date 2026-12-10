@@ -28,6 +28,7 @@ from run_v2_nn import CASES as NN_CASES, MODELS, ONNX  # noqa: E402
 RECEIPTS = {"k7-v2-board-20261210T114342Z-2d1e9a06": "b74aa3072788813d3dc5d4b13a42d67fe3e5c85aefaa5863d8493eab05da240f",
             "k7-v2-board-20261210T115444Z-447ef5c5": "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14"}
 SDK_SOURCE = ROOT / "examples/v2-zmmul/main.c"
+NN_EVIDENCE = "k7-v2-nn-20261210T144949Z-8bcd8c50"
 
 
 def sha(data):
@@ -67,8 +68,19 @@ def main():
         with tempfile.TemporaryDirectory(dir=ROOT / ".tooling") as temp:
             scratch = Path(temp)
             bundles = {}
+            rtl_nn = json.loads((ROOT / "evidence" / NN_EVIDENCE / "receipt.json").read_bytes())
+            if rtl_nn["exit"] != 0:
+                raise ValueError("the RTL NN receipt did not pass")
+            report["rtl_nn_receipt"] = NN_EVIDENCE
             for case, (mode, rtl, inputs, results, expect) in plan.items():
+                if case in rtl_nn["models"]:
+                    # REL02 delta D10: NN bundles come from the committed RTL evidence, and must hash as that
+                    # RTL run recorded, so the board run is tied to what the RTL simulated (clean checkout).
+                    rtl = ROOT / "evidence" / NN_EVIDENCE / case
                 files = board.bundle(scratch / "bundle" / case, mode, rtl, inputs, results)
+                if case in rtl_nn["models"] and (files["load.hex"], files["stream.bin"]) != (
+                        rtl_nn["models"][case]["load_sha256"], rtl_nn["models"][case]["stream_sha256"]):
+                    failures.append(f"{case}: bundle differs from the RTL receipt's load/stream hashes")
                 cli = cli_load_list(case, scratch)
                 same = None if cli is None else cli == (scratch / "bundle" / case / "load.hex").read_bytes()
                 report["cli_rebuild"][case] = same

@@ -52,7 +52,12 @@ class V2TargetTests(unittest.TestCase):
         for activation in (None, {**entry["activation"], "board_receipt": ""},
                            {**entry["activation"], "board_receipt": "k7-v2-board-20261210T999999Z-00000000"},
                            # A receipt for another target or a failed run cannot activate it.
-                           {**entry["activation"], "rtl_receipts": ["k4-os-model-fit-20261204T100125Z-30784f6b"]}):
+                           {**entry["activation"], "rtl_receipts": ["k4-os-model-fit-20261204T100125Z-30784f6b"]},
+                           # REL02 delta D13: hashes are pinned, the board receipt must be a board run of this
+                           # target, and the ADR must exist.
+                           {**entry["activation"], "receipt_sha256": {}},
+                           {**entry["activation"], "board_receipt": entry["activation"]["rtl_receipts"][0]},
+                           {**entry["activation"], "adr": "docs/adr/9999-missing.md"}):
             self.write_entry(activation=activation)
             with self.assertRaisesRegex(ValueError, "invalid 2.0 target entry"):
                 verify_v2_targets(None, self.dir)

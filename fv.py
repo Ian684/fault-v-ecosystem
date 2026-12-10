@@ -120,12 +120,22 @@ def verify_v2_targets(hardware, directory=CONTRACTS):
                                                 and activation.get("rtl_receipts")):
             raise ValueError(f"invalid 2.0 target entry: {entry['id']} is ACTIVE without activation evidence")
         if entry["status"] == "ACTIVE":
+            pinned = activation.get("receipt_sha256") or {}
+            adr = ROOT / str(activation["adr"])
+            if not (isinstance(activation["rtl_receipts"], list) and adr.is_file() and adr.is_relative_to(ROOT / "docs/adr")):
+                raise ValueError(f"invalid 2.0 target entry: {entry['id']} activation ADR or receipt list")
             for run in [activation["board_receipt"], *activation["rtl_receipts"]]:
                 path = ROOT / "evidence" / Path(run).name / "receipt.json"
-                done = read_json(path.read_bytes()) if path.is_file() else {}
-                if (done.get("exit") != 0 or done.get("contract_sha256") != entry["contract_sha256"]
+                raw = path.read_bytes() if path.is_file() else b"{}"
+                done = read_json(raw)
+                # Each receipt is pinned by hash, so editing it in place breaks the activation.
+                if (pinned.get(run) != sha(raw) or done.get("exit") != 0
+                        or done.get("contract_sha256") != entry["contract_sha256"]
                         or done.get("hardware_commit") != entry["hardware_commit"]):
                     raise ValueError(f"invalid 2.0 target entry: activation receipt {run} does not pass on this target")
+            board = read_json((ROOT / "evidence" / Path(activation["board_receipt"]).name / "receipt.json").read_bytes())
+            if board.get("evidence_level") != "BOARD_MEASURED" or board.get("target") != entry["id"]:
+                raise ValueError(f"invalid 2.0 target entry: {entry['id']} board receipt is not a board run of this target")
         raw = (directory / name).read_bytes()
         if sha(raw) != entry["contract_sha256"]:
             raise ValueError(f"ABI_MISMATCH: {entry['id']} manifest hash")
