@@ -1,0 +1,25 @@
+{
+  "run_id": "owner-approval-20261210-rel02-rel05",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-10T12:12:11.762623+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-10",
+  "owner_messages": [
+    "REL02核准",
+    "REL05核准"
+  ],
+  "repository_head_at_approval": "fe942f9398acca24846bc4d375e3084b6d25df88",
+  "rel02": {
+    "review": "review/rel02-2026-12 (fa9191c) at dc5cc84; re-check ebd1814 at c24cda1; fixes a60ba02",
+    "note": "Approval covers the independent review and its re-verified fixes. Results added after the review (2.0 module port, board runs, activation: ADR 0023-0025) were not independently reviewed."
+  },
+  "rel05": {
+    "final_report_sha256_at_approval": "956398b469729fe55fb932b81f63e017525e49ce9a222b36d5420ee15014504f",
+    "final_report_sha256_refreshed": "1bcd64b61419d5ff4c68e3ac958b466f8b1f797bd8d6c2ced07b565ad9d4c0a6",
+    "note": "At approval the report still described the pre-activation state (54 PASS). The agent refreshed only facts from the matrix, ADRs and indexed receipts; the refreshed report needs re-approval if the owner disagrees with any change."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.at-approval.md": "956398b469729fe55fb932b81f63e017525e49ce9a222b36d5420ee15014504f",
+    "FINAL_REPORT.refreshed.md": "1bcd64b61419d5ff4c68e3ac958b466f8b1f797bd8d6c2ced07b565ad9d4c0a6"
+  }
+}
