@@ -1,0 +1,233 @@
+{
+  "run_id": "k9-release-profile-20261210T073816Z-a31ce015",
+  "exit": 0,
+  "evidence_level": "RTL",
+  "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run",
+  "steps": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    },
+    "scenario-a": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_scenario_a_repro.py",
+        "--checkout",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin",
+        "--wsl",
+        "Ubuntu-D"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "compile-kws10_primary_flat": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\fv.py",
+        "cc",
+        "compile",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\evidence\\k8-scenario-b-onnx-20261207T123622Z-da4c8ddb\\kws10_primary_flat\\model.onnx",
+        "--target",
+        "fv1-asic-core",
+        "--mode",
+        "full",
+        "--out",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k9-release-profile-20261210T073816Z-a31ce015\\kws10_primary_flat",
+        "--input",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k3-cc-native-20261204T094530Z-81baa670\\kws10_primary_flat.int8",
+        "--backend",
+        "packed"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    },
+    "compile-kws10_gap": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\fv.py",
+        "cc",
+        "compile",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\evidence\\k8-scenario-b-onnx-20261207T123622Z-da4c8ddb\\kws10_gap\\model.onnx",
+        "--target",
+        "fv1-asic-core",
+        "--mode",
+        "full",
+        "--out",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k9-release-profile-20261210T073816Z-a31ce015\\kws10_gap",
+        "--input",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k3-cc-native-20261204T094530Z-81baa670\\kws10_gap.int8",
+        "--backend",
+        "packed"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    },
+    "compile-pu3_flat": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\fv.py",
+        "cc",
+        "compile",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\evidence\\k8-scenario-b-onnx-20261207T123622Z-da4c8ddb\\pu3_flat\\model.onnx",
+        "--target",
+        "fv1-asic-core",
+        "--mode",
+        "full",
+        "--out",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k9-release-profile-20261210T073816Z-a31ce015\\pu3_flat",
+        "--input",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k3-cc-native-20261204T094530Z-81baa670\\pu3_flat.int8",
+        "--backend",
+        "packed"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    },
+    "compile-pu3_gap": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\fv.py",
+        "cc",
+        "compile",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\evidence\\k8-scenario-b-onnx-20261207T123622Z-da4c8ddb\\pu3_gap\\model.onnx",
+        "--target",
+        "fv1-asic-core",
+        "--mode",
+        "full",
+        "--out",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k9-release-profile-20261210T073816Z-a31ce015\\pu3_gap",
+        "--input",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k3-cc-native-20261204T094530Z-81baa670\\pu3_gap.int8"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    },
+    "os-build": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\fv.py",
+        "os",
+        "build",
+        "--target",
+        "fv1-asic-core",
+        "--models",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\evidence\\k4-os-model-fit-20261204T100125Z-30784f6b\\receipt.json",
+        "--output-dir",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k9-release-profile-20261210T073816Z-a31ce015\\faultos"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    },
+    "os-sim": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b\\fv.py",
+        "sim",
+        "run",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\k9-release-profile-20261210T073816Z-a31ce015\\faultos\\firmware.fvp",
+        "--target",
+        "fv1-asic-core",
+        "--max-steps",
+        "2000000"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7d2f77b",
+      "exit": 0
+    }
+  },
+  "commit": "7d2f77b0782869572f9cf1c41fbd0382865650e4",
+  "scenario_a": {
+    "run_id": "k9-scenario-a-repro-20261210T073817Z-fa328ef8",
+    "host_test_counts": {
+      "windows": 39,
+      "wsl": 39
+    },
+    "rtl_runs": [
+      "k8-scenario-a-v1-20261210T073820Z-87731f79",
+      "k8-scenario-a-v1-20261210T073839Z-e6035fd8"
+    ],
+    "package_sha256": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2"
+  },
+  "scenario_b": {
+    "kws10_primary_flat": {
+      "package_sha256": "0d32373b0d94fbe31969f1730e427d8abe28e79cbd09ab548f1a63b572becadb",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261207T130453Z-4c97e506"
+    },
+    "kws10_gap": {
+      "package_sha256": "7df0729a3cd76a173d72c74d37edf898e6ec1c83d8249bc4347406fcbfa8e151",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261210T033214Z-d88507ae"
+    },
+    "pu3_flat": {
+      "package_sha256": "6904d6471c38d494aed0294d24b603cce34d0fdf2a3ec7a422510116fd0b2a08",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261210T035438Z-e74a2e2b"
+    },
+    "pu3_gap": {
+      "package_sha256": "3ffadf03aeb91cad423e4c68eb63c28ff8f92f68c79d3ec9f1ed40fc2e4e7da7",
+      "rtl_firmware_run": "k8-scenario-b-gpio-20261207T124347Z-8447eeda"
+    }
+  },
+  "scenario_c": {
+    "package_sha256": "b40374fbf3cc38a67ae511e4756ed500c74f6ba625534e6916be45f25eee95d7",
+    "retirements": 1220437,
+    "output": {
+      "gpio_out": 7,
+      "uart_data": 73,
+      "program_status": 1
+    }
+  },
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "8ced1181695e973c81d303fb0ea2a1ed43b1a91f2b912dbf9680eb047e10a1df",
+    "compile-kws10_gap.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile-kws10_gap.stdout": "4d88cf756add557aaf638c27072b2bb60c970cb00663dfb8ce76555a3ff1e26d",
+    "compile-kws10_primary_flat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile-kws10_primary_flat.stdout": "145fbd1c425568f1adaca2eda6397410cfce5032e90eaf4458634db8bb56ea71",
+    "compile-pu3_flat.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile-pu3_flat.stdout": "79c8050fd6bbe515a24715dfddcb1c8a069300a861317b20a568409d9d44f71b",
+    "compile-pu3_gap.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile-pu3_gap.stdout": "dcebc764e93870d06dbfeadbc41e873995dab0a96ada910e15bb2b8569ec3333",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "8ced1181695e973c81d303fb0ea2a1ed43b1a91f2b912dbf9680eb047e10a1df",
+    "os-build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "os-build.stdout": "547f2e5c51d3c4a5952d999d8caf93201a0881605792bbf7c4d4ee0c85ae0841",
+    "os-sim.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "os-sim.stdout": "e9c1145d3f40039d11d5149c0f5f2431d8d20a9e10f5a02c218654386bca6a32",
+    "scenario-a.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scenario-a.stdout": "77ffe5e52b77e2d22348cfce26292d1a4f04a7a1e140c0d2ddc206ab535a0221"
+  }
+}

@@ -1,5 +1,7 @@
 # Hardware handoff
 
+- The read-only checkpoint on 2026-12-10 07:38Z found hardware HEAD `13e1def`. ADR-0028 (G10 stage-2 freeze plan) was added: it amends the B0–B11 registry, adds the CWRU fault9 third domain and retunes B2 per cell after a shared-firmware efficiency fix. The registry is not frozen yet and no G10 test run exists, so the formal paired B6–B11 comparison for LAB11 and INT05 still waits on that freeze. No target was adopted; the v1 pin is unchanged. [Checkpoint](../../evidence/handoff-20261210T073839Z-57a9b8f3/receipt.json)
+
 - The read-only checkpoint on 2026-12-10 found hardware HEAD `22f249c` (G10 B0–B9 baseline work), nine added and three modified watched paths, and no scope change. No new freeze or target was adopted; the v1 pin is unchanged. [Checkpoint](../../evidence/handoff-20261210T033135Z-6911d5aa/receipt.json)
 
 - The latest read-only checkpoint during the Studio and compiler work found HEAD `9247097` and unchanged digests for all 293 watched paths. The approved v1 target pin remains the source for software simulation. [Checkpoint](../../evidence/handoff-20261207T131655Z-0e80b4b0/receipt.json)
