@@ -1,0 +1,31 @@
+{
+  "run_id": "owner-witness-20261210-int06-g8",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "row": "INT06",
+  "spec": "16.3 witness or device record beyond SHA-256",
+  "recorded_utc": "2026-12-10T12:15:56.412552+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-10",
+  "witnessed_receipt": {
+    "run_id": "k8-g8-board-audit-20261207T035848Z-d94c4f0d",
+    "sha256": "807d728f56ed0044d41ca316116ce9cbaeb7999ab2561192433dd89fbae60726"
+  },
+  "owner_statement": "我確認 G8 實板執行（2026-12-05 那次，語音模型 12,000 個視窗加 30 分鐘壓力測試）是在我本人的 PYNQ-Z2 上跑的。板子時鐘當時不準。",
+  "statement_note": "The owner sent this wording, which matches the example the agent suggested, as their own statement.",
+  "device_record": {
+    "source": "owner terminal screenshot device-record.png (root@pynq), transcribed by the agent",
+    "hostname": "pynq",
+    "eth0_mac": "00:05:6b:03:88:50",
+    "sd_cid": "03534453433136478051d8c23a015b00",
+    "device_tree_model": "not present (/proc/device-tree/model missing)",
+    "kernel": "4.19.0-xilinx-v2019.1",
+    "board_clock_utc": "Thu Sep 24 06:09:35 UTC 2026 as shown"
+  },
+  "limits": [
+    "The device record identifies the board today; it cannot by itself prove which board ran on 2026-12-05. That link rests on the owner's statement.",
+    "The board clock is wrong (2026-09-24 on 2026-12-10), consistent with the 2026-09-19 reading in the G8 records."
+  ],
+  "files_sha256": {
+    "device-record.png": "7215970cae183cafb938d1b09b66e15d2a156cdee4bb823e44486ba6ae707ea5"
+  }
+}
