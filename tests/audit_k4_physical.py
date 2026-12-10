@@ -20,15 +20,17 @@ def main():
     args = cli.parse_args()
     model_bundles = {"pu3_gap": "K4_75-scenario-b-pu3-gap", "kws10_primary_flat": "K4_75-scenario-b-speech-flat"}
     if args.recovery:
-        bundle = ROOT / ".tooling/K4_75-scenario-c-recovery"
+        bundle = "K4_75-scenario-c-recovery"
     elif args.cooperative:
-        bundle = ROOT / ".tooling/K4_75-scenario-c"
+        bundle = "K4_75-scenario-c"
     elif args.model:
-        bundle = ROOT / ".tooling" / model_bundles[args.model]
+        bundle = model_bundles[args.model]
     else:
         variant = "telemetry" if args.telemetry else "execution"
-        bundle = ROOT / ".tooling" / f"K4_75-scenario-a-{variant}"
-    manifest = json.loads((bundle / "manifest.json").read_bytes())
+        bundle = f"K4_75-scenario-a-{variant}"
+    # Tracked copies of the deploy-bundle manifests (the bundles themselves stay
+    # under the ignored .tooling/), so the audit runs from a clean checkout.
+    manifest = json.loads((ROOT / "tests/k4_bundle_manifests" / f"{bundle}.json").read_bytes())
     frozen = ROOT / "evidence" / manifest["rtl_receipt"]
     sim = (frozen / "receipt.json").read_bytes()
     raw = args.raw.read_bytes()

@@ -117,8 +117,10 @@ def probe(argv, timeout=30):
             return raw.decode("utf-16le" if b"\x00" in raw[:100] else "utf-8", errors="replace")
         return {"command": argv, "exit": proc.returncode, "stdout": decode(proc.stdout),
                 "stderr": decode(proc.stderr)}
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return {"command": argv, "exit": None, "stdout": "", "stderr": str(exc)}
+    except subprocess.TimeoutExpired as exc:
+        return {"command": argv, "exit": None, "code": "TIMEOUT", "stdout": "", "stderr": str(exc)}
+    except OSError as exc:
+        return {"command": argv, "exit": None, "code": "TOOL_MISSING", "stdout": "", "stderr": str(exc)}
 
 
 def doctor(wsl, vivado):
@@ -135,7 +137,16 @@ def doctor(wsl, vivado):
     if vivado:
         launcher = str(Path(vivado) / ("vivado.bat" if sys.platform == "win32" else "vivado"))
         tools["vivado"] = probe([launcher, "-version"])
-    return {"host": sys.platform, "python": sys.version, "tools": tools}
+    # The report itself succeeds; every tool that could not be run is listed
+    # as a blocker with a §13 error code (a WSL `which` miss counts as missing).
+    blockers = {}
+    for name, result in tools.items():
+        if name == "wsl_tools":
+            blockers.update({f"wsl:{tool}": entry.get("code", "TOOL_MISSING")
+                             for tool, entry in result.items() if entry["exit"] != 0})
+        elif result["exit"] is None:
+            blockers[name] = result["code"]
+    return {"host": sys.platform, "python": sys.version, "tools": tools, "blockers": blockers}
 
 
 def run_firmware(args):
@@ -461,7 +472,7 @@ def main():
             elif args.action == "release-check":
                 from release_check import preflight
                 result = preflight(ROOT, args.spec, args.target, sha, read_json)
-                code = 1
+                code = int(result["status"] != "RELEASE_CANDIDATE")
             elif args.action == "evidence":
                 from evidence_index import verify_claims
                 result = verify_claims(ROOT, args.claims, sha, read_json)

@@ -1,6 +1,7 @@
 """Check the local acceptance ledger and refuse unsupported release claims."""
 from collections import Counter
 import csv
+from pathlib import Path
 import re
 
 
@@ -54,6 +55,7 @@ def verified_receipt(base, run_id, digest, sha, read_json):
 
 def audit(rows, evidence, sha, read_json):
     checked = {}
+    missing = {}
     states = {tier: Counter() for tier in ("E", "O")}
     for row in rows:
         state = row["status"]
@@ -72,9 +74,17 @@ def audit(rows, evidence, sha, read_json):
             raise ValueError(f"insufficient evidence for {row['id']}")
         for ident, digest in zip(ids, hashes, strict=True):
             key = (ident, digest)
-            if key not in checked:
-                checked[key] = verified_receipt(evidence, *key, sha, read_json)
-    return {"rows": len(rows), "evidence_receipts_verified": len(checked), "status_counts": states}, checked
+            if key not in checked and key not in missing:
+                try:
+                    checked[key] = verified_receipt(evidence, *key, sha, read_json)
+                except FileNotFoundError as exc:
+                    # A missing raw file is reported as a blocker, not a crash;
+                    # a present file with the wrong bytes still raises.
+                    missing[key] = Path(exc.filename or "").name or str(exc)
+    result = {"rows": len(rows), "evidence_receipts_verified": len(checked), "status_counts": states}
+    if missing:
+        result["missing_raw_evidence"] = {ident: name for (ident, _), name in sorted(missing.items())}
+    return result, checked
 
 
 def pass_receipt_issue(receipt, target_contracts):
@@ -104,7 +114,13 @@ def pass_receipt_issue(receipt, target_contracts):
     return None
 
 
-def preflight(root, specification, target, sha, read_json):
+# The local registry only contains derived v1 profiles. The approved 2.0
+# linkage, physical witness and H2 identities are separate release inputs.
+EXTERNAL_BLOCKERS = {"target": "APPROVED_V2_CONTRACT_REQUIRED", "board": "PHYSICAL_ATTESTATION_REQUIRED",
+                     "h2": "CORE_H2_IDENTITY_REQUIRED"}
+
+
+def preflight(root, specification, target, sha, read_json, external=EXTERNAL_BLOCKERS):
     limits = read_json((root / "contracts/specs.lock.json").read_bytes())
     raw = specification.read_bytes()
     if sha(raw) != limits["Fault-V_Ecosystem_Codex_Development_Spec.md"]:
@@ -117,6 +133,11 @@ def preflight(root, specification, target, sha, read_json):
                         for profile in lock["targets"]}
     if target not in target_contracts:
         raise ValueError(f"unknown release target: {target}")
+    status, blockers = decide(rows, receipts, target_contracts, external)
+    return {"status": status, "target": target, **result, "blockers": blockers}
+
+
+def decide(rows, receipts, target_contracts, external):
     blockers = {}
     for row in rows:
         if row["tier"] != "E":
@@ -125,15 +146,17 @@ def preflight(root, specification, target, sha, read_json):
         if row["status"] != "PASS":
             blockers[ident] = row["status"]
             continue
-        items = [receipts[key] for key in zip(row["evidence_ids"].split(), row["artifact_hashes"].split(), strict=True)]
+        keys = list(zip(row["evidence_ids"].split(), row["artifact_hashes"].split(), strict=True))
+        if any(key not in receipts for key in keys):
+            blockers[ident] = "MISSING_RAW_EVIDENCE"
+            continue
+        items = [receipts[key] for key in keys]
         issues = [pass_receipt_issue(entry, target_contracts) for entry in items]
         invalid = next((issue for issue in issues if issue not in {None, "MISSING_RAW_EVIDENCE"}), None)
         if invalid:
             blockers[ident] = invalid
         elif None not in issues:
             blockers[ident] = "MISSING_RAW_EVIDENCE"
-    # The local registry only contains derived v1 profiles. The approved 2.0
-    # linkage, physical witness and H2 identities are separate release inputs.
-    blockers.update(target="APPROVED_V2_CONTRACT_REQUIRED", board="PHYSICAL_ATTESTATION_REQUIRED",
-                    h2="CORE_H2_IDENTITY_REQUIRED")
-    return {"status": "RELEASE_BLOCKED", "target": target, **result, "blockers": blockers}
+    blockers.update(external)
+    status = "RELEASE_BLOCKED" if blockers else "RELEASE_CANDIDATE"
+    return status, blockers

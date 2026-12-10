@@ -61,7 +61,7 @@ def main():
     header = {**json.loads(rows[0]), "package_sha256": "0" * 64}
     stale_trace.write_bytes(b"\n".join([json.dumps(header).encode("ascii"), *rows[1:]]) + b"\n")
     record("stale-trace-package", ["sim", "replay", package, *ASIC, "--trace", stale_trace], "first trace difference at record 0")
-    record("step-budget", ["sim", "run", package, *ASIC, "--max-steps", 1000001], "max steps must be between")
+    record("step-budget", ["sim", "run", package, *ASIC, "--max-steps", 2000001], "max steps must be between")
     reject_output = out / "rejected.c"
     record("conflicting-model-arithmetic", ["cc", "lower", B / mutated, *ASIC, "--format", "native-onnx", "--output", reject_output],
            "canonical", args.compiler_python)

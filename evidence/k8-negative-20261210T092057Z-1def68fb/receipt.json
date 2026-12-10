@@ -1,0 +1,151 @@
+{
+  "run_id": "k8-negative-20261210T092057Z-1def68fb",
+  "exit": 0,
+  "scope": "host integration boundaries",
+  "commands": {
+    "package-baseline": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "firmware",
+        "inspect",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-a-v1-20261204T120828Z-9ccde073\\app\\firmware.fvp",
+        "--target",
+        "fv1-asic-core"
+      ],
+      "exit": 0,
+      "expected_diagnostic": null
+    },
+    "trace-baseline": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "sim",
+        "replay",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-a-v1-20261204T120828Z-9ccde073\\app\\firmware.fvp",
+        "--target",
+        "fv1-asic-core",
+        "--trace",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-a-v1-20261204T120828Z-9ccde073\\scenario-a.jsonl"
+      ],
+      "exit": 0,
+      "expected_diagnostic": null
+    },
+    "model-baseline": {
+      "command": [
+        ".tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "cc",
+        "inspect",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-b-onnx-20261204T124840Z-3f7b994a\\kws10_primary_flat\\model.onnx",
+        "--target",
+        "fv1-asic-core",
+        "--format",
+        "native-onnx"
+      ],
+      "exit": 0,
+      "expected_diagnostic": null
+    },
+    "fixed-rom-rejects-package": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "firmware",
+        "inspect",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-a-v1-20261204T120828Z-9ccde073\\app\\firmware.fvp",
+        "--target",
+        "fv1-fpga-demo"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "UNSUPPORTED_TARGET"
+    },
+    "stale-package-contract": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "sim",
+        "run",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-negative-20261210T092057Z-1def68fb\\stale-contract.fvp",
+        "--target",
+        "fv1-asic-core"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "firmware manifest ABI or identity mismatch"
+    },
+    "stale-trace-package": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "sim",
+        "replay",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-a-v1-20261204T120828Z-9ccde073\\app\\firmware.fvp",
+        "--target",
+        "fv1-asic-core",
+        "--trace",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-negative-20261210T092057Z-1def68fb\\trace-other-package.jsonl"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "first trace difference at record 0"
+    },
+    "step-budget": {
+      "command": [
+        "C:\\Users\\anton\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "sim",
+        "run",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-a-v1-20261204T120828Z-9ccde073\\app\\firmware.fvp",
+        "--target",
+        "fv1-asic-core",
+        "--max-steps",
+        "2000001"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "max steps must be between"
+    },
+    "conflicting-model-arithmetic": {
+      "command": [
+        ".tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "E:\\Codex\\fault-v-ecosystem\\fv.py",
+        "cc",
+        "lower",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-scenario-b-onnx-20261204T124840Z-3f7b994a\\kws10_primary_flat\\wrong-rounding.onnx",
+        "--target",
+        "fv1-asic-core",
+        "--format",
+        "native-onnx",
+        "--output",
+        "E:\\Codex\\fault-v-ecosystem\\evidence\\k8-negative-20261210T092057Z-1def68fb\\rejected.c"
+      ],
+      "exit": 1,
+      "expected_diagnostic": "canonical"
+    }
+  },
+  "files_sha256": {
+    "conflicting-model-arithmetic.stderr": "7d1e11bd4dbc96c6ca50376fb4c8715b9236cf3e9dff999a60cdc12e5aa9c689",
+    "conflicting-model-arithmetic.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixed-rom-rejects-package.stderr": "d0bc5e45b4a7b748b2fd98ab944c4c2e0a33cabef2a50dcb9b88459c9b91b69c",
+    "fixed-rom-rejects-package.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "model-baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "model-baseline.stdout": "353805350cfbcc420e2c222d65bf1cb44eee547d058ae3eeb79bc4f7694f89f2",
+    "package-baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "package-baseline.stdout": "0768fba7bc42fb89b4f3dda0267990e7c558acc56637c13effaf7e8719e7f8bf",
+    "stale-contract.fvp": "a6d01cb09aa95a42ddb05c6975947d6288c1024ab1041ff3dee75763e1af6543",
+    "stale-package-contract.stderr": "740a5f1cede1c6d151bc54f637c8fcfda8b69172897f8baea9e3d49f038f949c",
+    "stale-package-contract.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stale-trace-package.stderr": "efa9fd43ab18c0870f9e0f8f0f09877db70f0b50f2ba42d452769fee445c4626",
+    "stale-trace-package.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "step-budget.stderr": "bc53c97dfcd1e17acc705be3d4df8ec36055982da70677de5d5a7e0520b49b85",
+    "step-budget.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trace-baseline.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trace-baseline.stdout": "af02279da67e18173c696698a6148165012cca0eeef00f57dec9c5e28cd7cd7d",
+    "trace-other-package.jsonl": "a0ef380d7eca8eb6ad47829757619ae69dc3f599a7ad0ae11fbc4b8ca15161fb"
+  }
+}

@@ -2,7 +2,7 @@
 
 狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`，**尚未經 owner 審核與核准**。本報告是技術草稿，不代表已發布或已結案。
 
-2026-12-10 驗收矩陣：80 項必驗（E）中 **54 項 PASS、21 項 PARTIAL、5 項 NOT_RUN**；8 項選配（O）均未執行。未通過的 26 項都需要下列至少一項，生態系這一端無法自行補上：核准的 2.0 目標契約、相符的實板部署、Claude 的 G10 凍結研究結果、H2 實體設計證據，以及人工審核。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-10 驗收矩陣：80 項必驗（E）中 **53 項 PASS、22 項 PARTIAL、5 項 NOT_RUN**；8 項選配（O）均未執行。INT06 依獨立審核 R4 由 PASS 降為 PARTIAL（實板身分缺見證紀錄）。未通過的 27 項都需要下列至少一項，生態系這一端無法自行補上：核准的 2.0 目標契約、相符的實板部署、Claude 的 G10 凍結研究結果、H2 實體設計證據，以及人工審核。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -27,7 +27,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | FaultDebug | 4/1/0 | 腳本、重播、故障定位、VCD、RTL profiler、離線 FIFO profile（SIM／RTL） | DBG05：2.0 實板 trace 與計數器 |
 | FaultLab | 6/6/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11 等 G10 與 2.0 凍結；LAB06 乘法正確性與採納目標的證明範圍；LAB09 跨倉庫證據遷移；LAB12 H2 |
 | FaultStudio | 5/1/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試（瀏覽器 E2E） | UI04：實板 prepare／ingest 的完整 API |
-| Integration | 1/6/1 | 情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL v1） | INT01–INT08：2.0 真 RTL 與實板、正式採納目標 |
+| Integration | 0/7/1 | 情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL v1） | INT01–INT08：2.0 真 RTL 與實板、正式採納目標；INT06 需 owner 或裝置見證 |
 | Release | 0/4/1 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑主機測試、情境 A 的 RTL、情境 B 四個套件與情境 C 的 FaultOS 套件；來源封存與 SBOM（HOST／RTL） | REL02 獨立審核；REL04 授權與最終套件；REL05 owner 核准 |
 
 各列的命令、輸出與雜湊見驗收矩陣，以及 [K0](docs/acceptance/K0_REPORT.md)–[K8](docs/acceptance/K8_REPORT.md) 各階段報告。
@@ -64,7 +64,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | 2.0 目標契約 | 未核准，K7 阻塞 |
 | `ECOSYSTEM_COMPLETE` | 未達成 |
 | `ECOSYSTEM_RELEASE_CANDIDATE` | 未達成（需 79 項 E 技術通過） |
-| 獨立審核（REL02） | 未執行，需非作者的審核者 |
+| 獨立審核（REL02） | 已由獨立工作階段完成（本機分支 review/rel02-2026-12，fa9191c）：無 critical、1 high、15 medium；R1–R9 已於 2026-12-10 修正或改寫。仍需審核者複驗修正與 owner 核准 |
 | Owner 審核與核准（REL05） | 待辦 |
 | 競賽資格 | `UNKNOWN`，由主辦單位確認，不由 agent 判定 |
 

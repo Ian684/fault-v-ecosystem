@@ -5,8 +5,13 @@ From a separate, clean local checkout at the current commit this runs:
   2. the public FaultCC compile of all four audited networks with the checkout's own fv.py, whose
      package bytes must equal the packages that passed FaultSim and two RTL boots;
   3. the public FaultOS build of the Scenario C application with the checkout's fv.py, run in FaultSim,
-     whose package must equal the RTL-verified source build used by Studio.
-Physical-board and 2.0 results are outside this profile.
+     whose package must equal the RTL-verified source build used by Studio;
+  4. the cross-module negative suite (INT07) from the checkout;
+  5. `fv lab release-check` from the checkout, which must block with structured blockers and find every
+     cited raw file (REL02 R2);
+  6. the six K4 physical-record audits from the checkout, whose reports must equal the archived receipts
+     apart from the run ID (REL02 R3).
+New 2.0 and physical-board runs are outside this profile; step 6 only re-audits archived board records.
 """
 import argparse
 from datetime import datetime, timezone
@@ -20,6 +25,14 @@ from run_rtl import ROOT, sha
 
 AUDIT = "k8-scenario-b-audit-20261210T035958Z-8e1892f5"
 MODEL_FIT = "k4-os-model-fit-20261204T100125Z-30784f6b"
+PHYSICAL = {  # archived board receipt -> audit mode
+    "k8-k4-physical-a-20261207T060841Z-cb5c3eb0": [],
+    "k8-k4-physical-a-20261207T061638Z-3625f0ff": ["--telemetry"],
+    "k8-k4-physical-b-20261207T063350Z-0b2fc460": ["--model", "pu3_gap"],
+    "k8-k4-physical-b-20261207T063605Z-1ae4f8dd": ["--model", "kws10_primary_flat"],
+    "k8-k4-physical-c-20261207T064515Z-7c1e97df": ["--cooperative"],
+    "k8-k4-physical-c-20261207T064802Z-21ba805b": ["--recovery"],
+}
 OS_PACKAGE = "b40374fbf3cc38a67ae511e4756ed500c74f6ba625534e6916be45f25eee95d7"  #  the Studio and CLI Scenario C package, k6-studio-compiler-20261210T042342Z-24de65de
 
 
@@ -30,6 +43,7 @@ def main():
     cli.add_argument("--vivado", type=Path, required=True)
     cli.add_argument("--compiler-python", type=Path, default=ROOT / ".tooling/fault-cc-env/Scripts/python.exe")
     cli.add_argument("--wsl", default="Ubuntu-D")
+    cli.add_argument("--spec", type=Path, required=True, help="the locked ecosystem specification")
     args = cli.parse_args()
     checkout = args.checkout.resolve(strict=True)
     if checkout == ROOT:
@@ -41,7 +55,8 @@ def main():
     work.mkdir()
     result = {"run_id": run_id, "exit": 1, "evidence_level": "RTL",
               "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, "
-                       "Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run",
+                       "Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run, "
+                       "INT07 negative suite, release-check and K4 physical-record re-audits from the checkout",
               "steps": {}}
 
     def call(name, command, cwd, timeout=900):
@@ -103,6 +118,37 @@ def main():
             raise ValueError("FaultOS application did not complete in FaultSim")
         result["scenario_c"] = {"package_sha256": build["package_sha256"], "retirements": sim["retirements"],
                                 "output": sim["output"]}
+
+        negative = call("integration-negative", [sys.executable, "-B", str(checkout / "tests/run_integration_negative.py"),
+                                                 "--compiler-python", str(args.compiler_python)], checkout)
+        negative_id = negative.decode().split()[-1]
+        if json.loads((checkout / "evidence" / negative_id / "receipt.json").read_bytes())["exit"]:
+            raise ValueError("integration negative suite failed")
+        result["integration_negative"] = negative_id
+
+        release = subprocess.run([sys.executable, "-B", str(checkout / "fv.py"), "lab", "release-check", "--target",
+                                  "fv1-asic-core", "--spec", str(args.spec.resolve(strict=True))],
+                                 cwd=checkout, capture_output=True, timeout=120)
+        (folder / "release-check.stdout").write_bytes(release.stdout)
+        (folder / "release-check.stderr").write_bytes(release.stderr)
+        report = json.loads(release.stdout)
+        result["steps"]["release-check"] = {"cwd": str(checkout), "exit": release.returncode}
+        if (release.returncode != 1 or report["status"] != "RELEASE_BLOCKED" or "missing_raw_evidence" in report
+                or not {"target", "board", "h2"} <= set(report["blockers"])):
+            raise ValueError("clean-checkout release check did not block with every raw file present")
+        result["release_check"] = {"status": report["status"], "blockers": report["blockers"],
+                                   "evidence_receipts_verified": report["evidence_receipts_verified"]}
+
+        result["physical_reaudit"] = {}
+        for original, mode in PHYSICAL.items():
+            raw = checkout / "evidence" / original / "physical.jsonl"
+            fresh = call(f"physical-{original}", [sys.executable, "-B", str(checkout / "tests/audit_k4_physical.py"),
+                                                  str(raw), *mode], checkout).decode().split()[-1]
+            old, new = (json.loads((checkout / "evidence" / ident / "receipt.json").read_bytes())
+                        for ident in (original, fresh))
+            if {**old, "run_id": None} != {**new, "run_id": None}:
+                raise ValueError(f"{original}: re-audit differs from the archived receipt")
+            result["physical_reaudit"][original] = fresh
         result["exit"] = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         result["error"] = str(exc)

@@ -86,7 +86,7 @@ FaultOS 的 OS06 已補齊三種 v1 負載的工程比較。兩種策略均完�
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **54 項 PASS、21 項 PARTIAL、5 項 NOT_RUN**。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **53 項 PASS、22 項 PARTIAL、5 項 NOT_RUN**（2026-12-10 REL02 獨立審核後，INT06 降為 PARTIAL）。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -150,3 +150,16 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 - FaultStudio 已加入情境 D 面板。Chromium 核對 G6 週期及 G7 FPGA 前緣，後端另以三份篡改副本驗證拒絕路徑。 [瀏覽器收據](evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json) · [拒絕收據](evidence/k8-studio-d-negative-20261207T103144Z-ea60db51/receipt.json)
 - 本機重新取得 G3 全 21 組可達性見證，並從 VCD 核對重設後第 7–14 步的退休資料。四組乘法正確性證明仍未定論。 [波形核對](evidence/k5-rvfi-waveform-audit-20261207T104400Z/receipt.json)
 - FaultDebug 與 Studio 可離線分析既有 K4_75 FIFO，情境 A 兩次開機的首末時戳差均為 38 ticks。實板單步停用，CPI 與 MAC 使用率維持未知。 [CLI 核對](evidence/k8-debug-board-profile-20261207T104823Z-879e7474/receipt.json) · [瀏覽器核對](evidence/k6-studio-demo-20261207T104736Z-0da5ee63/receipt.json)
+
+## 2026-12-10 REL02 獨立審核修正
+
+獨立工作階段在本機分支 `review/rel02-2026-12`（fa9191c，未合併）審核 dc5cc84：無 critical、1 high、15 medium。修正如下：
+
+- R1（high）：INT07 負控制的步數上限仍是舊值 1,000,001，改為 2,000,001 後重跑通過（k8-negative-20261210T092057Z-1def68fb）。
+- R2：k1-sdk 收據引用的 8 KB `xsim.mem` 改為納入版本控制；release-check 遇到缺少的原始檔時回報 MISSING_RAW_EVIDENCE blocker，不再中止。
+- R3：K4 部署包的六份 manifest 納入 `tests/k4_bundle_manifests/`，乾淨 checkout 也能重跑板測稽核。
+- R4：INT06 因實板身分缺見證紀錄，降為 PARTIAL。
+- R5：PASS 列不再把失敗嘗試列為證據，改記在 limitations。
+- R6：判定邏輯抽成 `decide()`，並以單元測試涵蓋 candidate 路徑。
+- R7–R9：修正 CC07、CT03/CT06、LAB01 的文字；`fv doctor` 對無法執行的工具回報 TOOL_MISSING／TIMEOUT。
+- REL01 的乾淨 checkout 流程加入負控制、release-check 與六份板測紀錄重新稽核。
