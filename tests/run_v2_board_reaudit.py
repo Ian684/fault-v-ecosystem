@@ -26,7 +26,8 @@ import run_v2_board as board  # noqa: E402
 from run_v2_nn import CASES as NN_CASES, MODELS, ONNX  # noqa: E402
 
 RECEIPTS = {"k7-v2-board-20261210T114342Z-2d1e9a06": "b74aa3072788813d3dc5d4b13a42d67fe3e5c85aefaa5863d8493eab05da240f",
-            "k7-v2-board-20261210T115444Z-447ef5c5": "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14"}
+            "k7-v2-board-20261210T115444Z-447ef5c5": "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14",
+            "k7-v2-board-20261211T011249Z-6a1dfc76": "7d5229e384aebb4035b92097d4984558dc2f63b310d8062517e98f97bfb4290a"}
 SDK_SOURCE = ROOT / "examples/v2-zmmul/main.c"
 NN_EVIDENCE = "k7-v2-nn-20261210T144949Z-8bcd8c50"
 
