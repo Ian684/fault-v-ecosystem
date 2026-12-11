@@ -1,0 +1,2 @@
+K="-i /home/anton/.ssh/faultv_board -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=10 -o UserKnownHostsFile=/mnt/e/Codex/fault-v-ecosystem/tests/v2_board_known_hosts -o StrictHostKeyChecking=yes"
+ssh $K xilinx@192.168.2.99 'cd ~ && SEL=$(ls -d fault_v_demo_* faultv_*_20261207* fv2_g8 jupyter_notebooks/fault_v_custom_* jupyter_notebooks/fault_v_extension_* jupyter_notebooks/fault_v_network_* fv2-install fv2_run_* 2>/dev/null); echo "$SEL" | wc -l; echo "$SEL" | grep -v "^fault_v_demo_" ; echo NOT_XILINX:; find $SEL ! -user xilinx | head; echo END' < /dev/null

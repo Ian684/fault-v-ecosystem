@@ -1,0 +1,8 @@
+# Recorded agent-side output, 2026-12-11 (board clock unsynchronised, reads 2026-09)
+archive.sh: VERIFIED 1169 files (tar extracted locally, sha256sum -c against the list taken on the board)
+precheck.sh: 68 top-level targets; 39 fault_v_demo_*, 6 faultv_*_20261207*, fv2_g8, fv2-install, 17 fv2_run_*, 5 jupyter_notebooks/fault_v_*; some files owned by root (old receipts), deleted as xilinx after archive
+delete.sh: /var/lib/fv2-board receipts archived (29 tar entries); DELETED; remaining matching items: 0; home now: jupyter_notebooks pynq REVISION sds_trace_data.dat z2; / 61% used
+revoke.sh: faultv-board lines left in authorized_keys: 0; lines left: 2 (pre-existing, untouched)
+revoke.sh: login after removal: "xilinx@192.168.2.99: Permission denied (publickey,password)." ssh exit 255
+revoke.sh: local key pair: ls: cannot access '/home/anton/.ssh/faultv_board*': No such file or directory
+owner (root shell, 2026-12-11): ran rm /etc/sudoers.d/fv2-board /usr/local/sbin/fv2_board_run.py; rm -r /usr/local/share/fv2-board /var/lib/fv2-board; visudo -c; reported "好了". Not read back by the agent (no access left).

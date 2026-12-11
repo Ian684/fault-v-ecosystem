@@ -1,8 +1,8 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。
+狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。同日再更新以記錄 INT07 與 SDK07 通過，本版待 owner 再核准。
 
-2026-12-11 驗收矩陣：80 項必驗（E）中 **69 項 PASS、11 項 PARTIAL、0 項 NOT_RUN**（OS03 改為 PASS；本版經 owner 再核准）；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-11 驗收矩陣：80 項必驗（E）中 **71 項 PASS、9 項 PARTIAL、0 項 NOT_RUN**（OS03、INT07、SDK07 改為 PASS）；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。第三次上板補上 bitstream 不符、reset 邊界、鎖競爭與期限控制，INT07 與 SDK07 經兩輪獨立審查後通過，上板權限已在當天撤除。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -20,14 +20,14 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | --- | --- | --- | --- |
 | Contract | 8/0/0 | v1 兩種目標契約、2.0 權威快照與遷移矩陣、鎖檔與雜湊、啟用依據每次重新核對（HOST） | — |
 | FaultSim | 8/0/0 | 194 組 CPU 案例、Spike 差分、UART／DMEM／DMA／DOT4（SIM，對 RTL 差分） | — |
-| FaultSDK | 7/1/0 | 韌體建置、v1 UART 啟動、custom wrapper、離線封包；2.0 使用者 C（Zmmul）經 FaultSim、RTL 到實板（SIM／RTL／BOARD_MEASURED） | SDK07：v1 實板 transport 的復原與改版 launcher 實跑 |
+| FaultSDK | 8/0/0 | 韌體建置、v1 UART 啟動、custom wrapper、離線封包；2.0 使用者 C（Zmmul）經 FaultSim、RTL 到實板（SIM／RTL／BOARD_MEASURED）；2.0 實板鎖競爭、期限、復原與主機金鑰釘選（BOARD_MEASURED） | — |
 | FaultNN | 6/0/0 | 可攜整數算子、串流 Conv1D、UBSan、獨立整數參考；2.0 state、FAST_GAP、epoch、B6 全量重算在 RTL 與實板每個 hop 一致（HOST／RTL／BOARD_MEASURED） | —（認證輸出在此目標停用，依規拒絕） |
 | FaultCC | 8/0/0 | 四個凍結模型由公開編譯器產出並通過 FaultSim 與兩次 RTL 開機；逐 pass 稽核 62 個已知突變全抓到；2.0 降階到綁定的 fv2c／fw2（HOST／SIM／RTL／BOARD_MEASURED） | —（B7、B8/B9、joint/adaptive 在此目標拒絕） |
 | FaultOS | 6/0/0 | 兩種協作排程、雙 AI 加非 AI 交錯、引擎所有權與復原；公開 `fv os build`；2.0 上不改程式碼通過 RTL 與實板；2.0 定序器 job HAL（所有權、ticket、sticky error、epoch、drain、取消、完成唯一）在 2.0 RTL 通過，九個 mutant 都被抓到，獨立審查兩輪（SIM／RTL／PHYSICAL） | 無未通過列。限制：2.0 HAL 只在 RTL；這個目標上 CPU 存取 DMEM 會等定序器做完，任務發出的取消無法中止執行中的工作，只能標記並 drain；DMA 所有權與實板執行來自 v1 K4；2.0 串流中途重置只用綁定的 NN 韌體驗證 |
 | FaultDebug | 5/0/0 | 腳本、重播、故障定位、VCD、RTL profiler、離線 FIFO profile（SIM／RTL） | —（2.0 實板離線 profile 與 Studio API；physical single-step 停用，CPI／MAC 未擷取） |
 | FaultLab | 8/4/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11、LAB12 等 G10 與 2.0 凍結（LAB06 已通過獨立審查：2.0 形式證明只涵蓋 ring checker 與 dot engine，定序器 FSM 只有模擬） |
 | FaultStudio | 6/0/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試；2.0 面板顯示 RTL 與實板結果、2.0 建置工作（瀏覽器 E2E） | —（2.0 prepare／ingest 以封存實板紀錄離線驗證；板子存取已關閉，沒有 Studio 直連實板） |
-| Integration | 5/3/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL） | INT04：2.0 已有 FaultOS 定序器 HAL，但定序器一次只放得下一個模型的設定與 ring，兩個串流模型輪流需要每次重新設定加 EPOCH，會清掉狀態，所以聯合 AI 工作負載只在 v1 實板；INT05：G10；INT07：2.0 實板 epoch 與 bitstream 不符的負控制需新的上板授權 |
+| Integration | 6/2/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL）；2.0 實板 bitstream 不符與 reset 邊界控制（BOARD_MEASURED） | INT04：2.0 已有 FaultOS 定序器 HAL，但定序器一次只放得下一個模型的設定與 ring，兩個串流模型輪流需要每次重新設定加 EPOCH，會清掉狀態，所以聯合 AI 工作負載只在 v1 實板；INT05：G10 |
 | Release | 2/3/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL01／REL03 已在 58afda7 重跑通過，仍缺 2.0 實板 E2E、實板 attestation 與 H2；REL04 待最終 commit（REL02 增量複審已修正並複驗、owner 於 2026-12-10 核准；REL05：owner 2026-12-11 再核准本版） |
 
 各列的命令、輸出與雜湊見驗收矩陣，以及 [K0](docs/acceptance/K0_REPORT.md)–[K8](docs/acceptance/K8_REPORT.md) 各階段報告。
@@ -66,7 +66,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | `ECOSYSTEM_COMPLETE` | 未達成 |
 | `ECOSYSTEM_RELEASE_CANDIDATE` | 未達成（需 79 項 E 技術通過） |
 | 獨立審核（REL02） | 獨立工作階段完成審核（本機分支 review/rel02-2026-12，fa9191c），R1–R9 修正並經審核者複驗；owner 2026-12-10 核准。審核之後新增的 2.0 實板與啟用結果尚待獨立複審 |
-| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准 |
+| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准；2026-12-11 再更新（INT07、SDK07），待再核准 |
 | 競賽資格 | `UNKNOWN`，由主辦單位確認，不由 agent 判定 |
 
 [硬體交接](docs/coordination/HANDOFF.md) · [發行說明](RELEASE_NOTES.md) · [執行手冊](docs/RUNBOOK.md)
