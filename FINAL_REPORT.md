@@ -1,8 +1,8 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。
+狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。
 
-2026-12-10 驗收矩陣：80 項必驗（E）中 **68 項 PASS、12 項 PARTIAL、0 項 NOT_RUN**；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-11 驗收矩陣：80 項必驗（E）中 **69 項 PASS、11 項 PARTIAL、0 項 NOT_RUN**（OS03 改為 PASS；本版經 owner 再核准）；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -23,12 +23,12 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | FaultSDK | 7/1/0 | 韌體建置、v1 UART 啟動、custom wrapper、離線封包；2.0 使用者 C（Zmmul）經 FaultSim、RTL 到實板（SIM／RTL／BOARD_MEASURED） | SDK07：v1 實板 transport 的復原與改版 launcher 實跑 |
 | FaultNN | 6/0/0 | 可攜整數算子、串流 Conv1D、UBSan、獨立整數參考；2.0 state、FAST_GAP、epoch、B6 全量重算在 RTL 與實板每個 hop 一致（HOST／RTL／BOARD_MEASURED） | —（認證輸出在此目標停用，依規拒絕） |
 | FaultCC | 8/0/0 | 四個凍結模型由公開編譯器產出並通過 FaultSim 與兩次 RTL 開機；逐 pass 稽核 62 個已知突變全抓到；2.0 降階到綁定的 fv2c／fw2（HOST／SIM／RTL／BOARD_MEASURED） | —（B7、B8/B9、joint/adaptive 在此目標拒絕） |
-| FaultOS | 5/1/0 | 兩種協作排程、雙 AI 加非 AI 交錯、引擎所有權與復原；公開 `fv os build`；2.0 上不改程式碼通過 RTL 與實板（SIM／RTL／PHYSICAL） | OS03：2.0 上 FaultOS 沒有引擎 HAL，HAL 所有權、取消／drain 與完成唯一只在 v1 K4 驗證；2.0 串流中途重置只用綁定的 NN 韌體驗證 |
+| FaultOS | 6/0/0 | 兩種協作排程、雙 AI 加非 AI 交錯、引擎所有權與復原；公開 `fv os build`；2.0 上不改程式碼通過 RTL 與實板；2.0 定序器 job HAL（所有權、ticket、sticky error、epoch、drain、取消、完成唯一）在 2.0 RTL 通過，九個 mutant 都被抓到，獨立審查兩輪（SIM／RTL／PHYSICAL） | 無未通過列。限制：2.0 HAL 只在 RTL；這個目標上 CPU 存取 DMEM 會等定序器做完，任務發出的取消無法中止執行中的工作，只能標記並 drain；DMA 所有權與實板執行來自 v1 K4；2.0 串流中途重置只用綁定的 NN 韌體驗證 |
 | FaultDebug | 5/0/0 | 腳本、重播、故障定位、VCD、RTL profiler、離線 FIFO profile（SIM／RTL） | —（2.0 實板離線 profile 與 Studio API；physical single-step 停用，CPI／MAC 未擷取） |
 | FaultLab | 8/4/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11、LAB12 等 G10 與 2.0 凍結（LAB06 已通過獨立審查：2.0 形式證明只涵蓋 ring checker 與 dot engine，定序器 FSM 只有模擬） |
 | FaultStudio | 6/0/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試；2.0 面板顯示 RTL 與實板結果、2.0 建置工作（瀏覽器 E2E） | —（2.0 prepare／ingest 以封存實板紀錄離線驗證；板子存取已關閉，沒有 Studio 直連實板） |
-| Integration | 5/3/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL） | INT04：2.0 使用者 ABI 沒有 v1 DMA/DOT4 job HAL，FaultOS 聯合 AI 工作負載只在 v1 實板；INT05：G10；INT07：2.0 實板 epoch 與 bitstream 不符的負控制需新的上板授權 |
-| Release | 2/3/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL01／REL03／REL04 需在最終 commit 重跑（REL02 增量複審已修正並複驗、owner 於 2026-12-10 核准；REL05 已重新核准本報告） |
+| Integration | 5/3/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL） | INT04：2.0 已有 FaultOS 定序器 HAL，但定序器一次只放得下一個模型的設定與 ring，兩個串流模型輪流需要每次重新設定加 EPOCH，會清掉狀態，所以聯合 AI 工作負載只在 v1 實板；INT05：G10；INT07：2.0 實板 epoch 與 bitstream 不符的負控制需新的上板授權 |
+| Release | 2/3/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL01／REL03 已在 58afda7 重跑通過，仍缺 2.0 實板 E2E、實板 attestation 與 H2；REL04 待最終 commit（REL02 增量複審已修正並複驗、owner 於 2026-12-10 核准；REL05：owner 2026-12-11 再核准本版） |
 
 各列的命令、輸出與雜湊見驗收矩陣，以及 [K0](docs/acceptance/K0_REPORT.md)–[K8](docs/acceptance/K8_REPORT.md) 各階段報告。
 
@@ -39,9 +39,10 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 - 一般 C 程式從 Studio 或 CLI 建置，經 FaultSim、FaultDebug、v1 RTL 到 K4_75 實板（情境 A）。
 - 四個凍結 ONNX 模型由公開編譯器自動部署，FaultSim 與兩次 RTL 開機的 logits 全部一致，兩個模型在 K4_75 上各開機兩次（情境 B）。
 - FaultOS 雙分類器加非 AI 任務的交錯排程與故障復原，RTL 與 K4_75 實板都已驗證（情境 C）。
+- FaultOS 在 2.0 定序器上的 job HAL：模型每個 hop 當成 HAL 工作執行，兩次 RTL 開機逐字等於獨立參考，所有權、錯誤、epoch、drain、取消檢查都通過。 [收據](evidence/k7-v2-os-seq-20261210T155836Z-b7997d68/receipt.json)
 - 測試集指標的獨立重算：混淆矩陣、macro-F1、各軸承準確率、bootstrap 信賴區間與公布值完全相同。
 - 原版 v1 的 10 個測試檔、123 項全部實際執行，包括在釘選的 LibreLane 映像中執行的 ASIC 天線測試；B0–B2 新 RTL 重現原版的 5.20 倍。
-- 在 `7d2f77b` 的乾淨 checkout 重跑以上軟體與 RTL 主結果，產出的位元組與先前驗證過的版本相同。 [發布流程](evidence/k9-release-profile-20261210T073816Z-a31ce015/receipt.json)
+- 在 `58afda7` 的乾淨 checkout 重跑以上軟體與 RTL 主結果（Windows、Linux 各 82 個測試），產出的位元組與先前驗證過的版本相同。 [發布流程](evidence/k9-release-profile-20261210T160308Z-b283ea4f/receipt.json)
 
 未測或不在範圍內：
 
@@ -54,7 +55,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 
 - 語音主模型 INT8 比 FP32 低 3.51 個百分點，超過 2 點的上限；GAP QAT 提高 1.89 點。兩者都如實保留。
 - Paderborn 留出軸承的泛化不足：flat INT8 54.52%、GAP INT8 46.47%，信賴區間很寬。
-- 主張與證據的對應記錄在 [CLAIMS.csv](docs/research/CLAIMS.csv)，共 16 項（含 2.0 的 RTL 與實板主張），每項都綁定 run ID 與收據雜湊，2.0 主張另核對目標契約與硬體 commit。核對工具拒絕了 10 個錯誤主張，包括把封存資料當成新的實板執行。 [限制](LIMITATIONS.md) · [相容性](COMPATIBILITY.md)
+- 主張與證據的對應記錄在 [CLAIMS.csv](docs/research/CLAIMS.csv)，共 18 項（含 2.0 的 RTL 與實板主張），每項都綁定 run ID 與收據雜湊，2.0 主張另核對目標契約與硬體 commit。核對工具拒絕了 10 個錯誤主張，包括把封存資料當成新的實板執行。 [限制](LIMITATIONS.md) · [相容性](COMPATIBILITY.md)
 
 ## 跨倉庫與核准狀態
 
@@ -65,7 +66,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | `ECOSYSTEM_COMPLETE` | 未達成 |
 | `ECOSYSTEM_RELEASE_CANDIDATE` | 未達成（需 79 項 E 技術通過） |
 | 獨立審核（REL02） | 獨立工作階段完成審核（本機分支 review/rel02-2026-12，fa9191c），R1–R9 修正並經審核者複驗；owner 2026-12-10 核准。審核之後新增的 2.0 實板與啟用結果尚待獨立複審 |
-| Owner 審核與核准（REL05） | 2026-12-10 核准 |
+| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准 |
 | 競賽資格 | `UNKNOWN`，由主辦單位確認，不由 agent 判定 |
 
 [硬體交接](docs/coordination/HANDOFF.md) · [發行說明](RELEASE_NOTES.md) · [執行手冊](docs/RUNBOOK.md)
