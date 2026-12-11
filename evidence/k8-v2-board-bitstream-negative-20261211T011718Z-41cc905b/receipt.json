@@ -1,0 +1,34 @@
+{
+  "run_id": "k8-v2-board-bitstream-negative-20261211T011718Z-41cc905b",
+  "exit": 0,
+  "evidence_level": "BOARD_MEASURED",
+  "target": "fv2-pynq-k4_75",
+  "acceptance_row": "INT07",
+  "control": "installed fv2.bit altered by the owner (one byte appended)",
+  "runner": "/usr/local/sbin/fv2_board_run.py",
+  "board": {
+    "runner_sha256": "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6",
+    "installed_bit_sha256": "0b3448fcfafb2cf262f72547e7f9a12078fb3a23aa1d2f1024b4fd78adc499f9",
+    "installed_bit_owner_size": "root 4045674"
+  },
+  "runner_exit": 1,
+  "events": [
+    "begin",
+    "end"
+  ],
+  "end": {
+    "event": "end",
+    "utc": "2026-09-24T19:11:56.021618+00:00",
+    "ok": false,
+    "error": "fv2.bit differs from the locked manifest"
+  },
+  "bundle_sha256": {
+    "load.hex": "833d622853e2ed0959deff406f807534524cb40bcd11c82a64169148a32e0c5d",
+    "stream.bin": "cbdee5aced03b2bb4d886c825ebaa88f388b4592fbb16b43dd87f3efa72672ac"
+  },
+  "verdict": "PASS",
+  "files_sha256": {
+    "runner.jsonl": "38a71b31e70cb60b698864c7de8b2b5c274c0b0ed1609ef9ee7b399653c4ce45",
+    "runner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
