@@ -29,10 +29,10 @@ import stream_v2  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
 RUNNER, RUNNER_SHA256 = "/usr/local/sbin/fv2_board_run.py", "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6"
-SDK_RUN, NN_RUN, OS_RUN = ("k7-v2-sdk-20261210T100039Z-d0888f1b", "k7-v2-nn-20261210T102409Z-03684fef",
+SDK_RUN, NN_RUN, OS_RUN = ("k7-v2-sdk-20261210T100039Z-d0888f1b", "k7-v2-nn-20261210T144949Z-8bcd8c50",
                            "k7-v2-os-20261210T101504Z-d1e484bb")
 RECEIPT_SHA256 = {SDK_RUN: "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948",
-                  NN_RUN: "5160362a70f4c18b98ed9f084ebe1ac257391468c4b6d14469cd460de28c9581",
+                  NN_RUN: "bcd80d2acbcfa416a8d17ab928f46c126b13f9a41b81feca66ed57ee4af5f635",
                   OS_RUN: "c838644f2344e8ed5158189d5d5917b58eea87cc21a860ab93d50fdd0fc07c1b"}
 OS_CASES = ("round_robin", "priority_aging", "directed_negative")
 SSH = ["wsl", "-d", "Ubuntu-D", "--"]
@@ -77,7 +77,8 @@ def nn_reference(case):
     fed = [value for start, end in ranges for value in x[start:end]]
     stream = [(fed[i] & 255) | (fed[i + 1] & 255) << 8 | (fed[i + 2] & 255) << 16 | (fed[i + 3] & 255) << 24
               for i in range(0, len(fed), 4)]
-    return stream_v2.stream(ir, x, hop, epoch_at=epoch_at), stream, len(ir["classes"]), hops
+    wrong = None if epoch_at is None else stream_v2.stream(ir, x, hop)   # the same stream without the restart
+    return stream_v2.stream(ir, x, hop, epoch_at=epoch_at), stream, len(ir["classes"]), hops, epoch_at, wrong
 
 
 def plan(args):
@@ -93,12 +94,19 @@ def plan(args):
                       {"outputs": expected, "results": len(expected),
                        "crc": zlib.crc32(b"".join(w.to_bytes(4, "little") for w in expected))}))
     for case in (c for c, *_ in NN_CASES if c in args.cases):
-        reference, stream, classes, hops = nn_reference(case)
+        reference, stream, classes, hops, epoch_at, wrong = nn_reference(case)
         if sha(json.dumps(reference).encode()) != nn["models"][case]["reference_sha256"]:
             raise ValueError(f"{case}: recomputed reference differs from the RTL receipt")
         results = hops * (classes + 2)
-        cases.append((case, "stream", ROOT / ".tooling" / NN_RUN / case, stream, results,
-                      {"reference": reference, "classes": classes, "hops": hops, "results": results}))
+        expect = {"reference": reference, "classes": classes, "hops": hops, "results": results,
+                  "load_sha256": nn["models"][case]["load_sha256"]}
+        if epoch_at is not None:
+            # INT07 epoch mismatch: the board's records must be rejected as a continuation of the old epoch.
+            if wrong[epoch_at:] == reference[epoch_at:]:
+                raise ValueError(f"{case}: the epoch restart is not observable in this stream")
+            expect.update(epoch_at=epoch_at, wrong_epoch_reference=wrong)
+        # The RTL study keeps the exact load list and stream of each case in its evidence (hashed in its receipt).
+        cases.append((case, "stream", ROOT / "evidence" / NN_RUN / case, stream, results, expect))
     for case in (c for c in OS_CASES if c in args.cases):
         markers = os_["cases"][case]["expected_markers"]
         cases.append((case, "halt", ROOT / ".tooling" / OS_RUN / case, [0], len(markers),
@@ -161,6 +169,12 @@ def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
                            for h, (index, logits, best) in enumerate(got))
             row.update(hops=len(got), hops_matching_reference=matching)
             good = len(got) == expect["hops"] == matching and boot["consumed"] == boot["pushed"]
+            if "wrong_epoch_reference" in expect:
+                wrong, e = expect["wrong_epoch_reference"], expect["epoch_at"]
+                same = [(index, logits, best) == (h, wrong[h][0], wrong[h][1]) for h, (index, logits, best) in enumerate(got)]
+                row.update(epoch_at=e, hops_matching_wrong_epoch=sum(same),
+                           epoch_mismatch_rejected=len(got) == expect["hops"] and all(same[:e]) and not all(same[e:]))
+                good = good and row["epoch_mismatch_rejected"]
         else:
             row["markers_match"] = words == expect["markers"]
             good = row["markers_match"] and boot["status"] & 1 and (boot["status"] >> 16) & 255 == 9 and boot["pstat"] == 1
@@ -182,7 +196,7 @@ def main():
     entry = next(item for item in lock["v2_targets"] if item["id"] == TARGET)
     report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD_MEASURED", "target": TARGET,
               "target_status": entry["status"], "contract_sha256": entry["contract_sha256"],
-              "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你)",
+              "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你); 2026-12-11 session: owner issued a new key and installed the revised runner",
               "rtl_receipts": [SDK_RUN, NN_RUN, OS_RUN], "runner": RUNNER, "cases": {}}
     failures = []
     try:
@@ -196,6 +210,8 @@ def main():
         for case, mode, rtl, inputs, results, expect in plan(args):
             kind = "sdk" if case == "sdk" else "os" if case in OS_CASES else "nn"
             files = bundle(scratch / case, mode, rtl, inputs, results)
+            if kind == "nn" and files["load.hex"] != expect["load_sha256"]:
+                raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
             code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
             folder = out.strip()
             if code or not folder.startswith("/home/xilinx/fv2_run_"):
