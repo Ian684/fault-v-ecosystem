@@ -1,0 +1,89 @@
+{
+  "run_id": "k8-v2-board-controls-20261211T012758Z-f1b4f4b1",
+  "exit": 1,
+  "evidence_level": "BOARD_MEASURED",
+  "target": "fv2-pynq-k4_75",
+  "acceptance_rows": [
+    "INT07",
+    "SDK07"
+  ],
+  "runner": "/usr/local/sbin/fv2_board_run.py",
+  "controls": {
+    "reset_boundary": {
+      "runner_exit": 0,
+      "results_read": 50,
+      "boots": [
+        {
+          "boot": 0,
+          "hops": 10,
+          "first_hop": 0,
+          "matches_reference_from_hop_0": true,
+          "count_crc_cover_this_boot_only": false,
+          "consumed_words": 288,
+          "pushed_words": 384,
+          "unread_record_at_reset": true,
+          "status": "00000108"
+        },
+        {
+          "boot": 1,
+          "hops": 10,
+          "first_hop": 0,
+          "matches_reference_from_hop_0": true,
+          "count_crc_cover_this_boot_only": false,
+          "consumed_words": 288,
+          "pushed_words": 384,
+          "unread_record_at_reset": true,
+          "status": "00000108"
+        }
+      ],
+      "verdict": "FAIL",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    },
+    "lock_contention": {
+      "lock_held_by_other": true,
+      "runner_exit": 0,
+      "receipt_created": false,
+      "verdict": "FAIL",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    },
+    "deadline": {
+      "runner_exit": 0,
+      "events": [
+        "begin",
+        "identity",
+        "end"
+      ],
+      "end": {
+        "event": "end",
+        "utc": "2026-09-24T19:26:05.626191+00:00",
+        "ok": false,
+        "error": "deadline after 81 results, STAT 0x90101"
+      },
+      "verdict": "FAIL",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    }
+  },
+  "board": {
+    "runner_sha256": "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6",
+    "board_clock_utc": "2026-09-24T19:22:26Z",
+    "host_utc": "2026-12-11T01:27:59.960949+00:00"
+  },
+  "error": "controls failed: ['reset_boundary', 'lock_contention', 'deadline']",
+  "files_sha256": {
+    "deadline.jsonl": "f40c84d53bdf72cfcb9dbc875838f52308b7b74c1193123bbcd6efdb46639190",
+    "lock_contention.stdout": "12afbda23ff3be8c3372aca81677dff5a93358822cba74cb77bed9ccb9fa9235",
+    "normal-deadline.jsonl": "b0c2954005c2b0d23698695b0e3ec9bc3f35c2fd76dd0f6e347960303f11fe65",
+    "normal-lock.jsonl": "322bd87600fb898105ecd26739f21c0ba7631e953b7046bffe7ceec3cd7d810b",
+    "normal-reset.jsonl": "3ee2f49dd9272e17cc66d390234670323f43bd7f4bdb7f12214e6897be77d4af",
+    "reset_boundary.jsonl": "df8652c06c5237bd9baf90741ba13598d39cf62a2c77769323ef21f1aa95d248"
+  }
+}

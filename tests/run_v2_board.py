@@ -36,7 +36,10 @@ RECEIPT_SHA256 = {SDK_RUN: "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732
                   OS_RUN: "c838644f2344e8ed5158189d5d5917b58eea87cc21a860ab93d50fdd0fc07c1b"}
 OS_CASES = ("round_robin", "priority_aging", "directed_negative")
 SSH = ["wsl", "-d", "Ubuntu-D", "--"]
-KEY = ["-i", "/home/anton/.ssh/faultv_board", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
+# The board's host key is pinned (the ed25519 key already trusted in the earlier 2.0 sessions): no trust on first use.
+KNOWN_HOSTS = "/mnt/e/Codex/fault-v-ecosystem/tests/v2_board_known_hosts"
+KEY = ["-i", "/home/anton/.ssh/faultv_board", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "IdentitiesOnly=yes",
+       "-o", f"UserKnownHostsFile={KNOWN_HOSTS}", "-o", "StrictHostKeyChecking=yes", "-o", "HostKeyAlgorithms=ssh-ed25519"]
 HOST = "xilinx@192.168.2.99"
 
 
@@ -225,6 +228,7 @@ def main():
             code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {folder} {receipt_name} --program",
                                     timeout=900)
             _, raw, _ = remote(f"cat /var/lib/fv2-board/{receipt_name}")
+            remote(f"rm -r -- '{folder}'")                       # the uploaded bundle copy is not kept on the board
             (evidence / f"{case}.jsonl").write_text(raw, encoding="utf-8", newline="\n")
             (evidence / f"{case}.stderr").write_text(err, encoding="utf-8", newline="\n")
             events = [json.loads(line) for line in raw.splitlines() if line.strip()]

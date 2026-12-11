@@ -1,0 +1,92 @@
+{
+  "run_id": "k8-v2-board-controls-20261211T013253Z-c65a8ccb",
+  "exit": 0,
+  "evidence_level": "BOARD_MEASURED",
+  "target": "fv2-pynq-k4_75",
+  "acceptance_rows": [
+    "INT07",
+    "SDK07"
+  ],
+  "runner": "/usr/local/sbin/fv2_board_run.py",
+  "controls": {
+    "reset_boundary": {
+      "runner_exit": 0,
+      "results_read": 50,
+      "boots": [
+        {
+          "boot": 0,
+          "hops": 10,
+          "first_hop": 0,
+          "matches_reference_from_hop_0": true,
+          "out_count": 65,
+          "words_read": 50,
+          "count_covers_this_boot_only": true,
+          "consumed_words": 288,
+          "pushed_words": 384,
+          "unread_record_at_reset": true,
+          "status": "00000108"
+        },
+        {
+          "boot": 1,
+          "hops": 10,
+          "first_hop": 0,
+          "matches_reference_from_hop_0": true,
+          "out_count": 65,
+          "words_read": 50,
+          "count_covers_this_boot_only": true,
+          "consumed_words": 288,
+          "pushed_words": 384,
+          "unread_record_at_reset": true,
+          "status": "00000108"
+        }
+      ],
+      "verdict": "PASS",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    },
+    "lock_contention": {
+      "lock_held_by_other": true,
+      "runner_exit": 2,
+      "receipt_created": false,
+      "verdict": "PASS",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    },
+    "deadline": {
+      "runner_exit": 1,
+      "events": [
+        "begin",
+        "identity",
+        "end"
+      ],
+      "end": {
+        "event": "end",
+        "utc": "2026-09-24T19:31:03.930669+00:00",
+        "ok": false,
+        "error": "deadline after 81 results, STAT 0x90101"
+      },
+      "verdict": "PASS",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    }
+  },
+  "board": {
+    "runner_sha256": "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6",
+    "board_clock_utc": "2026-09-24T19:27:22Z",
+    "host_utc": "2026-12-11T01:32:55.535870+00:00"
+  },
+  "files_sha256": {
+    "deadline.jsonl": "39ae8f1930498b2e2a64eab250c84cf68a9d5d6b9f1d8cc5aa64ac680888492e",
+    "lock_contention.stdout": "5ff281f6eaeed67143ec7c4d4e4838108c3f895d32d31a5c83cf511780e14bd0",
+    "normal-deadline.jsonl": "56728757f8425785323abe673afaec1954fbc34bac3da5f60609114f3f24ec2b",
+    "normal-lock.jsonl": "5426245ef97842a7346c47e0750044be5b9ea82745421277114292aaa55875e8",
+    "normal-reset.jsonl": "e9434294578967d321759ec8f73ea73df4245bc6709be9147332373494e695c8",
+    "reset_boundary.jsonl": "d169a93490a00be3c0e4e72d242180c11bc6db5cb4b05c9766492450caf24192"
+  }
+}
