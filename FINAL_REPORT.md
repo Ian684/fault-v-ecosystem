@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。同日再更新以記錄 INT07 與 SDK07 通過，本版待 owner 再核准。
+狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。同日再更新以記錄 INT07 與 SDK07 通過，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-int07-sdk07/receipt.json)）。
 
 2026-12-11 驗收矩陣：80 項必驗（E）中 **71 項 PASS、9 項 PARTIAL、0 項 NOT_RUN**（OS03、INT07、SDK07 改為 PASS）；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。第三次上板補上 bitstream 不符、reset 邊界、鎖競爭與期限控制，INT07 與 SDK07 經兩輪獨立審查後通過，上板權限已在當天撤除。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
@@ -66,7 +66,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | `ECOSYSTEM_COMPLETE` | 未達成 |
 | `ECOSYSTEM_RELEASE_CANDIDATE` | 未達成（需 79 項 E 技術通過） |
 | 獨立審核（REL02） | 獨立工作階段完成審核（本機分支 review/rel02-2026-12，fa9191c），R1–R9 修正並經審核者複驗；owner 2026-12-10 核准。審核之後新增的 2.0 實板與啟用結果尚待獨立複審 |
-| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准；2026-12-11 再更新（INT07、SDK07），待再核准 |
+| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准；2026-12-11 再更新（INT07、SDK07）後再核准 |
 | 競賽資格 | `UNKNOWN`，由主辦單位確認，不由 agent 判定 |
 
 [硬體交接](docs/coordination/HANDOFF.md) · [發行說明](RELEASE_NOTES.md) · [執行手冊](docs/RUNBOOK.md)
