@@ -67,6 +67,28 @@ class DecideTests(unittest.TestCase):
             with self.subTest(label):
                 self.assertEqual(decide([row("AA01")], {("run-a", "h"): receipt}, locks, {})[1], wanted)
 
+    def test_v2_board_control_receipt_needs_runner_hash_raw_jsonl_and_pass_verdicts(self):
+        locks = {**LOCKS, "fv2-pynq-k4_75": {"hardware_commit": "pin2", "contract_sha256": "c2"}}
+        base = {"run_id": "run-a", "exit": 0, "evidence_level": "BOARD_MEASURED", "target": "fv2-pynq-k4_75",
+                "board": {"runner_sha256": "a" * 64}, "files_sha256": {"runner.jsonl": "x"}}
+        multi = {**base, "files_sha256": {"deadline.jsonl": "x"},
+                 "controls": {"deadline": {"verdict": "PASS", "after": {"verdict": "PASS"}}}}
+        bad = "INVALID_PHYSICAL_PROVENANCE"
+        cases = {"single control": ({**base, "control": "altered bitstream", "verdict": "PASS"}, {}),
+                 "several controls": (multi, {}),
+                 "single control failed": ({**base, "control": "x", "verdict": "FAIL"}, {"AA01": bad}),
+                 "no runner hash": ({**base, "control": "x", "verdict": "PASS", "board": {}}, {"AA01": bad}),
+                 "no raw JSONL": ({**base, "control": "x", "verdict": "PASS", "files_sha256": {"a.txt": "x"}},
+                                  {"AA01": bad}),
+                 "follow-up run failed": ({**multi, "controls": {"d": {"verdict": "PASS", "after": {"verdict": "FAIL"}}}},
+                                          {"AA01": bad}),
+                 "empty controls": ({**multi, "controls": {}}, {"AA01": bad}),
+                 "mock": ({**base, "control": "x", "verdict": "PASS", "mock": True}, {"AA01": bad}),
+                 "neither cases nor controls": (base, {"AA01": bad})}
+        for label, (receipt, wanted) in cases.items():
+            with self.subTest(label):
+                self.assertEqual(decide([row("AA01")], {("run-a", "h"): receipt}, locks, {})[1], wanted)
+
 
 class AuditTests(unittest.TestCase):
     def test_missing_raw_file_is_reported_and_tampered_file_still_raises(self):

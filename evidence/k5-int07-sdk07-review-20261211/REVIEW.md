@@ -97,3 +97,45 @@ Required limitations sentence:
 - Do not cite the two boots per run as stale-result evidence: they cross a reset only after complete runs.
 - Do not list "lock/timeout/recovery" as evidenced for 2.0 on the basis of runner source alone.
 - Board clock reads 2026-09-24; cite host UTC (recorded) for dates.
+
+## Re-review (2026-12-11, after commit 653e88c)
+
+New evidence: `k8-v2-board-controls-20261211T013253Z-c65a8ccb` (exit 0), produced by `tests/run_v2_board_controls.py`. The failed first attempt `k8-v2-board-controls-20261211T012758Z-f1b4f4b1` (exit 1) is kept. `tests/run_v2_board.py` now pins the host key (`tests/v2_board_known_hosts`, ssh-ed25519, `StrictHostKeyChecking=yes`, `IdentitiesOnly=yes`) and removes each uploaded folder.
+
+### What I verified
+- All `files_sha256` entries in both control receipts match their files, with no unlisted extras. Runner hash recorded on the board: 3c6af13f, the reviewed source.
+- **Failed attempt 012758Z is consistent with the stated cause.** Every runner exit there is 0, including the deadline run whose JSONL ends `ok=false`. The control script appends `echo rc=\$?`, so the earlier `$?` was evidently expanded locally. Its reset-boundary judgement treated OUT_COUNT as words read. The raw board data match the passing run: same consumed/pushed counts, same first hop, same deadline message. So the pass is not a lucky rerun: the board behaved the same and only the judgement was corrected. Keeping the failed attempt is correct.
+- **reset_boundary (INT07): meaningful, closes M1.**
+  - pu3_gap: K=3, so a record is 5 words; hop is 64 samples = 16 words. The bundle requests 50 words (10 hops) while 384 input words are offered. In each boot the firmware consumed 288 words and OUT_COUNT is 65 (13 hops), so 15 written words (hops 10 to 12) were unread when the runner set `CTRL=2`.
+  - Boot 1 then delivered hop 0 first, and hops 0 to 9 equal `stream_v2` exactly. Had any abandoned record survived the reset, the first word read would have been header 0xF200000A, and the audit would FAIL.
+  - The OUT_COUNT bound (count <= 288 // 16 * 5 = 90) rejects a counter carried over from the previous boot (130).
+  - Caveat: "OUT_COUNT counts words written" is inferred from this measurement. The contract names the register but does not define it. Either way, records produced after the last read existed at the reset.
+- **lock_contention (SDK07):** a holder process held the lock, confirmed by a `lock_held` probe right before the call. The runner exited 2 with "rejected: file access failed" and created no receipt. The lock is taken before any pynq or PL access in the code. A normal SDK run passed afterwards.
+  - Low: the message is generic, so attributing it to the lock relies on the probe and the code.
+- **deadline (SDK07):** results = 82 against a program that produces 81. Events are begin, identity (expected ID/CAND/PARAMS, locked bit/hwh hashes), then end `ok=false "deadline after 81 results, STAT 0x90101"`, runner exit 1, no boot record. About 120 s passed between identity and end (board clock), matching `DEADLINE_S`. A normal SDK run passed afterwards.
+  - "SoC left in reset" rests on the code (`finally: CTRL=0` once identified) plus the clean next run. There is no register readback.
+- **Recovery:** the normal SDK case passed after each of the three controls, and after the bitstream refusal earlier. That covers recovery after a refused, a contended, a timed-out and an interrupted run.
+- **Host key:** the pin closes the spec gap. Two low points:
+  - The pinned key is the one trusted in earlier sessions (trust on first use), with no recorded out-of-band fingerprint check.
+  - The control receipt does not record the SSH options or fingerprint used, so the receipt alone does not show that 013253Z ran with the pin. It was in the same commit.
+
+### Remaining low items (do not block either row)
+- Runner lock opened without `O_NOFOLLOW`, generic refusal text on contention, and unquoted board-returned strings in remote commands. All need an owner reinstall of the runner. They are hardening items, not correctness gaps in the evidence.
+- No POSIX unit tests for lock or deadline. The board evidence is stronger, but a regression test would protect a future runner revision.
+- Future board receipts should record the host-key fingerprint and SSH options.
+
+### Verdict: INT07 - PASS supportable
+Every item in the row now has evidence. Bitstream mismatch and the reset-boundary stale-record case are physical on 2.0. Firmware, contract, model, over-limit, loader and unsupported rejections have v1/offline evidence as before. Cancel and recovery have v1 physical evidence plus 2.0 refusal/recovery runs. The limitations cell must be rewritten in full (L5). Required limitations sentence:
+> 2.0 board (runner 3c6af13f): the runner refused an owner-altered installed fv2.bit before programming (begin/end only, no PL identity; k8-v2-board-bitstream-negative-20261211T011718Z-41cc905b), and after restore the SDK case passed (k7-v2-board-20261211T011901Z-ee95def9). Reset boundary: pu3_gap read 10 of 13 written hops, and after the runner's reset the next boot again started at hop 0 and equalled stream_v2, so no record of the interrupted epoch was delivered (k8-v2-board-controls-20261211T013253Z-c65a8ccb; first attempt 012758Z kept, misjudged OUT_COUNT). OUT_COUNT counting words written is inferred from that measurement. The EPOCH_AT cases are a firmware-internal state restart judged on the host against the restart reference, not a device-side refusal. Firmware/contract/model/trace/budget/rounding/loader/unsupported rejections are v1 CLI and offline controls; cancel and recovery are v1 K4 physical. Runner hardening (O_NOFOLLOW lock, quoted remote strings) is pending an owner reinstall.
+
+### Verdict: SDK07 - PASS supportable once the session cleanup is recorded; stays PARTIAL until then
+- Transport, prepare/ingest, lock, timeout, recovery and fixed-ROM limits are now evidenced. Host-key pinning is in place.
+- **Cleanup must be recorded before PASS, not stated as a condition.** Reasons:
+  1. §16.3 allows only `NOT_RUN/PASS/FAIL/PARTIAL/BLOCKED/STALE`. There is no conditional PASS, and a PASS whose "secrets/SSH safety" part depends on a future action is a conditional PASS under another name.
+  2. Until cleanup, a live agent key and a root runner rule exist on the board. ADR 0024 step 4 makes their removal part of the safety design.
+  3. Recording it costs minutes and happens right after this review.
+
+  The record should state: key line removed from `authorized_keys` (a key login now refused), key pair deleted locally, owner confirmed removal of `/etc/sudoers.d/fv2-board` and `/usr/local/sbin/fv2_board_run.py`, no `~/fv2_run_*` left.
+
+Required limitations sentence (for the PASS, once cleanup is recorded):
+> Transport: v1 offline UART bundle; 2.0 reviewed root-owned runner 3c6af13f behind one NOPASSWD rule, with pinned ed25519 host key, key auth and BatchMode, and no password. Prepare/ingest: v1 and 2.0 bundles reproduced and bound to raw board JSONL, tampered inputs refused. Fixed-ROM refusal stated and tested. On the 2.0 board, a contended lock was refused (exit 2, no receipt), a run past its deadline stopped at 120 s (exit 1, identity checked, no boot record), and a normal run passed after each and after an interrupted and a refused run (k8-v2-board-controls-20261211T013253Z-c65a8ccb). "SoC left in reset" rests on the runner code and the next clean run, not a register readback. The host key was pinned from the key trusted in earlier sessions. Session access was removed on <date> (<evidence>). Runner hardening (O_NOFOLLOW lock, specific busy message, quoted remote strings) and lock/deadline unit tests are pending.

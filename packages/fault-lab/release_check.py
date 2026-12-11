@@ -94,7 +94,23 @@ def pass_receipt_issue(receipt, target_contracts):
         return "FAILED_RECEIPT"
     if "pass" in receipt and receipt["pass"] is not True:
         return "FAILED_RECEIPT"
-    if receipt.get("evidence_level") == "BOARD_MEASURED" and str(receipt.get("target", "")).startswith("fv2-"):
+    if (receipt.get("evidence_level") == "BOARD_MEASURED" and str(receipt.get("target", "")).startswith("fv2-")
+            and "cases" not in receipt and ("control" in receipt or "controls" in receipt)):
+        # 2.0 board negative controls (INT07/SDK07): the point is a refusal, often before the PL is touched, so no
+        # identity is required. They still need the reviewed runner's hash read on the board, raw runner JSONL, and a
+        # PASS verdict for every control and for the normal run that follows it.
+        board, files = receipt.get("board"), receipt.get("files_sha256", {})
+        controls = receipt.get("controls") if "controls" in receipt else {"control": receipt}
+        if (not isinstance(board, dict) or not isinstance(board.get("runner_sha256"), str)
+                or len(board["runner_sha256"]) != 64 or receipt.get("mock") is True
+                or not isinstance(files, dict) or not any(name.endswith(".jsonl") for name in files)
+                or not isinstance(controls, dict) or not controls
+                or any(not isinstance(item, dict) or item.get("verdict") != "PASS"
+                       or ("after" in item and (not isinstance(item["after"], dict)
+                                                or item["after"].get("verdict") != "PASS"))
+                       for item in controls.values())):
+            return "INVALID_PHYSICAL_PROVENANCE"
+    elif receipt.get("evidence_level") == "BOARD_MEASURED" and str(receipt.get("target", "")).startswith("fv2-"):
         # 2.0 board receipts hold one raw JSONL per case, each with the PL identity the device read back.
         board, cases, files = receipt.get("board"), receipt.get("cases"), receipt.get("files_sha256", {})
         if (not isinstance(board, dict) or not isinstance(board.get("runner_sha256"), str)
