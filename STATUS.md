@@ -2,6 +2,10 @@
 
 FaultCC 2.0 會拒絕超出固定版 sequencer 8 位元欄位的 frame 大小、卷積 stride 或 flat head 的 `hop/S`，也會拒絕卷積 ring 位移未對齊 4 位元組的模型。Windows 單元測試共 113 項，跳過 12 項，其餘通過。4 個既有模型共 12 個案例，lowering 產生的 JSON 都與封存檔逐位元組相同。 [ADR 0023](docs/adr/0023-v2-module-port.md)
 
+乾淨 checkout 發行流程（2026-12-13，c87da79）：Windows 與 Linux 各 150 項測試、情境 A RTL、四個網路封裝、FaultOS、INT07 負控制、發行預檢（314 份收據）、六份 K4 實板紀錄重審全部通過；新增的第 7 步讓 G8 K4_75 與 G10 K4_50 兩份 2.0 實板紀錄稽核在乾淨 checkout 重跑，結果和封存收據相同。REL01 仍是 PARTIAL，缺新的 2.0 實板端到端執行。 [收據](evidence/k9-release-profile-20261212T172100Z-4b0ac580/receipt.json)
+
+FaultStudio 情境 D 也顯示 G10 實板重算（各組 hop 全部正確、實板 L2 與 SIM 相同、B7/B10 比值與 R03），改過的實板收據或 audit.json 都會被拒絕。 [瀏覽器收據](evidence/k6-studio-g10-20261212T171923Z-41396cbc/receipt.json)
+
 G10 實板量測（2026-12-12，硬體 76ef32f，owner 在 PYNQ-Z2 以 K4_50、50 MHz 執行主語音格 30 個單元）：我沒有用硬體端的 verifier，自己從原始收據重算。B10、B7、B6 各 13,312 個 hop 的 logits 與分類，全部和生態系從 held-out WAV 重建的 NumPy oracle 一致，每段的 CRC、字數、開機與時間戳順序也都檢查過。B10 與 B7 的實板 L2 和凍結 SIM 逐 hop 完全相同（各 13,312 個）。B7/B10 中位數 1.0961，95% 信賴區間 1.0930 至 1.1007，和硬體端完全一致，所以 R03 在實板上仍不支持。B6 的 L2 受 host 餵資料限制，依登錄只算正確性。15 個稽核變異全部被抓到。 [收據](evidence/k8-g10-board-audit-20261212T145559Z-e9875c7f/receipt.json) · [變異](evidence/k8-g10-board-audit-mutants-20261212/receipt.json)
 
 G10 正式基準（2026-12-12，硬體 20e361e，原始紀錄已在 3b8adbd 以原始位元組進版控）：我沒有用硬體端的 analyze.py，自己從 1,992 筆原始紀錄重算。每筆都比對 pin 住的 hash，並封存一份在 [收據](evidence/k5-g10-audit-20261212T062506Z-794d17ec/receipt.json)。137 格配對中位數和 bootstrap 信賴區間完全一致（另 41 格沒有資料），R01–R05 判定相同：R01、R05 成立；R02、R03、R04 不成立。Codex（gpt-6.2-sol，AI 工具）獨立審查（[REVIEW](evidence/k5-g10-review-codex-20261212/REVIEW.md)）建議 LAB04、LAB11、INT05 都維持 PARTIAL，我同意：外部 core 的比較只有 6 或 9 個單位，而且和 B10 的量測邊界不同；登錄要求的 L1、各區域流量、stack 高水位紀錄不在 G10 的資料裡；H2 PPA 和實板量測都還沒做。三列的限制欄已照審查意見改寫。
