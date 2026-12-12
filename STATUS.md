@@ -4,6 +4,8 @@ FaultCC 2.0 會拒絕超出固定版 sequencer 8 位元欄位的 frame 大小、
 
 G10 正式基準（2026-12-12，硬體 20e361e，原始紀錄已在 3b8adbd 以原始位元組進版控）：我沒有用硬體端的 analyze.py，自己從 1,992 筆原始紀錄重算。每筆都比對 pin 住的 hash，並封存一份在 [收據](evidence/k5-g10-audit-20261212T062506Z-794d17ec/receipt.json)。137 格配對中位數和 bootstrap 信賴區間完全一致（另 41 格沒有資料），R01–R05 判定相同：R01、R05 成立；R02、R03、R04 不成立。Codex（gpt-6.2-sol，AI 工具）獨立審查（[REVIEW](evidence/k5-g10-review-codex-20261212/REVIEW.md)）建議 LAB04、LAB11、INT05 都維持 PARTIAL，我同意：外部 core 的比較只有 6 或 9 個單位，而且和 B10 的量測邊界不同；登錄要求的 L1、各區域流量、stack 高水位紀錄不在 G10 的資料裡；H2 PPA 和實板量測都還沒做。三列的限制欄已照審查意見改寫。
 
+H2T 模型已對齊規格 v0.3（硬體 7923f5b，2026-12-12，Codex 在 codex/h2t-v03 實作、我檢查後合入）：mtimecmp 重設為 0（重設後 MTIP=1）、menvcfg/menvcfgh 讀 0、PLIC pending 跟著 level、trap_cause 除錯輸出、停機模式下所有存取與 H2 位元相同、只從 IMEM 取指令。14 個變異都被測試抓到；Spike 對拍重跑仍通過（k2-h2t-spike-20261212T064721Z-a1411c92）。v0.3 本身 §6.1 表格仍寫 mtimecmp 重設為全 1，與 §6.2 矛盾，已回報硬體端。
+
 H2T SDK HAL 雛形（2026-12-12，Codex gpt-6.2-sol 在 codex/h2t-hal 分支實作，經我檢查後合入）：`packages/fault-sdk/h2t/` 的 crt0 與 HAL（trap 進入、MSI/MTI/MEI 分派、CLINT、PLIC、U 模式與 syscall）。6 個編譯後在 H2T 模型上執行的測試涵蓋計時器、軟體中斷、PLIC claim/complete、U 模式 syscall、非法指令 trap，以及預設照 H2 停機。只是模擬雛形，不是驗收證據。見 [ADR 0027](docs/adr/0027-h2t-hal-prototype.md)。
 
 第二次整體複審（cec1354..175b0dd，[REVIEW](evidence/k5-rel02-delta2-review-20261212/REVIEW.md)）：沒有 high，2 個 medium 已修。M1（release-check 控制收據規則可被繞過）由 Codex 修改並經我檢查；M2（主機金鑰釘選的時間說得太早）已改正 ADR 0024、SDK07 與本頁。low 項中 L1、L2（FINAL_REPORT 以外）、L4、L5、L6、L7、L9 已處理；L3 與 L2 在 FINAL_REPORT 的部分要等 owner 再核准；L8 已在 runner 原始碼修正（0bb81f54）。鎖檔移到 root 擁有、權限為 0700 的 `/run/fv2-board`。Ubuntu-D 的 16 項 runner 測試全數通過。實板仍待 owner 安裝這個版本。

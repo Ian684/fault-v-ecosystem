@@ -1,4 +1,4 @@
-"""Compiled H2T firmware against h2t_arch.md v0.2.2 (hardware 3b8adbd)."""
+"""Compiled H2T firmware against h2t_arch.md v0.3 (hardware 7923f5b)."""
 
 from pathlib import Path
 import shutil
@@ -115,6 +115,7 @@ void h2t_on_mti(void)
 }
 int main(void)
 {
+    result[3] = H2T_CSR_READ(mip) & H2T_MIE_MTIE;
     h2t_mtimecmp_set(h2t_mtime() + 512);
     H2T_CSR_SET(mie, H2T_MIE_MTIE);
     H2T_CSR_SET(mstatus, H2T_MSTATUS_MIE);
@@ -123,9 +124,9 @@ int main(void)
     return 0;
 }
 """, mtime=0x00000001FFFFFF00)
-        # §5, §6.1: one MTI after crossing the low-word rollover; rearm clears MTIP.
+        # §5, §6.2: MTIP starts asserted. One MTI follows reprogramming and the low-word rollover.
         self.assertEqual(traps, [(0x80000007, 0, 3)])
-        self.assertEqual(result[:2], [1, 2])
+        self.assertEqual(result[:3], [1, 2, 0x80])
         self.assertEqual(machine.clint.mtimecmp, 0xFFFFFFFFFFFFFFFF)
         self.assertEqual(machine.mip() & (1 << 7), 0)
 

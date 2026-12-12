@@ -1,6 +1,6 @@
 """Differential of the H2T functional model (packages/fault-sim/h2t.py) against the pinned Spike build.
 
-Scope (v2/spec/h2t_arch.md v0.2.1 §9, hardware f384000): seeded random RV32IM + Zicsr programs with M/U switches,
+Scope (v2/spec/h2t_arch.md v0.3 §9, hardware 7923f5b): seeded random RV32IM + Zicsr programs with M/U switches,
 CSR traffic, every synchronous exception the generator can reach and a static PMP layout, run on Spike with
 `--isa=rv32im_zicsr_zicntr --priv=mu` (current Spike needs Zicntr named for
 cycle/time/instret, which the spec's rv32im_zicsr includes as base counters; spec §9 says rv32im_zicsr). Compared per Spike event, in order: retirements (pc, instruction, privilege, rd
@@ -285,7 +285,7 @@ def main():
         "SECTIONS { .text 0x80000000 : { *(.text) } :code\n"
         "  .tohost 0x8000c000 (NOLOAD) : { tohost = .; . += 8; fromhost = .; . += 8; } }\n", encoding="ascii")
     result = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "seed": SEED,
-              "spec": "v2/spec/h2t_arch.md v0.2.1 (hardware f384000), DRAFT; no H2T RTL or target exists",
+              "spec": "v2/spec/h2t_arch.md v0.3 (hardware 7923f5b), DRAFT; no H2T RTL or target exists",
               "boundary": ("H2T functional model vs Spike rv32im_zicsr_zicntr, priv mu: retirements, privilege, rd, memory, "
                            "logged CSR values, synchronous traps; cycle/time/mip, interrupts and wfi masked; "
                            "WARL/WLRL choices (MPP 01/10, mcounteren, mcause) and fence.i not exercised")}

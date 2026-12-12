@@ -1,4 +1,4 @@
-"""H2T functional model (packages/fault-sim/h2t.py) against v2/spec/h2t_arch.md v0.2.1 (hardware f384000).
+"""H2T functional model (packages/fault-sim/h2t.py) against v2/spec/h2t_arch.md v0.3 (hardware 7923f5b).
 
 Two kinds of checks:
 - Compatibility (spec §3.1, §9): with mfvhalt = 1 at reset every H2 ISA case behaves exactly as on the H2 model
@@ -6,6 +6,7 @@ Two kinds of checks:
 - Directed trap, CSR, PMP, timer, PLIC and divide cases, each with the value the spec requires written out here,
   not taken from the model.
 """
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -13,10 +14,11 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages/fault-sim"))
 sys.path.insert(0, str(ROOT / "tests"))
-from bus import Ram  # noqa: E402
+from bus import BusAccessError, Ram  # noqa: E402
 import core  # noqa: E402
 import h2t  # noqa: E402
 from isa_cases import EBREAK, ECALL, INITIAL, RAM, cases, imm, load_value, reg, store  # noqa: E402
+from soc import WordBus  # noqa: E402
 
 MRET, WFI = 0x30200073, 0x10500073
 MSTATUS, MIE, MTVEC, MCOUNTEREN, MSCRATCH, MEPC, MCAUSE, MTVAL, MIP = (
@@ -157,6 +159,156 @@ class TrapTests(unittest.TestCase):
         self.assertEqual(machine.halt, (8, 4 * 5, 0))
         self.assertEqual((machine.csr["mepc"], machine.csr["mcause"]), (0, 0))
         self.assertTrue(machine.csr_read(MIP) & (1 << 7))                # still visible in mip
+
+
+class V03Tests(unittest.TestCase):
+    def test_device_reset_and_mtip(self):
+        # §6.2 explicitly resets mtimecmp to zero. §5 derives MTIP from the comparison.
+        machine = h2t.H2TMachine([nop()], halt_on_trap=False)
+        self.assertEqual([machine.clint.read(offset) for offset in (0, 0x4000, 0x4004, 0xBFF8, 0xBFFC)], [0] * 5)
+        offsets = [*range(4, 33, 4), 0x1000, 0x2000, 0x200000, 0x200004]
+        self.assertEqual([machine.plic.read(offset) for offset in offsets], [0] * len(offsets))
+        self.assertEqual(machine.plic.levels, [False] * 9)
+        self.assertEqual(machine.plic.claimed, set())
+        self.assertEqual(machine.csr_read(MIP), 0x80)
+        self.assertEqual(machine.csr_read(MIE), 0)
+        self.assertIsInstance(machine.step(), h2t.Retire)
+
+    def test_menvcfg_csrs_are_writable_zero(self):
+        # §3: CSRRW is legal but has no effect. Both reads and the CSRRW old value are zero.
+        for address in (0x30A, 0x31A):
+            with self.subTest(address=hex(address)):
+                machine = h2t.H2TMachine([csrr(2, address), csr(1, 3, 1, address), csrr(4, address)],
+                                         halt_on_trap=False)
+                machine.registers[1:5] = [0xFFFFFFFF, 1, 1, 1]
+                for _ in range(3):
+                    self.assertIsInstance(machine.step(), h2t.Retire)
+                self.assertEqual(machine.registers[2:5], [0, 0, 0])
+
+    def test_plic_level_falls_before_claim(self):
+        # §6.2: pending follows level until claim, and a claim returns 0 if no other source is pending.
+        machine = h2t.H2TMachine([])
+        plic = machine.plic
+        plic.write(6 * 4, 3)
+        plic.write(0x2000, 1 << 6)
+        plic.levels[6] = True
+        self.assertEqual(plic.read(0x1000), 0x40)
+        self.assertEqual(machine.csr_read(MIP) & 0x800, 0x800)
+        plic.levels[6] = False
+        self.assertEqual(plic.read(0x1000), 0)
+        self.assertEqual(machine.csr_read(MIP) & 0x800, 0)
+        self.assertEqual(plic.read(0x200004), 0)
+
+    def test_debug_outputs_latch_last_trap(self):
+        # §8: mirror the exception first, then replace it with a timer interrupt (§5).
+        machine = h2t.H2TMachine([nop(), 0xFFFFFFFF, csrw(MCAUSE, 5), nop()], halt_on_trap=False)
+        machine.csr_write(MTVEC, 8)
+        machine.registers[5] = 7
+
+        def debug():
+            return machine.trap_seen, machine.trap_cause, machine.halt_cause, machine.fault_pc, machine.fault_addr
+
+        self.assertEqual(debug(), (False, 0, 0, 0, 0))
+        machine.step()
+        self.assertEqual(machine.step(), h2t.Trap(2, 4, 0xFFFFFFFF, 3))
+        self.assertEqual(debug(), (True, 2, 1, 4, 0xFFFFFFFF))
+        self.assertIsNone(machine.halt)
+        self.assertIsInstance(machine.step(), h2t.Retire)
+        self.assertEqual(machine.csr_read(MCAUSE), 7)
+        self.assertEqual(debug(), (True, 2, 1, 4, 0xFFFFFFFF))
+        machine.csr_write(MIE, 0x80)
+        machine.csr_write(MSTATUS, 0x1808)
+        self.assertEqual(machine.step(), h2t.Trap(0x80000007, 12, 0, 3))
+        self.assertEqual(debug(), (True, 0x80000007, 0, 12, 0))
+        self.assertIsNone(machine.halt)
+
+    def test_fetch_outside_imem_even_with_pmp_execute_permission(self):
+        # §2: a fetch may only target IMEM, regardless of PMP permissions.
+        for address in (0x4000, 0x02000000, 0x0C000000, 0x10000000, 0x10010000, 0x20001000):
+            with self.subTest(address=hex(address)):
+                machine = h2t.H2TMachine([nop()], base=address, halt_on_trap=False)
+                machine.pmp.write_addr(0, 0x3FFFFFFF)
+                machine.pmp.write_cfg(0, 0x9D)  # Locked NAPOT RX across the physical map.
+                self.assertEqual(machine.step(), h2t.Trap(1, address, address, 3))
+
+    def test_sequencer_rejection_depends_on_halt_mode(self):
+        # §2: H2 dispatches the narrow command before halting. Trap mode rejects before dispatch.
+        class Sequencer:
+            def __init__(self):
+                self.commands = []
+
+            def write(self, addr, value, size):
+                self.commands.append((addr, value, size))
+                raise BusAccessError("rejected sequencer store")
+
+            def read(self, addr, size):
+                raise AssertionError("read of write-only sequencer command dispatched")
+
+        addr = 0x20001400
+        for halt_on_trap in (True, False):
+            with self.subTest(halt_on_trap=halt_on_trap):
+                bus = Sequencer()
+                machine = h2t.H2TMachine([store(0, 1, 2, 0)], bus, halt_on_trap=halt_on_trap)
+                machine.registers[1:3] = [addr, 0xA5]
+                record = machine.step()
+                if halt_on_trap:
+                    self.assertEqual(bus.commands, [(addr, 0xA5, 1)])
+                    self.assertEqual(machine.halt, (7, 0, addr))
+                else:
+                    self.assertEqual(bus.commands, [])
+                    self.assertEqual(record, h2t.Trap(7, 0, addr, 3))
+        machine = h2t.H2TMachine([imm(3, 2, 2, 1, 0)], Sequencer(), halt_on_trap=False)
+        machine.registers[1] = addr
+        self.assertEqual(machine.step(), h2t.Trap(5, 0, addr, 3))
+
+    def test_clint_plic_access_faults_in_trap_mode(self):
+        # §2 and §4.1: byte, halfword and misaligned word operations all raise access faults.
+        for base in (0x02000000, 0x0C000000):
+            for f3, offset in ((0, 0), (1, 0), (1, 1), (2, 2)):
+                for write in (False, True):
+                    with self.subTest(base=hex(base), f3=f3, offset=offset, write=write):
+                        word = store(f3, 1, 2, offset) if write else imm(3, 2, f3, 1, offset)
+                        machine = h2t.H2TMachine([word], halt_on_trap=False)
+                        machine.registers[1:3] = [base, 1]
+                        self.assertEqual(machine.step(), h2t.Trap(7 if write else 5, 0, base + offset, 3))
+                        self.assertEqual(machine.registers[2], 1)
+                        self.assertEqual(machine.clint.msip, 0)
+
+    def test_halt_mode_uses_h2_bus_and_alignment(self):
+        # §2 and §3.1: CLINT and PLIC are absent on H2. H2 alignment still precedes the bus.
+        for address in (0x02000000, 0x0C000000):
+            for offset, halt_cause in ((0, 6), (2, 4)):
+                with self.subTest(address=hex(address), offset=offset):
+                    machine = h2t.H2TMachine([imm(3, 2, 2, 1, offset)], ram())
+                    machine.registers[1] = address
+                    self.assertIsNone(machine.step())
+                    self.assertEqual(machine.halt, (halt_cause, 0, address + offset))
+                    self.assertFalse(machine.trap_seen)
+
+    def test_pmp_first_entry_matching_any_byte_wins(self):
+        # §7: entry 0 matches only the final two bytes, so entry 1 cannot authorize the access.
+        pmp = h2t.Pmp()
+        pmp.write_addr(0, 0x10000004 >> 2)
+        pmp.write_cfg(0, 0x11)  # NA4 R
+        pmp.write_addr(1, 0x10000000 >> 2)
+        pmp.write_cfg(1, 0x19)  # 8-byte NAPOT R
+        for mode in (h2t.U, h2t.M):
+            self.assertFalse(pmp.allows(0x10000002, 4, "r", mode))
+            self.assertTrue(pmp.allows(0x10000000, 4, "r", mode))
+
+    def test_dma_and_accelerator_use_h2_job_registers(self):
+        # §2: both H2 job windows retain their 1.0 layout. Offset 8 is the RW source-A register.
+        profile = json.loads((ROOT / "contracts/fv1-asic-core.json").read_bytes())
+        for halt_on_trap in (True, False):
+            for base in (0x20000300, 0x20000400):
+                with self.subTest(halt_on_trap=halt_on_trap, base=hex(base)):
+                    bus = WordBus(profile)
+                    words = [store(2, 1, 2, 8), imm(3, 3, 2, 1, 8)]
+                    machine = h2t.H2TMachine(words, bus, halt_on_trap=halt_on_trap)
+                    machine.registers[1:3] = [base, 0x10000010]
+                    self.assertIsInstance(machine.step(), h2t.Retire)
+                    self.assertIsInstance(machine.step(), h2t.Retire)
+                    self.assertEqual(machine.registers[3], 0x10000010)
 
 
 class PrivilegeTests(unittest.TestCase):
@@ -377,7 +529,7 @@ class CsrAndDivideTests(unittest.TestCase):
         machine.csr_write(MEPC, 0x1003)
         self.assertEqual((machine.csr["mtvec"], machine.csr["mepc"]), (0x1000, 0x1000))
         machine.csr_write(MIP, 0xFFFFFFFF)
-        self.assertEqual(machine.csr_read(MIP), 0)
+        self.assertEqual(machine.csr_read(MIP), 0x80)                     # writes cannot change reset MTIP
         self.assertEqual(machine.csr_read(MFVHALT), 0)
 
     def test_minstret_write_is_seen_by_next_instruction(self):

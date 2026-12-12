@@ -1,4 +1,4 @@
-"""Functional model of the H2T core (Fault-V 2.0 with traps), from v2/spec/h2t_arch.md v0.2.1 (hardware f384000).
+"""Functional model of the H2T core (Fault-V 2.0 with traps), from v2/spec/h2t_arch.md v0.3 (hardware 7923f5b).
 
 H2T is a draft variant: no RTL exists yet and no target is locked, so nothing here is evidence about hardware. The
 model is written from the specification alone, to be compared later with Spike and with the H2T RTL.
@@ -46,7 +46,7 @@ class TrapRaised(Exception):
 
 class Clint:
     def __init__(self):
-        self.msip, self.mtimecmp, self.mtime = 0, MASK | (MASK << 32), 0
+        self.msip = self.mtimecmp = self.mtime = 0  # Reset per §6.2: MTIP starts pending.
 
     def read(self, offset):
         values = {0x0: self.msip, 0x4000: self.mtimecmp & MASK, 0x4004: self.mtimecmp >> 32,
@@ -81,7 +81,7 @@ class Plic:
     def best(self):
         """Highest-priority pending enabled source with priority > threshold (ties to the lowest id), or 0.
 
-        Spec v0.2.1 §6.2: claim != 0 exactly when MEIP = 1; priority 0 is never claimable."""
+        Spec §6.2: claim != 0 exactly when MEIP = 1; priority 0 is never claimable."""
         candidates = [i for i in self.pending() if self.enable >> i & 1 and self.priority[i] > self.threshold]
         return min(candidates, key=lambda i: (-self.priority[i], i)) if candidates else 0
 
@@ -174,23 +174,35 @@ class Pmp:
 
 
 class GuardedBus:
-    """CPU-side bus: PMP check first, then the CLINT/PLIC, then the SoC bus. Word accesses only on CLINT/PLIC."""
+    """Route halt-mode data accesses to H2 and check trap-mode requests before dispatch."""
 
     def __init__(self, machine, inner):
         self.machine, self.inner = machine, inner
 
     def _route(self, addr, size, kind):
         machine = self.machine
-        mode = machine.data_mode()
-        if not machine.pmp.allows(addr, size, kind, mode):
-            raise BusAccessError(f"PMP denies {kind} at 0x{addr:08x}")
-        for base, span, device in ((CLINT, CLINT_SIZE, machine.clint), (PLIC, PLIC_SIZE, machine.plic)):
-            if base <= addr < base + span:
-                if size != 4:
-                    raise BusAccessError("CLINT/PLIC accept word accesses only")
-                return device, addr - base
+        if not machine.halting():
+            if not machine.pmp.allows(addr, size, kind, machine.data_mode()):
+                raise BusAccessError(f"PMP denies {kind} at 0x{addr:08x}")
+            device, offset = self.interrupt_controller(addr)
+            if device is not None:
+                if size != 4 or addr & 3:
+                    raise BusAccessError("CLINT/PLIC accept aligned word accesses only")
+                return device, offset
+            if 0x20001000 <= addr < 0x20002000:
+                offset = addr - 0x20001000
+                permitted = 0x800 <= offset <= 0xBFC if kind == "r" else offset <= 0x410
+                if size != 4 or offset & 3 or not permitted:
+                    raise BusAccessError(f"unsupported sequencer {kind} at 0x{addr:08x}")
         if self.inner is None:
             raise BusAccessError(f"no bus at 0x{addr:08x}")
+        return None, None
+
+    def interrupt_controller(self, addr):
+        machine = self.machine
+        for base, span, device in ((CLINT, CLINT_SIZE, machine.clint), (PLIC, PLIC_SIZE, machine.plic)):
+            if base <= addr < base + span:
+                return device, addr - base
         return None, None
 
     def read(self, addr, size=4):
@@ -234,6 +246,7 @@ class H2TMachine(Machine):
         self.csr = {"mstatus": 0x1800, "mie": 0, "mtvec": 0, "mcounteren": 0, "mscratch": 0, "mepc": 0,
                     "mcause": 0, "mtval": 0, "mfvhalt": 1 if halt_on_trap else 0}
         self.mcycle, self.minstret = 0, 0
+        self._last_trap = None
         # enforce_map=False only for the Spike differential, whose image sits at 0x8000_0000.
         self.enforce_map, self.waiting = enforce_map, False
 
@@ -252,12 +265,39 @@ class H2TMachine(Machine):
     def halting(self):
         return bool(self.csr["mfvhalt"] & 1)
 
+    @property
+    def trap_seen(self):
+        return self._last_trap is not None
+
+    @property
+    def trap_cause(self):
+        return self._last_trap.cause if self.trap_seen else 0
+
+    @property
+    def halt_cause(self):
+        if self.halt is not None:
+            return self.halt[0]
+        return HALT_CAUSE.get(self.trap_cause, 0) if self.trap_seen else 0
+
+    @property
+    def fault_pc(self):
+        if self.halt is not None:
+            return self.halt[1]
+        return self._last_trap.epc if self.trap_seen else 0
+
+    @property
+    def fault_addr(self):
+        if self.halt is not None:
+            return self.halt[2]
+        return self._last_trap.tval if self.trap_seen else 0
+
     # ----- CSRs (spec §3)
     def csr_read(self, address):
         status = self.csr["mstatus"]
         counters = {0xB00: self.mcycle, 0xB02: self.minstret, 0xC00: self.mcycle, 0xC01: self.clint.mtime,
                     0xC02: self.minstret}
-        fixed = {0xF11: 0, 0xF12: 0, 0xF13: 0x00020001, 0xF14: 0, 0xF15: 0, 0x301: MISA, 0x310: 0, 0x320: 0}
+        fixed = {0xF11: 0, 0xF12: 0, 0xF13: 0x00020001, 0xF14: 0, 0xF15: 0, 0x301: MISA,
+                 0x30A: 0, 0x310: 0, 0x31A: 0, 0x320: 0}
         named = {0x300: "mstatus", 0x304: "mie", 0x305: "mtvec", 0x306: "mcounteren", 0x340: "mscratch",
                  0x341: "mepc", 0x342: "mcause", 0x343: "mtval", 0x7C0: "mfvhalt"}
         if address in named:
@@ -326,7 +366,7 @@ class H2TMachine(Machine):
         elif address in (0xB02, 0xB82):
             shift = 0 if address == 0xB02 else 32
             self.minstret = ((self.minstret & ~(MASK << shift)) | (value << shift)) & MASK64
-        # misa, mip, mstatush, mcountinhibit, mhpm*: writes ignored (WARL / read-only zero)
+        # misa, mip, menvcfg(h), mstatush, mcountinhibit, mhpm*: writes ignored (WARL / read-only zero)
 
     def execute_csr(self, word, pc):
         f3, rd, rs1, address = word >> 12 & 7, word >> 7 & 31, word >> 15 & 31, word >> 20
@@ -350,6 +390,7 @@ class H2TMachine(Machine):
         mie = status & MSTATUS_MIE
         status = (status & ~(MSTATUS_MPIE | MSTATUS_MIE | MSTATUS_MPP)) | (MSTATUS_MPIE if mie else 0)
         self.csr.update(mstatus=status | (self.mode << 11), mepc=epc & ~3, mcause=record.cause, mtval=tval & MASK)
+        self._last_trap = record
         self.mode = M
         self.pc = self.csr["mtvec"]
         return record
@@ -371,6 +412,12 @@ class H2TMachine(Machine):
         for bit, cause in ((MIP_MEIP, 11), (MIP_MSIP, 3), (MIP_MTIP, 7)):
             if ready & bit:
                 return cause
+
+    def stop(self, cause, addr=0):
+        # core.Machine checks alignment before dispatch, but §2 treats controller misalignment as an access fault.
+        if cause in (4, 5) and not self.halting() and self.bus.interrupt_controller(addr)[0] is not None:
+            cause += 2
+        super().stop(cause, addr)
         return None
 
     # ----- one step
@@ -393,7 +440,8 @@ class H2TMachine(Machine):
         offset = pc - self.base
         if self.enforce_map and not (0 <= pc < IMEM_END):
             return self.exception(1, pc, pc)
-        if 0 <= offset < len(self.words) * 4 and not pc & 3 and not self.pmp.allows(pc, 4, "x", self.mode):
+        if (not self.halting() and 0 <= offset < len(self.words) * 4 and not pc & 3
+                and not self.pmp.allows(pc, 4, "x", self.mode)):
             return self.exception(1, pc, pc)
         word = self.words[offset // 4] if 0 <= offset < len(self.words) * 4 and not pc & 3 else None
         try:

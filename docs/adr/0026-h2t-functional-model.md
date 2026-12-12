@@ -72,3 +72,23 @@ Not fixed; these are limits of a functional model of a draft spec:
 - no device wait states or cycle timing, so the latency bound C_job + D_max + 3 cannot be checked here;
 - no trap-mode debug outputs (§8).
 The spec ambiguities the review lists were sent to the hardware session for v0.3.
+
+## v0.3 alignment
+
+The functional model follows hardware draft `7923f5b` (previous draft `3b8adbd`). For reset, §6.2 sets
+`mtimecmp = 0` and MTIP = 1. This takes precedence over the all-ones reset value still listed in §6.1.
+Section 3 adds the legal zero-valued `menvcfg` and `menvcfgh` CSRs. Section 8 debug outputs latch the last
+trap independently of software writes to `mcause`. Interrupts report the high bit in `trap_cause`, with zero
+`halt_cause` and `fault_addr`.
+
+Sections 2 and 4 keep IMEM-only fetch and route halt-mode data accesses through the H2 bus. In trap mode,
+CLINT/PLIC reject narrow or misaligned accesses with cause 5 or 7, and sequencer width and register direction
+are checked before dispatch. The 1.0 job windows still delegate to the H2 bus. Directed tests cover these rules,
+the level-sensitive PLIC gateway (§6.2), and PMP's lowest-numbered any-byte match (§7).
+
+The full suite ran 133 tests with 16 skipped. Directed assertions caught 14 of 14 in-memory mutants across
+all eight alignment items. The Spike differential exited 0 after comparing 422,096 retirements and 39,020 traps.
+[Spike receipt](../../evidence/k2-h2t-spike-20261212T064721Z-a1411c92/receipt.json)
+
+The read-only hardware checkpoint separately records HEAD `2b12b59` and nine untracked paths.
+[Checkpoint receipt](../../evidence/handoff-20261212T064506Z-209e904c/receipt.json)
