@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+FaultCC 2.0 會拒絕超出固定版 sequencer 8 位元欄位的 frame 大小、卷積 stride 或 flat head 的 `hop/S`，也會拒絕卷積 ring 位移未對齊 4 位元組的模型。Windows 單元測試共 113 項，跳過 12 項，其餘通過。4 個既有模型共 12 個案例，lowering 產生的 JSON 都與封存檔逐位元組相同。 [ADR 0023](docs/adr/0023-v2-module-port.md)
+
 G10 正式基準（2026-12-12，硬體 20e361e，原始紀錄已在 3b8adbd 以原始位元組進版控）：我沒有用硬體端的 analyze.py，自己從 1,992 筆原始紀錄重算。每筆都比對 pin 住的 hash，並封存一份在 [收據](evidence/k5-g10-audit-20261212T062506Z-794d17ec/receipt.json)。137 格配對中位數和 bootstrap 信賴區間完全一致（另 41 格沒有資料），R01–R05 判定相同：R01、R05 成立；R02、R03、R04 不成立。Codex（gpt-6.2-sol，AI 工具）獨立審查（[REVIEW](evidence/k5-g10-review-codex-20261212/REVIEW.md)）建議 LAB04、LAB11、INT05 都維持 PARTIAL，我同意：外部 core 的比較只有 6 或 9 個單位，而且和 B10 的量測邊界不同；登錄要求的 L1、各區域流量、stack 高水位紀錄不在 G10 的資料裡；H2 PPA 和實板量測都還沒做。三列的限制欄已照審查意見改寫。
 
 H2T SDK HAL 雛形（2026-12-12，Codex gpt-6.2-sol 在 codex/h2t-hal 分支實作，經我檢查後合入）：`packages/fault-sdk/h2t/` 的 crt0 與 HAL（trap 進入、MSI/MTI/MEI 分派、CLINT、PLIC、U 模式與 syscall）。6 個編譯後在 H2T 模型上執行的測試涵蓋計時器、軟體中斷、PLIC claim/complete、U 模式 syscall、非法指令 trap，以及預設照 H2 停機。只是模擬雛形，不是驗收證據。見 [ADR 0027](docs/adr/0027-h2t-hal-prototype.md)。

@@ -24,9 +24,51 @@ class LowerV2Test(unittest.TestCase):
     def test_conv_weights_become_cout_cin_k_with_tap_zero_newest(self):
         model = ir()
         model["convs"][0]["input_channels"], model["convs"][0]["taps"] = 2, 2
-        model["convs"][0]["weights"] = [[10, 20, 11, 21]]                # tap-major: (t0,c0),(t0,c1),(t1,c0),(t1,c1)
-        model["convs"][0]["channels"] = 1
-        self.assertEqual(lower_v2.lower(model)["convs"][0]["weight"], [[[10, 11], [20, 21]]])
+        model["convs"][0]["weights"] = [[10, 20, 11, 21]] * 4            # tap-major: (t0,c0),(t0,c1),(t1,c0),(t1,c1)
+        self.assertEqual(lower_v2.lower(model)["convs"][0]["weight"], [[[10, 11], [20, 21]]] * 4)
+
+    def test_frame_bytes_fit_sequencer_field(self):
+        lower_v2._check_frame_bytes(255)
+        model = ir()
+        layer = model["convs"][0]
+        for channels in (252, 255, 256):
+            with self.subTest(channels=channels):
+                layer.update(channels=channels, weights=[[1] * 8] * channels, bias=[0] * channels)
+                model["fc1"]["weights"] = [[1] * channels] * 4
+                if channels == 252:
+                    self.assertEqual(lower_v2.lower(model)["arch"]["convs"][0]["cout"], 252)
+                else:
+                    reason = "ALIGN" if channels == 255 else "frame bytes"
+                    with self.assertRaisesRegex(ValueError, f"^REJECTED: .*{reason}"):
+                        lower_v2.lower(model)
+
+    def test_conv_stride_fits_sequencer_field(self):
+        model = ir()
+        layer = dict(model["convs"][0], input_channels=4, taps=256, stride=255, weights=[[1] * 1024] * 4)
+        model["convs"].append(layer)
+        self.assertEqual(lower_v2.lower(model)["arch"]["convs"][1]["s"], 255)
+        layer["stride"] = 256
+        with self.assertRaisesRegex(ValueError, "^REJECTED: .*stride"):
+            lower_v2.lower(model)
+
+    def test_flat_hop_per_stride_fits_sequencer_field(self):
+        model = ir("flat")
+        model.update(input_window=1024, frames=256)
+        model["fc1"]["weights"] = [[1] * 1024] * 4
+        self.assertEqual(lower_v2.variant(model, "state", 4 * 255, 1), ("", None, [(0, 1020)]))
+        with self.assertRaisesRegex(ValueError, "^REJECTED: .*hop/S"):
+            lower_v2.variant(model, "state", 4 * 256, 1)
+        self.assertEqual(lower_v2.variant(ir(), "state", 4 * 256, 1), ("", None, [(0, 1024)]))
+
+    def test_conv_ring_offsets_are_word_aligned(self):
+        model = ir()
+        layer = model["convs"][0]
+        self.assertEqual(lower_v2.lower(model)["arch"]["convs"][0]["s"], 4)
+        for taps, stride in ((8, 5), (7, 4)):
+            with self.subTest(taps=taps, stride=stride):
+                layer.update(taps=taps, stride=stride, weights=[[1] * taps] * 4)
+                with self.assertRaisesRegex(ValueError, "^REJECTED: .*ALIGN"):
+                    lower_v2.lower(model)
 
     def test_head_kind_follows_ir(self):
         self.assertEqual(lower_v2.lower(ir("gap"))["fc1"]["input"], "frame_sum")

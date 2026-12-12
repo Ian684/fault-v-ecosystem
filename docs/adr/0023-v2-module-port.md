@@ -40,3 +40,11 @@ All RTL evidence uses exactly the manifest's `bitstream_sources` at the hardware
 ADR 0022 point 3 ("every build, sim and run path still reject it") is superseded by point 1 above: the 2.0 paths run only with the explicit staged flag.
 
 Activation followed in ADR 0025; point 1's opt-in flag now applies only to targets that are not ACTIVE.
+
+## FaultCC sequencer validation (2026-12-12)
+
+FaultCC now rejects ring frames and convolution strides at 256 or greater before emitting model JSON. The flat head also rejects `hop/S` at 256 or greater before firmware planning. These are the 8-bit fields at `f7272017:v2/rtl/state/fv2_seq.sv:86,94,109,119`. The pinned compiler maps convolution output channels to frame bytes and uses `hop/S` for flat FC1 at `v2/tools/fv2c.py:152-179`. GAP FC1 runs on the CPU.
+
+The convolution's first input byte offset, input byte step, and output frame width must all be multiples of four. This keeps the read and write slots word-aligned as the rings wrap and avoids ALIGN (cause 3) at `v2/rtl/state/fv2_seq.sv:154,163-165,323`. The width check accepts 255 bytes, while the alignment check limits an emitted convolution frame to 252 bytes.
+
+Windows unit suite ran 113 tests with 12 skipped. Lowered JSON matched the archived artifacts for all 12 cases across the four shipped models. [Archived cases](../../evidence/k7-v2-nn-20261210T144949Z-8bcd8c50/receipt.json)

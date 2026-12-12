@@ -25,14 +25,29 @@ def bound_tools(manifest):
     return BOUND / "fv2c.py", BOUND / "fw2" / "build.sh"
 
 
+def _check_frame_bytes(frame_bytes):
+    # f7272017:v2/rtl/state/fv2_seq.sv:86,109 stores only 8 bits of r_fb (fv2c.py:155-158 uses Cout).
+    if frame_bytes >= 256:
+        raise ValueError(f"REJECTED: ring frame bytes {frame_bytes} exceed the sequencer limit of 255")
+
+
 def lower(ir):
     """Weights [cout][cin][k] (tap 0 = newest input), frame-major flat FC1, as the bound compiler reads them."""
     convs = []
-    for layer in ir["convs"]:
-        cin, taps = layer["input_channels"], layer["taps"]
+    for i, layer in enumerate(ir["convs"]):
+        cin, taps, cout, stride = layer["input_channels"], layer["taps"], layer["channels"], layer["stride"]
+        _check_frame_bytes(cout)
+        # f7272017:v2/rtl/state/fv2_seq.sv:94,119 stores conv stride in 8-bit l_s (fv2c.py:152).
+        if stride >= 256:
+            raise ValueError(f"REJECTED: conv{i} stride {stride} exceeds the sequencer limit of 255")
+        # f7272017:v2/rtl/state/fv2_seq.sv:154,163-165,323 checks both ring offsets.
+        # The first read starts at s-k, advances by s, and writes advance by one frame. This is an early compile-time
+        # check of those offsets only; the sequencer still checks every slot at run time (fail 3, ALIGN).
+        if (stride - taps) * cin % 4 or stride * cin % 4 or cout % 4:
+            raise ValueError(f"REJECTED: conv{i} ALIGN needs word-aligned input and output ring offsets")
         weight = [[[row[tap * cin + ci] for tap in range(taps)] for ci in range(cin)] for row in layer["weights"]]
         convs.append({"weight": weight, "bias": layer["bias"], "M": layer["multiplier"], "shift": layer["shift"],
-                      "cin": cin, "cout": layer["channels"], "k": taps, "s": layer["stride"]})
+                      "cin": cin, "cout": cout, "k": taps, "s": stride})
     gap = ir["head"] == "gap"
     fc1, fc2 = ir["fc1"], ir["fc2"]
     return {"format": "faultcc-native-ir/1 lowered for fv2c",
@@ -64,6 +79,9 @@ def variant(ir, kind, hop, hops, epoch_at=None):
         raise ValueError(f"UNSUPPORTED: firmware variant {kind}")
     if hop <= 0 or hop % ir["stride"]:
         raise ValueError("REJECTED: hop must be a positive multiple of the total stride")
+    # f7272017:v2/tools/fv2c.py:162-179 encodes hop/S in l_s for flat FC1; GAP computes FC1 on the CPU.
+    if ir["head"] == "flat" and hop // ir["stride"] >= 256:
+        raise ValueError(f"REJECTED: flat head hop/S {hop // ir['stride']} exceeds the sequencer limit of 255")
     whole = [(0, hop * hops)]
     if kind == "state":
         return "", None, whole
