@@ -1,0 +1,93 @@
+{
+  "run_id": "k5-g10-audit-20261212T062506Z-794d17ec",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "hardware_commit": "20e361e99f9f44355050eedb76a7a62f004b4a6c",
+  "hardware_run": "g10_frozen_20261210T085408Z_e2cd0de",
+  "method": "own recomputation from raw records; the hardware analyze.py is not used",
+  "records": 1992,
+  "status_counts": {
+    "OK": 1356,
+    "REJECTED_CAPACITY": 330,
+    "NOT_APPLICABLE": 306
+  },
+  "ok_not_exact": 0,
+  "pairs_checked": 178,
+  "pairs_with_numeric_median": 137,
+  "worst_ci_endpoint_difference": 0.0,
+  "primary": {
+    "R01_B6_over_B10": {
+      "key": [
+        "B6",
+        "B10",
+        "kws10_primary_flat",
+        256,
+        "l2"
+      ],
+      "n_units": 30,
+      "n_ok": 30,
+      "median": 34.49512667433594,
+      "ci95": [
+        34.39695663570073,
+        34.62958056353117
+      ]
+    },
+    "R02_B10_over_B9": {
+      "key": [
+        "B10",
+        "B9",
+        "kws10_primary_flat",
+        256,
+        "l2"
+      ],
+      "n_units": 30,
+      "n_ok": 30,
+      "median": 0.9798936965486729,
+      "ci95": [
+        0.9797735448239266,
+        0.9803397328991545
+      ]
+    },
+    "R03_B7_over_B10": {
+      "key": [
+        "B7",
+        "B10",
+        "kws10_primary_flat",
+        256,
+        "l2"
+      ],
+      "n_units": 30,
+      "n_ok": 30,
+      "median": 1.0961432459512275,
+      "ci95": [
+        1.0930184168153465,
+        1.1007372418832473
+      ]
+    },
+    "R04_fed_utilization": 0.8985865239467545,
+    "R05_mac_median_per_hop": {
+      "B6": 1461408.0,
+      "B10": 52384.0
+    },
+    "B9_class_mismatch": 0
+  },
+  "verdicts": {
+    "R01": "SUPPORTED",
+    "R02": "NOT_SUPPORTED",
+    "R03": "NOT_SUPPORTED",
+    "R04_utilization": "SUPPORTED",
+    "R04_pareto": "NOT_SUPPORTED",
+    "R05": "SUPPORTED",
+    "R04": "NOT_SUPPORTED"
+  },
+  "r04_pareto_source": "G10_REPORT.md \u00a75.1 at the pinned commit: B10 uses more LUT/FF/DSP than A0 (routed G8)",
+  "problems": [],
+  "software_sha256": {
+    "tests/run_g10_audit.py": "4a6a56e2e47f5db0ce600ca06fc4331a5e2b352bbc63f14728151dbf3a63596c"
+  },
+  "files_sha256": {
+    "pairs.json": "fac2e1664fc508c3cf266cd46df9e61c6685285eb68abdb8942dd1fca6b4e5b6",
+    "records.tar.gz": "cf214bb6968b3e81989b34a8a748fba8d3d6600f0f8ab319aa5b5dfbbe97f2fc",
+    "summary.json": "d006decc59f546ab3f61de9ac047dc09703002ab0858629d40cd3264b0613d2f"
+  }
+}

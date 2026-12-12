@@ -9,7 +9,7 @@ Inputs, read only:
   them. A deterministic tar.gz of the records is archived with the receipt so the ecosystem keeps the raw evidence.
 
 Checked: record count and hashes; status counts and exactness; for each of the summary's pairs, units, OK units and
-the median ratio (exact), and the 95% CI against an own bootstrap (own RNG, so within 2% of the interval width);
+the median ratio and the 95% CI (both exact, the CI by the registered bootstrap method written from ADR-0024 §6);
 R04 utilisation and R05 MAC reduction; each R01-R05 verdict from the registered rule. The R04 Pareto part comes from
 the resource table in G10_REPORT §5.1 (routed G8 checkpoints) and is quoted, not recomputed.
 """
@@ -20,7 +20,6 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import random
 import statistics
 import subprocess
 import sys
@@ -65,9 +64,12 @@ def paired(records, base, cand, model, hop, metric):
     return units, ratios
 
 
-def bootstrap(values, rng):
-    draws = sorted(statistics.median(rng.choices(values, k=len(values))) for _ in range(DRAWS))
-    return draws[int(0.025 * DRAWS)], draws[int(0.975 * DRAWS) - 1]
+def bootstrap(values):
+    """Registered method (ADR-0024 §6): per cell a fresh generator with the seed, 2,000 whole-unit draws,
+    interpolated 2.5/97.5 percentiles of the draw medians. Written here from the ADR text, not copied from analyze.py."""
+    import numpy as np
+    draws = np.random.default_rng(SEED).choice(values, size=(DRAWS, len(values)))
+    return [float(x) for x in np.quantile(np.median(draws, axis=1), [0.025, 0.975])]
 
 
 def main():
@@ -116,7 +118,6 @@ def main():
         if statuses != summary["status_counts"] or not_exact or summary["n_runs"] != len(records):
             problems.append(f"status counts {statuses} vs {summary['status_counts']}, not exact {len(not_exact)}")
 
-        rng = random.Random(SEED)
         pairs, worst_ci = [], 0.0
         for item in summary["pairs"]:
             units, ratios = paired(records, item["base"], item["cand"], item["model"], item["hop"], item["metric"])
@@ -124,21 +125,21 @@ def main():
                    "n_units": len(units), "n_ok": len(ratios)}
             if ratios:
                 own["median"] = statistics.median(ratios.values())
-                own["ci95"] = bootstrap(list(ratios.values()), rng)
+                own["ci95"] = bootstrap(list(ratios.values()))
             if (own["n_units"], own["n_ok"]) != (item["n_units"], item["n_ok"]):
                 problems.append(f"{own['key']}: units {own['n_units']}/{own['n_ok']} vs {item['n_units']}/{item['n_ok']}")
             elif ratios:
                 if abs(own["median"] - item["median"]) > 1e-9 * abs(item["median"]):
                     problems.append(f"{own['key']}: median {own['median']} vs {item['median']}")
                 low, high = item["ci95"]
-                width = max(high - low, 1e-12 * abs(item["median"]))
-                drift = max(abs(own["ci95"][0] - low), abs(own["ci95"][1] - high)) / width
+                drift = max(abs(own["ci95"][0] - low), abs(own["ci95"][1] - high))
                 worst_ci = max(worst_ci, drift)
-                if drift > 0.02 and abs(own["ci95"][0] - low) + abs(own["ci95"][1] - high) > 1e-3 * abs(item["median"]):
+                if drift > 1e-9 * abs(item["median"]):
                     problems.append(f"{own['key']}: CI {own['ci95']} vs {item['ci95']}")
             pairs.append(own)
         result["pairs_checked"] = len(pairs)
-        result["worst_ci_drift_fraction_of_width"] = worst_ci
+        result["pairs_with_numeric_median"] = sum("median" in p for p in pairs)
+        result["worst_ci_endpoint_difference"] = worst_ci
 
         def pick(base, cand):
             key = [base, cand, *PRIMARY, "l2"]
