@@ -1,4 +1,4 @@
-"""Functional model of the H2T core (Fault-V 2.0 with traps), from v2/spec/h2t_arch.md v0.3 (hardware 7923f5b).
+"""Functional model of the H2T core (Fault-V 2.0 with traps), from v2/spec/h2t_arch.md v0.3.1 (hardware f8e4b24).
 
 H2T is a draft variant: no RTL exists yet and no target is locked, so nothing here is evidence about hardware. The
 model is written from the specification alone, to be compared later with Spike and with the H2T RTL.
@@ -29,6 +29,9 @@ MSTATUS_MIE, MSTATUS_MPIE, MSTATUS_MPP, MSTATUS_MPRV, MSTATUS_TW = 1 << 3, 1 << 
 MIP_MSIP, MIP_MTIP, MIP_MEIP = 1 << 3, 1 << 7, 1 << 11
 CLINT, PLIC = 0x02000000, 0x0C000000
 CLINT_SIZE, PLIC_SIZE = 0x10000, 0x400000
+UART_STATUS, UART_RX, GPIO_CHANGE = 0x20000104, 0x20000108, 0x20000208
+SEQ_BASE, SEQ_COMMAND, SEQ_ACK, SEQ_FLAGS = 0x20001000, 0x20001400, 0x20001410, 0x200018C0
+SEQ_BUSY, SEQ_ERROR = 2, 4  # H2 status word 0, as in fault_os_seq.h.
 # mcause -> manifest halt_cause (spec §3.1); the inverse maps a core.Machine halt to its exception.
 HALT_CAUSE = {2: 1, 0: 2, 1: 3, 4: 4, 6: 5, 5: 6, 7: 7, 8: 8, 11: 8, 3: 9}
 CORE_CAUSE = {1: 2, 2: 0, 3: 1, 4: 4, 5: 6, 6: 5, 7: 7}
@@ -71,12 +74,14 @@ class Clint:
 class Plic:
     """Standard PLIC layout, one context (hart 0 M-mode), sources 1..8, level-triggered gateways."""
 
-    def __init__(self):
+    def __init__(self, source_level=None):
         self.priority, self.levels, self.claimed = [0] * 9, [False] * 9, set()
         self.enable, self.threshold = 0, 0
+        self.source_level = source_level
 
     def pending(self):
-        return {i for i in range(1, 9) if self.levels[i] and i not in self.claimed}
+        return {i for i in range(1, 9) if i not in self.claimed
+                and (self.levels[i] or (self.source_level is not None and self.source_level(i)))}
 
     def best(self):
         """Highest-priority pending enabled source with priority > threshold (ties to the lowest id), or 0.
@@ -121,6 +126,57 @@ class Plic:
             raise BusAccessError(f"PLIC offset 0x{offset:x}")
         else:
             raise BusAccessError("PLIC pending is read-only")
+
+
+class InterruptDevices:
+    """H2T-only register state. Signal inputs are supplied at functional device boundaries."""
+
+    def __init__(self):
+        self.done_pending = self.bus_err = False
+        self.gpio_input = self.gpio_change = 0
+        self.uart_rx = None  # None is empty, including at reset. Byte 0 is valid data.
+
+    def update_sequencer(self, *, done_pending=False, bus_err=False, clear=0):
+        """Apply one device event; a simultaneous set wins over a write-one-to-clear."""
+        self.done_pending = done_pending or (self.done_pending and not clear & 1)
+        self.bus_err = bus_err or (self.bus_err and not clear & 2)
+
+    def complete_command(self, status):
+        if not status & SEQ_ERROR:
+            self.update_sequencer(done_pending=True)
+
+    def sample_gpio(self, synchronized_input, *, clear=0):
+        pins = synchronized_input & 3
+        self.gpio_change = (self.gpio_change & ~clear) | (pins ^ self.gpio_input)
+        self.gpio_input = pins
+
+
+class SequencerBus:
+    """Adapt an H2 bus with a sequencer and a side-effect-free status-word-0 callback.
+
+    A successful command write returns on acceptance. If the device is still busy, its caller
+    reports completion via machine.devices.complete_command(status) when it actually finishes.
+    The engine reports rejected out-of-map accesses via machine.devices.update_sequencer(bus_err=True).
+    """
+
+    def __init__(self, inner, status):
+        self.inner, self.status = inner, status
+
+    @property
+    def uart_tx_idle(self):
+        return getattr(self.inner, "uart_tx_idle", None)
+
+    def read(self, addr, size=4):
+        return self.inner.read(addr, size)
+
+    def write(self, addr, value, size=4):
+        return self.inner.write(addr, value, size)
+
+    def write_command(self, value, devices):
+        self.write(SEQ_COMMAND, value, 4)
+        status = self.status()
+        if not status & SEQ_BUSY:
+            devices.complete_command(status)
 
 
 class Pmp:
@@ -189,11 +245,15 @@ class GuardedBus:
                 if size != 4 or addr & 3:
                     raise BusAccessError("CLINT/PLIC accept aligned word accesses only")
                 return device, offset
-            if 0x20001000 <= addr < 0x20002000:
-                offset = addr - 0x20001000
+            if SEQ_BASE <= addr < SEQ_BASE + 0x1000:
+                offset = addr - SEQ_BASE
                 permitted = 0x800 <= offset <= 0xBFC if kind == "r" else offset <= 0x410
                 if size != 4 or offset & 3 or not permitted:
                     raise BusAccessError(f"unsupported sequencer {kind} at 0x{addr:08x}")
+            if (addr & ~3) in (SEQ_FLAGS, SEQ_ACK, GPIO_CHANGE, UART_RX):
+                if size != 4 or addr & 3:
+                    raise BusAccessError("H2T device additions accept word accesses only")
+                return self, addr
         if self.inner is None:
             raise BusAccessError(f"no bus at 0x{addr:08x}")
         return None, None
@@ -207,11 +267,36 @@ class GuardedBus:
 
     def read(self, addr, size=4):
         device, offset = self._route(addr, size, "r")
-        return device.read(offset) if device else self.inner.read(addr, size)
+        devices = self.machine.devices
+        if device is self:
+            if addr == SEQ_FLAGS:
+                return int(devices.done_pending) | (int(devices.bus_err) << 1)
+            if addr == GPIO_CHANGE:
+                return devices.gpio_change
+            return devices.uart_rx if devices.uart_rx is not None else 0
+        if device is not None:
+            return device.read(offset)
+        value = self.inner.read(addr, size)
+        if addr == UART_STATUS and not self.machine.halting():
+            return (value & ~4) | (4 if devices.uart_rx is not None else 0)
+        return value
 
     def write(self, addr, value, size=4):
         device, offset = self._route(addr, size, "w")
-        return device.write(offset, value) if device else self.inner.write(addr, value, size)
+        devices = self.machine.devices
+        if device is self:
+            if addr == SEQ_ACK:
+                devices.update_sequencer(clear=value)
+            elif addr == GPIO_CHANGE:
+                devices.sample_gpio(devices.gpio_input, clear=value)
+            else:
+                devices.uart_rx = None
+        elif device is not None:
+            return device.write(offset, value)
+        elif addr == SEQ_COMMAND and not self.machine.halting() and isinstance(self.inner, SequencerBus):
+            self.inner.write_command(value, devices)
+        else:
+            return self.inner.write(addr, value, size)
 
 
 def divide(op, left, right):
@@ -238,10 +323,12 @@ def divide(op, left, right):
 
 
 class H2TMachine(Machine):
-    def __init__(self, words, bus=None, base=0, halt_on_trap=True, enforce_map=True):
+    def __init__(self, words, bus=None, base=0, halt_on_trap=True, enforce_map=True, *, source_level=None):
         super().__init__(words, None, base, {"zmmul"})
         self.mode = M
-        self.clint, self.plic, self.pmp = Clint(), Plic(), Pmp()
+        self.clint, self.plic, self.pmp = Clint(), Plic(self.device_source_level), Pmp()
+        self.devices = InterruptDevices()
+        self.source_level = source_level
         self.bus = GuardedBus(self, bus)
         self.csr = {"mstatus": 0x1800, "mie": 0, "mtvec": 0, "mcounteren": 0, "mscratch": 0, "mepc": 0,
                     "mcause": 0, "mtval": 0, "mfvhalt": 1 if halt_on_trap else 0}
@@ -251,6 +338,25 @@ class H2TMachine(Machine):
         self.enforce_map, self.waiting = enforce_map, False
 
     # ----- state helpers
+    def device_source_level(self, source):
+        """Read a device level, falling back to the optional hook where state is unavailable."""
+        devices, bus = self.devices, self.bus.inner
+        if source == 1:
+            return devices.done_pending
+        if source == 2 and isinstance(bus, SequencerBus):
+            return bool(bus.status() & SEQ_ERROR)
+        if source == 5:
+            idle = getattr(bus, "uart_tx_idle", None)
+            if idle is not None:
+                return idle
+        if source == 6:
+            return devices.uart_rx is not None
+        if source == 7:
+            return bool(devices.gpio_change)
+        if source == 8:
+            return devices.bus_err
+        return self.source_level is not None and self.source_level(source)
+
     def data_mode(self):
         status = self.csr["mstatus"]
         if self.mode == M and status & MSTATUS_MPRV:
@@ -515,8 +621,8 @@ class H2TMachine(Machine):
         return None
 
 
-def run(words, bus=None, *, base=0, max_steps=4096, halt_on_trap=True):
-    machine = H2TMachine(words, bus, base, halt_on_trap)
+def run(words, bus=None, *, base=0, max_steps=4096, halt_on_trap=True, source_level=None):
+    machine = H2TMachine(words, bus, base, halt_on_trap, source_level=source_level)
     records = []
     for _ in range(max_steps):
         record = machine.step()

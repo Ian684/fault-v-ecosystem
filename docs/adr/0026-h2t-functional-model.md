@@ -68,7 +68,6 @@ Codex gpt-6.2-sol (an AI tool, read-only) reviewed the model against spec v0.2.2
 
 Not fixed; these are limits of a functional model of a draft spec:
 - data accesses outside CLINT/PLIC go to the bus the caller supplies;
-- PLIC sources are not wired to devices (sequencer, GPIO, UART, stream);
 - no device wait states or cycle timing, so the latency bound C_job + D_max + 3 cannot be checked here;
 - no trap-mode debug outputs (§8).
 The spec ambiguities the review lists were sent to the hardware session for v0.3.
@@ -92,3 +91,21 @@ all eight alignment items. The Spike differential exited 0 after comparing 422,0
 
 The read-only hardware checkpoint separately records HEAD `2b12b59` and nine untracked paths.
 [Checkpoint receipt](../../evidence/handoff-20261212T064506Z-209e904c/receipt.json)
+
+## Interrupt sources
+
+The model uses H2T v0.3.1 (`f8e4b24`, §§2, 6.2–6.3 and 8). Sources 1 and 8 follow the sequencer IRQ flags, source 2
+follows the wrapped sequencer's sticky status error, and sources 5–7 follow TX idle, RX valid and synchronized GPIO
+change flags. The PLIC samples live levels and masks claimed sources through completion. The local flags use explicit
+write-one-to-clear with set priority in a simultaneous device event. RX reads retain the byte, and writes pop it.
+
+`SequencerBus` delegates H2 requests and recognizes a successful command that completes on its write. A busy device
+reports completion explicitly. The model accepts explicit engine bus-error events because the existing H2 buses have
+no 2.0 sequencer and the exact rejection condition is deferred to H2T-3. The optional `source_level(id)` hook supplies
+stream source levels and can supply sequencer error or TX idle when the attached bus lacks those signals. The H2
+stream bus exposes input consumption and captures result writes. The draft defers the IRQ signal definitions for both
+stream sources to H2T-3. GPIO samples and received bytes are inputs to the functional model. Trap mode exposes the
+H2T registers, while halt mode delegates accesses to the H2 bus.
+
+The Spike run compares the trap/CSR/PMP workload with interrupts masked. Directed tests check the interrupt rules.
+[Spike receipt](../../evidence/k2-h2t-spike-20261212T065847Z-748b9b3d/receipt.json)

@@ -16,6 +16,8 @@ def overlaps(a, b):
 
 
 class WordBus:
+    uart_tx_idle = True  # Functional TX writes complete immediately.
+
     def __init__(self, profile):
         self.mmio = profile["mmio"]
         regions = [(r["base"], r["base"] + r["size"]) for r in profile["memory_map"]
@@ -104,7 +106,7 @@ class WordBus:
         if addr == self.mmio["gpio_in"]:
             return 0
         if addr == self.mmio["uart_status"]:
-            return 1
+            return int(self.uart_tx_idle)
         engine, name = self.job_register(addr)
         regs = self.jobs[engine]
         if name == "status" and regs["status"] & 1:
