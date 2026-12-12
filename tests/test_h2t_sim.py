@@ -314,6 +314,52 @@ class InterruptTests(unittest.TestCase):
         self.assertEqual(machine.pc, 4)
 
 
+class ReviewFixTests(unittest.TestCase):
+    """Findings of the Codex review of the model (evidence/k5-h2t-review-codex-20261212/REVIEW.md)."""
+
+    def test_wfi_retires_before_the_interrupt_it_wakes_for(self):
+        # Spec §5: a stalled wfi retires when an enabled interrupt becomes pending; the trap saves mepc = wfi + 4.
+        machine = h2t.H2TMachine([WFI, nop(), nop()], ram(), halt_on_trap=False)
+        machine.csr["mie"], machine.csr["mstatus"] = 1 << 7, machine.csr["mstatus"] | h2t.MSTATUS_MIE
+        machine.clint.mtimecmp = 3
+        records = []
+        while not records or not isinstance(records[-1], h2t.Trap):
+            records.append(machine.step())
+        self.assertIsInstance(records[0], h2t.Stall)
+        retired = [r for r in records if isinstance(r, h2t.Retire)]
+        trap = next(r for r in records if isinstance(r, h2t.Trap))
+        self.assertEqual(retired[0].word, WFI)
+        self.assertEqual((trap.cause, trap.epc), (0x80000007, 4))
+        self.assertEqual(machine.minstret, 1)
+
+    def test_counters_wrap_at_64_bits(self):
+        machine = h2t.H2TMachine([nop()] * 4, ram())
+        machine.clint.mtime, machine.clint.mtimecmp = (1 << 64) - 1, 5
+        machine.step()
+        self.assertEqual(machine.clint.mtime, 0)
+        self.assertFalse(machine.mip() & (1 << 7))                        # 0 < mtimecmp after the wrap
+        machine.csr_write(0xB00, MASK_ALL)
+        machine.csr_write(0xB80, MASK_ALL)
+        machine.step()
+        self.assertEqual(machine.mcycle, 0)
+
+    def test_mcycle_write_is_seen_by_next_instruction(self):
+        program = [*load_value(5, 100), csrw(0xB00, 5), csrr(6, 0xB00), EBREAK]
+        machine, _ = run(program)
+        self.assertEqual(machine.registers[6], 100)
+
+    def test_fetch_outside_imem_is_an_access_fault(self):
+        # Spec §2: IMEM is 16 KiB at 0; fetch from elsewhere raises cause 1 with mtval = pc.
+        machine = h2t.H2TMachine([nop()] * 8, ram(), base=0x4000 - 8, halt_on_trap=False)
+        machine.pc = 0x4000 - 8
+        self.assertIsInstance(machine.step(), h2t.Retire)
+        self.assertIsInstance(machine.step(), h2t.Retire)
+        self.assertEqual(machine.step(), h2t.Trap(1, 0x4000, 0x4000, h2t.M))
+
+
+MASK_ALL = 0xFFFFFFFF
+
+
 class CsrAndDivideTests(unittest.TestCase):
     def test_csr_rules(self):
         machine = h2t.H2TMachine([nop()], ram(), halt_on_trap=False)

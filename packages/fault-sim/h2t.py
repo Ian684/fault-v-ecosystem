@@ -21,6 +21,8 @@ from bus import BusAccessError
 from core import Machine
 
 MASK = 0xFFFFFFFF
+MASK64 = (1 << 64) - 1
+IMEM_END = 0x4000                  # spec §2: IMEM 16 KiB at 0; the CPU fetches only from IMEM (as H2)
 M, U = 3, 0
 MISA = 0x40901100
 MSTATUS_MIE, MSTATUS_MPIE, MSTATUS_MPP, MSTATUS_MPRV, MSTATUS_TW = 1 << 3, 1 << 7, 3 << 11, 1 << 17, 1 << 21
@@ -58,10 +60,10 @@ class Clint:
             self.msip = value & 1
         elif offset in (0x4000, 0x4004):
             shift = 0 if offset == 0x4000 else 32
-            self.mtimecmp = (self.mtimecmp & ~(MASK << shift)) | (value << shift)
+            self.mtimecmp = ((self.mtimecmp & ~(MASK << shift)) | (value << shift)) & ((1 << 64) - 1)
         elif offset in (0xBFF8, 0xBFFC):
             shift = 0 if offset == 0xBFF8 else 32
-            self.mtime = (self.mtime & ~(MASK << shift)) | (value << shift)
+            self.mtime = ((self.mtime & ~(MASK << shift)) | (value << shift)) & ((1 << 64) - 1)
         else:
             raise BusAccessError(f"CLINT offset 0x{offset:x}")
 
@@ -224,7 +226,7 @@ def divide(op, left, right):
 
 
 class H2TMachine(Machine):
-    def __init__(self, words, bus=None, base=0, halt_on_trap=True):
+    def __init__(self, words, bus=None, base=0, halt_on_trap=True, enforce_map=True):
         super().__init__(words, None, base, {"zmmul"})
         self.mode = M
         self.clint, self.plic, self.pmp = Clint(), Plic(), Pmp()
@@ -232,6 +234,8 @@ class H2TMachine(Machine):
         self.csr = {"mstatus": 0x1800, "mie": 0, "mtvec": 0, "mcounteren": 0, "mscratch": 0, "mepc": 0,
                     "mcause": 0, "mtval": 0, "mfvhalt": 1 if halt_on_trap else 0}
         self.mcycle, self.minstret = 0, 0
+        # enforce_map=False only for the Spike differential, whose image sits at 0x8000_0000.
+        self.enforce_map, self.waiting = enforce_map, False
 
     # ----- state helpers
     def data_mode(self):
@@ -318,10 +322,10 @@ class H2TMachine(Machine):
             self.pmp.write_addr(address - 0x3B0, value)
         elif address in (0xB00, 0xB80):
             shift = 0 if address == 0xB00 else 32
-            self.mcycle = (self.mcycle & ~(MASK << shift)) | (value << shift)
+            self.mcycle = ((self.mcycle & ~(MASK << shift)) | (value << shift)) & MASK64
         elif address in (0xB02, 0xB82):
             shift = 0 if address == 0xB02 else 32
-            self.minstret = (self.minstret & ~(MASK << shift)) | (value << shift)
+            self.minstret = ((self.minstret & ~(MASK << shift)) | (value << shift)) & MASK64
         # misa, mip, mstatush, mcountinhibit, mhpm*: writes ignored (WARL / read-only zero)
 
     def execute_csr(self, word, pc):
@@ -373,13 +377,22 @@ class H2TMachine(Machine):
     def step(self):
         if self.halt is not None:
             return None
-        self.mcycle += 1
-        self.clint.mtime += 1
+        self.mcycle = (self.mcycle + 1) & MASK64
+        self.clint.mtime = (self.clint.mtime + 1) & MASK64
+        if self.waiting:
+            # A stalled wfi retires first when a locally enabled interrupt becomes pending (spec §5); the interrupt,
+            # if eligible, is taken on the next step with mepc = the instruction after the wfi.
+            if not self.mip() & self.csr["mie"]:
+                return Stall(self.pc)
+            self.waiting = False
+            return self.retire(self.pc, 0x10500073, 0, 0)
         cause = self.pending_interrupt()
         if cause is not None:
             return self.take_trap(cause, self.pc, 0, interrupt=True)
         pc = self.pc
         offset = pc - self.base
+        if self.enforce_map and not (0 <= pc < IMEM_END):
+            return self.exception(1, pc, pc)
         if 0 <= offset < len(self.words) * 4 and not pc & 3 and not self.pmp.allows(pc, 4, "x", self.mode):
             return self.exception(1, pc, pc)
         word = self.words[offset // 4] if 0 <= offset < len(self.words) * 4 and not pc & 3 else None
@@ -396,7 +409,7 @@ class H2TMachine(Machine):
             cause = {8: 11 if self.mode == M else 8, 9: 3}.get(h2_cause, CORE_CAUSE.get(h2_cause))
             tval = {2: word, 3: halt_pc, 8: 0, 11: 0}.get(cause, addr)
             return self.exception(cause, halt_pc, tval if tval is not None else 0)
-        self.minstret += 1
+        self.minstret = (self.minstret + 1) & MASK64
         return Retire(*commit[:4], self.mode)
 
     def retire(self, pc, word, rd, value, next_pc=None):
@@ -404,7 +417,7 @@ class H2TMachine(Machine):
         if rd:
             self.registers[rd] = value
         self.pc = (pc + 4) & MASK if next_pc is None else next_pc
-        self.minstret += 1
+        self.minstret = (self.minstret + 1) & MASK64
         return Retire(pc, word, rd, value if rd else 0, self.mode)
 
     def system(self, word, pc):
@@ -427,6 +440,7 @@ class H2TMachine(Machine):
             if self.mode == U and self.csr["mstatus"] & MSTATUS_TW:
                 raise TrapRaised(2, word)
             if not self.mip() & self.csr["mie"]:
+                self.waiting = True
                 return Stall(pc)
             return self.retire(pc, word, 0, 0)
         if word in (0x00000073, 0x00100073):                          # ecall, ebreak
@@ -437,10 +451,14 @@ class H2TMachine(Machine):
                 old = self.execute_csr(word, pc)
                 # A write to minstret is what the next instruction sees: this one does not add to it.
                 address = word >> 20
-                writes_counter = address in (0xB02, 0xB82) and (f3 in (1, 5) or word >> 15 & 31)
+                writes = f3 in (1, 5) or word >> 15 & 31
                 record = self.retire(pc, word, rd, old)
-                if writes_counter:
-                    self.minstret -= 1
+                if writes and address in (0xB02, 0xB82):
+                    self.minstret = (self.minstret - 1) & MASK64
+                if writes and address in (0xB00, 0xB80):
+                    # mcycle ticks at the start of each step: undo the next tick so the next instruction reads
+                    # the written value, as for minstret.
+                    self.mcycle = (self.mcycle - 1) & MASK64
                 return record
             raise TrapRaised(2, word)
         if opcode == 0x33 and f7 == 1 and f3 >= 4:                    # DIV, DIVU, REM, REMU

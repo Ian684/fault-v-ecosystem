@@ -226,7 +226,7 @@ def compare(words, events):
             return super().write(addr, value, size)
 
     bus = RecordedRam(((DATA, DATA + 64), (TOHOST, TOHOST + 16)))
-    machine = h2t.H2TMachine(words, bus, BASE, halt_on_trap=False)
+    machine = h2t.H2TMachine(words, bus, BASE, halt_on_trap=False, enforce_map=False)
     counts = {"retire": 0, "trap": 0, "user_retire": 0, "csr_values": 0, "bootrom_retirements": 0}
     causes = {}
     started, bootrom = False, 0

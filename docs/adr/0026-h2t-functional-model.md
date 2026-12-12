@@ -54,3 +54,21 @@ three points the ecosystem raised during this work:
 - Instruction fetch access faults (cause 1) and interrupts are covered by unit tests, not by the differential.
 - When H2T becomes a manifest (hardware H5), this model must be re-pinned to that frozen spec. The model is the
   oracle for the RTL tests, so the RTL must not be used to correct it. A divergence goes back to the spec.
+
+## Independent review (2026-12-12)
+
+Codex gpt-6.2-sol (an AI tool, read-only) reviewed the model against spec v0.2.2
+(`evidence/k5-h2t-review-codex-20261212/REVIEW.md`). Fixed after it, with new tests and two mutants caught:
+- a stalled `wfi` now retires before the interrupt it wakes for, so the trap saves mepc = wfi + 4;
+- mcycle, minstret and mtime wrap at 64 bits, and MTIP compares the wrapped value;
+- a write to mcycle is what the next instruction reads, as for minstret;
+- the CPU fetches only from IMEM (0..0x4000), giving cause 1 elsewhere. The Spike differential turns this off
+  with `enforce_map=False`, because its image sits at 0x8000_0000. It was re-run after the fixes and still passes
+  (`k2-h2t-spike-20261212T063905Z-c77306d3`).
+
+Not fixed; these are limits of a functional model of a draft spec:
+- data accesses outside CLINT/PLIC go to the bus the caller supplies;
+- PLIC sources are not wired to devices (sequencer, GPIO, UART, stream);
+- no device wait states or cycle timing, so the latency bound C_job + D_max + 3 cannot be checked here;
+- no trap-mode debug outputs (§8).
+The spec ambiguities the review lists were sent to the hardware session for v0.3.
