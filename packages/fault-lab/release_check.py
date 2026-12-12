@@ -1,8 +1,24 @@
 """Check the local acceptance ledger and refuse unsupported release claims."""
 from collections import Counter
 import csv
+from hashlib import sha256
+import json
 from pathlib import Path
 import re
+
+
+# Runner revisions reviewed in ADR 0024 and the REL02 delta review.
+REVIEWED_RUNNERS = (
+    "69d358c6e8e575826633455cab45c333eb4a33f5a6e3a751de96b0a224127a58",
+    "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6",
+    "f4f2d16b969fd740731032d968306434ac8bf49b7063131fd83706ac71d47f64",
+)
+LEGACY_CONTROL_DIGESTS = {
+    "k8-v2-board-bitstream-negative-20261211T011718Z-41cc905b":
+        "8bdbcd2a2d4b5f8716234050828aafd22b86681cabc4f9793a27f98bf34491e5",
+    "k8-v2-board-controls-20261211T013253Z-c65a8ccb":
+        "174f0f9517a489deac47c290108e7801f3b7c4e69bdfea48033f5ae3303ff587",
+}
 
 
 def locked_requirements(raw):
@@ -87,40 +103,90 @@ def audit(rows, evidence, sha, read_json):
     return result, checked
 
 
-def pass_receipt_issue(receipt, target_contracts):
+def control_logs_valid(controls, files, folder):
+    if not isinstance(controls, dict) or not controls or folder is None:
+        return False
+    folder = folder.resolve()
+    paths = set()
+    for name, control in controls.items():
+        if not isinstance(name, str) or not name.strip() or not isinstance(control, dict):
+            return False
+        filename = control.get("file", f"{name}.jsonl")
+        if not isinstance(filename, str) or not filename.endswith(".jsonl") or filename not in files:
+            return False
+        try:
+            path = (folder / filename).resolve(strict=True)
+            if not path.is_relative_to(folder) or path in paths:
+                return False
+            paths.add(path)
+            raw = path.read_bytes()
+            if sha256(raw).hexdigest() != files[filename]:
+                return False
+            events = [json.loads(line) for line in raw.decode("utf-8").splitlines()]
+        except (OSError, ValueError, RuntimeError):
+            return False
+        if any(not isinstance(event, dict) for event in events):
+            return False
+        if control.get("refused_before_programming") is True:
+            if [event.get("event") for event in events] != ["begin", "end"]:
+                return False
+        elif not any(event.get("event") == "identity" and type(event.get("id")) is int and event["id"] > 0
+                     for event in events):
+            return False
+    return True
+
+
+def control_receipt_valid(receipt, target_contracts, files, folder, row_receipts):
+    if "cases" in receipt:
+        return False
+    if "controls" in receipt:
+        controls = receipt["controls"]
+        return control_logs_valid(controls, files, folder) and all(
+            item.get("verdict") == "PASS" and isinstance(item.get("after"), dict)
+            and item["after"].get("verdict") == "PASS"
+            and item["after"].get("runner_exit", 0) == 0 for item in controls.values()
+        )
+    name, after_id = receipt.get("control"), receipt.get("after_run_id")
+    if not isinstance(name, str) or not isinstance(after_id, str) or receipt.get("verdict") != "PASS":
+        return False
+    after = (row_receipts or {}).get(after_id)
+    return (after is not None and after.get("target") == receipt["target"] and after.get("kind") != "control"
+            and after.get("evidence_level") == "BOARD_MEASURED"
+            and pass_receipt_issue(after, target_contracts) is None
+            and after.get("verdict", "PASS") == "PASS"
+            and all(case.get("verdict", "PASS") == "PASS" for case in after["cases"].values())
+            and control_logs_valid({name: receipt}, files, folder))
+
+
+def pass_receipt_issue(receipt, target_contracts, *, digest=None, folder=None, row_receipts=None):
     if receipt.get("status") in {"FAIL", "FAILED", "STALE", "BLOCKED", "NOT_RUN", "PARTIAL"}:
         return "UNSUCCESSFUL_RECEIPT"
     if "exit" in receipt and (type(receipt["exit"]) is not int or receipt["exit"] != 0):
         return "FAILED_RECEIPT"
     if "pass" in receipt and receipt["pass"] is not True:
         return "FAILED_RECEIPT"
-    if (receipt.get("evidence_level") == "BOARD_MEASURED" and str(receipt.get("target", "")).startswith("fv2-")
-            and "cases" not in receipt and ("control" in receipt or "controls" in receipt)):
-        # 2.0 board negative controls (INT07/SDK07): the point is a refusal, often before the PL is touched, so no
-        # identity is required. They still need the reviewed runner's hash read on the board, raw runner JSONL, and a
-        # PASS verdict for every control and for the normal run that follows it.
-        board, files = receipt.get("board"), receipt.get("files_sha256", {})
-        controls = receipt.get("controls") if "controls" in receipt else {"control": receipt}
-        if (not isinstance(board, dict) or not isinstance(board.get("runner_sha256"), str)
-                or len(board["runner_sha256"]) != 64 or receipt.get("mock") is True
-                or not isinstance(files, dict) or not any(name.endswith(".jsonl") for name in files)
-                or not isinstance(controls, dict) or not controls
-                or any(not isinstance(item, dict) or item.get("verdict") != "PASS"
-                       or ("after" in item and (not isinstance(item["after"], dict)
-                                                or item["after"].get("verdict") != "PASS"))
-                       for item in controls.values())):
-            return "INVALID_PHYSICAL_PROVENANCE"
-    elif receipt.get("evidence_level") == "BOARD_MEASURED" and str(receipt.get("target", "")).startswith("fv2-"):
-        # 2.0 board receipts hold one raw JSONL per case, each with the PL identity the device read back.
+    target = receipt.get("target")
+    v2_board = (receipt.get("evidence_level") == "BOARD_MEASURED"
+                and isinstance(target, str) and target.startswith("fv2-"))
+    legacy = False
+    if v2_board:
         board, cases, files = receipt.get("board"), receipt.get("cases"), receipt.get("files_sha256", {})
-        if (not isinstance(board, dict) or not isinstance(board.get("runner_sha256"), str)
-                or len(board["runner_sha256"]) != 64 or not isinstance(cases, dict) or not cases
-                or receipt.get("mock") is True
-                or any(f"{name}.jsonl" not in files or not isinstance(case, dict)
-                       or not isinstance(case.get("identity"), list) or not case["identity"]
-                       or type(case["identity"][0]) is not int or case["identity"][0] <= 0
-                       for name, case in cases.items())):
+        if (not isinstance(board, dict) or board.get("runner_sha256") not in REVIEWED_RUNNERS
+                or not isinstance(files, dict) or receipt.get("mock") is True):
             return "INVALID_PHYSICAL_PROVENANCE"
+        # decide supplies the digest of the receipt bytes already verified by audit.
+        legacy = digest is not None and digest == LEGACY_CONTROL_DIGESTS.get(receipt.get("run_id"))
+        if not legacy:
+            if receipt.get("kind") == "control":
+                if not control_receipt_valid(receipt, target_contracts, files, folder, row_receipts):
+                    return "INVALID_PHYSICAL_PROVENANCE"
+            elif not isinstance(cases, dict) or not cases or any(
+                f"{name}.jsonl" not in files or not isinstance(case, dict)
+                or not isinstance(case.get("identity"), list) or not case["identity"]
+                or type(case["identity"][0]) is not int or case["identity"][0] <= 0
+                for name, case in cases.items()
+            ):
+                return "INVALID_PHYSICAL_PROVENANCE"
     elif receipt.get("evidence_level") == "BOARD_MEASURED":
         board = receipt.get("board")
         if (not isinstance(board, dict) or type(board.get("id")) is not int or board["id"] <= 0
@@ -128,13 +194,12 @@ def pass_receipt_issue(receipt, target_contracts):
                 or receipt.get("execution_scope") in {"RTL_ONLY", "LOCAL_PREPARE", "SIM"}
                 or receipt.get("mock") is True):
             return "INVALID_PHYSICAL_PROVENANCE"
-    target = receipt.get("target")
     if target is not None and (not isinstance(target, str) or target not in target_contracts):
         return "UNKNOWN_TARGET_RECEIPT"
     if target in target_contracts:
         locked = target_contracts[target]
         for field in ("hardware_commit", "contract_sha256"):
-            if field in receipt and receipt[field] != locked[field]:
+            if (field in receipt or (v2_board and not legacy)) and receipt.get(field) != locked[field]:
                 return "STALE_TARGET_RECEIPT"
     if not any(receipt.get(key) for key in ("files_sha256", "logs_sha256")):
         return "MISSING_RAW_EVIDENCE"
@@ -197,11 +262,11 @@ def preflight(root, specification, target, sha, read_json, external=None):
             external["target"] = issue
         else:
             del external["target"]
-    status, blockers = decide(rows, receipts, target_contracts, external)
+    status, blockers = decide(rows, receipts, target_contracts, external, evidence=root / "evidence")
     return {"status": status, "target": target, **result, "blockers": blockers}
 
 
-def decide(rows, receipts, target_contracts, external):
+def decide(rows, receipts, target_contracts, external, *, evidence=None):
     blockers = {}
     for row in rows:
         if row["tier"] != "E":
@@ -214,8 +279,10 @@ def decide(rows, receipts, target_contracts, external):
         if any(key not in receipts for key in keys):
             blockers[ident] = "MISSING_RAW_EVIDENCE"
             continue
-        items = [receipts[key] for key in keys]
-        issues = [pass_receipt_issue(entry, target_contracts) for entry in items]
+        items = {run_id: receipts[run_id, digest] for run_id, digest in keys}
+        issues = [pass_receipt_issue(items[run_id], target_contracts, digest=digest, row_receipts=items,
+                                     folder=evidence / run_id if evidence is not None else None)
+                  for run_id, digest in keys]
         invalid = next((issue for issue in issues if issue not in {None, "MISSING_RAW_EVIDENCE"}), None)
         if invalid:
             blockers[ident] = invalid

@@ -18,6 +18,17 @@ runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
 
 
+class ReviewedRunnerTests(unittest.TestCase):
+    def test_runner_source_is_a_reviewed_revision(self):
+        # Review L5: the host derives the expected runner hash from this source, so an unreviewed edit would become
+        # the expectation. The source must hash to a revision release-check accepts.
+        lab = Path(__file__).resolve().parents[1] / "packages/fault-lab/release_check.py"
+        spec_ = importlib.util.spec_from_file_location("release_check_for_runner", lab)
+        release_check = importlib.util.module_from_spec(spec_)
+        spec_.loader.exec_module(release_check)
+        self.assertIn(sha256(RUNNER.read_bytes()).hexdigest(), release_check.REVIEWED_RUNNERS)
+
+
 @unittest.skipIf(os.name != "posix", "uses POSIX dir_fd, links and FIFOs")
 class RunnerInputTests(unittest.TestCase):
     def setUp(self):
