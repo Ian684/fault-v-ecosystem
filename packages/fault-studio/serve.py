@@ -53,6 +53,16 @@ def scenario_d_report():
             or g10["worst_ci_endpoint_difference"] != 0):
         raise ValueError("Scenario D G10 results disagree with audit receipt")
 
+    board, files = read_audit("k8-g10-board-audit-20261212T145559Z-e9875c7f",
+                              "889eb3d51313783f896913e297e1f300da168efc2c35ccef6f17cc6706684960")
+    audited = json.loads(files["audit.json"])
+    configs = board["configs"]
+    if ({key: value for key, value in audited.items() if key != "files_sha256"}
+            != {key: value for key, value in board.items() if key != "files_sha256"}
+            or board["problems"] or not board["hardware_pair_matches"]
+            or any(configs[name]["sim_l2_differing"] for name in ("B10", "B7"))):
+        raise ValueError("Scenario D G10 board results disagree with audit receipt")
+
     rows = {}
     for rule in ("R01", "R02", "R03", "R05"):
         original = summary["rows"][rule]["pair"]
@@ -71,6 +81,11 @@ def scenario_d_report():
                                      "pareto_verdict": g10["verdicts"]["R04_pareto"],
                                      "fed_utilization": g10["primary"]["R04_fed_utilization"]},
                 "mac_per_hop": g10["primary"]["R05_mac_median_per_hop"]},
+        "g10_board": {"run": board["run_id"], "hardware_commit": board["upstream_commit"],
+                      "evidence_level": board["evidence_level"], "board": board["board"],
+                      "hops": {name: configs[name]["hops_exact"] for name in ("B10", "B7", "B6")},
+                      "sim_l2_equal": {name: configs[name]["sim_l2_equal"] for name in ("B10", "B7")},
+                      "pair": board["pair_B7_over_B10"], "r03": board["r03_on_board"]},
     }
 
 

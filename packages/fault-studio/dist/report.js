@@ -376,7 +376,7 @@ function bindScenarioD() {
     try {
       const response = await fetch("/api/scenario-d");
       if (!response.ok) throw new Error("Scenario D receipt check failed");
-      const { policy, fpga, g10 } = await response.json();
+      const { policy, fpga, g10, g10_board: board } = await response.json();
       setRows("scenario-d-policy", Object.entries(policy.schemes).map(([scheme, evidence]) => [
         scheme, evidence.head_cycles.ALWAYS_FULL, evidence.head_cycles.CERT_FULL,
         evidence.head_cycles.FIXED_CLASS, evidence.early_exits
@@ -385,7 +385,7 @@ function bindScenarioD() {
       document.getElementById("scenario-d-fpga-note").textContent =
         `${fpga.total} 個候選中有 ${Object.keys(fpga.valid).length} 個符合原比較條件。語音延遲由佈線頻率與週期推算。`;
       document.getElementById("scenario-d-g10-source").textContent =
-        `硬體提交 ${g10.hardware_commit} · ${g10.evidence_level} 模擬 · 未執行實板測試`;
+        `硬體提交 ${g10.hardware_commit} · ${g10.evidence_level} 模擬 · 主語音格另有實板量測`;
       const statuses = Object.entries(g10.status_counts).map(([name, count]) => `${name} ${count}`);
       document.getElementById("scenario-d-g10-counts").textContent =
         `共 ${g10.records} 筆紀錄 · ${statuses.join(" · ")}`;
@@ -409,8 +409,12 @@ function bindScenarioD() {
       }));
       document.getElementById("scenario-d-g10-mac").textContent =
         `R05 每個 hop 的 MAC 次數中位數 · B6 ${g10.mac_per_hop.B6} · B10 ${g10.mac_per_hop.B10}`;
+      document.getElementById("scenario-d-g10-board").textContent =
+        `實板（${board.board} K4_50，硬體提交 ${board.hardware_commit}）· B10、B7、B6 各 ${board.hops.B10}、${board.hops.B7}、${board.hops.B6} 個 hop 全部正確 · ` +
+        `B10、B7 實板 L2 與 SIM 相同 ${board.sim_l2_equal.B10}、${board.sim_l2_equal.B7} 個 hop · ` +
+        `B7／B10 中位數 ${board.pair.median.toFixed(4)}（95% 信賴區間 ${board.pair.ci95.map((v) => v.toFixed(4)).join(" 至 ")}），R03 ${verdict[board.r03]} · B6 的 L2 受主機餵資料限制，只檢查正確性`;
       document.getElementById("scenario-d-sources").textContent =
-        `G6 收據 ${policy.run} · G7 收據 ${fpga.run} · G10 收據 ${g10.run}`;
+        `G6 收據 ${policy.run} · G7 收據 ${fpga.run} · G10 收據 ${g10.run} · G10 實板收據 ${board.run}`;
       result.hidden = false;
       status.textContent = "情境 D 收據核對通過";
     } catch {

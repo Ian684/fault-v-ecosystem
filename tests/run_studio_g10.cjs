@@ -12,6 +12,7 @@ const { createInterface } = require("node:readline");
 const root = path.resolve(__dirname, "..");
 const [python, playwright, executablePath] = process.argv.slice(2);
 const audit = "k5-g10-audit-20261212T062506Z-794d17ec";
+const boardAudit = "k8-g10-board-audit-20261212T145559Z-e9875c7f";
 const server = "packages/fault-studio/serve.py";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
@@ -34,14 +35,16 @@ with TemporaryDirectory(dir=sys.argv[1]) as scratch:
         copytree(source / run, destination / run)
     serve.scenario_d_report()
     rejections = {}
-    for name in ("receipt.json", "summary.json", "pairs.json"):
-        copy = destination / sys.argv[-1] / name
+    targets = [(sys.argv[-2], name, name) for name in ("receipt.json", "summary.json", "pairs.json")]
+    targets += [(sys.argv[-1], name, "board " + name) for name in ("receipt.json", "audit.json")]
+    for run, name, label in targets:
+        copy = destination / run / name
         original = copy.read_bytes()
         copy.write_bytes(original + b" ")
         try:
             serve.scenario_d_report()
         except ValueError as error:
-            rejections[name] = str(error)
+            rejections[label] = str(error)
         finally:
             copy.write_bytes(original)
     print(json.dumps(rejections))
@@ -92,7 +95,18 @@ async function main() {
     const report = await (await response).json();
     await page.getByRole("status").filter({ hasText: "情境 D 收據核對通過" }).waitFor();
     const read = (suffix) => page.locator("#scenario-d-g10-" + suffix).innerText();
-    assert.equal(await read("source"), `硬體提交 ${source.hardware_commit} · ${source.evidence_level} 模擬 · 未執行實板測試`);
+    assert.equal(await read("source"), `硬體提交 ${source.hardware_commit} · ${source.evidence_level} 模擬 · 主語音格另有實板量測`);
+    const boardBytes = await fs.readFile(path.join(root, "evidence", boardAudit, "receipt.json"));
+    receipt.board_audit_receipt_sha256 = hash(boardBytes);
+    const board = JSON.parse(boardBytes);
+    const c = board.configs;
+    const f4 = (v) => v.toFixed(4);
+    assert.equal(board.exit, 0);
+    assert.equal(await read("board"), `實板（${board.board} K4_50，硬體提交 ${board.upstream_commit}）· B10、B7、B6 各 ` +
+      `${c.B10.hops_exact}、${c.B7.hops_exact}、${c.B6.hops_exact} 個 hop 全部正確 · B10、B7 實板 L2 與 SIM 相同 ` +
+      `${c.B10.sim_l2_equal}、${c.B7.sim_l2_equal} 個 hop · B7／B10 中位數 ${f4(board.pair_B7_over_B10.median)}` +
+      `（95% 信賴區間 ${board.pair_B7_over_B10.ci95.map(f4).join(" 至 ")}），R03 ${verdict[board.r03_on_board]} · ` +
+      `B6 的 L2 受主機餵資料限制，只檢查正確性`);
     const statuses = Object.entries(source.status_counts).map(([name, count]) => `${name} ${count}`).join(" · ");
     assert.equal(await read("counts"), `共 ${source.records} 筆紀錄 · ${statuses}`);
     assert.equal(await read("pairs"), `核對 ${source.pairs_checked} 組配對比較。${source.pairs_with_numeric_median} 組的中位數與信賴區間完全一致，${source.pairs_checked - source.pairs_with_numeric_median} 組無數值。`);
@@ -119,18 +133,21 @@ async function main() {
     assert.equal(await read("mac"), `R05 每個 hop 的 MAC 次數中位數 · B6 ${B6} · B10 ${B10}`);
     assert.match(await read("limits"), /B8／B9 通過憑證的 hop 只比對類別/);
     assert.ok((await page.locator("#scenario-d-sources").innerText()).includes(audit));
+    assert.ok((await page.locator("#scenario-d-sources").innerText()).includes(boardAudit));
     assert.deepEqual(errors, []);
     await page.locator("#scenario-d-g10").screenshot({ path: path.join(folder, "g10.png") });
     await page.locator("#scenario-d-result").screenshot({ path: path.join(folder, "scenario-d.png") });
     await writeJson("scenario-d.json", report);
 
     const rejections = JSON.parse(execFileSync(python, ["-B", "-c", negativeControl, folder,
-      report.policy.run, report.fpga.run, audit], { cwd: root, encoding: "utf8" }));
+      report.policy.run, report.fpga.run, audit, boardAudit], { cwd: root, encoding: "utf8" }));
     const mismatch = "artifact digest mismatch";
-    assert.deepEqual(rejections, { "receipt.json": mismatch, "summary.json": mismatch, "pairs.json": mismatch });
+    assert.deepEqual(rejections, { "receipt.json": mismatch, "summary.json": mismatch, "pairs.json": mismatch,
+      "board receipt.json": mismatch, "board audit.json": mismatch });
     await writeJson("rejections.json", rejections);
     receipt.checked = ["Rendered G10 identity, record and pair counts, R01–R05 verdicts and statistics and class-only/SIM scope",
-      "Scenario D rejected modified copies of each G10 input with a digest mismatch"];
+      "Rendered the G10 board recompute (hops exact, board L2 equal to SIM, B7/B10 pair, R03) from its pinned receipt",
+      "Scenario D rejected modified copies of each G10 SIM and board input with a digest mismatch"];
     receipt.exit = 0;
   } catch (error) {
     receipt.error = String(error);

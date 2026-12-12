@@ -153,7 +153,7 @@ async function main() {
         ["pair", "2147", "5601", "5539", "0", "class", "2147", "3010", "2948", "0"]);
       assert.deepEqual(await front.locator("th, td").allTextContents(),
         ["C01", "9745", "322.4", "C02", "9745", "322.4", "C06", "9456", "332.0"]);
-      assert.match(await live.locator("#scenario-d-result").textContent(), /正式配對消融待完成/);
+      assert.match(await live.locator("#scenario-d-result").textContent(), /正式配對消融見下方 G10/);
       await live.locator("#scenario-d-result").screenshot({ path: path.join(folder, "scenario-d.png") });
       const health = await (await live.request.get(new URL("api/health", service).href)).json();
       const negatives = [

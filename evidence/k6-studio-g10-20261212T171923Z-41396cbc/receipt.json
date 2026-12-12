@@ -1,0 +1,35 @@
+{
+  "run_id": "k6-studio-g10-20261212T171923Z-41396cbc",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "audit": "k5-g10-audit-20261212T062506Z-794d17ec",
+  "command": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "E:\\Codex\\fault-v-ecosystem\\tests\\run_studio_g10.cjs",
+    "E:/Codex/fault-v-ecosystem/.tooling/fault-cc-env/Scripts/python.exe",
+    "E:/Codex/fault-v-ecosystem/.tooling/studio-browser/node_modules/playwright-core",
+    "E:/Codex/fault-v-ecosystem/.tooling/browser-extracted/chrome-win/headless_shell.exe"
+  ],
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "39645fca562f88e1a7c88ef74864b4d74912c8f86874af5f66adc62862b99e8a",
+    "packages/fault-studio/dist/index.html": "4ddf1f226fdad79f44a7d4814f10e49290c3c530582cf4b4198e1512d603856b",
+    "packages/fault-studio/dist/report.js": "9daae31b7c7baf39cd2c738eeefe2cd3cd4090727a7ba8f34099b1d244d86349",
+    "packages/fault-studio/dist/style.css": "e03661b3512852a1c112e54a204a0374384f84635d3a73488a624c1f564e582a",
+    "tests/run_studio_g10.cjs": "4016a28e1e4710c076dbf3eb1b3f90cb263a00320d20705719b340164f3f8ddf"
+  },
+  "files_sha256": {
+    "g10.png": "257a277fd60391878566827a65238b490158a545fca21106c3a5256e10192300",
+    "rejections.json": "07f8f7f5eddf08928cf718b3a08e9c0c81c753a9643d21ebba6b0273cad66431",
+    "scenario-d.json": "e7c1d205007a2e36ad35272729886b4ae171f67d970d5cd4764e4278d7f5408a",
+    "scenario-d.png": "9d39efa5d28a49628b29af934ce46b289c256a5b9a1f1d72569ce76c5b1577ae",
+    "service.log": "154ecd90768d0ca893b4c12ec0dfc67ec046774bc38ca31380c1ad06bc2407da"
+  },
+  "audit_receipt_sha256": "cefb477364b424eb951256655509dd03a13443d0e5b2ac9337a123db3a02bb6a",
+  "browser": "Playwright Chromium 134.0.6998.35 (E:/Codex/fault-v-ecosystem/.tooling/browser-extracted/chrome-win/headless_shell.exe)",
+  "board_audit_receipt_sha256": "889eb3d51313783f896913e297e1f300da168efc2c35ccef6f17cc6706684960",
+  "checked": [
+    "Rendered G10 identity, record and pair counts, R01–R05 verdicts and statistics and class-only/SIM scope",
+    "Rendered the G10 board recompute (hops exact, board L2 equal to SIM, B7/B10 pair, R03) from its pinned receipt",
+    "Scenario D rejected modified copies of each G10 SIM and board input with a digest mismatch"
+  ]
+}

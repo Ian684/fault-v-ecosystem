@@ -126,7 +126,7 @@
       <p id="scenario-d-status" class="secondary-text build-status" role="status"></p>
       <div id="scenario-d-result" hidden>
         <h3>語音 RTL 頭部週期中位數</h3>
-        <p>兩種憑證各有 68 筆 class-only 視窗。各策略使用不同視窗，整個 hop 的週期為推算。正式配對消融待完成。</p>
+        <p>兩種憑證各有 68 筆 class-only 視窗。各策略使用不同視窗，整個 hop 的週期為推算。正式配對消融見下方 G10。</p>
         <table aria-label="G6 推論策略週期"><thead><tr><th scope="col">憑證</th><th scope="col">完整推論</th><th scope="col">憑證完整輸出</th><th scope="col">憑證類別輸出</th><th scope="col">提前退出</th></tr></thead><tbody id="scenario-d-policy"></tbody></table>
         <h3>FPGA 設計比較</h3>
         <p id="scenario-d-fpga-note"></p>
@@ -144,6 +144,7 @@
             </table>
           </div>
           <p id="scenario-d-g10-mac"></p>
+          <p id="scenario-d-g10-board"></p>
           <p id="scenario-d-g10-limits">B8／B9 通過憑證的 hop 只比對類別。其他 hop 比對所有 logit 與類別。主語音結果的信賴區間反映說話者之間的差異。外部基準受限於樣本數與週期量測範圍。紀錄缺少逐作業 L1、各記憶體區的讀寫量及堆疊最高用量。f9 未評估獨立測試集準確率，B8／B9 未建置 FPGA。</p>
         </section>
         <p class="secondary-text" id="scenario-d-sources"></p>

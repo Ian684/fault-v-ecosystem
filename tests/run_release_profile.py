@@ -10,8 +10,10 @@ From a separate, clean local checkout at the current commit this runs:
   5. `fv lab release-check` from the checkout, which must block with structured blockers and find every
      cited raw file (REL02 R2);
   6. the six K4 physical-record audits from the checkout, whose reports must equal the archived receipts
-     apart from the run ID (REL02 R3).
-New 2.0 and physical-board runs are outside this profile; step 6 only re-audits archived board records.
+     apart from the run ID (REL02 R3);
+  7. the two 2.0 board-record audits (G8 K4_75 and G10 K4_50, independent oracle from the held-out WAVs), whose
+     reports must equal the archived receipts apart from the run ID and the receipt's own file digests.
+New physical-board runs are outside this profile; steps 6 and 7 only re-audit archived board records.
 """
 import argparse
 from datetime import datetime, timezone
@@ -33,6 +35,10 @@ PHYSICAL = {  # archived board receipt -> audit mode
     "k8-k4-physical-c-20261207T064515Z-7c1e97df": ["--cooperative"],
     "k8-k4-physical-c-20261207T064802Z-21ba805b": ["--recovery"],
 }
+V2_BOARD = {  # archived 2.0 board-record audit -> script
+    "k8-g8-board-audit-20261207T035848Z-d94c4f0d": "tests/audit_g8_board.py",
+    "k8-g10-board-audit-20261212T145559Z-e9875c7f": "tests/audit_g10_board.py",
+}
 OS_PACKAGE = "b40374fbf3cc38a67ae511e4756ed500c74f6ba625534e6916be45f25eee95d7"  #  the Studio and CLI Scenario C package, k6-studio-compiler-20261210T042342Z-24de65de
 
 
@@ -44,6 +50,10 @@ def main():
     cli.add_argument("--compiler-python", type=Path, default=ROOT / ".tooling/fault-cc-env/Scripts/python.exe")
     cli.add_argument("--wsl", default="Ubuntu-D")
     cli.add_argument("--spec", type=Path, required=True, help="the locked ecosystem specification")
+    cli.add_argument("--audit-python", type=Path, default=ROOT.parent / "Fault_V2_Diamond/venv/Scripts/python.exe",
+                     help="Python with NumPy and SciPy for the 2.0 board-record audits")
+    cli.add_argument("--data", type=Path, default=ROOT.parent / "Fault_V2_Diamond/data",
+                     help="hardware data folder with the board bundles and held-out WAVs")
     args = cli.parse_args()
     checkout = args.checkout.resolve(strict=True)
     if checkout == ROOT:
@@ -56,7 +66,7 @@ def main():
     result = {"run_id": run_id, "exit": 1, "evidence_level": "RTL",
               "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, "
                        "Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run, "
-                       "INT07 negative suite, release-check and K4 physical-record re-audits from the checkout",
+                       "INT07 negative suite, release-check, K4 physical-record and 2.0 board-record re-audits from the checkout",
               "steps": {}}
 
     def call(name, command, cwd, timeout=900):
@@ -153,6 +163,17 @@ def main():
             if {**old, "run_id": None} != {**new, "run_id": None}:
                 raise ValueError(f"{original}: re-audit differs from the archived receipt")
             result["physical_reaudit"][original] = fresh
+
+        result["v2_board_reaudit"] = {}
+        for original, script in V2_BOARD.items():
+            fresh = call(f"v2-board-{original}", [str(args.audit_python), "-B", str(checkout / script), "--hardware",
+                                                  str(args.hardware.resolve()), "--data", str(args.data.resolve())],
+                         checkout, 1800).decode().split()[0]
+            old, new = (json.loads((checkout / "evidence" / ident / "receipt.json").read_bytes())
+                        for ident in (original, fresh))
+            if {**old, "run_id": None, "files_sha256": None} != {**new, "run_id": None, "files_sha256": None}:
+                raise ValueError(f"{original}: re-audit differs from the archived receipt")
+            result["v2_board_reaudit"][original] = fresh
         result["exit"] = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         result["error"] = str(exc)
