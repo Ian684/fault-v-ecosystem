@@ -1,8 +1,8 @@
 # Fault-V Ecosystem 驗收報告
 
-狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。同日再更新以記錄 INT07 與 SDK07 通過，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-int07-sdk07/receipt.json)）。
+狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。同日再更新以記錄 INT07 與 SDK07 通過，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-int07-sdk07/receipt.json)）。2026-12-12 再更新：記錄 G10 獨立重算、第二次整體複審的修正，並改正三處過時的描述，owner 當天核准（[核准紀錄](evidence/owner-approval-20261212-rel05-g10/receipt.json)）。
 
-2026-12-11 驗收矩陣：80 項必驗（E）中 **71 項 PASS、9 項 PARTIAL、0 項 NOT_RUN**（OS03、INT07、SDK07 改為 PASS）；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過兩次（ADR 0024）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。第三次上板補上 bitstream 不符、reset 邊界、鎖競爭與期限控制，INT07 與 SDK07 經兩輪獨立審查後通過，上板權限已在當天撤除。其餘未通過項目需要 Claude 的 G10 凍結研究結果、H2 實體設計證據、2.0 上的額外證據或實板見證。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-11 驗收矩陣：80 項必驗（E）中 **71 項 PASS、9 項 PARTIAL、0 項 NOT_RUN**（OS03、INT07、SDK07 改為 PASS）；8 項選配（O）均未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過（ADR 0024；至今共三次）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。第三次上板補上 bitstream 不符、reset 邊界、鎖競爭與期限控制，INT07 與 SDK07 經兩輪獨立審查後通過。agent 的上板金鑰已在當天撤除（登入被拒）；sudo 規則與 runner 由 owner 刪除（owner 確認，agent 無法讀回）。其餘未通過項目需要 H2 實體設計證據、G10 沒有涵蓋的研究紀錄（登錄的 L1、各區域流量、stack 高水位；外部 core 只有小樣本領域）、2.0 上的額外證據或實板見證。G10 結果已在 2026-12-12 由生態系從原始紀錄獨立重算，數字與判定完全一致（LAB04、LAB11、INT05 仍為 PARTIAL）。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -28,7 +28,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | FaultLab | 8/4/0 | 測試集獨立重算、原版測試與 B0–B2、B3–B5 外部核心、突變、有界證明、FPGA DSE（HOST／RTL／SYNTH／FORMAL_BOUNDED） | LAB04、LAB10、LAB11、LAB12 等 G10 與 2.0 凍結（LAB06 已通過獨立審查：2.0 形式證明只涵蓋 ring checker 與 dot engine，定序器 FSM 只有模擬） |
 | FaultStudio | 6/0/0 | 本機服務、工作區許可清單、三個軟體情境與 CLI 一致、安全負測試；2.0 面板顯示 RTL 與實板結果、2.0 建置工作（瀏覽器 E2E） | —（2.0 prepare／ingest 以封存實板紀錄離線驗證；板子存取已關閉，沒有 Studio 直連實板） |
 | Integration | 6/2/0 | 八模組在兩代目標的相容與回歸（INT01）；情境 A–C 在 v1 RTL 與 K4_75 實板走通；跨模組負控制（RTL／PHYSICAL）；2.0 實板 bitstream 不符與 reset 邊界控制（BOARD_MEASURED） | INT04：2.0 已有 FaultOS 定序器 HAL，但定序器一次只放得下一個模型的設定與 ring，兩個串流模型輪流需要每次重新設定加 EPOCH，會清掉狀態，所以聯合 AI 工作負載只在 v1 實板；INT05：G10 |
-| Release | 2/3/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL01／REL03 已在 58afda7 重跑通過，仍缺 2.0 實板 E2E、實板 attestation 與 H2；REL04 待最終 commit（REL02 增量複審已修正並複驗、owner 於 2026-12-10 核准；REL05：owner 2026-12-11 再核准本版） |
+| Release | 2/3/0 | release 預檢 fail closed；乾淨 checkout 在 Windows 與 Linux 重跑；來源封存與 SBOM；最終報告經 owner 核准（HOST／RTL） | REL01／REL03 已在 58afda7 重跑通過，仍缺 2.0 實板 E2E、實板 attestation 與 H2；REL04 待最終 commit（REL02 增量複審已修正並複驗、owner 於 2026-12-10 核准；REL05：owner 2026-12-12 再核准本版） |
 
 各列的命令、輸出與雜湊見驗收矩陣，以及 [K0](docs/acceptance/K0_REPORT.md)–[K8](docs/acceptance/K8_REPORT.md) 各階段報告。
 
@@ -48,8 +48,8 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 
 - 2.0 的認證輸出（SEQ_CERT=0）、B7、joint/adaptive 策略與 v1 DMA/DOT4 job HAL：此目標不提供，依規拒絕。
 - 2.0 實板 trace 分析、實板單步除錯、CPI 與 MAC 使用率。
-- B6–B11 正式配對消融（需 Claude 的 G10 registry 凍結與測試執行）、H2 實體設計 signoff。
-- 實板層級的 transport 鎖定與自動復原。
+- G10 已完成 B6–B10 正式配對消融（SIM，主語音格）；登錄的開銷紀錄（L1、各區域流量、stack 高水位）、外部 core 的正式比較與 G10 實板量測仍未完成；H2 實體設計 signoff。
+- 實板層級的自動復原（2.0 實板已測鎖競爭拒絕與逾時停止後的下一次正常執行；沒有自動重試）。
 
 ## 研究結果與限制
 
@@ -61,12 +61,12 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 
 | 項目 | 狀態 |
 | --- | --- |
-| Claude 核心工程與研究 | 由硬體專案判定；2026-12-10 checkpoint 為 `44b991a`，G10 stage-2 已凍結（`e2cd0de`），結果尚未產出 |
+| Claude 核心工程與研究 | 由硬體專案判定；2026-12-10 checkpoint 為 `44b991a`，G10 已完成（硬體 20e361e，PASS WITH DOCUMENTED SHORTFALLS，判定全部為 SIM 等級），生態系獨立重算一致（`k5-g10-audit-20261212T062506Z-794d17ec`） |
 | 2.0 目標契約 | owner 核准（ADR-0029），`ACTIVE`（ADR 0025） |
 | `ECOSYSTEM_COMPLETE` | 未達成 |
 | `ECOSYSTEM_RELEASE_CANDIDATE` | 未達成（需 79 項 E 技術通過） |
-| 獨立審核（REL02） | 獨立工作階段完成審核（本機分支 review/rel02-2026-12，fa9191c），R1–R9 修正並經審核者複驗；owner 2026-12-10 核准。審核之後新增的 2.0 實板與啟用結果尚待獨立複審 |
-| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准；2026-12-11 再更新（INT07、SDK07）後再核准 |
+| 獨立審核（REL02） | 獨立工作階段完成審核（本機分支 review/rel02-2026-12，fa9191c），R1–R9 修正並經審核者複驗；owner 2026-12-10 核准。之後新增的 2.0 實板與啟用結果經增量複審（f6a7c80）並由 owner 核准；2026-12-12 第二次整體複審（cec1354..175b0dd）的 2 個 medium 已修正 |
+| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准；2026-12-11 再更新（INT07、SDK07）後再核准；2026-12-12 再更新（G10 重算、第二次整體複審）後再核准 |
 | 競賽資格 | `UNKNOWN`，由主辦單位確認，不由 agent 判定 |
 
 [硬體交接](docs/coordination/HANDOFF.md) · [發行說明](RELEASE_NOTES.md) · [執行手冊](docs/RUNBOOK.md)
