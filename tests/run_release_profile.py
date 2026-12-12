@@ -12,7 +12,7 @@ From a separate, clean local checkout at the current commit this runs:
   6. the six K4 physical-record audits from the checkout, whose reports must equal the archived receipts
      apart from the run ID (REL02 R3);
   7. the two 2.0 board-record audits (G8 K4_75 and G10 K4_50, independent oracle from the held-out WAVs), whose
-     reports must equal the archived receipts apart from the run ID and the receipt's own file digests.
+     verified sidecars must reproduce the archived results, with source hashes recorded as provenance.
 New physical-board runs are outside this profile; steps 6 and 7 only re-audit archived board records.
 """
 import argparse
@@ -40,6 +40,20 @@ V2_BOARD = {  # archived 2.0 board-record audit -> script
     "k8-g10-board-audit-20261212T145559Z-e9875c7f": "tests/audit_g10_board.py",
 }
 OS_PACKAGE = "b40374fbf3cc38a67ae511e4756ed500c74f6ba625534e6916be45f25eee95d7"  #  the Studio and CLI Scenario C package, k6-studio-compiler-20261210T042342Z-24de65de
+
+
+def board_audit_result(folder):
+    receipt = json.loads((folder / "receipt.json").read_bytes())
+    raw = (folder / "audit.json").read_bytes()
+    if sha(raw) != receipt["files_sha256"]["audit.json"]:
+        raise ValueError(f"{folder.name}: audit.json digest mismatch")
+    audit = json.loads(raw)
+    if audit != {**receipt, "files_sha256": {}}:
+        raise ValueError(f"{folder.name}: audit.json disagrees with receipt")
+    provenance = audit.pop("software_sha256", None)
+    for key in ("run_id", "files_sha256"):
+        del audit[key]
+    return audit, provenance
 
 
 def main():
@@ -169,11 +183,12 @@ def main():
             fresh = call(f"v2-board-{original}", [str(args.audit_python), "-B", str(checkout / script), "--hardware",
                                                   str(args.hardware.resolve()), "--data", str(args.data.resolve())],
                          checkout, 1800).decode().split()[0]
-            old, new = (json.loads((checkout / "evidence" / ident / "receipt.json").read_bytes())
-                        for ident in (original, fresh))
-            if {**old, "run_id": None, "files_sha256": None} != {**new, "run_id": None, "files_sha256": None}:
+            (old, old_source), (new, new_source) = (board_audit_result(checkout / "evidence" / ident)
+                                                   for ident in (original, fresh))
+            result["v2_board_reaudit"][original] = {"run_id": fresh, "archived_software_sha256": old_source,
+                                                    "fresh_software_sha256": new_source}
+            if old != new:
                 raise ValueError(f"{original}: re-audit differs from the archived receipt")
-            result["v2_board_reaudit"][original] = fresh
         result["exit"] = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         result["error"] = str(exc)

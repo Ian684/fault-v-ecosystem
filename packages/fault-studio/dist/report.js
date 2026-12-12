@@ -394,7 +394,7 @@ function bindScenarioD() {
       const { key, n_ok } = g10.rows.R01.pair;
       document.getElementById("scenario-d-g10-cell").textContent =
         `主語音組 ${key[2]} · hop ${key[3]} · ${n_ok} 位配對說話者 · L2 週期比`;
-      const verdict = { SUPPORTED: "支持", NOT_SUPPORTED: "不支持" };
+      const verdict = { SUPPORTED: "支持", NOT_SUPPORTED: "不支持", INDETERMINATE: "未定" };
       // Ratios are shown to four decimal places; the receipt keeps the full values.
       const fixed4 = (value) => Number(value).toFixed(4);
       setRows("scenario-d-g10-rows", ["R01", "R02", "R03", "R04", "R05"].map((id) => {
@@ -410,7 +410,8 @@ function bindScenarioD() {
       document.getElementById("scenario-d-g10-mac").textContent =
         `R05 每個 hop 的 MAC 次數中位數 · B6 ${g10.mac_per_hop.B6} · B10 ${g10.mac_per_hop.B10}`;
       document.getElementById("scenario-d-g10-board").textContent =
-        `實板（${board.board} K4_50，硬體提交 ${board.hardware_commit}）· B10、B7、B6 各 ${board.hops.B10}、${board.hops.B7}、${board.hops.B6} 個 hop 全部正確 · ` +
+        `實板（${board.board} ${board.build}，${board.cell.model}，hop ${board.cell.hop}，硬體提交 ${board.hardware_commit}）· ` +
+        `B10、B7、B6 各 ${board.hops.B10}、${board.hops.B7}、${board.hops.B6} 個 hop 全部正確 · ` +
         `B10、B7 實板 L2 與 SIM 相同 ${board.sim_l2_equal.B10}、${board.sim_l2_equal.B7} 個 hop · ` +
         `B7／B10 中位數 ${board.pair.median.toFixed(4)}（95% 信賴區間 ${board.pair.ci95.map((v) => v.toFixed(4)).join(" 至 ")}），R03 ${verdict[board.r03]} · B6 的 L2 受主機餵資料限制，只檢查正確性`;
       document.getElementById("scenario-d-sources").textContent =

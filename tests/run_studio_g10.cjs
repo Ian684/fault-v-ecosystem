@@ -19,8 +19,9 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 // Patch only the evidence root in a separate Python process. All edits stay in disposable copies.
 const negativeControl = `
 import json
+from hashlib import sha256
 from pathlib import Path
-from shutil import copytree
+from shutil import copytree, move
 import sys
 from tempfile import TemporaryDirectory
 
@@ -47,6 +48,20 @@ with TemporaryDirectory(dir=sys.argv[1]) as scratch:
             rejections[label] = str(error)
         finally:
             copy.write_bytes(original)
+
+    old_run = sys.argv[-2]
+    new_run = old_run + "-different-run"
+    move(destination / old_run, destination / new_run)
+    copy = destination / new_run / "receipt.json"
+    sim = json.loads(copy.read_bytes())
+    sim["run_id"] = new_run
+    raw = json.dumps(sim).encode()
+    copy.write_bytes(raw)
+    serve.G10_SIM = (new_run, sha256(raw).hexdigest())
+    try:
+        serve.scenario_d_report()
+    except ValueError as error:
+        rejections["valid receipts with different SIM sources"] = str(error)
     print(json.dumps(rejections))
 `;
 
@@ -77,6 +92,15 @@ async function main() {
     const summary = JSON.parse(summaryBytes);
     const pairs = JSON.parse(pairBytes);
     const verdict = { SUPPORTED: "支持", NOT_SUPPORTED: "不支持" };
+    const policy = "k8-g6-policy-audit-20261207T090757Z-cf0975cf";
+    const fpga = "k8-g7-dse-audit-20261207T090349Z-628db0de";
+    const rejections = JSON.parse(execFileSync(python, ["-B", "-c", negativeControl, folder,
+      policy, fpga, audit, boardAudit], { cwd: root, encoding: "utf8" }));
+    const mismatch = "artifact digest mismatch";
+    assert.deepEqual(rejections, { "receipt.json": mismatch, "summary.json": mismatch, "pairs.json": mismatch,
+      "board receipt.json": mismatch, "board audit.json": mismatch,
+      "valid receipts with different SIM sources": "Scenario D G10 board SIM source differs from the loaded SIM audit" });
+    await writeJson("rejections.json", rejections);
 
     child = spawn(python, ["-B", server, "--port", "0"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
     const stopped = once(child, "close");
@@ -99,10 +123,14 @@ async function main() {
     const boardBytes = await fs.readFile(path.join(root, "evidence", boardAudit, "receipt.json"));
     receipt.board_audit_receipt_sha256 = hash(boardBytes);
     const board = JSON.parse(boardBytes);
+    const boardView = report.g10_board;
+    assert.equal(boardView.build, "K4_50");
+    assert.deepEqual(boardView.cell, { model: "kws10_primary_flat", hop: 256 });
+    assert.equal(boardView.bit_sha256, board.bit_sha256);
     const c = board.configs;
     const f4 = (v) => v.toFixed(4);
     assert.equal(board.exit, 0);
-    assert.equal(await read("board"), `實板（${board.board} K4_50，硬體提交 ${board.upstream_commit}）· B10、B7、B6 各 ` +
+    assert.equal(await read("board"), `實板（${board.board} ${boardView.build}，${boardView.cell.model}，hop ${boardView.cell.hop}，硬體提交 ${board.upstream_commit}）· B10、B7、B6 各 ` +
       `${c.B10.hops_exact}、${c.B7.hops_exact}、${c.B6.hops_exact} 個 hop 全部正確 · B10、B7 實板 L2 與 SIM 相同 ` +
       `${c.B10.sim_l2_equal}、${c.B7.sim_l2_equal} 個 hop · B7／B10 中位數 ${f4(board.pair_B7_over_B10.median)}` +
       `（95% 信賴區間 ${board.pair_B7_over_B10.ci95.map(f4).join(" 至 ")}），R03 ${verdict[board.r03_on_board]} · ` +
@@ -139,15 +167,16 @@ async function main() {
     await page.locator("#scenario-d-result").screenshot({ path: path.join(folder, "scenario-d.png") });
     await writeJson("scenario-d.json", report);
 
-    const rejections = JSON.parse(execFileSync(python, ["-B", "-c", negativeControl, folder,
-      report.policy.run, report.fpga.run, audit, boardAudit], { cwd: root, encoding: "utf8" }));
-    const mismatch = "artifact digest mismatch";
-    assert.deepEqual(rejections, { "receipt.json": mismatch, "summary.json": mismatch, "pairs.json": mismatch,
-      "board receipt.json": mismatch, "board audit.json": mismatch });
-    await writeJson("rejections.json", rejections);
+    await page.route("**/api/scenario-d", (route) => route.fulfill({ json: { ...report,
+      g10_board: { ...boardView, build: "fixture-build", cell: { model: "fixture-model", hop: 128 }, r03: "INDETERMINATE" } } }));
+    await page.locator("#load-scenario-d").click();
+    await page.locator("#scenario-d-g10-board").filter({ hasText: "R03 未定" }).waitFor();
+    assert.match(await read("board"), /fixture-build，fixture-model，hop 128/);
+    assert.deepEqual(errors, []);
     receipt.checked = ["Rendered G10 identity, record and pair counts, R01–R05 verdicts and statistics and class-only/SIM scope",
       "Rendered the G10 board recompute (hops exact, board L2 equal to SIM, B7/B10 pair, R03) from its pinned receipt",
-      "Scenario D rejected modified copies of each G10 SIM and board input with a digest mismatch"];
+      "Rendered an indeterminate R03 and the board build and cell from a test response",
+      "Scenario D rejected modified inputs and individually valid receipts with different SIM run IDs"];
     receipt.exit = 0;
   } catch (error) {
     receipt.error = String(error);

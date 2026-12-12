@@ -24,6 +24,13 @@ G8_RUN = "k8-g8-board-audit-20261207T035848Z-d94c4f0d"
 G8_RECEIPT_SHA256 = "807d728f56ed0044d41ca316116ce9cbaeb7999ab2561192433dd89fbae60726"
 SCHEDULE_RUN = "k4-os-wait-audit-20261207T042106Z-1ff9407c"
 SCHEDULE_DIGEST = "46d495b6deaadd4d24ff884ca0eca55c11df8f5873d19b28ef64e88156c0a49d"
+G10_SIM = ("k5-g10-audit-20261212T062506Z-794d17ec",
+           "cefb477364b424eb951256655509dd03a13443d0e5b2ac9337a123db3a02bb6a")
+G10_BOARD = ("k8-g10-board-audit-20261212T145559Z-e9875c7f",
+             "889eb3d51313783f896913e297e1f300da168efc2c35ccef6f17cc6706684960")
+# The archived board receipt binds this build and cell in its scope and bundle identities.
+G10_BOARD_BUILD = "K4_50"
+G10_BOARD_CELL = {"model": "kws10_primary_flat", "hop": 256}
 
 
 def scenario_d_report():
@@ -43,8 +50,7 @@ def scenario_d_report():
     design = json.loads(files["recomputed.json"])
     if len(design["valid"]) != g7["valid_count"] or design["frontier"] != g7["pareto_ids"]:
         raise ValueError("Scenario D FPGA design results disagree with audit receipt")
-    g10, files = read_audit("k5-g10-audit-20261212T062506Z-794d17ec",
-                           "cefb477364b424eb951256655509dd03a13443d0e5b2ac9337a123db3a02bb6a")
+    g10, files = read_audit(*G10_SIM)
     summary = json.loads(files["summary.json"])
     pairs = {tuple(pair["key"]): pair for pair in json.loads(files["pairs.json"])}
     exact = sum("median" in pair for pair in pairs.values())
@@ -53,8 +59,7 @@ def scenario_d_report():
             or g10["worst_ci_endpoint_difference"] != 0):
         raise ValueError("Scenario D G10 results disagree with audit receipt")
 
-    board, files = read_audit("k8-g10-board-audit-20261212T145559Z-e9875c7f",
-                              "889eb3d51313783f896913e297e1f300da168efc2c35ccef6f17cc6706684960")
+    board, files = read_audit(*G10_BOARD)
     audited = json.loads(files["audit.json"])
     configs = board["configs"]
     if ({key: value for key, value in audited.items() if key != "files_sha256"}
@@ -62,6 +67,8 @@ def scenario_d_report():
             or board["problems"] or not board["hardware_pair_matches"]
             or any(configs[name]["sim_l2_differing"] for name in ("B10", "B7"))):
         raise ValueError("Scenario D G10 board results disagree with audit receipt")
+    if board["sim_source"] != g10["run_id"]:
+        raise ValueError("Scenario D G10 board SIM source differs from the loaded SIM audit")
 
     rows = {}
     for rule in ("R01", "R02", "R03", "R05"):
@@ -83,6 +90,7 @@ def scenario_d_report():
                 "mac_per_hop": g10["primary"]["R05_mac_median_per_hop"]},
         "g10_board": {"run": board["run_id"], "hardware_commit": board["upstream_commit"],
                       "evidence_level": board["evidence_level"], "board": board["board"],
+                      "build": G10_BOARD_BUILD, "bit_sha256": board["bit_sha256"], "cell": G10_BOARD_CELL,
                       "hops": {name: configs[name]["hops_exact"] for name in ("B10", "B7", "B6")},
                       "sim_l2_equal": {name: configs[name]["sim_l2_equal"] for name in ("B10", "B7")},
                       "pair": board["pair_B7_over_B10"], "r03": board["r03_on_board"]},
