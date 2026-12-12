@@ -1,0 +1,16 @@
+{
+  "run_id": "k8-g10-board-audit-mutants-20261212",
+  "exit": 0,
+  "evidence_level": "BOARD_RECORD_REVIEW",
+  "recorded_utc": "2026-12-12T14:57:08.893492+00:00",
+  "scope": "Mutation checks of tests/audit_g10_board.py against the committed G10 board receipts (hardware 76ef32f)",
+  "command": "../Fault_V2_Diamond/venv/Scripts/python.exe -B evidence/k8-g10-board-audit-mutants-20261212/g10_board_mutants.py",
+  "result": "15 mutants caught, 0 survived; control (unchanged bootstrap seed) matches the hardware CI",
+  "audited_software_sha256": {
+    "tests/audit_g10_board.py": "dc97c5511c5f6e787e71b39d06a84c893b9b65458de7bfe0e8f9dec6e3bf10fb"
+  },
+  "files_sha256": {
+    "mutations.log": "9fb94adc7c56f0981a4b709723bff2cccc550366b5ce5bf0cd0ad88a11d3958d",
+    "g10_board_mutants.py": "99f1092302f57f99a49aa8699a0bb37336db93935b8b719a4f9a5c2c577de458"
+  }
+}
