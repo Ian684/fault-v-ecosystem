@@ -85,5 +85,110 @@ class RunnerInputTests(unittest.TestCase):
         self.assertTrue(runner.RECEIPT_NAME.fullmatch("board_sdk-1.jsonl"))
 
 
+class FakeMMIO:
+    """The board's AXI-Lite window: identity registers, an idle loader and an output FIFO that never fills."""
+    def __init__(self, base, size):
+        self.writes = []
+
+    def read(self, reg):
+        identity = dict(zip((runner.ID, runner.CAND, runner.PARAMS), runner.IDENTITY))
+        return identity.get(reg, 0)
+
+    def write(self, reg, value):
+        self.writes.append((reg, value))
+
+
+@unittest.skipIf(os.name != "posix", "uses fcntl, dir_fd and links")
+class RunnerSessionTests(unittest.TestCase):
+    """Lock contention and the run deadline (INT07/SDK07 review, low items), with a fake pynq."""
+    def setUp(self):
+        import types
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.bundle, self.bits, self.receipts = (self.root / name for name in ("bundle", "bits", "receipts"))
+        for folder in (self.bundle, self.bits, self.receipts):
+            folder.mkdir()
+        load, stream = b"00000000 00000013\n", b"\x01\x00\x00\x00"
+        (self.bundle / "load.hex").write_bytes(load)
+        (self.bundle / "stream.bin").write_bytes(stream)
+        (self.bundle / "manifest.json").write_text(json.dumps(
+            {"target": runner.TARGET, "mode": "stream", "results": 1,
+             "files_sha256": {"load.hex": sha256(load).hexdigest(), "stream.bin": sha256(stream).hexdigest()}}))
+        hashes = {}
+        for name in runner.BITSTREAM:
+            (self.bits / name).write_bytes(name.encode())
+            hashes[name] = sha256(name.encode()).hexdigest()
+        self.mmio = []
+        pynq, ps = types.ModuleType("pynq"), types.ModuleType("pynq.ps")
+        pynq.Overlay = lambda path: None
+        pynq.MMIO = lambda base, size: self.mmio.append(FakeMMIO(base, size)) or self.mmio[-1]
+        ps.Clocks = types.SimpleNamespace(fclk0_mhz=75.0)
+        self.saved = {name: getattr(runner, name) for name in
+                      ("BITSTREAM", "BITSTREAM_DIR", "LOCK_PATH", "PRIVATE_DIR", "DEADLINE_S", "receipt_dir")}
+        runner.BITSTREAM, runner.BITSTREAM_DIR = hashes, str(self.bits)
+        runner.LOCK_PATH, runner.DEADLINE_S = str(self.root / "board.lock"), 0.2
+        runner.PRIVATE_DIR = str(self.root)
+        runner.receipt_dir = lambda: runner.open_dir(str(self.receipts))
+        self.modules = {name: sys.modules.get(name) for name in ("pynq", "pynq.ps")}
+        sys.modules.update({"pynq": pynq, "pynq.ps": ps})
+
+    def tearDown(self):
+        for name, value in self.saved.items():
+            setattr(runner, name, value)
+        for name, module in self.modules.items():
+            if module is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
+        self.temp.cleanup()
+
+    def run_main(self, receipt="r.jsonl"):
+        import contextlib, io
+        out = io.StringIO()
+        argv = sys.argv
+        sys.argv = ["fv2_board_run.py", str(self.bundle), receipt, "--program"]
+        try:
+            with contextlib.redirect_stdout(out):
+                code = runner.main()
+        finally:
+            sys.argv = argv
+        return code, out.getvalue()
+
+    def test_held_lock_is_refused_without_a_receipt(self):
+        import fcntl
+        with open(runner.LOCK_PATH, "w") as other:
+            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            code, out = self.run_main()
+        self.assertEqual(code, 2)
+        self.assertIn("board is busy", out)
+        self.assertEqual(list(self.receipts.iterdir()), [])
+        self.assertEqual(self.mmio, [])                         # the PL was never touched
+
+    def test_linked_lock_is_refused(self):
+        target = self.root / "elsewhere"
+        target.write_text("")
+        Path(runner.LOCK_PATH).symlink_to(target)
+        code, out = self.run_main()
+        self.assertEqual((code, "board lock cannot be opened" in out), (2, True))
+        self.assertEqual(list(self.receipts.iterdir()), [])
+
+    def test_lock_is_released_after_a_run(self):
+        self.assertEqual(self.run_main("a.jsonl")[0], 1)       # each run reaches the board (deadline here)
+        code, out = self.run_main("b.jsonl")
+        self.assertEqual(code, 1)
+        self.assertNotIn("busy", out)
+
+    def test_deadline_stops_the_run_and_leaves_the_soc_in_reset(self):
+        code, out = self.run_main()
+        self.assertEqual(code, 1)
+        events = [json.loads(line) for line in (self.receipts / "r.jsonl").read_text().splitlines()]
+        self.assertEqual([event["event"] for event in events], ["begin", "identity", "end"])
+        self.assertFalse(events[-1]["ok"])
+        self.assertTrue(events[-1]["error"].startswith("deadline after 0 results"))
+        writes = self.mmio[0].writes
+        self.assertEqual(writes[-1], (runner.CTRL, 0))          # held in reset at the end
+        self.assertIn((runner.CTRL, 1), writes)                 # the SoC was released for the boot
+
+
 if __name__ == "__main__":
     unittest.main()

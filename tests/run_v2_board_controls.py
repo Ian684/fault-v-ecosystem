@@ -24,17 +24,20 @@ import json
 import subprocess
 from uuid import uuid4
 
-from run_v2_board import (HOST, KEY, ROOT, RUNNER, RUNNER_SHA256, SSH, TARGET, audit, bundle, linux, plan,
+from run_v2_board import (HOST, KEY, REMOTE_FOLDER, ROOT, RUNNER, RUNNER_SHA256, SSH, TARGET, audit, bundle, linux, plan, safe,
                           records, remote, sha)
 
 LOCK = "/run/lock/fault-v-board.lock"
+# The hardened runner names the refusal; runner 3c6af13f (2026-12-11 receipt) printed the generic file-access text.
+BUSY_MESSAGE = ("fv2_board_run: rejected: file access failed" if RUNNER_SHA256.startswith("3c6af13f")
+                else "fv2_board_run: rejected: board is busy")
 READ_HOPS = 10
 
 
 def upload(local, label):
     code, out, _ = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
     folder = out.strip()
-    if code or not folder.startswith("/home/xilinx/fv2_run_"):
+    if code or not REMOTE_FOLDER.fullmatch(folder):
         raise ValueError("cannot create a remote folder")
     copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(local)}/{name}" for name in
                              ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
@@ -45,11 +48,12 @@ def upload(local, label):
 
 
 def run_runner(folder, name, prefix="", timeout=900):
+    folder, name = safe(folder, REMOTE_FOLDER), safe(name)
     code, out, err = remote(f"{prefix}sudo -n /usr/bin/python3 {RUNNER} {folder} {name} --program; echo rc=\\$?",  # \$: WSL's shell would expand $? locally
                             timeout=timeout)
     rc = int(out.strip().rsplit("rc=", 1)[1]) if "rc=" in out else None
     exists, raw, _ = remote(f"test -f /var/lib/fv2-board/{name} && cat /var/lib/fv2-board/{name}")
-    remote(f"rm -r -- '{folder}'")
+    remote(f"rm -r -- {folder}")
     return rc, out, err, (raw if exists == 0 else None)
 
 
@@ -128,7 +132,7 @@ def main():
         rc, out, err, raw = run_runner(folder, name, prefix=holder)
         (evidence / "lock_contention.stdout").write_text(out, encoding="utf-8", newline="\n")
         remote("sleep 20")                                     # let the holder release the lock
-        ok = ("lock_held" in out and rc == 2 and "fv2_board_run: rejected: file access failed" in out and raw is None)
+        ok = ("lock_held" in out and rc == 2 and BUSY_MESSAGE in out and raw is None)
         report["controls"]["lock_contention"] = {"lock_held_by_other": "lock_held" in out, "runner_exit": rc,
                                                  "receipt_created": raw is not None,
                                                  "verdict": "PASS" if ok else "FAIL", "after": normal("lock")}

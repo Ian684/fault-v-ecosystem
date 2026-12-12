@@ -11,6 +11,7 @@ import argparse
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -28,7 +29,13 @@ from lower_v2 import variant  # noqa: E402
 import stream_v2  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
-RUNNER, RUNNER_SHA256 = "/usr/local/sbin/fv2_board_run.py", "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6"
+# The installed runner must be byte-identical to the reviewed source in this repository (3c6af13f… was the runner of
+# the 2026-12-11 session; the hardened revision needs the owner to reinstall it before the next session).
+RUNNER = "/usr/local/sbin/fv2_board_run.py"
+RUNNER_SHA256 = sha256((ROOT / "packages/fault-sdk/v2_board_run.py").read_bytes()).hexdigest()
+# Every string interpolated into a remote command passes this allow-list (it crosses WSL's shell and the board's).
+SAFE_REMOTE = re.compile(r"[A-Za-z0-9_./-]+")
+REMOTE_FOLDER = re.compile(r"/home/xilinx/fv2_run_[A-Za-z0-9]{8}")
 SDK_RUN, NN_RUN, OS_RUN = ("k7-v2-sdk-20261210T100039Z-d0888f1b", "k7-v2-nn-20261210T144949Z-8bcd8c50",
                            "k7-v2-os-20261210T101504Z-d1e484bb")
 RECEIPT_SHA256 = {SDK_RUN: "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948",
@@ -45,6 +52,13 @@ HOST = "xilinx@192.168.2.99"
 
 def sha(data):
     return sha256(data).hexdigest()
+
+
+def safe(value, pattern=SAFE_REMOTE):
+    """Refuse any value that is not a plain token before it is placed in a remote shell command."""
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise ValueError("refusing an unsafe remote argument")
+    return value
 
 
 def remote(command, timeout=300):
@@ -217,18 +231,18 @@ def main():
                 raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
             code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
             folder = out.strip()
-            if code or not folder.startswith("/home/xilinx/fv2_run_"):
+            if code or not REMOTE_FOLDER.fullmatch(folder):
                 raise ValueError(f"cannot create a remote folder: {err}")
             copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(scratch / case)}/{name}" for name in
                                      ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
                                     capture_output=True, timeout=300)
             if copied.returncode:
                 raise ValueError(f"upload failed: {copied.stderr.decode(errors='replace')}")
-            receipt_name = f"{run_id}-{case}.jsonl"
-            code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {folder} {receipt_name} --program",
-                                    timeout=900)
+            receipt_name = safe(f"{run_id}-{case}.jsonl")
+            code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {safe(folder, REMOTE_FOLDER)} {receipt_name}"
+                                    " --program", timeout=900)
             _, raw, _ = remote(f"cat /var/lib/fv2-board/{receipt_name}")
-            remote(f"rm -r -- '{folder}'")                       # the uploaded bundle copy is not kept on the board
+            remote(f"rm -r -- {safe(folder, REMOTE_FOLDER)}")                       # the uploaded bundle copy is not kept on the board
             (evidence / f"{case}.jsonl").write_text(raw, encoding="utf-8", newline="\n")
             (evidence / f"{case}.stderr").write_text(err, encoding="utf-8", newline="\n")
             events = [json.loads(line) for line in raw.splitlines() if line.strip()]

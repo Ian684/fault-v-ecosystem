@@ -10,6 +10,8 @@ Installed root-owned and run through one narrow sudo rule, so it trusts nothing 
   window of the payload is accessed.
 - The receipt is a new file with a plain name in the root-owned RECEIPT_DIR; the caller names no write path.
   Refusals print fixed text, never caller paths or file content.
+- One run at a time: an exclusive, non-blocking lock on a regular file opened without following a link; a held
+  lock is refused with a fixed "board is busy" message.
 - Two boots per run; the SoC is left in reset afterwards.
 
 Bundle: manifest.json {"target", "mode": "halt"|"stream", "results", "files_sha256"} plus load.hex
@@ -43,6 +45,8 @@ MAX_LOADS, MAX_INPUTS, MAX_RESULTS, DEADLINE_S = 9216, 65536, 16384, 120
 # read (by fixed file names, regular files only, never through a link) and never written.
 BITSTREAM_DIR = "/usr/local/share/fv2-board"
 RECEIPT_DIR = "/var/lib/fv2-board"
+LOCK_PATH = "/run/lock/fault-v-board.lock"
+PRIVATE_DIR = "/run"                               # root-only copy of the approved bitstream is made here
 RECEIPT_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}\.jsonl")
 LIMITS = {"manifest.json": 1 << 16, "load.hex": 1 << 20, "stream.bin": 4 * MAX_INPUTS,
           "fv2.bit": 1 << 23, "fv2.hwh": 1 << 20}
@@ -118,6 +122,26 @@ def read_bundle(path):
     return manifest, loads, inputs
 
 
+def acquire_lock(path=None):
+    """Exclusive non-blocking board lock; the descriptor stays open (and the lock held) until the run ends."""
+    import fcntl
+    try:
+        handle = os.open(path or LOCK_PATH, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o644)
+    except OSError:
+        raise Rejected("board lock cannot be opened") from None
+    try:
+        if not stat.S_ISREG(os.fstat(handle).st_mode):
+            raise Rejected("board lock is not a regular file")
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(handle)
+        raise Rejected("board is busy: another run holds the lock") from None
+    except BaseException:
+        os.close(handle)
+        raise
+    return handle
+
+
 def receipt_dir():
     """The root-owned receipt directory, created if missing; refused if it is a link or not root's."""
     try:
@@ -155,11 +179,10 @@ def run(cli, args):
         return 0
     if not args.program:
         cli.error("--program explicitly authorizes loading the approved 2.0 overlay")
-    import fcntl
     from pynq import MMIO, Overlay
     from pynq.ps import Clocks
-    with open("/run/lock/fault-v-board.lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    lock = acquire_lock()
+    try:
         receipts = receipt_dir()
         try:
             descriptor = os.open(args.receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644,
@@ -173,7 +196,7 @@ def run(cli, args):
             log("begin", host=socket.gethostname(), target=TARGET, mode=manifest["mode"], loads=len(loads),
                 inputs=len(inputs), results=manifest["results"], files_sha256=manifest["files_sha256"])
             mmio, identified = None, False
-            private = tempfile.mkdtemp(prefix="fv2-", dir="/run")
+            private = tempfile.mkdtemp(prefix="fv2-", dir=PRIVATE_DIR)
             try:
                 os.chmod(private, 0o700)
                 source = open_dir(BITSTREAM_DIR)
@@ -241,6 +264,8 @@ def run(cli, args):
                     mmio.write(CTRL, 0)
                 shutil.rmtree(private, ignore_errors=True)
             log("end", ok=True)
+    finally:
+        os.close(lock)
     return 0
 
 

@@ -12,7 +12,8 @@ import json
 import subprocess
 from uuid import uuid4
 
-from run_v2_board import (HOST, KEY, ROOT, RUNNER, RUNNER_SHA256, SSH, TARGET, bundle, linux, plan, remote, sha)
+from run_v2_board import (HOST, KEY, REMOTE_FOLDER, ROOT, RUNNER, RUNNER_SHA256, SSH, TARGET, bundle, linux, plan, remote,
+                          safe, sha)
 
 BIT = "/usr/local/share/fv2-board/fv2.bit"
 LOCKED_BIT = "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf"
@@ -39,17 +40,17 @@ def main():
         files = bundle(scratch / case, mode, rtl, inputs, results)
         code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
         folder = out.strip()
-        if code or not folder.startswith("/home/xilinx/fv2_run_"):
+        if code or not REMOTE_FOLDER.fullmatch(folder):
             raise ValueError("cannot create a remote folder")
         copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(scratch / case)}/{name}" for name in
                                  ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
                                 capture_output=True, timeout=300)
         if copied.returncode:
             raise ValueError("upload failed")
-        name = f"{run_id}.jsonl"
-        code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {folder} {name} --program", timeout=900)
+        name = safe(f"{run_id}.jsonl")
+        code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {safe(folder, REMOTE_FOLDER)} {name} --program", timeout=900)
         _, raw, _ = remote(f"cat /var/lib/fv2-board/{name}")
-        remote(f"rm -r {folder}")
+        remote(f"rm -r -- {safe(folder, REMOTE_FOLDER)}")
         (evidence / "runner.jsonl").write_text(raw, encoding="utf-8", newline="\n")
         (evidence / "runner.stderr").write_text(err, encoding="utf-8", newline="\n")
         events = [json.loads(line) for line in raw.splitlines() if line.strip()]
