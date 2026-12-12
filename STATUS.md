@@ -8,11 +8,11 @@ FaultStudio 情境 D 也顯示 G10 實板重算（各組 hop 全部正確、實�
 
 G10 實板量測（2026-12-12，硬體 76ef32f，owner 在 PYNQ-Z2 以 K4_50、50 MHz 執行主語音格 30 個單元）：我沒有用硬體端的 verifier，自己從原始收據重算。B10、B7、B6 各 13,312 個 hop 的 logits 與分類，全部和生態系從 held-out WAV 重建的 NumPy oracle 一致，每段的 CRC、字數、開機與時間戳順序也都檢查過。B10 與 B7 的實板 L2 和凍結 SIM 逐 hop 完全相同（各 13,312 個）。B7/B10 中位數 1.0961，95% 信賴區間 1.0930 至 1.1007，和硬體端完全一致，所以 R03 在實板上仍不支持。B6 的 L2 受 host 餵資料限制，依登錄只算正確性。15 個稽核變異全部被抓到。 [收據](evidence/k8-g10-board-audit-20261212T145559Z-e9875c7f/receipt.json) · [變異](evidence/k8-g10-board-audit-mutants-20261212/receipt.json)
 
-G10 正式基準（2026-12-12，硬體 20e361e，原始紀錄已在 3b8adbd 以原始位元組進版控）：我沒有用硬體端的 analyze.py，自己從 1,992 筆原始紀錄重算。每筆都比對 pin 住的 hash，並封存一份在 [收據](evidence/k5-g10-audit-20261212T062506Z-794d17ec/receipt.json)。137 格配對中位數和 bootstrap 信賴區間完全一致（另 41 格沒有資料），R01–R05 判定相同：R01、R05 成立；R02、R03、R04 不成立。Codex（gpt-6.2-sol，AI 工具）獨立審查（[REVIEW](evidence/k5-g10-review-codex-20261212/REVIEW.md)）建議 LAB04、LAB11、INT05 都維持 PARTIAL，我同意：外部 core 的比較只有 6 或 9 個單位，而且和 B10 的量測邊界不同；登錄要求的 L1、各區域流量、stack 高水位紀錄不在 G10 的資料裡；H2 PPA 和實板量測都還沒做。三列的限制欄已照審查意見改寫。
+G10 正式基準（2026-12-12，硬體 20e361e，原始紀錄已在 3b8adbd 以原始位元組進版控）：我沒有用硬體端的 analyze.py，自己從 1,992 筆原始紀錄重算。每筆都比對 pin 住的 hash，並封存一份在 [收據](evidence/k5-g10-audit-20261212T062506Z-794d17ec/receipt.json)。137 格配對中位數和 bootstrap 信賴區間完全一致（另 41 格沒有資料），R01–R05 判定相同：R01、R05 成立；R02、R03、R04 不成立。Codex（gpt-6.2-sol，AI 工具）獨立審查（[REVIEW](evidence/k5-g10-review-codex-20261212/REVIEW.md)）建議 LAB04、LAB11、INT05 都維持 PARTIAL，我同意：外部 core 的比較只有 6 或 9 個單位，而且和 B10 的量測邊界不同；登錄要求的 L1、各區域流量、stack 高水位紀錄不在 G10 的資料裡；H2 PPA 仍未完成。G10 已完成主語音格的實板量測及獨立重算，實板證據限於該格。三列的限制欄已照審查意見改寫。
 
 H2T 模型已對齊規格 v0.3（硬體 7923f5b，2026-12-12，Codex 在 codex/h2t-v03 實作、我檢查後合入）：mtimecmp 重設為 0（重設後 MTIP=1）、menvcfg/menvcfgh 讀 0、PLIC pending 跟著 level、trap_cause 除錯輸出、停機模式下所有存取與 H2 位元相同、只從 IMEM 取指令。14 個變異都被測試抓到；Spike 對拍重跑仍通過（k2-h2t-spike-20261212T064721Z-a1411c92）。v0.3 本身 §6.1 表格仍寫 mtimecmp 重設為全 1，與 §6.2 矛盾，已回報硬體端。
 
-FaultStudio 情境 D 頁面新增 G10 重算（Codex 在 codex/studio-g10 實作，我檢查並自己重跑 Chromium 檢查後合入）：數值直接讀 pin 住 hash 的稽核收據，改過的 receipt/summary/pairs 都會被拒絕（[收據](evidence/k6-studio-g10-20261212T075536Z-ab0c3e26/receipt.json)）。INT05 仍是 PARTIAL，還缺正式外部比較與 H2 PPA；G10 實板只涵蓋主語音格。選配 O04 標為 REJECTED_OPTIONAL：硬體 G0（ADR-0007）判定 H-P 不成立，G10 登錄 R07 未採用。
+FaultStudio 情境 D 顯示 G10 SIM 與主語音格實板的獨立重算。Chromium 已核對兩者顯示的數值，並確認改過的輸入會被拒絕。[瀏覽器收據](evidence/k6-studio-g10-20261212T171923Z-41396cbc/receipt.json) INT05 仍是 PARTIAL，還缺正式外部比較、H2 PPA 及主語音格以外的實板證據。選配 O04 標為 REJECTED_OPTIONAL：硬體 G0（ADR-0007）判定 H-P 不成立，G10 登錄 R07 未採用。
 
 H2T 模型的 PLIC 中斷來源已接上裝置（規格 v0.3.1，硬體 f8e4b24；Codex 在 codex/h2t-irq 實作，我檢查後合入）：sequencer done/bus_err 旗標與 0x410 清除、UART RX/TX idle、GPIO 變化旗標，停機模式仍走 H2 匯流排。36 個變異都被測試抓到；Spike 對拍重跑通過（k2-h2t-spike-20261212T065847Z-748b9b3d）。串流來源 3、4 規格留給 H2T-3，目前只能從外部 hook 給值；這幾處規格沒寫清楚的地方已回報硬體端。
 
@@ -119,7 +119,7 @@ FaultOS 的 OS06 已補齊三種 v1 負載的工程比較。兩種策略均完�
 
 - FaultStudio 可從本機瀏覽器編譯兩個釘選的 ONNX 分類頭，下載 C、ELF、map、FVP，並用 FaultDebug 對同一份韌體讀取暫存器與 SRAM、停在 `main` 和單步。Edge 已核對語音 22 項及軸承 8 項輸出、CLI 一致性、取消後重新編譯、真正的逾時與工具缺失。任務報表使用已記錄的 v1 RTL，PPA 面板標為歷史報告。 [瀏覽器收據](evidence/k6-studio-compiler-20261204T114552Z-201a2b5d/receipt.json)
 - FaultLab 的公平性檢查拒絕 14 組不一致資料。兩次配對 RTL 開機的樣本數不足，量測維持 `LIMITED`。H0/H1 核對了 180 個比較欄位、DRC／LVS 報告來源與四組歷史功耗估計，拒絕 21 組破壞資料。 [配對檢查](evidence/k5-bench-validation-20261204T111802Z-0db3cc88/receipt.json) · [PPA](evidence/k5-ppa-audit-20261204T113153Z-45eb6eb0/receipt.json)
-- FaultSim 的八項算術突變全部被有明確預期值的定向探針抓到。Release Checker 已能核對釘選規格、接受矩陣和收據，並拒絕八項缺件或篡改測試。現階段回傳 `RELEASE_BLOCKED`，候選資格仍需 2.0 硬體契約、實板見證和 H2 等證據。 [突變收據](evidence/k5-sim-mutations-20261204T112903Z-26f64390/receipt.json) · [發行預檢](evidence/k9-release-preflight-20261204T113306Z-d0ad293a/receipt.json)
+- FaultSim 的八項算術突變全部被有明確預期值的定向探針抓到。Release Checker 已能核對釘選規格、接受矩陣和收據，並拒絕八項缺件或篡改測試。早期發行預檢仍缺 2.0 硬體契約。現行 2.0 契約已啟用，發行檢查仍回傳 `RELEASE_BLOCKED`，待補項目為 9 列 PARTIAL、實板見證與 H2 識別證據。 [突變收據](evidence/k5-sim-mutations-20261204T112903Z-26f64390/receipt.json) · [早期發行預檢](evidence/k9-release-preflight-20261204T113306Z-d0ad293a/receipt.json) · [發行檢查](evidence/k9-release-profile-20261212T172100Z-4b0ac580/release-check.stdout)
 - B3 的兩組全重算 RTL 重跑皆完成 16／16 視窗，與原始紀錄前八個視窗的週期一致。相同分類頭韌體也在 B4 PicoRV32 與 B5 CV32E40P 通過語音 22 項與軸承 8 項輸出檢查，兩顆核心均完成同一 FPGA 型號的獨立合成。完整模型的外部核心正式比較仍待驗收。 [共同 RTL、B3 重跑與 FPGA 合成](docs/acceptance/K5_REPORT.md)
 
 - FaultLab 已合成三組 PicoRV32 設定，Pareto 判定通過 144 組獨立對照。兩次實際逾時約 1.2 秒，各自保留失敗收據。FaultStudio 可核對同一批合成結果。 [設計探索](evidence/k5-sweep-validation-20261204T115706Z-3fc48091/receipt.json) · [瀏覽器收據](evidence/k6-studio-compiler-20261204T115855Z-42b392ae/receipt.json)
@@ -136,7 +136,7 @@ FaultOS 的 OS06 已補齊三種 v1 負載的工程比較。兩種策略均完�
 
 - 共享 PYNQ-Z2 K4_75 實測紀錄已做獨立重算。核對 12,000 個不同的留出視窗及 1,801.8 秒長跑，全部 logits 與分類一致。長跑共有 1,420,000 次推論，其中 1,408,000 次為重播。 [板端獨立核對](evidence/k8-g8-board-audit-20261207T035848Z-d94c4f0d/receipt.json)
 
-80 項必驗目前 **54 項 PASS、22 項 PARTIAL、4 項 NOT_RUN**（2026-12-10：REL02 獨立審核後 INT06 降為 PARTIAL；2.0 契約 staging 後 CT08 通過）。8 項選配維持 NOT_RUN。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
+80 項必驗目前 **71 項 PASS、9 項 PARTIAL、0 項 NOT_RUN**。8 項選配中，O04 為 REJECTED_OPTIONAL，其餘 7 項為 NOT_RUN。2026-12-10 的矩陣紀錄為 54 項 PASS、22 項 PARTIAL、4 項 NOT_RUN，8 項選配均為 NOT_RUN。當時 REL02 獨立審核後 INT06 降為 PARTIAL，2.0 契約 staging 後 CT08 通過。K2 仍有完整算子支援矩陣、SDK/runtime 和共同 benchmark 驗收，K3 至 K6 已有 v1 RTL、工具或介面驗證成果。
 
 語音與 Paderborn 均已凍結模型和資料切分。Codex 核對兩份凍結各 13 個檔案，以及說話者與軸承分組。Paderborn 的 1,280 筆錄音均在新版載入器的長度範圍內。正式測試 flat INT8 為 54.52%，GAP 為 46.47%，六顆留出軸承的信賴區間很寬，泛化仍不足。CWRU 供 pilot 與工程回歸。
 
@@ -196,7 +196,7 @@ FaultOS 已在 v1 RTL 比對三種工作負載與兩種排程。每組兩次開�
 
 情境 D 的 G7 FPGA 設計探索已獨立重算。13 個候選中有 9 個在原比較條件下有效，語音估算延遲與 LUT 數的 Pareto 前緣為 C01、C02、C06。 [收據](evidence/k8-g7-dse-audit-20261207T090349Z-628db0de/receipt.json)
 
-- G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。各策略的視窗不同，正式配對消融仍待補齊。 [收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json)
+- G6 語音 tune 的 RTL 原始週期已重算。每種憑證方案各有 68 筆 class-only 觀測，均無提前退出。G6 各策略使用不同視窗。G10 SIM 已完成主語音格的 B6–B10 正式配對消融，生態系已獨立重算。 [G6 收據](evidence/k8-g6-policy-audit-20261207T090757Z-cf0975cf/receipt.json) · [G10 收據](evidence/k5-g10-audit-20261212T062506Z-794d17ec/receipt.json)
 - FaultStudio 已加入情境 D 面板。Chromium 核對 G6 週期及 G7 FPGA 前緣，後端另以三份篡改副本驗證拒絕路徑。 [瀏覽器收據](evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json) · [拒絕收據](evidence/k8-studio-d-negative-20261207T103144Z-ea60db51/receipt.json)
 - 本機重新取得 G3 全 21 組可達性見證，並從 VCD 核對重設後第 7–14 步的退休資料。四組乘法正確性證明仍未定論。 [波形核對](evidence/k5-rvfi-waveform-audit-20261207T104400Z/receipt.json)
 - FaultDebug 與 Studio 可離線分析既有 K4_75 FIFO，情境 A 兩次開機的首末時戳差均為 38 ticks。實板單步停用，CPI 與 MAC 使用率維持未知。 [CLI 核對](evidence/k8-debug-board-profile-20261207T104823Z-879e7474/receipt.json) · [瀏覽器核對](evidence/k6-studio-demo-20261207T104736Z-0da5ee63/receipt.json)
