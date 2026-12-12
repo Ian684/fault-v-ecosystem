@@ -1,0 +1,21 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem/evidence/k2-h2t-spike-20261212T054832Z-406012be",
+    "--",
+    "/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf-gcc",
+    "-march=rv32im_zicsr",
+    "-mabi=ilp32",
+    "-nostdlib",
+    "-mno-relax",
+    "-Wl,-T,spike.ld,--no-relax",
+    "workload.S",
+    "-o",
+    "workload.elf"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.5
+}

@@ -1,0 +1,39 @@
+{
+  "run_id": "k2-h2t-spike-20261212T060501Z-8f7861fe",
+  "exit": 1,
+  "evidence_level": "SIM",
+  "seed": 1211257940,
+  "spec": "v2/spec/h2t_arch.md v0.2.1 (hardware f384000), DRAFT; no H2T RTL or target exists",
+  "boundary": "H2T functional model vs Spike rv32im_zicsr_zicntr, priv mu: retirements, privilege, rd, memory, logged CSR values, synchronous traps; cycle/time/mip, interrupts and wfi masked",
+  "error": "event 3089: CSR 0x342 Spike 0x00000011, model 0x00000001",
+  "software_sha256": {
+    "tests/run_h2t_spike.py": "3ecc6b91a2967823d742483cd789f9cdff641f1cacc914ad0c5dd142514361d9",
+    "tests/isa_cases.py": "063c876acb849e6cbdf36c9b3c3b455bb98cf1820ad4719d25a5fb73135d910a",
+    "packages/fault-sim/h2t.py": "2f2900c4da9a8915dd90b19031c7f78a09a38d895864474b300fafb64ff2bef2",
+    "packages/fault-sim/core.py": "9186f7bf4db0d8a21ca480c8be60f2ed1f3f09f49b8becb105436fca869987c5",
+    "packages/fault-sim/bus.py": "d0ddcc73a5c3fc1472d5e43b9187406320a1223c442d86b613a099316ef83a2a",
+    "packages/fault-sim/custom.py": "46fd643594dc4f6db5db0c80af38893065c4160380995e975e619652e10db681"
+  },
+  "files_sha256": {
+    "gcc.json": "a9f5875d9cb993d1bf7ca06a878435dbe7ec3145cecc05f87c6302124e9c8802",
+    "gcc.stderr": "01a852e5975f5ff666ae4ce09697557f6635dce5870fee0646b39c9b6381cede",
+    "gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "imem.bin": "3f827031ae050b5e4ebf66707222fe69a664a90d3182405b89f5ecf3d95c2aa3",
+    "objcopy.json": "5af787a94047b38ed5ea004884559d76e8754f1f4376d439443562b9ecfca2e0",
+    "objcopy.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "objcopy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "spike-binary.json": "f881944e31eaa145c131273a8dab9367a371b90b41d9a692ef66af93d1f8a4de",
+    "spike-binary.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "spike-binary.stdout": "a4700026e6ad77ee9dd29ccfef341b6c2879b35afe9734338af6b271aaa1ec16",
+    "spike.json": "0264e4cf8d7a42a5c74a1937a67c868a24713fbc1460d8ddc9573a0421475fdd",
+    "spike.ld": "0c5872cd321498583b7b06c99602e3257103505a5949a302b91e65c6f9852391",
+    "spike.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "spike.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "spike.trace.gz": "65a3249ba297d212c48c81c9b2fa0b135ed7f00474f3540648123e8c74fee5b3",
+    "workload.elf": "c023897ece195f93a2586c3bc7a9a9c25a76ef25f79c4ec1e2f45047a43a9d0d",
+    "workload.S": "f50848bdb479b73811c375f9fbf4922d5b06ed2ba9982dbe305137934a2d6fd6",
+    "wslpath.json": "3d9791a32573d959f8b018f62652d1afc3d1112914246858cf810d2480cad2cc",
+    "wslpath.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wslpath.stdout": "9e46e70f64fb99281513eaf55214f6a251fa1f3cb48705c64e3851e5ceb45387"
+  }
+}

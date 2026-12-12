@@ -1,0 +1,51 @@
+{
+  "run_id": "k2-h2t-mutations-20261212",
+  "evidence_level": "SIM",
+  "date": "2026-12-12",
+  "purpose": "Show the H2T unit tests and the Spike differential fail when the H2T model is wrong (mutants applied with sed to a copy, original restored and re-checked).",
+  "model_sha256": "2f2900c4da9a8915dd90b19031c7f78a09a38d895864474b300fafb64ff2bef2",
+  "unit_tests": {
+    "file": "tests/test_h2t_sim.py",
+    "sha256": "01ac43787f88abccc80ebe94c3df306ff244b56e0e8defe93f849968c21eff14",
+    "baseline": "OK (19 tests)",
+    "mutants": [
+      {
+        "change": "halt-mode fault_addr = tval for every cause",
+        "result": "FAILED (failures=182)"
+      },
+      {
+        "change": "PMP partial match skipped instead of failing",
+        "result": "OK before the test was strengthened; FAILED (failures=1) after"
+      },
+      {
+        "change": "PLIC claim ignores the threshold",
+        "result": "FAILED (failures=1)"
+      },
+      {
+        "change": "counter writes no longer suppress the increment",
+        "result": "FAILED (failures=1)"
+      }
+    ]
+  },
+  "differential": {
+    "trace": "evidence/k2-h2t-spike-20261212T060536Z-be8e11c1/spike.trace.gz",
+    "script": "redo_differential.py",
+    "script_sha256": "91cae975a48d1a5ac5b74d0423bdbf9a343d46aa19d2c7eebcc63a84bd0ff389",
+    "baseline": "PASS (422096 retirements, 39020 traps)",
+    "mutants": [
+      {
+        "change": "mret keeps MPRV when returning to U",
+        "result": "CAUGHT at event 3647 (mstatus 0x88 vs 0x20088)"
+      },
+      {
+        "change": "minstret increments by 2",
+        "result": "CAUGHT at event 104"
+      },
+      {
+        "change": "trap entry writes mtval = 0",
+        "result": "CAUGHT at event 113"
+      }
+    ]
+  },
+  "limitation": "Results were transcribed from the terminal of the session that ran them; rerun with the script against a mutated copy to reproduce."
+}
