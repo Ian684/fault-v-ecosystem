@@ -1,0 +1,8 @@
+Spec: v2/spec/h2t_arch.md v0.3.2 (hardware 5e39a8f) §8, lines 335-338 (RX overrun).
+Test: tests/test_h2t_interrupt_sources.py test_uart_rx_overrun (expected values from the spec text).
+base: OK
+mutant overwrite-held-byte (new byte replaces the held byte): FAILED (failures=1)
+mutant pop-does-not-clear-overrun: FAILED (failures=1)
+mutant no-status-bit-3: FAILED (failures=1)
+restored: OK
+full suite: OK (skipped=16)

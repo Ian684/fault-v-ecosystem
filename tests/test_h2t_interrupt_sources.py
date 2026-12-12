@@ -141,6 +141,20 @@ class InterruptSourcesTests(unittest.TestCase):
         self.assertEqual(m.bus.read(UART_STATUS), 1)
         self.assertEqual(m.bus.read(PENDING), 0x20)
 
+    def test_uart_rx_overrun(self):
+        # Spec v0.3.2 (hardware 5e39a8f) §8: a byte arriving while the holding register is full is dropped, the held
+        # byte is kept, and UART status bit 3 (overrun) is set; the pop clears it.
+        profile = json.loads((ROOT / "contracts/fv1-asic-core.json").read_bytes())
+        m = self.machine(WordBus(profile))
+        m.devices.receive_uart(0x11)
+        self.assertEqual(m.bus.read(UART_STATUS), 5)
+        m.devices.receive_uart(0x22)
+        self.assertEqual(m.bus.read(UART_STATUS), 13)
+        self.assertEqual(m.bus.read(RX), 0x11)
+        m.bus.write(RX, 0)
+        self.assertEqual(m.bus.read(UART_STATUS), 1)
+        self.assertEqual(m.bus.read(RX), 0)
+
     def test_uart_tx_level_follows_idle(self):
         # §6.2 lines 262 and 271: source 5 reflects the live TX idle state.
         profile = json.loads((ROOT / "contracts/fv1-asic-core.json").read_bytes())

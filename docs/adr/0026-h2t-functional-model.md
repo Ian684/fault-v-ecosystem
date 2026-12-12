@@ -109,3 +109,7 @@ H2T registers, while halt mode delegates accesses to the H2 bus.
 
 The Spike run compares the trap/CSR/PMP workload with interrupts masked. Directed tests check the interrupt rules.
 [Spike receipt](../../evidence/k2-h2t-spike-20261212T065847Z-748b9b3d/receipt.json)
+
+v0.3.2 (hardware 5e39a8f) §8 adds UART RX overrun: a byte arriving while the holding register is full is dropped,
+the held byte is kept and status bit 3 is set; the pop clears it. Modelled in `InterruptDevices.receive_uart`, with a
+directed test and three mutants caught (`evidence/k2-h2t-uart-overrun-20261212`).

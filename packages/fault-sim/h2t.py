@@ -135,6 +135,14 @@ class InterruptDevices:
         self.done_pending = self.bus_err = False
         self.gpio_input = self.gpio_change = 0
         self.uart_rx = None  # None is empty, including at reset. Byte 0 is valid data.
+        self.uart_overrun = False
+
+    def receive_uart(self, byte):
+        """A byte from fault_v_uart_rx (spec v0.3.2 §8): a full holding register keeps its byte and sets overrun."""
+        if self.uart_rx is None:
+            self.uart_rx = byte & 0xFF
+        else:
+            self.uart_overrun = True
 
     def update_sequencer(self, *, done_pending=False, bus_err=False, clear=0):
         """Apply one device event; a simultaneous set wins over a write-one-to-clear."""
@@ -278,7 +286,7 @@ class GuardedBus:
             return device.read(offset)
         value = self.inner.read(addr, size)
         if addr == UART_STATUS and not self.machine.halting():
-            return (value & ~4) | (4 if devices.uart_rx is not None else 0)
+            return (value & ~12) | (4 if devices.uart_rx is not None else 0) | (8 if devices.uart_overrun else 0)
         return value
 
     def write(self, addr, value, size=4):
@@ -290,7 +298,7 @@ class GuardedBus:
             elif addr == GPIO_CHANGE:
                 devices.sample_gpio(devices.gpio_input, clear=value)
             else:
-                devices.uart_rx = None
+                devices.uart_rx, devices.uart_overrun = None, False
         elif device is not None:
             return device.write(offset, value)
         elif addr == SEQ_COMMAND and not self.machine.halting() and isinstance(self.inner, SequencerBus):
