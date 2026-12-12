@@ -105,12 +105,12 @@ async function main() {
         const utilization = verdict[source.verdicts.R04_utilization];
         const pareto = verdict[source.verdicts.R04_pareto];
         expectedRows.push("R04 利用率與 Pareto", `${label}（利用率${utilization}，Pareto ${pareto}）`,
-          String(source.primary.R04_fed_utilization), "未提供");
+          source.primary.R04_fed_utilization.toFixed(4), "未提供");
       } else {
         const { base, cand, model, hop, metric, median, ci95, n_ok } = summary.rows[id].pair;
         const pair = pairs.find(({ key }) => JSON.stringify(key) === JSON.stringify([base, cand, model, hop, metric]));
         assert.deepEqual([pair.median, pair.ci95], [median, ci95]);
-        expectedRows.push(`${id} ${base}／${cand}`, label, String(median), ci95.join(" 至 "));
+        expectedRows.push(`${id} ${base}／${cand}`, label, median.toFixed(4), ci95.map((bound) => bound.toFixed(4)).join(" 至 "));
         if (id === "R01") assert.equal(await read("cell"), `主語音組 ${model} · hop ${hop} · ${n_ok} 位配對說話者 · L2 週期比`);
       }
     }

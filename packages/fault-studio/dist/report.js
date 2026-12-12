@@ -395,15 +395,17 @@ function bindScenarioD() {
       document.getElementById("scenario-d-g10-cell").textContent =
         `主語音組 ${key[2]} · hop ${key[3]} · ${n_ok} 位配對說話者 · L2 週期比`;
       const verdict = { SUPPORTED: "支持", NOT_SUPPORTED: "不支持" };
+      // Ratios are shown to four decimal places; the receipt keeps the full values.
+      const fixed4 = (value) => Number(value).toFixed(4);
       setRows("scenario-d-g10-rows", ["R01", "R02", "R03", "R04", "R05"].map((id) => {
         if (id === "R04") {
           const r04 = g10.r04;
           return [`${id} 利用率與 Pareto`,
             `${verdict[r04.verdict]}（利用率${verdict[r04.utilization_verdict]}，Pareto ${verdict[r04.pareto_verdict]}）`,
-            r04.fed_utilization, "未提供"];
+            fixed4(r04.fed_utilization), "未提供"];
         }
         const { pair, verdict: label } = g10.rows[id];
-        return [`${id} ${pair.key[0]}／${pair.key[1]}`, verdict[label], pair.median, pair.ci95.join(" 至 ")];
+        return [`${id} ${pair.key[0]}／${pair.key[1]}`, verdict[label], fixed4(pair.median), pair.ci95.map(fixed4).join(" 至 ")];
       }));
       document.getElementById("scenario-d-g10-mac").textContent =
         `R05 每個 hop 的 MAC 次數中位數 · B6 ${g10.mac_per_hop.B6} · B10 ${g10.mac_per_hop.B10}`;
