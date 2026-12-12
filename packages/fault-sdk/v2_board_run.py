@@ -10,8 +10,8 @@ Installed root-owned and run through one narrow sudo rule, so it trusts nothing 
   window of the payload is accessed.
 - The receipt is a new file with a plain name in the root-owned RECEIPT_DIR; the caller names no write path.
   Refusals print fixed text, never caller paths or file content.
-- One run at a time: an exclusive, non-blocking lock on a regular file opened without following a link; a held
-  lock is refused with a fixed "board is busy" message.
+- One run at a time: an exclusive, non-blocking lock in a root-only directory. The lock is a regular file opened
+  without following a link; a held lock is refused with a fixed "board is busy" message.
 - Two boots per run; the SoC is left in reset afterwards.
 
 Bundle: manifest.json {"target", "mode": "halt"|"stream", "results", "files_sha256"} plus load.hex
@@ -45,7 +45,8 @@ MAX_LOADS, MAX_INPUTS, MAX_RESULTS, DEADLINE_S = 9216, 65536, 16384, 120
 # read (by fixed file names, regular files only, never through a link) and never written.
 BITSTREAM_DIR = "/usr/local/share/fv2-board"
 RECEIPT_DIR = "/var/lib/fv2-board"
-LOCK_PATH = "/run/lock/fault-v-board.lock"
+LOCK_PATH = "/run/fv2-board/lock"
+LOCK_OWNER_UID = 0
 PRIVATE_DIR = "/run"                               # root-only copy of the approved bitstream is made here
 RECEIPT_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}\.jsonl")
 LIMITS = {"manifest.json": 1 << 16, "load.hex": 1 << 20, "stream.bin": 4 * MAX_INPUTS,
@@ -125,8 +126,20 @@ def read_bundle(path):
 def acquire_lock(path=None):
     """Exclusive non-blocking board lock; the descriptor stays open (and the lock held) until the run ends."""
     import fcntl
+    directory, name = os.path.split(path or LOCK_PATH)
     try:
-        handle = os.open(path or LOCK_PATH, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o644)
+        try:
+            os.mkdir(directory, 0o700)
+        except FileExistsError:
+            pass
+        lock_dir = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            info = os.fstat(lock_dir)
+            if info.st_uid != LOCK_OWNER_UID or stat.S_IMODE(info.st_mode) != 0o700:
+                raise Rejected("board lock cannot be opened")
+            handle = os.open(name, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o644, dir_fd=lock_dir)
+        finally:
+            os.close(lock_dir)
     except OSError:
         raise Rejected("board lock cannot be opened") from None
     try:

@@ -8,9 +8,11 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import stat
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 RUNNER = Path(__file__).resolve().parents[1] / "packages/fault-sdk/v2_board_run.py"
 spec = importlib.util.spec_from_file_location("v2_board_run", RUNNER)
@@ -137,7 +139,11 @@ class RunnerSessionTests(unittest.TestCase):
         self.saved = {name: getattr(runner, name) for name in
                       ("BITSTREAM", "BITSTREAM_DIR", "LOCK_PATH", "PRIVATE_DIR", "DEADLINE_S", "receipt_dir")}
         runner.BITSTREAM, runner.BITSTREAM_DIR = hashes, str(self.bits)
-        runner.LOCK_PATH, runner.DEADLINE_S = str(self.root / "board.lock"), 0.2
+        self.lock_dir = self.root / "locks"
+        runner.LOCK_PATH, runner.DEADLINE_S = str(self.lock_dir / "board.lock"), 0.2
+        owner = patch.object(runner, "LOCK_OWNER_UID", os.geteuid())
+        owner.start()
+        self.addCleanup(owner.stop)
         runner.PRIVATE_DIR = str(self.root)
         runner.receipt_dir = lambda: runner.open_dir(str(self.receipts))
         self.modules = {name: sys.modules.get(name) for name in ("pynq", "pynq.ps")}
@@ -167,6 +173,7 @@ class RunnerSessionTests(unittest.TestCase):
 
     def test_held_lock_is_refused_without_a_receipt(self):
         import fcntl
+        self.lock_dir.mkdir(mode=0o700)
         with open(runner.LOCK_PATH, "w") as other:
             fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
             code, out = self.run_main()
@@ -176,12 +183,45 @@ class RunnerSessionTests(unittest.TestCase):
         self.assertEqual(self.mmio, [])                         # the PL was never touched
 
     def test_linked_lock_is_refused(self):
+        self.lock_dir.mkdir(mode=0o700)
         target = self.root / "elsewhere"
         target.write_text("")
         Path(runner.LOCK_PATH).symlink_to(target)
         code, out = self.run_main()
         self.assertEqual((code, "board lock cannot be opened" in out), (2, True))
         self.assertEqual(list(self.receipts.iterdir()), [])
+
+    def test_lock_directory_is_created_private(self):
+        self.assertEqual(self.run_main()[0], 1)                 # the run reaches the deadline
+        info = self.lock_dir.stat()
+        self.assertEqual(stat.S_IMODE(info.st_mode), 0o700)
+        self.assertEqual(info.st_uid, os.geteuid())
+
+    def assert_lock_directory_refused(self):
+        code, out = self.run_main()
+        self.assertEqual(code, 2)
+        self.assertIn("board lock cannot be opened", out)
+        self.assertFalse(Path(runner.LOCK_PATH).exists())
+        self.assertEqual(list(self.receipts.iterdir()), [])
+        self.assertEqual(self.mmio, [])
+
+    def test_lock_directory_with_wrong_mode_is_refused(self):
+        self.lock_dir.mkdir(mode=0o700)
+        self.lock_dir.chmod(0o750)
+        self.assert_lock_directory_refused()
+        self.assertEqual(stat.S_IMODE(self.lock_dir.stat().st_mode), 0o750)
+
+    def test_linked_lock_directory_is_refused(self):
+        target = self.root / "elsewhere"
+        target.mkdir(mode=0o700)
+        self.lock_dir.symlink_to(target, target_is_directory=True)
+        self.assert_lock_directory_refused()
+        self.assertEqual(list(target.iterdir()), [])
+
+    def test_lock_directory_with_wrong_owner_is_refused(self):
+        self.lock_dir.mkdir(mode=0o700)
+        with patch.object(runner, "LOCK_OWNER_UID", os.geteuid() + 1):
+            self.assert_lock_directory_refused()
 
     def test_lock_is_released_after_a_run(self):
         self.assertEqual(self.run_main("a.jsonl")[0], 1)       # each run reaches the board (deadline here)
