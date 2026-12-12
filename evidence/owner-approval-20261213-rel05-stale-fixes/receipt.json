@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261213-rel05-stale-fixes",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-12T17:51:11.182885+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop, Remote Control), 2026-12-13",
+  "question": "Commit the FINAL_REPORT stale-description fixes (evidence levels incl. K4_50, per-row gaps, INT05/REL01/REL03/REL05 text, tested/untested capabilities incl. G10 SIM and board recomputes, clean checkout at c87da79) and record it as owner approval?",
+  "owner_messages": [
+    "核准"
+  ],
+  "repository_head_at_approval": "ac886d57477307eb53e138f66b0dc2c22a66e9f4",
+  "source_of_changes": "read-only docs audit by Codex gpt-6.2-sol (AI tool), each item checked and written by Claude",
+  "rel05": {
+    "final_report_sha256_before": "b81cebda838f98969fdf8b253d16ed5a76a2f983dc111dac9756a3022cd061ef",
+    "final_report_sha256_approved": "93d3cd1a4decebbfd4e84676825cdc6de9815f64493aecd44c8497517b706e2d",
+    "final_report_sha256_after_status_update": "5dc83350fcf3aeb19f4734b129bd36fa2c27e80773a0edfde3cdaecbe91abec2",
+    "note": "After approval the agent changed only the approval sentence and the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "b81cebda838f98969fdf8b253d16ed5a76a2f983dc111dac9756a3022cd061ef",
+    "FINAL_REPORT.approved.md": "93d3cd1a4decebbfd4e84676825cdc6de9815f64493aecd44c8497517b706e2d",
+    "FINAL_REPORT.after-rel05.md": "5dc83350fcf3aeb19f4734b129bd36fa2c27e80773a0edfde3cdaecbe91abec2"
+  }
+}
