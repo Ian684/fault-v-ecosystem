@@ -1,0 +1,157 @@
+"use strict";
+// Usage: node tests/run_studio_g10.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM
+
+const assert = require("node:assert/strict");
+const { execFileSync, spawn } = require("node:child_process");
+const { createHash, randomBytes } = require("node:crypto");
+const { once } = require("node:events");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { createInterface } = require("node:readline");
+
+const root = path.resolve(__dirname, "..");
+const [python, playwright, executablePath] = process.argv.slice(2);
+const audit = "k5-g10-audit-20261212T062506Z-794d17ec";
+const server = "packages/fault-studio/serve.py";
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+// Patch only the evidence root in a separate Python process. All edits stay in disposable copies.
+const negativeControl = `
+import json
+from pathlib import Path
+from shutil import copytree
+import sys
+from tempfile import TemporaryDirectory
+
+sys.path.insert(0, "packages/fault-studio")
+import serve
+
+with TemporaryDirectory(dir=sys.argv[1]) as scratch:
+    source = serve.ROOT / "evidence"
+    serve.ROOT = Path(scratch)
+    destination = serve.ROOT / "evidence"
+    for run in sys.argv[2:]:
+        copytree(source / run, destination / run)
+    serve.scenario_d_report()
+    rejections = {}
+    for name in ("receipt.json", "summary.json", "pairs.json"):
+        copy = destination / sys.argv[-1] / name
+        original = copy.read_bytes()
+        copy.write_bytes(original + b" ")
+        try:
+            serve.scenario_d_report()
+        except ValueError as error:
+            rejections[name] = str(error)
+        finally:
+            copy.write_bytes(original)
+    print(json.dumps(rejections))
+`;
+
+async function main() {
+  const { chromium } = require(path.resolve(playwright));
+  const timestamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const id = "k6-studio-g10-" + timestamp + "-" + randomBytes(4).toString("hex");
+  const folder = path.join(root, "evidence", id);
+  await fs.mkdir(folder);
+  const receipt = { run_id: id, exit: 1, evidence_level: "HOST_TESTS", audit, command: process.argv,
+    software_sha256: {}, files_sha256: {} };
+  const writeJson = (name, value) => fs.writeFile(path.join(folder, name), JSON.stringify(value, null, 2) + "\n");
+  let child, browser;
+  let log = "";
+  try {
+    for (const name of [server, "packages/fault-studio/dist/index.html", "packages/fault-studio/dist/report.js",
+      "packages/fault-studio/dist/style.css", "tests/run_studio_g10.cjs"]) {
+      receipt.software_sha256[name] = hash(await fs.readFile(path.join(root, name)));
+    }
+    const readAudit = (name) => fs.readFile(path.join(root, "evidence", audit, name));
+    const sourceBytes = await readAudit("receipt.json");
+    const source = JSON.parse(sourceBytes);
+    receipt.audit_receipt_sha256 = hash(sourceBytes);
+    const summaryBytes = await readAudit("summary.json");
+    const pairBytes = await readAudit("pairs.json");
+    assert.equal(hash(summaryBytes), source.files_sha256["summary.json"]);
+    assert.equal(hash(pairBytes), source.files_sha256["pairs.json"]);
+    const summary = JSON.parse(summaryBytes);
+    const pairs = JSON.parse(pairBytes);
+    const verdict = { SUPPORTED: "支持", NOT_SUPPORTED: "不支持" };
+
+    child = spawn(python, ["-B", server, "--port", "0"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    const stopped = once(child, "close");
+    child.stderr.on("data", (data) => { log += data; });
+    const lines = createInterface({ input: child.stdout });
+    const [url] = await Promise.race([once(lines, "line"), stopped]);
+    assert.match(String(url), /^http:\/\/127\.0\.0\.1:\d+\/$/, log);
+    browser = await chromium.launch({ executablePath });
+    receipt.browser = `Playwright Chromium ${browser.version()} (${executablePath})`;
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    await page.goto(url);
+    const response = page.waitForResponse(new URL("api/scenario-d", url).href);
+    await page.locator("#load-scenario-d").click();
+    const report = await (await response).json();
+    await page.getByRole("status").filter({ hasText: "情境 D 收據核對通過" }).waitFor();
+    const read = (suffix) => page.locator("#scenario-d-g10-" + suffix).innerText();
+    assert.equal(await read("source"), `硬體提交 ${source.hardware_commit} · ${source.evidence_level} 模擬 · 未執行實板測試`);
+    const statuses = Object.entries(source.status_counts).map(([name, count]) => `${name} ${count}`).join(" · ");
+    assert.equal(await read("counts"), `共 ${source.records} 筆紀錄 · ${statuses}`);
+    assert.equal(await read("pairs"), `核對 ${source.pairs_checked} 組配對比較。${source.pairs_with_numeric_median} 組的中位數與信賴區間完全一致，${source.pairs_checked - source.pairs_with_numeric_median} 組無數值。`);
+    assert.equal(pairs.length, source.pairs_checked);
+    assert.equal(pairs.filter((pair) => "median" in pair).length, source.pairs_with_numeric_median);
+    const expectedRows = [];
+    for (const id of ["R01", "R02", "R03", "R04", "R05"]) {
+      const label = verdict[source.verdicts[id]];
+      if (id === "R04") {
+        const utilization = verdict[source.verdicts.R04_utilization];
+        const pareto = verdict[source.verdicts.R04_pareto];
+        expectedRows.push("R04 利用率與 Pareto", `${label}（利用率${utilization}，Pareto ${pareto}）`,
+          String(source.primary.R04_fed_utilization), "未提供");
+      } else {
+        const { base, cand, model, hop, metric, median, ci95, n_ok } = summary.rows[id].pair;
+        const pair = pairs.find(({ key }) => JSON.stringify(key) === JSON.stringify([base, cand, model, hop, metric]));
+        assert.deepEqual([pair.median, pair.ci95], [median, ci95]);
+        expectedRows.push(`${id} ${base}／${cand}`, label, String(median), ci95.join(" 至 "));
+        if (id === "R01") assert.equal(await read("cell"), `主語音組 ${model} · hop ${hop} · ${n_ok} 位配對說話者 · L2 週期比`);
+      }
+    }
+    assert.deepEqual(await page.locator("#scenario-d-g10-rows :is(th, td)").allTextContents(), expectedRows);
+    const { B6, B10 } = source.primary.R05_mac_median_per_hop;
+    assert.equal(await read("mac"), `R05 每個 hop 的 MAC 次數中位數 · B6 ${B6} · B10 ${B10}`);
+    assert.match(await read("limits"), /B8／B9 通過憑證的 hop 只比對類別/);
+    assert.ok((await page.locator("#scenario-d-sources").innerText()).includes(audit));
+    assert.deepEqual(errors, []);
+    await page.locator("#scenario-d-g10").screenshot({ path: path.join(folder, "g10.png") });
+    await page.locator("#scenario-d-result").screenshot({ path: path.join(folder, "scenario-d.png") });
+    await writeJson("scenario-d.json", report);
+
+    const rejections = JSON.parse(execFileSync(python, ["-B", "-c", negativeControl, folder,
+      report.policy.run, report.fpga.run, audit], { cwd: root, encoding: "utf8" }));
+    const mismatch = "artifact digest mismatch";
+    assert.deepEqual(rejections, { "receipt.json": mismatch, "summary.json": mismatch, "pairs.json": mismatch });
+    await writeJson("rejections.json", rejections);
+    receipt.checked = ["Rendered G10 identity, record and pair counts, R01–R05 verdicts and statistics and class-only/SIM scope",
+      "Scenario D rejected modified copies of each G10 input with a digest mismatch"];
+    receipt.exit = 0;
+  } catch (error) {
+    receipt.error = String(error);
+    throw error;
+  } finally {
+    if (browser) await browser.close();
+    if (child && child.exitCode === null && child.signalCode === null) {
+      const stopped = once(child, "close");
+      child.kill();
+      await stopped;
+    }
+    await fs.writeFile(path.join(folder, "service.log"), log);
+    for (const name of await fs.readdir(folder)) {
+      receipt.files_sha256[name] = hash(await fs.readFile(path.join(folder, name)));
+    }
+    await writeJson("receipt.json", receipt);
+    console.log(id);
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

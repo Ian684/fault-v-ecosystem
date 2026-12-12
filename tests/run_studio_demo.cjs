@@ -145,7 +145,7 @@ async function main() {
       assert.equal((runtime.match(/單獨 8\/12 · 交錯 128\/128 · 非 AI 1,024/g) || []).length, 2);
       assert.equal((runtime.match(/DMA 256 字 · DOT4 重送 10/g) || []).length, 2);
       assert.equal((runtime.match(/01d9dc11/g) || []).length, 2);
-      await live.getByRole("button", { name: "核對情境 D 推論策略與 FPGA 設計" }).click();
+      await live.locator("#load-scenario-d").click();
       await live.getByRole("status").filter({ hasText: "情境 D 收據核對通過" }).waitFor();
       const policy = live.locator("#scenario-d-policy tr");
       const front = live.locator("#scenario-d-frontier tr");

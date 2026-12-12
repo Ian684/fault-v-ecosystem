@@ -1,0 +1,210 @@
+{
+  "policy": {
+    "run": "k8-g6-policy-audit-20261207T090757Z-cf0975cf",
+    "commit": "072a43f3a1f33f589c3a7bce1f5848f851a5d9bb",
+    "schemes": {
+      "pair": {
+        "head_cycles": {
+          "ALWAYS_FULL": 2147,
+          "CERT_FULL": 5601,
+          "FIXED_CLASS": 5539,
+          "DYNAMIC": 2147
+        },
+        "derived_hop_cycles": {
+          "ALWAYS_FULL": 14590,
+          "CERT_FULL": 18044,
+          "FIXED_CLASS": 17982,
+          "DYNAMIC": 14590
+        },
+        "derived_speedup": {
+          "ALWAYS_FULL": 1,
+          "CERT_FULL": 0.8086,
+          "FIXED_CLASS": 0.8114,
+          "DYNAMIC": 1
+        },
+        "measured_window_counts": {
+          "ALWAYS_FULL": 20,
+          "CERT_FULL": 20,
+          "FIXED_CLASS": 68
+        },
+        "early_exits": 0
+      },
+      "class": {
+        "head_cycles": {
+          "ALWAYS_FULL": 2147,
+          "CERT_FULL": 3010,
+          "FIXED_CLASS": 2948,
+          "DYNAMIC": 2147
+        },
+        "derived_hop_cycles": {
+          "ALWAYS_FULL": 14590,
+          "CERT_FULL": 15453,
+          "FIXED_CLASS": 15391,
+          "DYNAMIC": 14590
+        },
+        "derived_speedup": {
+          "ALWAYS_FULL": 1,
+          "CERT_FULL": 0.9442,
+          "FIXED_CLASS": 0.948,
+          "DYNAMIC": 1
+        },
+        "measured_window_counts": {
+          "ALWAYS_FULL": 20,
+          "CERT_FULL": 20,
+          "FIXED_CLASS": 68
+        },
+        "early_exits": 0
+      }
+    }
+  },
+  "fpga": {
+    "run": "k8-g7-dse-audit-20261207T090349Z-628db0de",
+    "commit": "072a43f3a1f33f589c3a7bce1f5848f851a5d9bb",
+    "total": 13,
+    "valid": {
+      "C01": [
+        9745,
+        "322.4"
+      ],
+      "C02": [
+        9745,
+        "322.4"
+      ],
+      "C03": [
+        9738,
+        "333.6"
+      ],
+      "C04": [
+        9779,
+        "342.6"
+      ],
+      "C06": [
+        9456,
+        "332.0"
+      ],
+      "C07": [
+        13032,
+        "343.7"
+      ],
+      "C08": [
+        12268,
+        "335.0"
+      ],
+      "C09": [
+        9850,
+        "373.9"
+      ],
+      "C13": [
+        9744,
+        "332.5"
+      ]
+    },
+    "frontier": [
+      "C01",
+      "C02",
+      "C06"
+    ]
+  },
+  "g10": {
+    "run": "k5-g10-audit-20261212T062506Z-794d17ec",
+    "hardware_commit": "20e361e99f9f44355050eedb76a7a62f004b4a6c",
+    "evidence_level": "SIM",
+    "records": 1992,
+    "status_counts": {
+      "OK": 1356,
+      "REJECTED_CAPACITY": 330,
+      "NOT_APPLICABLE": 306
+    },
+    "pairs_checked": 178,
+    "pairs_matched_exactly": 137,
+    "pairs_without_numeric_result": 41,
+    "rows": {
+      "R01": {
+        "pair": {
+          "key": [
+            "B6",
+            "B10",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 34.49512667433594,
+          "ci95": [
+            34.39695663570073,
+            34.62958056353117
+          ]
+        },
+        "verdict": "SUPPORTED"
+      },
+      "R02": {
+        "pair": {
+          "key": [
+            "B10",
+            "B9",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 0.9798936965486729,
+          "ci95": [
+            0.9797735448239266,
+            0.9803397328991545
+          ]
+        },
+        "verdict": "NOT_SUPPORTED"
+      },
+      "R03": {
+        "pair": {
+          "key": [
+            "B7",
+            "B10",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 1.0961432459512275,
+          "ci95": [
+            1.0930184168153465,
+            1.1007372418832473
+          ]
+        },
+        "verdict": "NOT_SUPPORTED"
+      },
+      "R05": {
+        "pair": {
+          "key": [
+            "B6",
+            "B10",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 34.49512667433594,
+          "ci95": [
+            34.39695663570073,
+            34.62958056353117
+          ]
+        },
+        "verdict": "SUPPORTED"
+      }
+    },
+    "r04": {
+      "verdict": "NOT_SUPPORTED",
+      "utilization_verdict": "SUPPORTED",
+      "pareto_verdict": "NOT_SUPPORTED",
+      "fed_utilization": 0.8985865239467545
+    },
+    "mac_per_hop": {
+      "B6": 1461408,
+      "B10": 52384
+    }
+  }
+}

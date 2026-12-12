@@ -6,6 +6,8 @@ G10 正式基準（2026-12-12，硬體 20e361e，原始紀錄已在 3b8adbd 以�
 
 H2T 模型已對齊規格 v0.3（硬體 7923f5b，2026-12-12，Codex 在 codex/h2t-v03 實作、我檢查後合入）：mtimecmp 重設為 0（重設後 MTIP=1）、menvcfg/menvcfgh 讀 0、PLIC pending 跟著 level、trap_cause 除錯輸出、停機模式下所有存取與 H2 位元相同、只從 IMEM 取指令。14 個變異都被測試抓到；Spike 對拍重跑仍通過（k2-h2t-spike-20261212T064721Z-a1411c92）。v0.3 本身 §6.1 表格仍寫 mtimecmp 重設為全 1，與 §6.2 矛盾，已回報硬體端。
 
+FaultStudio 情境 D 頁面新增 G10 重算（Codex 在 codex/studio-g10 實作，我檢查並自己重跑 Chromium 檢查後合入）：數值直接讀 pin 住 hash 的稽核收據，改過的 receipt/summary/pairs 都會被拒絕（[收據](evidence/k6-studio-g10-20261212T075536Z-ab0c3e26/receipt.json)）。INT05 仍是 PARTIAL，還缺正式外部比較、H2 PPA 與 G10 實板量測。選配 O04 標為 REJECTED_OPTIONAL：硬體 G0（ADR-0007）判定 H-P 不成立，G10 登錄 R07 未採用。
+
 H2T 模型的 PLIC 中斷來源已接上裝置（規格 v0.3.1，硬體 f8e4b24；Codex 在 codex/h2t-irq 實作，我檢查後合入）：sequencer done/bus_err 旗標與 0x410 清除、UART RX/TX idle、GPIO 變化旗標，停機模式仍走 H2 匯流排。36 個變異都被測試抓到；Spike 對拍重跑通過（k2-h2t-spike-20261212T065847Z-748b9b3d）。串流來源 3、4 規格留給 H2T-3，目前只能從外部 hook 給值；這幾處規格沒寫清楚的地方已回報硬體端。
 
 H2T SDK HAL 雛形（2026-12-12，Codex gpt-6.2-sol 在 codex/h2t-hal 分支實作，經我檢查後合入）：`packages/fault-sdk/h2t/` 的 crt0 與 HAL（trap 進入、MSI/MTI/MEI 分派、CLINT、PLIC、U 模式與 syscall）。6 個編譯後在 H2T 模型上執行的測試涵蓋計時器、軟體中斷、PLIC claim/complete、U 模式 syscall、非法指令 trap，以及預設照 H2 停機。只是模擬雛形，不是驗收證據。見 [ADR 0027](docs/adr/0027-h2t-hal-prototype.md)。

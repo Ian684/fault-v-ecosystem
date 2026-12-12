@@ -376,7 +376,7 @@ function bindScenarioD() {
     try {
       const response = await fetch("/api/scenario-d");
       if (!response.ok) throw new Error("Scenario D receipt check failed");
-      const { policy, fpga } = await response.json();
+      const { policy, fpga, g10 } = await response.json();
       setRows("scenario-d-policy", Object.entries(policy.schemes).map(([scheme, evidence]) => [
         scheme, evidence.head_cycles.ALWAYS_FULL, evidence.head_cycles.CERT_FULL,
         evidence.head_cycles.FIXED_CLASS, evidence.early_exits
@@ -384,8 +384,31 @@ function bindScenarioD() {
       setRows("scenario-d-frontier", fpga.frontier.map((id) => [id, ...fpga.valid[id]]));
       document.getElementById("scenario-d-fpga-note").textContent =
         `${fpga.total} 個候選中有 ${Object.keys(fpga.valid).length} 個符合原比較條件。語音延遲由佈線頻率與週期推算。`;
+      document.getElementById("scenario-d-g10-source").textContent =
+        `硬體提交 ${g10.hardware_commit} · ${g10.evidence_level} 模擬 · 未執行實板測試`;
+      const statuses = Object.entries(g10.status_counts).map(([name, count]) => `${name} ${count}`);
+      document.getElementById("scenario-d-g10-counts").textContent =
+        `共 ${g10.records} 筆紀錄 · ${statuses.join(" · ")}`;
+      document.getElementById("scenario-d-g10-pairs").textContent =
+        `核對 ${g10.pairs_checked} 組配對比較。${g10.pairs_matched_exactly} 組的中位數與信賴區間完全一致，${g10.pairs_without_numeric_result} 組無數值。`;
+      const { key, n_ok } = g10.rows.R01.pair;
+      document.getElementById("scenario-d-g10-cell").textContent =
+        `主語音組 ${key[2]} · hop ${key[3]} · ${n_ok} 位配對說話者 · L2 週期比`;
+      const verdict = { SUPPORTED: "支持", NOT_SUPPORTED: "不支持" };
+      setRows("scenario-d-g10-rows", ["R01", "R02", "R03", "R04", "R05"].map((id) => {
+        if (id === "R04") {
+          const r04 = g10.r04;
+          return [`${id} 利用率與 Pareto`,
+            `${verdict[r04.verdict]}（利用率${verdict[r04.utilization_verdict]}，Pareto ${verdict[r04.pareto_verdict]}）`,
+            r04.fed_utilization, "未提供"];
+        }
+        const { pair, verdict: label } = g10.rows[id];
+        return [`${id} ${pair.key[0]}／${pair.key[1]}`, verdict[label], pair.median, pair.ci95.join(" 至 ")];
+      }));
+      document.getElementById("scenario-d-g10-mac").textContent =
+        `R05 每個 hop 的 MAC 次數中位數 · B6 ${g10.mac_per_hop.B6} · B10 ${g10.mac_per_hop.B10}`;
       document.getElementById("scenario-d-sources").textContent =
-        `G6 收據 ${policy.run} · G7 收據 ${fpga.run}`;
+        `G6 收據 ${policy.run} · G7 收據 ${fpga.run} · G10 收據 ${g10.run}`;
       result.hidden = false;
       status.textContent = "情境 D 收據核對通過";
     } catch {

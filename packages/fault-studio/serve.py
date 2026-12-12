@@ -43,10 +43,34 @@ def scenario_d_report():
     design = json.loads(files["recomputed.json"])
     if len(design["valid"]) != g7["valid_count"] or design["frontier"] != g7["pareto_ids"]:
         raise ValueError("Scenario D FPGA design results disagree with audit receipt")
+    g10, files = read_audit("k5-g10-audit-20261212T062506Z-794d17ec",
+                           "cefb477364b424eb951256655509dd03a13443d0e5b2ac9337a123db3a02bb6a")
+    summary = json.loads(files["summary.json"])
+    pairs = {tuple(pair["key"]): pair for pair in json.loads(files["pairs.json"])}
+    exact = sum("median" in pair for pair in pairs.values())
+    if (g10["records"] != summary["n_runs"] or g10["status_counts"] != summary["status_counts"]
+            or len(pairs) != g10["pairs_checked"] or exact != g10["pairs_with_numeric_median"]
+            or g10["worst_ci_endpoint_difference"] != 0):
+        raise ValueError("Scenario D G10 results disagree with audit receipt")
+
+    rows = {}
+    for rule in ("R01", "R02", "R03", "R05"):
+        original = summary["rows"][rule]["pair"]
+        key = tuple(original[field] for field in ("base", "cand", "model", "hop", "metric"))
+        rows[rule] = {"pair": pairs[key], "verdict": g10["verdicts"][rule]}
     return {
         "policy": {"run": g6["run_id"], "commit": g6["upstream_summary_commit"], "schemes": g6["schemes"]},
         "fpga": {"run": g7["run_id"], "commit": g7["upstream_commit"],
                  "total": g7["candidate_count"], **design},
+        "g10": {"run": g10["run_id"], "hardware_commit": g10["hardware_commit"],
+                "evidence_level": g10["evidence_level"], "records": summary["n_runs"],
+                "status_counts": summary["status_counts"], "pairs_checked": len(pairs),
+                "pairs_matched_exactly": exact, "pairs_without_numeric_result": len(pairs) - exact,
+                "rows": rows, "r04": {"verdict": g10["verdicts"]["R04"],
+                                     "utilization_verdict": g10["verdicts"]["R04_utilization"],
+                                     "pareto_verdict": g10["verdicts"]["R04_pareto"],
+                                     "fed_utilization": g10["primary"]["R04_fed_utilization"]},
+                "mac_per_hop": g10["primary"]["R05_mac_median_per_hop"]},
     }
 
 

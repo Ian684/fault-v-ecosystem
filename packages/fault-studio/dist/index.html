@@ -122,7 +122,7 @@
       <div class="controls"><button type="button" class="button secondary" id="verify-physical-c">核對情境 C 排程與復原</button></div>
       <p id="physical-c-status" class="secondary-text build-status" role="status"></p>
       <pre id="physical-c-result" hidden aria-label="情境 C 實板排程與復原"></pre>
-      <div class="controls"><button type="button" class="button secondary" id="load-scenario-d">核對情境 D 推論策略與 FPGA 設計</button></div>
+      <div class="controls"><button type="button" class="button secondary" id="load-scenario-d">核對情境 D 研究證據</button></div>
       <p id="scenario-d-status" class="secondary-text build-status" role="status"></p>
       <div id="scenario-d-result" hidden>
         <h3>語音 RTL 頭部週期中位數</h3>
@@ -131,6 +131,21 @@
         <h3>FPGA 設計比較</h3>
         <p id="scenario-d-fpga-note"></p>
         <table aria-label="G7 FPGA Pareto 前緣"><thead><tr><th scope="col">前緣候選</th><th scope="col">LUT</th><th scope="col">估算語音延遲（µs）</th></tr></thead><tbody id="scenario-d-frontier"></tbody></table>
+        <section id="scenario-d-g10" aria-labelledby="scenario-d-g10-title">
+          <h3 id="scenario-d-g10-title">G10 配對實驗重算</h3>
+          <p id="scenario-d-g10-source" style="overflow-wrap: anywhere"></p>
+          <p id="scenario-d-g10-counts"></p>
+          <p id="scenario-d-g10-pairs"></p>
+          <p id="scenario-d-g10-cell"></p>
+          <div style="overflow-x: auto">
+            <table aria-label="G10 判定與配對統計">
+              <thead><tr><th scope="col">判定項目</th><th scope="col">結果</th><th scope="col">中位數／指標</th><th scope="col">95% 信賴區間</th></tr></thead>
+              <tbody id="scenario-d-g10-rows"></tbody>
+            </table>
+          </div>
+          <p id="scenario-d-g10-mac"></p>
+          <p id="scenario-d-g10-limits">B8／B9 通過憑證的 hop 只比對類別。其他 hop 比對所有 logit 與類別。主語音結果的信賴區間反映說話者之間的差異。外部基準受限於樣本數與週期量測範圍。紀錄缺少逐作業 L1、各記憶體區的讀寫量及堆疊最高用量。f9 未評估獨立測試集準確率，B8／B9 未建置 FPGA。</p>
+        </section>
         <p class="secondary-text" id="scenario-d-sources"></p>
       </div>
     </section>
