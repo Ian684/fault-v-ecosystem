@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+選配項目 O02、O03 依規格拒絕：釘選的 v1 與 2.0 RTL 都沒有中斷、trap CSR、MRET 或除錯模組（原始碼稽核），FaultOS 維持協作式，除錯維持 FaultSim（SIM_ONLY）。O08 以既有的 v1 使用者韌體實板紀錄通過。
+
 FaultOS 2.0 的 sequencer 初始化會在寫入前檢查整份設定。Windows 主機測試確認無效設定不會寫入 MMIO，四個封存模型及 OS03 的寫入順序與資料均未變。釘選 2.0 RTL 上兩次開機也通過：四種錯誤清單在初始化前就被拒絕，原本的輸出與 9 個 HAL 變異檢查不變（[RTL 收據](evidence/k7-v2-os-seq-20261213T121106Z-4cd8e260/receipt.json)）。[主機測試紀錄](evidence/k7-os-seq-guard-host-20261213/receipt.json)
 
 FaultCC 2.0 會拒絕超出固定版 sequencer 8 位元欄位的 frame 大小、卷積 stride 或 flat head 的 `hop/S`，也會拒絕卷積 ring 位移未對齊 4 位元組的模型。Windows 單元測試共 113 項，跳過 12 項，其餘通過。4 個既有模型共 12 個案例，lowering 產生的 JSON 都與封存檔逐位元組相同。 [ADR 0023](docs/adr/0023-v2-module-port.md)

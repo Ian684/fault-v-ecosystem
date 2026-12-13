@@ -1,0 +1,152 @@
+{
+  "run_id": "k9-optional-capabilities-20261213T130237Z",
+  "evidence_level": "SOURCE_AUDIT",
+  "rows": [
+    "O02",
+    "O03"
+  ],
+  "fv1-asic-core": {
+    "commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+    "files": {
+      "final/design/rtl/a_stream_pkg.sv": "bdbe9b4fff93d1fff2e5f186388c260edb3b5164eeefe5f2396a6688c0fc477b",
+      "final/design/rtl/alu.sv": "4a30df8a7a8d3d08fe6f056fbc436c0e30b551b2e43ec7be7fb27baaba9a8215",
+      "final/design/rtl/branch_compare.sv": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257",
+      "final/design/rtl/control_fsm.sv": "311f645880de90797e7404d7af778edefb41b8f3bd6e7dfe3526dcef5c1310b9",
+      "final/design/rtl/custom_exec.sv": "18fe37a7ea47dea822f3776357e6c7201d12a5baacf25ad269ad931f355ff442",
+      "final/design/rtl/decoder.sv": "b21d4821816614b24bf9d18ccdd1ab645a71404f6127b14570dbb05eaad2cb23",
+      "final/design/rtl/fault_v_accelerator.sv": "b8ce5bd8b03636a8cd2b31592b1285679d85ad6c51a0b80db86f7512cad4b635",
+      "final/design/rtl/fault_v_asic_top.sv": "3467f0dbcc9047f1a4142bb8cfd0ca6b3f892a785cab789036a09ad85adf1e27",
+      "final/design/rtl/fault_v_cpu.sv": "868813aac02c59b8ac8d52ed6881232a8edddbf264be158cd0842fbf7f02374f",
+      "final/design/rtl/fault_v_dma.sv": "3bc95580b727d35b657eb2773e9db7ef7bf9cfe65591f24c1eeb16a10c23b158",
+      "final/design/rtl/fault_v_dot_pipeline.sv": "3d5d59177b97169d68f50600b2f25bd830ba57dcd8bfbbe366e8a14847a0f6a2",
+      "final/design/rtl/fault_v_io.sv": "1aa4d3388c73e4add74b4adfeeebf2fbe137f6cb97be607daf9dc7bdd09b5f04",
+      "final/design/rtl/fault_v_job_regs.sv": "4f8b60edf6df72b6598b18b88a119587ae46af3ef5b0cd77d9fdb6978a2a6f02",
+      "final/design/rtl/fault_v_loader.sv": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e",
+      "final/design/rtl/fault_v_mem_arbiter.sv": "d24859db62410bd37176ce8b50c57741a0f70c4242ae1bff49e474a467cf0cdb",
+      "final/design/rtl/fault_v_memory.sv": "191a7ee8d702076d0dc0864fd1e376ca03afda798e865315cc7e454aed1acc75",
+      "final/design/rtl/fault_v_pkg.sv": "5fbe434b82e99eae2364958e25ad68e47a641042911ae0f483f20258fc9debc8",
+      "final/design/rtl/fault_v_soc.sv": "8eff8e2b16218e55aa2e60bd2e1be1934fffdab636cc88a42b5974241f17cc18",
+      "final/design/rtl/fault_v_uart_rx.sv": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b",
+      "final/design/rtl/imm_gen.sv": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6",
+      "final/design/rtl/load_extract.sv": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f",
+      "final/design/rtl/pc_reg.sv": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa",
+      "final/design/rtl/regfile.sv": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6",
+      "final/design/rtl/store_align.sv": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044",
+      "final/design/rtl/uart_tx.sv": "651f51e212d4fa02e391b6a54ae236a152e887197c1246bda3cc216c89ce0d69"
+    },
+    "hits": {
+      "interrupt": [],
+      "trap_csr": [],
+      "trap_return": [],
+      "timer": [
+        "final/design/rtl/fault_v_uart_rx.sv:10: integer timer;",
+        "final/design/rtl/fault_v_uart_rx.sv:15: rx_meta<=1;rx_sync<=1;state<=IDLE;timer<=0;bit_index<=0;shift_data<=0;",
+        "final/design/rtl/fault_v_uart_rx.sv:20: IDLE:if(!rx_sync)begin timer<=CLKS_PER_BIT/2-1;state<=START;end",
+        "final/design/rtl/fault_v_uart_rx.sv:21: START:if(timer!=0)timer<=timer-1;",
+        "final/design/rtl/fault_v_uart_rx.sv:23: else begin timer<=CLKS_PER_BIT-1;bit_index<=0;state<=DATA;end",
+        "final/design/rtl/fault_v_uart_rx.sv:24: DATA:if(timer!=0)timer<=timer-1;",
+        "final/design/rtl/fault_v_uart_rx.sv:26: shift_data[bit_index]<=rx_sync;timer<=CLKS_PER_BIT-1;",
+        "final/design/rtl/fault_v_uart_rx.sv:29: STOP:if(timer!=0)timer<=timer-1;"
+      ],
+      "debug_request": [],
+      "single_step": [],
+      "trigger": []
+    }
+  },
+  "fv2-pynq-k4_75": {
+    "commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+    "files": {
+      "v2/rtl/v1_zmmul_p/fault_v_pkg.sv": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507",
+      "v2/rtl/v1_zmmul_p/a_stream_pkg.sv": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+      "v2/rtl/v1_zmmul_p/alu.sv": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418",
+      "v2/rtl/v1_zmmul_p/branch_compare.sv": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+      "v2/rtl/v1_zmmul_p/control_fsm.sv": "fbac271b049e87353c1c5324923a73938dd8533bf13cf37a76db3b7033c05ee4",
+      "v2/rtl/v1_zmmul_p/custom_exec.sv": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b",
+      "v2/rtl/v1_zmmul_p/decoder.sv": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+      "v2/rtl/v1_zmmul_p/fault_v_accelerator.sv": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+      "v2/rtl/v1_zmmul_p/fault_v_cpu.sv": "1cf6acfbf9d06f79083574ec47efb051ce1d25e4c7135bccea2a1be952726b51",
+      "v2/rtl/v1_zmmul_p/fault_v_dma.sv": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+      "v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+      "v2/rtl/v1_zmmul_p/fault_v_io.sv": "b20d76f181ed3b15266bbbb529b929590634bd28958178e7faa368a7f2f72700",
+      "v2/rtl/v1_zmmul_p/fault_v_job_regs.sv": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+      "v2/rtl/v1_zmmul_p/fault_v_loader.sv": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+      "v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+      "v2/rtl/v1_zmmul_p/fault_v_memory.sv": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+      "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+      "v2/rtl/v1_zmmul_p/imm_gen.sv": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+      "v2/rtl/v1_zmmul_p/load_extract.sv": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+      "v2/rtl/v1_zmmul_p/pc_reg.sv": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+      "v2/rtl/v1_zmmul_p/regfile.sv": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+      "v2/rtl/v1_zmmul_p/store_align.sv": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+      "v2/rtl/v1_zmmul_p/uart_tx.sv": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+      "v2/rtl/feed/fv2_dot_engine2.sv": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed",
+      "v2/rtl/state/fv2_ring_chk.sv": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+      "v2/rtl/bounds/fv2_cert_unit.sv": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571",
+      "v2/rtl/state/fv2_seq.sv": "69f28460dc0e54056ffe47285ca3fca45caa31a04ac07219fdb065c638d5d58c",
+      "v2/rtl/soc/fv2_mem.sv": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313",
+      "v2/rtl/soc/fv2_mmio.sv": "ae33047cad08da7d66662ccd512d2c208ab2cb8eb88ac99a2f2ca4f4b44c838b",
+      "v2/rtl/soc/fv2_soc.sv": "1144c02e9a15d5074117cc65e8ef44786b3dc4dad0aac8ddd15e537e0561e333",
+      "v2/rtl/fpga/sky130_sram_fpga.sv": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3",
+      "v2/rtl/board/fv2_board_impl.sv": "6f78f6a503b978e1eb212f27e7396f8e8e63e51b476060a6cfd78f81f87c8cb5",
+      "v2/rtl/board/fv2_board_payload.v": "75d9e25251a6ac265949646689358c9d7197cae6d5daa5fa65907c2531a7b411"
+    },
+    "hits": {
+      "interrupt": [],
+      "trap_csr": [],
+      "trap_return": [],
+      "timer": [
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:10: integer timer;",
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:15: rx_meta<=1;rx_sync<=1;state<=IDLE;timer<=0;bit_index<=0;shift_data<=0;",
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:20: IDLE:if(!rx_sync)begin timer<=CLKS_PER_BIT/2-1;state<=START;end",
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:21: START:if(timer!=0)timer<=timer-1;",
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:23: else begin timer<=CLKS_PER_BIT-1;bit_index<=0;state<=DATA;end",
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:24: DATA:if(timer!=0)timer<=timer-1;",
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:26: shift_data[bit_index]<=rx_sync;timer<=CLKS_PER_BIT-1;",
+        "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv:29: STOP:if(timer!=0)timer<=timer-1;"
+      ],
+      "debug_request": [],
+      "single_step": [
+        "v2/rtl/feed/fv2_dot_engine2.sv:132: wire step = issuing && !q_full_soon;                // one issue slot (bias or data)",
+        "v2/rtl/feed/fv2_dot_engine2.sv:139: ra_en[k] = step && act[k];",
+        "v2/rtl/feed/fv2_dot_engine2.sv:144: assign rb_en = step && !is_bias;",
+        "v2/rtl/feed/fv2_dot_engine2.sv:148: wire data_last = step && !is_bias && last_i;         // last data cycle of a channel group",
+        "v2/rtl/feed/fv2_dot_engine2.sv:246: if (step && !do_abort) begin",
+        "v2/rtl/feed/fv2_dot_engine2.sv:256: v1 <= step && !do_abort; b1 <= is_bias; l1 <= last_i; e1 <= last_grp; a1 <= act; mg1 <= mg;",
+        "v2/rtl/bounds/fv2_cert_unit.sv:36: input  logic            step,",
+        "v2/rtl/bounds/fv2_cert_unit.sv:37: input  logic [7:0]      step_h,",
+        "v2/rtl/bounds/fv2_cert_unit.sv:42: output logic [7:0]      steps,",
+        "v2/rtl/bounds/fv2_cert_unit.sv:77: wire [7:0] jsel = (cs == C_INIT) ? jj : steps;",
+        "v2/rtl/bounds/fv2_cert_unit.sv:89: cs <= C_IDLE; steps <= 0; contract_err <= 0; certified <= 0; cert_class <= 0; boxed <= 0; row <= 0;",
+        "v2/rtl/bounds/fv2_cert_unit.sv:91: cs <= C_UMAC; uj <= 0; uf <= 0; uacc <= b1[0]; steps <= 0; contract_err <= 0; certified <= 0;",
+        "v2/rtl/bounds/fv2_cert_unit.sv:94: if (step && cs != C_READY) contract_err <= 1;",
+        "v2/rtl/bounds/fv2_cert_unit.sv:120: cs <= C_SCAN; row <= 0; steps <= steps + 1; okv <= '0; grp_ok <= 1;",
+        "v2/rtl/bounds/fv2_cert_unit.sv:144: C_READY: if (step) begin",
+        "v2/rtl/bounds/fv2_cert_unit.sv:145: if (steps >= 8'(H) || step_h > U[steps]) contract_err <= 1;",
+        "v2/rtl/bounds/fv2_cert_unit.sv:146: else begin hs <= step_h; row <= 0; cs <= C_UPD; end",
+        "v2/rtl/state/fv2_seq.sv:211: .step(c_step), .step_h(h_mem[c_steps < 8'(CH) ? c_steps : 8'd0]), .ready(c_ready), .idle(c_idle),",
+        "v2/rtl/state/fv2_seq.sv:212: .certified(c_certified), .cert_class(c_class), .steps(c_steps), .contract_err(c_cerr), .u_dbg(u_dbg));"
+      ],
+      "trigger": []
+    }
+  },
+  "counts": {
+    "fv1-asic-core": {
+      "interrupt": 0,
+      "trap_csr": 0,
+      "trap_return": 0,
+      "timer": 8,
+      "debug_request": 0,
+      "single_step": 0,
+      "trigger": 0
+    },
+    "fv2-pynq-k4_75": {
+      "interrupt": 0,
+      "trap_csr": 0,
+      "trap_return": 0,
+      "timer": 8,
+      "debug_request": 0,
+      "single_step": 19,
+      "trigger": 0
+    }
+  }
+}
