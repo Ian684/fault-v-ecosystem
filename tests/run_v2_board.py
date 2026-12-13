@@ -27,6 +27,7 @@ from run_v2_nn import CASES as NN_CASES, MODELS, ONNX, records, samples  # noqa:
 import native_onnx  # noqa: E402
 from lower_v2 import variant  # noqa: E402
 import stream_v2  # noqa: E402
+import run_v2_os_seq  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
 # The installed runner must be byte-identical to the reviewed source in this repository (3c6af13f… was the runner of
@@ -42,6 +43,9 @@ RECEIPT_SHA256 = {SDK_RUN: "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732
                   NN_RUN: "bcd80d2acbcfa416a8d17ab928f46c126b13f9a41b81feca66ed57ee4af5f635",
                   OS_RUN: "c838644f2344e8ed5158189d5d5917b58eea87cc21a860ab93d50fdd0fc07c1b"}
 OS_CASES = ("round_robin", "priority_aging", "directed_negative")
+# FaultOS sequencer HAL with the init guard (OS03): the load list of the guarded RTL run, judged against stream_v2.
+OS_SEQ_RUN = "k7-v2-os-seq-20261213T123906Z-cd6cafb4"
+RECEIPT_SHA256[OS_SEQ_RUN] = "381dd3f3af9f2144ab544bf42605f47f8210336f2257f1174bb33641a3f5c629"
 SSH = ["wsl", "-d", "Ubuntu-D", "--"]
 # The board's host key is pinned (the ed25519 key already trusted in the earlier 2.0 sessions): no trust on first use.
 KNOWN_HOSTS = "/mnt/e/Codex/fault-v-ecosystem/tests/v2_board_known_hosts"
@@ -128,6 +132,18 @@ def plan(args):
         markers = os_["cases"][case]["expected_markers"]
         cases.append((case, "halt", ROOT / ".tooling" / OS_RUN / case, [0], len(markers),
                       {"markers": markers, "results": len(markers)}))
+    if "os_seq" in args.cases:
+        seq = receipt(OS_SEQ_RUN)
+        ir = native_onnx.import_model(ONNX / run_v2_os_seq.MODEL / "model.onnx")
+        hop = MODELS[run_v2_os_seq.MODEL][0]
+        x = samples(hop * run_v2_os_seq.HOPS, 0x0503)
+        expected, reference = run_v2_os_seq.expected_words(ir, x, hop)
+        if sha(json.dumps(reference).encode()) != seq["reference_sha256"] or len(expected) != seq["expected_words"]:
+            raise ValueError("os_seq: recomputed reference differs from the RTL receipt")
+        stream = [(x[i] & 255) | (x[i + 1] & 255) << 8 | (x[i + 2] & 255) << 16 | (x[i + 3] & 255) << 24
+                  for i in range(0, len(x), 4)]
+        cases.append(("os_seq", "halt", ROOT / ".tooling" / OS_SEQ_RUN / "hal", stream, len(expected),
+                      {"markers": expected, "results": len(expected), "load_sha256": seq["builds"]["hal"]["load_sha256"]}))
     return cases
 
 
@@ -204,7 +220,7 @@ def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--cases", nargs="+", default=["sdk", *(c for c, *_ in NN_CASES), *OS_CASES])
+    cli.add_argument("--cases", nargs="+", default=["sdk", *(c for c, *_ in NN_CASES), *OS_CASES, "os_seq"])
     args = cli.parse_args()
     run_id = datetime.now(timezone.utc).strftime("k7-v2-board-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
@@ -213,8 +229,8 @@ def main():
     entry = next(item for item in lock["v2_targets"] if item["id"] == TARGET)
     report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD_MEASURED", "target": TARGET,
               "target_status": entry["status"], "contract_sha256": entry["contract_sha256"],
-              "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你); 2026-12-11 session: owner issued a new key and installed the revised runner",
-              "rtl_receipts": [SDK_RUN, NN_RUN, OS_RUN], "runner": RUNNER, "cases": {}}
+              "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你); 2026-12-11 session: owner issued a new key and installed the revised runner; 2026-12-13 session: owner approved board runs (實版也可以), installed runner 0bb81f54 and a new agent key",
+              "rtl_receipts": [SDK_RUN, NN_RUN, OS_RUN, OS_SEQ_RUN], "runner": RUNNER, "cases": {}}
     failures = []
     try:
         code, out, err = remote(f"sha256sum {RUNNER}; date -u +%Y-%m-%dT%H:%M:%SZ; uname -r; sudo -n -l")
@@ -225,9 +241,11 @@ def main():
         if code or report["board"]["runner_sha256"] != RUNNER_SHA256:
             raise ValueError("installed board runner differs from the reviewed runner")
         for case, mode, rtl, inputs, results, expect in plan(args):
-            kind = "sdk" if case == "sdk" else "os" if case in OS_CASES else "nn"
+            kind = "sdk" if case == "sdk" else "os" if case in (*OS_CASES, "os_seq") else "nn"
             files = bundle(scratch / case, mode, rtl, inputs, results)
             if kind == "nn" and files["load.hex"] != expect["load_sha256"]:
+                raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
+            if case == "os_seq" and files["load.hex"] != expect["load_sha256"]:
                 raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
             code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
             folder = out.strip()
@@ -248,7 +266,8 @@ def main():
             events = [json.loads(line) for line in raw.splitlines() if line.strip()]
             found = audit(kind, case, events, expect, files, inputs, mode) if events else {"verdict": "FAIL", "error": err[-400:]}
             found.update(runner_exit=code, bundle_sha256=files, remote_folder=folder,
-                         **({"rtl_receipt": SDK_RUN} if kind == "sdk" else {"rtl_receipt": OS_RUN} if kind == "os"
+                         **({"rtl_receipt": SDK_RUN} if kind == "sdk" else {"rtl_receipt": OS_SEQ_RUN} if case == "os_seq"
+                            else {"rtl_receipt": OS_RUN} if kind == "os"
                             else {"rtl_receipt": NN_RUN}))
             report["cases"][case] = found
             print(case, found["verdict"], flush=True)
