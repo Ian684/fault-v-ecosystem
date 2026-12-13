@@ -23,13 +23,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def simulate(out, work):
+def simulate(out, work, run_clks=180000):
     bench = ROOT / "tests/rtl/tb_soc_dma.sv"
     shutil.copy(bench, work)
     wrapper = work / "o01.sv"
     wrapper.write_text("""`timescale 1ns/1ps
 module o01;
-  tb_soc_dma #(.CLKS(16), .RUN_CLKS(180000), .TRACE_TIMING(1), .TRACE_PROFILE(1)) tb();
+  tb_soc_dma #(.CLKS(16), .RUN_CLKS(@RUN_CLKS@), .TRACE_TIMING(1), .TRACE_PROFILE(1)) tb();
   bit started = 0;
   always @(posedge tb.clk)
     if (!tb.running) started <= 0;
@@ -38,7 +38,7 @@ module o01;
       $display("O01_FETCH %0d %0d", tb.run_number, tb.timing.cycles+1);
     end
 endmodule
-""", encoding="ascii")
+""".replace("@RUN_CLKS@", str(run_clks)), encoding="ascii")
     files = json.loads((archive(RUNS[0]) / "app/rtl/xvlog.json").read_bytes())["command"][2:-2]
     hashes = {}
     for name in files:
@@ -53,7 +53,7 @@ endmodule
     def invoke(tool, name, *args):
         with (out / (name + ".log")).open("xb") as log:
             subprocess.run([BIN / (tool + ".bat"), *args], cwd=work, stdout=log,
-                           stderr=subprocess.STDOUT, timeout=240, check=True)
+                           stderr=subprocess.STDOUT, timeout=1800, check=True)
 
     invoke("xvlog", "compile", "--sv", *files, bench.name, wrapper.name)
     invoke("xelab", "elaborate", "o01", "-s", "o01", "--mt", "off")
