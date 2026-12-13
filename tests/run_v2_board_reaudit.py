@@ -27,7 +27,12 @@ from run_v2_nn import CASES as NN_CASES, MODELS, ONNX  # noqa: E402
 
 RECEIPTS = {"k7-v2-board-20261210T114342Z-2d1e9a06": "b74aa3072788813d3dc5d4b13a42d67fe3e5c85aefaa5863d8493eab05da240f",
             "k7-v2-board-20261210T115444Z-447ef5c5": "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14",
-            "k7-v2-board-20261211T011249Z-6a1dfc76": "7d5229e384aebb4035b92097d4984558dc2f63b310d8062517e98f97bfb4290a"}
+            "k7-v2-board-20261211T011249Z-6a1dfc76": "7d5229e384aebb4035b92097d4984558dc2f63b310d8062517e98f97bfb4290a",
+            # 2026-12-13 session: the 16 standard cases pass; its os_seq record failed only on the old pstat rule
+            # and is re-audited from the rerun below instead.
+            "k7-v2-board-20261213T132314Z-d81702d1": "7468c7c7d9946df1051990c74ece9bd14bcefef8febaaf4537c9e00fb15c7a39"}
+# Guarded FaultOS sequencer HAL on the board (OS03), rerun after the pstat expectation fix.
+OS_SEQ_RECEIPTS = {"k7-v2-board-20261213T132744Z-404e3776": "cb029d50e5580915c59e95d7873f5bbdcd40746c472f8420cd880b57f426b16e"}
 SDK_SOURCE = ROOT / "examples/v2-zmmul/main.c"
 NN_EVIDENCE = "k7-v2-nn-20261210T144949Z-8bcd8c50"
 
@@ -106,6 +111,32 @@ def main():
                     if found["verdict"] != "PASS":
                         failures.append(f"{run}/{case}: strict audit failed")
                 report["receipts"][run] = {"receipt_sha256": digest, "cases": verdicts}
+            seq_plan = {case: rest for case, *rest in board.plan(type("A", (), {"cases": ["os_seq"]})())}
+            mode, rtl, inputs, results, expect = seq_plan["os_seq"]
+            seq_files = board.bundle(scratch / "bundle" / "os_seq", mode, rtl, inputs, results)
+            for run, digest in OS_SEQ_RECEIPTS.items():
+                folder = ROOT / "evidence" / run
+                raw = (folder / "receipt.json").read_bytes()
+                if sha(raw) != digest:
+                    raise ValueError(f"{run}: receipt hash differs")
+                if json.loads(raw)["cases"]["os_seq"]["bundle_sha256"] != seq_files:
+                    failures.append(f"{run}/os_seq: archived bundle hashes differ from the rebuilt bundle")
+                events = [json.loads(line) for line in (folder / "os_seq.jsonl").read_text().splitlines() if line]
+                found = board.audit("os", "os_seq", events, expect, seq_files, inputs, mode)
+                report["receipts"][run] = {"receipt_sha256": digest, "cases": {"os_seq": {
+                    "verdict": found["verdict"], "bundle_bound": found["bundle_bound"],
+                    "boots": [{k: b[k] for k in ("boot", "verdict", "counters_agree")} for b in found["boots"]]}}}
+                if found["verdict"] != "PASS":
+                    failures.append(f"{run}/os_seq: strict audit failed")
+                # The same record must fail if one HAL word or the halt cause is altered.
+                for label, change in (("os_seq one word flipped", lambda e: [x for x in e if x["event"] == "boot"][0]["entries"][5].__setitem__(1, [x for x in e if x["event"] == "boot"][0]["entries"][5][1] ^ 1)),
+                                      ("os_seq wrong pstat", lambda e: [x for x in e if x["event"] == "boot"][1].__setitem__("pstat", 1))):
+                    bad = copy.deepcopy(events)
+                    change(bad)
+                    verdict = board.audit("os", "os_seq", bad, expect, seq_files, inputs, mode)["verdict"]
+                    report["controls"][label] = {"expected": "FAIL", "verdict": verdict}
+                    if verdict != "FAIL":
+                        failures.append(f"control {label}: {verdict}")
             # Controls on one real record: each alteration must be rejected by the strict audit.
             mode, rtl, inputs, results, expect = plan["pu3_gap"]
             events = [json.loads(line) for line in (ROOT / "evidence" / next(iter(RECEIPTS)) / "pu3_gap.jsonl")

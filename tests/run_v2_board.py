@@ -143,7 +143,11 @@ def plan(args):
         stream = [(x[i] & 255) | (x[i + 1] & 255) << 8 | (x[i + 2] & 255) << 16 | (x[i + 3] & 255) << 24
                   for i in range(0, len(x), 4)]
         cases.append(("os_seq", "halt", ROOT / ".tooling" / OS_SEQ_RUN / "hal", stream, len(expected),
-                      {"markers": expected, "results": len(expected), "load_sha256": seq["builds"]["hal"]["load_sha256"]}))
+                      {"markers": expected, "results": len(expected), "load_sha256": seq["builds"]["hal"]["load_sha256"],
+                       # crt0 calls main then EBREAKs; this firmware never writes PROGRAM_STATUS, so it stays at reset 0
+                       # (the RTL study did not check it). The first board run (k7-v2-board-20261213T132314Z-d81702d1)
+                       # failed only on the copied pstat == 1 rule of the marker firmwares and is kept.
+                       "pstat": 0}))
     return cases
 
 
@@ -210,7 +214,8 @@ def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
                 good = good and row["epoch_mismatch_rejected"]
         else:
             row["markers_match"] = words == expect["markers"]
-            good = row["markers_match"] and boot["status"] & 1 and (boot["status"] >> 16) & 255 == 9 and boot["pstat"] == 1
+            good = (row["markers_match"] and boot["status"] & 1 and (boot["status"] >> 16) & 255 == 9
+                    and boot["pstat"] == expect.get("pstat", 1))
         row["verdict"] = "PASS" if good and row["stamps_increase"] and row["counters_agree"] else "FAIL"
         ok = ok and row["verdict"] == "PASS"
         found["boots"].append(row)
