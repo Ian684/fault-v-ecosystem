@@ -1,0 +1,43 @@
+import unittest
+
+from fv import load_profile
+from run_sdk_smoke import ROOT, module_at
+
+
+class CycleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.core = module_at("cycle_core", ROOT / "packages/fault-sim/core.py")
+        cls.timing = module_at("cycle_model", ROOT / "packages/fault-sim/v1_cycles.py")
+        cls.profile, _ = load_profile("fv1-asic-core")
+
+    def test_retirement_costs(self):
+        def cost(word):
+            return next(self.timing.timeline([(0, word, 0, 0, False)], self.profile["mmio"]))[0]
+
+        for word, expected in [(0x13, 6), (0x63, 6), (0x1063, 6), (0x6f, 6), (0x67, 6),
+                               (0xf, 5), (0x2003, 10), (0x2023, 9)]:
+            self.assertEqual(cost(word), expected)
+        for index, expected in enumerate([8, 8, 8, 8, 9, 9, 8, 8, 9, 8, 9, 8]):
+            encoding = index << 12 if index < 4 else (1 << 25) | ((index - 4) << 12)
+            self.assertEqual(cost(encoding | 0xb), expected)
+
+    def test_status_is_dmem_and_gpio_is_io(self):
+        bus = module_at("cycle_bus", ROOT / "packages/fault-sim/soc.py").WordBus(self.profile)
+        # lui x1,0x20000; sw x0,0(x1); addi x2,x0,1; sw x2,512(x1);
+        # repeat unchanged GPIO; addi x2,x2,1; sw x2,512(x1); ebreak
+        words = [0x200000b7, 0xa023, 0x100113, 0x2020a023,
+                 0x2020a023, 0x110113, 0x2020a023, 0x100073]
+        commits, halt = self.core.run(words, bus)
+        self.assertEqual(halt[0], 9)
+        result = self.timing.predict(commits, bus.mmio, "unknown")
+        self.assertEqual(result["model"], "estimated")
+        self.assertEqual(result["cycles"], 51)
+        self.assertEqual(result["gpio_1_to_2_cycles"], [22])
+
+    def test_excluded_jobs_and_illegal_m(self):
+        commits = [(0, 0x200000b7, 1, 0x20000000, True), (4, 0x3000a023, 0, 0, False)]
+        with self.assertRaisesRegex(ValueError, "excludes jobs"):
+            self.timing.predict(commits, self.profile["mmio"], "unknown")
+        for word in (0x02000033, 0x02004033):
+            self.assertEqual(self.core.run([word]), ([], (1, 0, 0)))

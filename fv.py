@@ -397,6 +397,11 @@ def run_firmware(args):
               "output": bus.output, "retirements": len(commits),
               "dma_transactions": bus.events, "accelerator_transactions": bus.accelerator_events,
               "timing": {"model": "functional", "cycles": None}}
+    if args.cycles == "accurate":
+        if args.target != "fv1-asic-core":
+            raise ValueError("cycle model requires fv1-asic-core")
+        from v1_cycles import predict
+        result["timing"] = predict(commits, bus.mmio, header["package_sha256"])
 
     def records():
         yield header
@@ -485,6 +490,8 @@ def main():
         command.add_argument("--target", required=True)
         command.add_argument("--max-steps", type=int, default=4096)
         command.add_argument("--trace", type=Path, required=action == "replay")
+        command.add_argument("--cycles", choices=("functional", "accurate"), default="functional",
+                             help="v1 ASIC retirement timing, estimated outside the frozen O01 packages")
     nn = commands.add_parser("nn").add_subparsers(dest="action", required=True)
     select = nn.add_parser("select")
     select.add_argument("--target", required=True)

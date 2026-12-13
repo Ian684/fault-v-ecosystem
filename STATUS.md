@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+FaultSim 新增 `--cycles accurate`。O01 只涵蓋五個固定的 v1 ASIC 韌體套件，從首次取指被接受算到最後一條指令退休。每個套件在 RTL 開機兩次，23,150 個退休時間點和 22 個 GPIO 區間都相差 0 週期。其他支援的套件只列估計值，DMA 仲裁不在範圍內。[比對表](evidence/o01-compare-20261213-02/comparison.csv) · [ADR 0030](docs/adr/0030-v1-retirement-cycles.md)
+
 FaultCC 的 v1 原生模型可加上 `--stream-head`，逐幀計算最後一層，預設輸出維持不變。四個模型的活化緩衝區峰值各減少 49.32% 至 71.26%。主機測試的原始分數與分類都符合獨立參考結果。O06 只計算產生的 C 程式所宣告的緩衝區，未量測週期或實板用量。[測試紀錄](evidence/o06-20261213T125405Z-9b6ebe95/receipt.json)
 
 FaultCC 已支援一維逐通道卷積（O05）。三個小模型在 FaultSim 的 INT8 輸出和 INT32 分數都與 NumPy 一致，其中一個也通過兩次 v1 RTL 開機。四個主模型重新編譯後，套件內容和記憶體配置都沒變。新功能只接受固定格式，每個輸入通道對應一個輸出通道。[驗證紀錄](evidence/o05-depthwise-20261213T125723Z-c7e262f2/receipt.json)
