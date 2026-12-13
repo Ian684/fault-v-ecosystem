@@ -1,5 +1,7 @@
 # Hardware handoff
 
+- 2026-12-13 O05 on 74b376b. Shared ecosystem main HEAD aa1959e, working tree clean on read-only checks, ahead of the f276767 handoff. No shared changes adopted. The OS03 receipt k7-v2-os-seq-20261213T121106Z-4cd8e260 remains on v2. O05 uses v1 78ac5daf and the prior k3-cc-applied-kernels-20261210T040055Z-01714da7 package hashes. Three FaultSim runs and two RTL boots of seed 1 passed. See [ADR 0028](../adr/0028-o05-depthwise-conv1d.md) and [receipt](../../evidence/o05-depthwise-20261213T125723Z-c7e262f2/receipt.json). Claude verification pending.
+
 - 2026-12-13 OS03 init guard at hardware pin f7272017 (review 841b9dc). Shared ecosystem main f276767 was clean, ahead of this branch's ac886d5 checkpoint. No upstream changes or runs adopted. The prior RTL receipt k7-v2-os-seq-20261210T155836Z-b7997d68 covers the earlier HAL. Host checks are in k7-os-seq-guard-host-20261213. Claude ran the OS03 RTL rerun (k7-v2-os-seq-20261213T121106Z-4cd8e260): both boots rejected the four bad lists before EPOCH and matched the expected output; nine mutants detected.
 
 - 2026-12-13 (harden): no hardware file touched. Codex review findings on the G10 board audit, release step 7 and Studio pairing fixed (acad03a, Codex; reviewed and re-run by Claude: k8-g10-board-audit-20261212T174012Z-fa7d44c6, k8-g10-board-audit-mutants2-rerun-20261213, k6-studio-g10-20261212T174000Z-add8dd2c). Stale docs refreshed (79e444e, Codex). G10 freeze commit corrected to e2cd0de in LAB04/LAB11/INT05 per hardware 07ca2ea.

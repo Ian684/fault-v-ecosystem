@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+FaultCC 已支援一維逐通道卷積（O05）。三個小模型在 FaultSim 的 INT8 輸出和 INT32 分數都與 NumPy 一致，其中一個也通過兩次 v1 RTL 開機。四個主模型重新編譯後，套件內容和記憶體配置都沒變。新功能只接受固定格式，每個輸入通道對應一個輸出通道。[驗證紀錄](evidence/o05-depthwise-20261213T125723Z-c7e262f2/receipt.json)
+
 選配項目 O02、O03 依規格拒絕：釘選的 v1 與 2.0 RTL 都沒有中斷、trap CSR、MRET 或除錯模組（原始碼稽核），FaultOS 維持協作式，除錯維持 FaultSim（SIM_ONLY）。O08 以既有的 v1 使用者韌體實板紀錄通過。
 
 FaultOS 2.0 的 sequencer 初始化會在寫入前檢查整份設定。Windows 主機測試確認無效設定不會寫入 MMIO，四個封存模型及 OS03 的寫入順序與資料均未變。釘選 2.0 RTL 上兩次開機也通過：四種錯誤清單在初始化前就被拒絕，原本的輸出與 9 個 HAL 變異檢查不變（[RTL 收據](evidence/k7-v2-os-seq-20261213T121106Z-4cd8e260/receipt.json)）。[主機測試紀錄](evidence/k7-os-seq-guard-host-20261213/receipt.json)

@@ -41,8 +41,21 @@ def export_model(ir):
         dims = (layer["channels"], layer["taps"], layer["input_channels"])
         weights = np.asarray(layer["weights"], dtype=np.int8).reshape(dims)[:, ::-1, :].transpose(0, 2, 1)
         bias = np.asarray(layer["bias"], dtype=np.int32).reshape(1, -1, 1)
-        conv = node("ConvInteger", name, value, constant(name + "_weights", weights, np.int8),
-                    pads=[layer["taps"] - layer["stride"], 0], strides=[layer["stride"]])
+        attributes = dict(pads=[layer["taps"] - layer["stride"], 0], strides=[layer["stride"]])
+        op = layer.get("depthwise_op", "ConvInteger")
+        if "depthwise_op" in layer:
+            lanes = np.arange(layer["channels"])
+            attributes["group"] = len(lanes)
+            weights = weights[lanes, lanes, :][:, None, :]
+        kernel = constant(name + "_weights", weights, np.int8)
+        if op == "Conv":
+            # Each sum has at most 64 signed byte products, exact in binary32.
+            x = node("Cast", name + "_x32", value, to=T.FLOAT)
+            w = node("Cast", name + "_w32", kernel, to=T.FLOAT)
+            dot = node(op, name, x, w, **attributes)
+            conv = node("Cast", name + "_i32", dot, to=T.INT32)
+        else:
+            conv = node(op, name, value, kernel, **attributes)
         value = requant(name, node("Add", name + "_sum", conv, constant(name + "_bias", bias, np.int32)), layer)
 
     if ir["head"] == "gap":
@@ -71,6 +84,37 @@ def export_model(ir):
     labels.key = "faultv.classes"
     labels.value = json.dumps(ir["classes"], ensure_ascii=True, separators=(",", ":"))
     return model
+
+
+def convolution_weights(node, weights, channels):
+    """Embed multiplier-one depthwise filters in the existing dense v1 ABI."""
+    import numpy as np
+    from onnx import AttributeProto
+
+    attrs = {a.name: a for a in node.attribute}
+    extra = attrs.keys() - {"group", "pads", "strides"}
+    if extra or len(attrs) != len(node.attribute):
+        raise ValueError(f"{node.name}: unsupported convolution attributes {sorted(extra)} or duplicates")
+    if weights.ndim != 3 or node.op_type not in ("ConvInteger", "Conv"):
+        raise ValueError(f"{node.name}: expected 1-D ConvInteger or depthwise Conv")
+    cout, cin, taps = weights.shape
+    stride = attrs.get("strides")
+    if (stride is None or stride.type != AttributeProto.INTS or len(stride.ints) != 1
+            or not 1 <= stride.ints[0] <= taps or "pads" not in attrs
+            or list(attrs["pads"].ints) != [taps - stride.ints[0], 0]):
+        raise ValueError(f"{node.name}: require one stride and causal pads [taps - stride, 0]")
+    if "group" not in attrs:
+        if node.op_type == "Conv":
+            raise ValueError(f"{node.name}: Conv requires depthwise group")
+        return weights, stride.ints[0], None
+    group = attrs["group"]
+    if (group.type != AttributeProto.INT or group.i != channels or cout != channels
+            or cin != 1 or channels > 64 or taps > 64):
+        raise ValueError(f"{node.name}: depthwise requires group = input = output channels and [C,1,K], C,K <= 64")
+    dense = np.zeros((channels, channels, taps), dtype=weights.dtype)
+    lanes = np.arange(channels)
+    dense[lanes, lanes] = weights[:, 0]
+    return dense, stride.ints[0], node.op_type
 
 
 def import_model(path):
@@ -113,11 +157,14 @@ def import_model(path):
             return {"M": multiplier, "shift": divisor.bit_length() - 1}
 
         layers = []
+        depthwise = {}
         for index in range(3):
             name = f"conv{index}"
-            weights = tensors[name + "_weights"]
+            weights, stride, op = convolution_weights(nodes[name], tensors[name + "_weights"],
+                                                       layers[-1]["cout"] if layers else 1)
+            if op:
+                depthwise[index] = op
             cout, cin, taps = weights.shape
-            stride = next(a.ints[0] for a in nodes[name].attribute if a.name == "strides")
             layers.append({"cin": cin, "cout": cout, "k": taps, "s": stride, "weight": weights[:, :, ::-1].tolist(),
                            "bias": tensors[name + "_bias"].flatten().tolist(), **quantization(name)})
 
@@ -131,6 +178,8 @@ def import_model(path):
                              "classes": len(labels), "convs": layers},
                     "fc1": {**fc1, **quantization("fc1"), "input": "frame_sum" if head == "gap" else "frames"},
                     "fc2": fc2}, sha256(raw).hexdigest())
+        for index, op in depthwise.items():
+            ir["convs"][index]["depthwise_op"] = op
         if model != export_model(ir):
             raise ValueError("native ONNX graph or constants are outside the canonical exact form")
         return ir
