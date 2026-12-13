@@ -1,0 +1,68 @@
+# 交接給 Codex 的剩餘任務
+
+最後更新：2026-12-14，main `ecb72f2`（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。
+
+## 現況
+
+- 驗收矩陣：80 項必驗 71 PASS、9 PARTIAL；8 項選配 4 PASS、3 REJECTED_OPTIONAL、1 NOT_RUN（O07）。
+- 發行預檢 `RELEASE_BLOCKED`，334 份收據驗證通過，阻擋原因只剩 9 項 PARTIAL、實板見證與 H2。
+- Windows 單元測試全過（18 項略過）。
+- 實板存取已全部撤除（ADR 0024 第四次 session，`k9-v2-board-cleanup-20261213`）。
+
+## 規則（不可違反）
+
+- 不 push、不做任何遠端 git。commit 用明確的 `git add <paths>`，trailer `Co-Authored-By: Codex gpt-6.3-astra`。
+- 硬體 repo `E:/Codex/Fault_V2_Diamond/fault-v` 只讀，用 `git -C ... show <commit>:<path>`；資料夾 `E:/Codex/Fault_V2_Diamond/data` 可直接讀。
+- evidence 只增不刪，失敗紀錄要保留。被測實作不可當自己的 oracle。
+- 已 PASS 的列不改狀態。改 `FINAL_REPORT.md` 前要 owner 核准，核准存成 `evidence/owner-approval-<date>-rel05-<tag>/`（before/approved/after-rel05 + receipt.json），再更新 REL05。
+- 驗證過的變更要同步 STATUS.md（繁中）、ACCEPTANCE.csv、ADR、`docs/coordination/HANDOFF.md`。AI 審查記為 AI tool，不是 human reviewer。
+- 上板、sudo、資格判定、不可逆操作先問 owner。不可替 owner 輸入密碼。
+- 目前釘選：2.0 `f7272017`、v1 `78ac5daf`、目標 `fv2-pynq-k4_75`（k4_75）。
+
+## 常用指令
+
+```
+PY=.tooling/fault-cc-env/Scripts/python.exe
+$PY -B -m unittest discover -s tests -p "test_*.py"
+$PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md"
+../Fault_V2_Diamond/venv/Scripts/python.exe -B tests/audit_g10_board.py ...   # 需 scipy 的稽核用硬體 venv
+```
+
+乾淨 checkout 發行流程：`git worktree add --detach .tooling/release-<commit>`，再跑
+`.tooling/fault-debug-env/Scripts/python.exe -B tests/run_release_profile.py --checkout .tooling/release-<commit> --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin --spec <spec>`。
+
+## 剩下的任務
+
+### A. 等硬體端（ecosystem 不能自己完成，收到硬體提交後再做）
+
+| 列 | 缺什麼 | 收到後要做的事 |
+|---|---|---|
+| LAB12、INT05、REL03 | H2 實體設計：G9 簽核、route/STA/area/DRC/LVS/energy、DSE 全收據 | 從硬體 git 物件讀報告，寫獨立重算稽核（像 `tests/audit_g10_board.py`），更新列 |
+| LAB04 | B3–B5 與 B10 的配對實板量測；外部 core 只有 out-of-context synthesis | 硬體端給出配對實板紀錄後重算 |
+| LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
+| LAB10 | 2.0 目標 SEQ_CERT=0，沒有認證路徑；需要 CERT_EN=1 的建置 | 等硬體端決定，否則維持 PARTIAL 並寫清楚 |
+| INT04 | 2.0 sequencer 一次只能裝一個模型，兩個 AI 串流無法真交錯 | 需要硬體支援多模型；目前情境 C 用 v1 K4_75 證據 |
+| O07 | 第三／四 dataset、100 MHz、可信 energy 等研究延伸 | 屬硬體端研究 |
+
+硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先看它是否動到釘選路徑（`f7272017`、`k4_75`）。
+
+### B. 等 owner
+
+| 列 | 缺什麼 |
+|---|---|
+| REL01 | 乾淨 checkout 發行流程本身要含新的 2.0 實板端到端執行（目前只重審封存紀錄）。要上板就要 owner 依 ADR 0024 重新安裝 runner 與金鑰（流程見 `evidence/k9-v2-board-install-20261213`） |
+| REL04 | 最終發行包要等其他必驗列全部 PASS 才能切 |
+| REL03 | candidate 驗證要等全部 E 列 PASS |
+
+### C. ecosystem 可以自己做的小項目（非必要）
+
+1. 刪掉已合入的工作樹 `E:/Codex/fault-v-ecosystem-wt-o01`、`-wt-o05`、`-wt-o06`（分支保留）。刪除前要 owner 確認。
+2. O06 的串流 head 只在主機 C 量測；可以加一次 v1 RTL 執行，確認輸出與凍結 oracle 一致（不影響 PASS）。
+3. O01 的 `--cycles accurate` 只把 5 個凍結套件標成 accurate；另 16 個封存套件已在 `o01-holdout-20261213-01` 逐筆 0 誤差，可考慮把它們加入 accurate 範圍（需要新 ADR 與收據）。
+4. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
+
+## 最近完成（給接手者參考）
+
+- OS03：FaultOS sequencer 初始化檢查（f40317c），RTL 與實板都驗證（k7-v2-os-seq-20261213T123906Z-cd6cafb4、k7-v2-board-20261213T132744Z-404e3776）。
+- 第四次實板：16 個標準案例加 HAL 全過，離線重審 k7-v2-board-reaudit-20261213T132923Z-82c887cc。
+- 選配 O01、O05、O06、O08 PASS；O02、O03 依原始碼稽核拒絕（k9-optional-capabilities-20261213T130237Z）。FINAL_REPORT 已由 owner 核准（owner-approval-20261213-rel05-optional）。
