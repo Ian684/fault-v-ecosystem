@@ -1,0 +1,16 @@
+{
+  "run_id": "k9-v2-board-cleanup-20261213",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "session": "fourth agent board session (ADR 0024), 2026-12-13",
+  "agent_actions": "deleted the faultv-board-20261213 key pair in WSL; attempted to delete its authorized_keys line (read-back not printed)",
+  "owner_actions": "ran owner_revoke.sh (evidence/k9-v2-board-install-20261213): removes any faultv-board key line, /etc/sudoers.d/fv2-board, /usr/local/sbin/fv2_board_run.py, /usr/local/share/fv2-board, /var/lib/fv2-board and /run/fv2-board after archiving the receipts",
+  "owner_messages": ["Done"],
+  "confirmation": "owner confirmation in the session; the agent no longer has a key and did not read the board back",
+  "archive": {
+    "path": "E:/Codex/board-archive-20261213/fv2-board-receipts.tgz",
+    "sha256": "a91725a81170c839bbe570c488e1aaf0e3adf413f3e035854eeccd31296d7746",
+    "jsonl_files": 18,
+    "identical_to_committed_evidence": 18
+  }
+}
