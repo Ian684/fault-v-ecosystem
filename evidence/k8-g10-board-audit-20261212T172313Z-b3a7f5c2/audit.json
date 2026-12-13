@@ -1,0 +1,91 @@
+{
+  "run_id": "k8-g10-board-audit-20261212T172313Z-b3a7f5c2",
+  "exit": 0,
+  "evidence_level": "BOARD_RECORD_REVIEW",
+  "scope": "G10 primary cell on PYNQ-Z2 K4_50: independent recompute of recorded physical output and timing",
+  "upstream_commit": "76ef32fbde99a8f33657fc7f54ef5591af8ae114",
+  "run_folder": "v2/evidence/g10/board/20261212T102658Z/",
+  "board": "PYNQ-Z2",
+  "bit_sha256": "d2ac044e3fcd87552c8289a328df2a0929aa2d54bac6524cf28ce53db7e16d92",
+  "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+  "held_out_audio": {
+    "speakers": 30,
+    "clips_used": 416,
+    "samples": 3407872,
+    "test_list_sha256": "2d17c6b3faf63be43eda93cfeb0c747cfd79b7b236282039dbac65a2cb5f1df5",
+    "validation_list_sha256": "5747407275538b4056e823982f0db1fc993776ab532048196a19be701bdc87d2"
+  },
+  "sim_source": "k5-g10-audit-20261212T062506Z-794d17ec",
+  "configs": {
+    "B10": {
+      "units": 30,
+      "hops_exact": 13312,
+      "receipts_sha256": "54398c4b853bd7c8e06398576cbf93ab81f19f0a0822f25f6e7ba70a02168a89",
+      "bundle_sha256": {
+        "fv2.bit": "d2ac044e3fcd87552c8289a328df2a0929aa2d54bac6524cf28ce53db7e16d92",
+        "fv2.hwh": "4bd3ab31d53474a0f3ab45611f274b00b9e09eabeade1437fc849c086afb2ccf",
+        "imem.hex": "ea05f5baa8fa2f47aaadeb641cebf213b998a9eb3c5da5dbc5dd961b4a621ad7",
+        "dmem.hex": "4d1f9857b3a12563bcf50edf91516c6d44aecc891464239c8eb77b9d9f411208",
+        "scratch.hex": "34620534259419cdf1fdf55e34005501bd3ac89757b5e22ca075f9b2b5f8ffd2",
+        "stream.bin": "c512adde39d1c5b9f5e873785a7b163798958e60156fab9eb35b9b1986833a85",
+        "fv2_host_g10.py": "871c8c523dbdfa4882d0ce419a05606fc143e23b2248b556f0d29a1f5451d2e0",
+        "job.json": "bb7a0890a6d860614c49ed651ed2b06297e257564df845ddd42d80c0502efb11"
+      },
+      "sim_l2_equal": 13312,
+      "sim_l2_differing": 0,
+      "warm_l2_median": 17982.0
+    },
+    "B7": {
+      "units": 30,
+      "hops_exact": 13312,
+      "receipts_sha256": "ed6ade40663eb79cbd8130f37b7d47b3541007792e6c5336a8ce16152174b52a",
+      "bundle_sha256": {
+        "fv2.bit": "d2ac044e3fcd87552c8289a328df2a0929aa2d54bac6524cf28ce53db7e16d92",
+        "fv2.hwh": "4bd3ab31d53474a0f3ab45611f274b00b9e09eabeade1437fc849c086afb2ccf",
+        "imem.hex": "3b4f86636b9aecfaf1e2b3c2ca08d2bb668b556ca572ae3051e814389d7e6c7e",
+        "dmem.hex": "6246fd04f631a91e9ad4bb7a4b15d949bbae29f2b96e5b1a35a8add07a810c6d",
+        "scratch.hex": "28f4185bdb25c6e1e57598819805c3f8bb01b1214d4bb37b554f6b845eca42f1",
+        "stream.bin": "c512adde39d1c5b9f5e873785a7b163798958e60156fab9eb35b9b1986833a85",
+        "fv2_host_g10.py": "871c8c523dbdfa4882d0ce419a05606fc143e23b2248b556f0d29a1f5451d2e0",
+        "job.json": "bb7a0890a6d860614c49ed651ed2b06297e257564df845ddd42d80c0502efb11"
+      },
+      "sim_l2_equal": 13312,
+      "sim_l2_differing": 0,
+      "warm_l2_median": 19556.0
+    },
+    "B6": {
+      "units": 30,
+      "hops_exact": 13312,
+      "receipts_sha256": "9171f346a18f6ab6dae9c2c80a17765b2442b35b391333fbe5e7028b6bf92e3f",
+      "bundle_sha256": {
+        "fv2.bit": "d2ac044e3fcd87552c8289a328df2a0929aa2d54bac6524cf28ce53db7e16d92",
+        "fv2.hwh": "4bd3ab31d53474a0f3ab45611f274b00b9e09eabeade1437fc849c086afb2ccf",
+        "imem.hex": "3c07b6306e1fbccf9dc6f4f017800217eb462e728ec8cd4918dc6ea726b353c5",
+        "dmem.hex": "4d1f9857b3a12563bcf50edf91516c6d44aecc891464239c8eb77b9d9f411208",
+        "scratch.hex": "34620534259419cdf1fdf55e34005501bd3ac89757b5e22ca075f9b2b5f8ffd2",
+        "stream.bin": "b54aafa6c312eaa0ff542e7f71250b5ca555438df726cba902dc7a5916145ec2",
+        "fv2_host_g10.py": "871c8c523dbdfa4882d0ce419a05606fc143e23b2248b556f0d29a1f5451d2e0",
+        "job.json": "3776da8a080e6d877dde9dafb82dfcfd48c48c87459b97edff279055f14cf452"
+      },
+      "l2_host_limited": true
+    }
+  },
+  "pair_B7_over_B10": {
+    "median": 1.0961432459512275,
+    "ci95": [
+      1.0930184168153465,
+      1.1007372418832473
+    ],
+    "n_units": 30,
+    "n_ok": 30
+  },
+  "hardware_pair_matches": true,
+  "r03_on_board": "NOT_SUPPORTED",
+  "problems": [],
+  "method": "own oracle, CRC, counters and statistics; the hardware verifier and its outputs are not used",
+  "software_sha256": {
+    "tests/audit_g10_board.py": "dc97c5511c5f6e787e71b39d06a84c893b9b65458de7bfe0e8f9dec6e3bf10fb",
+    "tests/audit_g8_board.py": "eb68fb6dbbd1ed91cbe80451f74167af4e0129e49fd66c90e132186d47e571ac"
+  },
+  "files_sha256": {}
+}

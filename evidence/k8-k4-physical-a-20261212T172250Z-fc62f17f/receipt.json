@@ -1,0 +1,85 @@
+{
+  "run_id": "k8-k4-physical-a-20261212T172250Z-fc62f17f",
+  "exit": 0,
+  "evidence_level": "BOARD_MEASURED",
+  "scope": "Scenario A SDK ROM with K4 result FIFO",
+  "upstream_commit": "6ac09b8be99bc274d81e01d0cca7c3265d91eb29",
+  "rtl_receipt_sha256": "12daacf73a7a73a30a54ab202d3d088d40cd648e6a3c543b71716acb14d72f00",
+  "board": {
+    "event": "identity",
+    "utc": "2026-09-21T01:29:33.206300+00:00",
+    "id": 4071620864,
+    "candidate": 4,
+    "params": 2416455976,
+    "clock_mhz": 76.923077
+  },
+  "boots": [
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:29:33.218159+00:00",
+      "boot": 0,
+      "status": 590089,
+      "pstat": 1
+    },
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:29:33.229691+00:00",
+      "boot": 1,
+      "status": 590089,
+      "pstat": 1
+    }
+  ],
+  "files_sha256": {
+    "physical.jsonl": "4312d841fec7bb066ac036e7775a4982b6abba04235a4b6af35ffc93d7359f6b"
+  },
+  "fifo": [
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:29:33.217822+00:00",
+      "boot": 0,
+      "entries": [
+        [
+          688,
+          67305985
+        ],
+        [
+          708,
+          67370751
+        ],
+        [
+          717,
+          14
+        ],
+        [
+          726,
+          2
+        ]
+      ],
+      "crc": 2994284961
+    },
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:29:33.229398+00:00",
+      "boot": 1,
+      "entries": [
+        [
+          688,
+          67305985
+        ],
+        [
+          708,
+          67370751
+        ],
+        [
+          717,
+          14
+        ],
+        [
+          726,
+          2
+        ]
+      ],
+      "crc": 2994284961
+    }
+  ]
+}
