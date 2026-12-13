@@ -168,7 +168,8 @@ def main():
             w = linux(work)
             t = linux(tools)
             execute([*wsl, "--cd", w, "--", "riscv64-unknown-elf-gcc", "-march=rv32i_zmmul", "-mabi=ilp32", "-O2",
-                     "-Wall", "-Werror", "-ffreestanding", "-nostdlib", "-nostartfiles", "-fno-builtin", "-I.",
+                     f"-DFV_OS_SEQ_FW_BYTES={FW_BYTES}", "-Wall", "-Werror", "-ffreestanding", "-nostdlib",
+                     "-nostartfiles", "-fno-builtin", "-I.",
                      "-T", f"{t}/link.ld", f"{t}/crt0.S", "main.c", "fault_os.c", "fault_os_seq.c", "-lgcc",
                      "-o", "fw.elf"], work, "gcc")
             for section, out in ((".text", "fw.imem.bin"), (".data", "fw.data.bin")):

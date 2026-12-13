@@ -48,3 +48,9 @@ FaultCC now rejects ring frames and convolution strides at 256 or greater before
 The convolution's first input byte offset, input byte step, and output frame width must all be multiples of four. This keeps the read and write slots word-aligned as the rings wrap and avoids ALIGN (cause 3) at `v2/rtl/state/fv2_seq.sv:154,163-165,323`. The width check accepts 255 bytes, while the alignment check limits an emitted convolution frame to 252 bytes.
 
 Windows unit suite ran 113 tests with 12 skipped. Lowered JSON matched the archived artifacts for all 12 cases across the four shipped models. [Archived cases](../../evidence/k7-v2-nn-20261210T144949Z-8bcd8c50/receipt.json)
+
+## FaultOS sequencer init (2026-12-13)
+
+At f7272017 the SoC has a single A port, five rings and eight entries. The HAL validates complete records before replaying the original list because f0 sets valid immediately and EPOCH clears ring contents while retaining configuration. Check every supplied base before truncation and use the final field values for spans. For P=1 the weight span is (outputs − 1) × stride + groups. Bias and raw output each take one word per output. Packed output takes one word per four outputs rounded up. Ring storage must cover the input groups and each convolution destination frame must hold its packed result.
+
+The build must match FV_OS_SEQ_FW_BYTES to fv2c and link.ld. The default is 2048 bytes and OS03 uses 4096. Exclusive ownership remains a caller obligation because a busy store can be silently ignored. The [host trace](../../evidence/k7-os-seq-guard-host-20261213/receipt.json) covers accepted and rejected lists. RTL confirmation is pending.

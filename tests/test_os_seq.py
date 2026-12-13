@@ -1,0 +1,28 @@
+"""Exercise the production sequencer init against a write recorder, without RTL."""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+OS = ROOT / "packages/fault-os"
+ARCHIVE = ROOT / "evidence/k7-v2-nn-20261210T144949Z-8bcd8c50"
+
+
+class SequencerInit(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("gcc"), "host gcc required")
+    def test_write_trace_and_rejections(self):
+        with tempfile.TemporaryDirectory() as work:
+            exe = Path(work) / "os_seq_host.exe"
+            subprocess.run([sys.executable, "-B", ROOT / "packages/fault-cc/v2_bound/fv2c.py",
+                            ARCHIVE / "pu3_flat/model.json", work, "--hop=64", "--fw-bytes=4096"],
+                           check=True, capture_output=True)
+            for name in ("pu3_flat", "pu3_gap", "kws10_primary_flat", "kws10_gap", "OS03"):
+                with self.subTest(model=name):
+                    options = ["-DFV_OS_SEQ_FW_BYTES=4096", "-I", work] if name == "OS03" else ["-I", ARCHIVE / name]
+                    subprocess.run(["gcc", "-std=c11", "-Wall", "-Werror", "-O2", *options,
+                                    "-I", OS, ROOT / "tests/os_seq_host.c", OS / "fault_os.c",
+                                    "-o", exe], check=True)
+                    subprocess.run([exe], check=True)

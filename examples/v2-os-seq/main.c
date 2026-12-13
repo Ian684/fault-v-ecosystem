@@ -222,6 +222,18 @@ static void run_until_idle(uint32_t limit)
 
 int main(void)
 {
+    /* A truncated final layer, missing bank, AW alias and straddling ring must all fail before EPOCH. */
+    static const uint16_t addr[] = {0, 1, 2};
+    unsigned int data[] = {5120, 2, 4};
+    if (fv_os_seq_init(&seq, fv2_cfg_addr, fv2_cfg_data, FV2_NCFG - 1) != FV_OS_INVALID ||
+        fv_os_seq_init(&seq, addr, data, 3) != FV_OS_INVALID)
+        return 2;
+    data[0] = 0x2000;
+    if (fv_os_seq_init(&seq, addr, data, 3) != FV_OS_INVALID)
+        return 2;
+    data[0] = 5119;
+    if (fv_os_seq_init(&seq, addr, data, 3) != FV_OS_INVALID)
+        return 2;
     if (fv_os_init(&os, FV_OS_ROUND_ROBIN) != FV_OS_OK
             || fv_os_seq_init(&seq, fv2_cfg_addr, fv2_cfg_data, FV2_NCFG) != FV_OS_OK)
         return 2;

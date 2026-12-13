@@ -1,0 +1,19 @@
+{
+    "run_id":  "k7-os-seq-guard-host-20261213",
+    "exit":  0,
+    "evidence_level":  "HOST",
+    "hardware_commit":  "f7272017389aeddd950f2be43f3a36c1217891fd",
+    "command":  "python -B -m unittest discover -s tests -p test_os_seq.py -v",
+    "scope":  "GCC 10.3 Windows MMIO recorder. Four archived headers and OS03 pu3_flat generated with 4096 firmware bytes. No RTL or board run.",
+    "sources_sha256":  {
+                           "tests/os_seq_host.c":  "6c701ff13bbe786940d63f63a69868c9fd28bf7280eed8f41b4d79417899974e",
+                           "tests/test_os_seq.py":  "1199e73ef1b9d0f1738ef63d3db331a3bb0d9b3587f482ed052c040c77b2ac39",
+                           "packages/fault-os/fault_os_seq.c":  "9aa8e65d8c901d112e06680d4c9144f7039214bdcc392969cd766dba91391637",
+                           "packages/fault-os/fault_os_seq.h":  "58b31f956189e30fe888730fdb2129722dc9366f80ca155cd64e9c8127618d2e",
+                           "examples/v2-os-seq/main.c":  "34796c878218663a973732751503d110880f712c8aca453ba5bc8098930e4d89",
+                           "tests/run_v2_os_seq.py":  "f0524c669025fc664e1e5e0fa45bab2d4034d580da1c7ce152026b4f6b44fd33"
+                       },
+    "files_sha256":  {
+                         "unittest.txt":  "a023c8580cacc55c233144f3bff739eb177996bf2c228ce1bfae3d704ac38486"
+                     }
+}

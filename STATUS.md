@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+FaultOS 2.0 的 sequencer 初始化會在寫入前檢查整份設定。Windows 主機測試確認無效設定不會寫入 MMIO，四個封存模型及 OS03 的寫入順序與資料均未變。新版仍待 RTL 複驗。[主機測試紀錄](evidence/k7-os-seq-guard-host-20261213/receipt.json)
+
 FaultCC 2.0 會拒絕超出固定版 sequencer 8 位元欄位的 frame 大小、卷積 stride 或 flat head 的 `hop/S`，也會拒絕卷積 ring 位移未對齊 4 位元組的模型。Windows 單元測試共 113 項，跳過 12 項，其餘通過。4 個既有模型共 12 個案例，lowering 產生的 JSON 都與封存檔逐位元組相同。 [ADR 0023](docs/adr/0023-v2-module-port.md)
 
 乾淨 checkout 發行流程（2026-12-13，c87da79）：Windows 與 Linux 各 150 項測試、情境 A RTL、四個網路封裝、FaultOS、INT07 負控制、發行預檢（314 份收據）、六份 K4 實板紀錄重審全部通過；新增的第 7 步讓 G8 K4_75 與 G10 K4_50 兩份 2.0 實板紀錄稽核在乾淨 checkout 重跑，結果和封存收據相同。REL01 仍是 PARTIAL，缺新的 2.0 實板端到端執行。 [收據](evidence/k9-release-profile-20261212T172100Z-4b0ac580/receipt.json)
