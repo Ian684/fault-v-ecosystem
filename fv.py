@@ -502,6 +502,8 @@ def main():
     lower_cc.add_argument("--output", required=True, type=Path)
     lower_cc.add_argument("--format", choices=("onnx", "native", "native-onnx"), default="onnx")
     lower_cc.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
+    lower_cc.add_argument("--stream-head", action="store_true",
+                          help="consume native final-window frames incrementally in FC1")
     lower_cc.add_argument("--keep-dead-nodes", action="store_true",
                           help="disable dead-node elimination for integer classifier ONNX graphs")
     lower_cc.add_argument("--fold-zero-bias", action="store_true",
@@ -694,11 +696,13 @@ def main():
                         raise ValueError("classifier graph pass options require integer classifier ONNX lowering")
                     if args.storage != "reuse":
                         raise ValueError("native models require ring storage")
-                    source, abi = compiler.lower(result)
+                    source, abi = compiler.lower(result, stream_head=args.stream_head)
                     capacity = {region["name"]: region["size"] for region in profile["memory_map"]}
                     abi["target_memory"] = compiler.check_target_memory(
                         abi, capacity["scratch"], capacity["DMEM"], strict=args.enforce_target_memory)
                 else:
+                    if args.stream_head:
+                        raise ValueError("--stream-head requires native lowering")
                     if args.enforce_target_memory:
                         raise ValueError("--enforce-target-memory requires native lowering")
                     sys.path.insert(0, str(ROOT / "packages/fault-cc"))

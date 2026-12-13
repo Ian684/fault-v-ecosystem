@@ -1,0 +1,795 @@
+{
+  "run_id": "o06-20261213T125405Z-9b6ebe95",
+  "exit": 0,
+  "evidence_level": "HOST",
+  "target": "fv1-asic-core",
+  "command": "python -B tests/run_o06.py",
+  "prior": "k3-cc-native-20261204T124202Z-0487f51e",
+  "prior_sha256": "74fa83144e3a260998c1d2da278ebe9f699b753dc63690337ca62fbe6e583e13",
+  "scope": "Declared activation arrays in generated C. No cycles, link, RTL or board claim.",
+  "models": {
+    "kws10_primary_flat": {
+      "commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "baseline": {
+        "c_sha256": "a34c6265610fccca35a0d228b3f8f8872865a68e2ae199ee6e64df847d09c933",
+        "rings": [
+          32,
+          128,
+          192,
+          512
+        ],
+        "scratch": 864,
+        "int32_arrays": 4,
+        "hidden": 16,
+        "peak_bytes": 884
+      },
+      "optimized": {
+        "c_sha256": "5380c45b1cc7e8ad339ecf37b052628ecb56aad0347f9c2344afa49d78c61cb5",
+        "rings": [
+          32,
+          128,
+          192,
+          16
+        ],
+        "scratch": 368,
+        "int32_arrays": 64,
+        "hidden": 16,
+        "peak_bytes": 448
+      },
+      "reduction_pct": 49.321,
+      "meets_20pct": true,
+      "cases": [
+        {
+          "samples": 8192,
+          "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+          "oracle": {
+            "logits": [
+              2955,
+              2366,
+              -4197,
+              1637,
+              1713,
+              1606,
+              -1705,
+              -3465,
+              -1638,
+              1283
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              2955,
+              2366,
+              -4197,
+              1637,
+              1713,
+              1606,
+              -1705,
+              -3465,
+              -1638,
+              1283
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              2955,
+              2366,
+              -4197,
+              1637,
+              1713,
+              1606,
+              -1705,
+              -3465,
+              -1638,
+              1283
+            ],
+            "class": 0
+          },
+          "archived_tune": true
+        },
+        {
+          "samples": 8448,
+          "input_sha256": "fe2712220b059f907e0ba85ae9043879552814ddae339b605863865ef9039f3d",
+          "oracle": {
+            "logits": [
+              2828,
+              1729,
+              -2683,
+              790,
+              1529,
+              894,
+              -1111,
+              -2079,
+              -1265,
+              978
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              2828,
+              1729,
+              -2683,
+              790,
+              1529,
+              894,
+              -1111,
+              -2079,
+              -1265,
+              978
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              2828,
+              1729,
+              -2683,
+              790,
+              1529,
+              894,
+              -1111,
+              -2079,
+              -1265,
+              978
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 8960,
+          "input_sha256": "fcdbb8b60af8fe949b0d52a8baa0ae1787eb1d3f8e6ab1e2ae59f52d3c338b3a",
+          "oracle": {
+            "logits": [
+              2235,
+              304,
+              208,
+              -353,
+              1081,
+              -112,
+              -43,
+              457,
+              144,
+              501
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              2235,
+              304,
+              208,
+              -353,
+              1081,
+              -112,
+              -43,
+              457,
+              144,
+              501
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              2235,
+              304,
+              208,
+              -353,
+              1081,
+              -112,
+              -43,
+              457,
+              144,
+              501
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 16640,
+          "input_sha256": "49a19074c46a9ddad1797efe806291f5598f03f3da6c31b8a4eb9f55675b66dc",
+          "oracle": {
+            "logits": [
+              -2837,
+              -431,
+              431,
+              -135,
+              -1280,
+              -2141,
+              -304,
+              743,
+              1304,
+              -451
+            ],
+            "class": 8
+          },
+          "baseline": {
+            "logits": [
+              -2837,
+              -431,
+              431,
+              -135,
+              -1280,
+              -2141,
+              -304,
+              743,
+              1304,
+              -451
+            ],
+            "class": 8
+          },
+          "optimized": {
+            "logits": [
+              -2837,
+              -431,
+              431,
+              -135,
+              -1280,
+              -2141,
+              -304,
+              743,
+              1304,
+              -451
+            ],
+            "class": 8
+          },
+          "archived_tune": false
+        }
+      ]
+    },
+    "kws10_gap": {
+      "commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_sha256": "220ec44eaed6c0b9e178aa5111fc71cec620cf56813f2e5d926dbeb3a39a5cf9",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "baseline": {
+        "c_sha256": "8308f59cf2d4b87eb80a82eef4fe1a417e2b74d4545f8e608a56f54b91ba1a0b",
+        "rings": [
+          32,
+          128,
+          192,
+          512
+        ],
+        "scratch": 864,
+        "int32_arrays": 64,
+        "hidden": 16,
+        "peak_bytes": 944
+      },
+      "optimized": {
+        "c_sha256": "a26c1dae3b8bd23d471107e70d1a72ec9b0486a3659e5dc34ad04ec43ce9f903",
+        "rings": [
+          32,
+          128,
+          192,
+          16
+        ],
+        "scratch": 368,
+        "int32_arrays": 64,
+        "hidden": 16,
+        "peak_bytes": 448
+      },
+      "reduction_pct": 52.542,
+      "meets_20pct": true,
+      "cases": [
+        {
+          "samples": 8192,
+          "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+          "oracle": {
+            "logits": [
+              1926,
+              1022,
+              -2918,
+              529,
+              1733,
+              1184,
+              -3863,
+              -4182,
+              -1407,
+              -247
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              1926,
+              1022,
+              -2918,
+              529,
+              1733,
+              1184,
+              -3863,
+              -4182,
+              -1407,
+              -247
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              1926,
+              1022,
+              -2918,
+              529,
+              1733,
+              1184,
+              -3863,
+              -4182,
+              -1407,
+              -247
+            ],
+            "class": 0
+          },
+          "archived_tune": true
+        },
+        {
+          "samples": 8448,
+          "input_sha256": "fe2712220b059f907e0ba85ae9043879552814ddae339b605863865ef9039f3d",
+          "oracle": {
+            "logits": [
+              1765,
+              805,
+              -2572,
+              419,
+              1760,
+              1238,
+              -3950,
+              -3980,
+              -1257,
+              -164
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              1765,
+              805,
+              -2572,
+              419,
+              1760,
+              1238,
+              -3950,
+              -3980,
+              -1257,
+              -164
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              1765,
+              805,
+              -2572,
+              419,
+              1760,
+              1238,
+              -3950,
+              -3980,
+              -1257,
+              -164
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 8960,
+          "input_sha256": "fcdbb8b60af8fe949b0d52a8baa0ae1787eb1d3f8e6ab1e2ae59f52d3c338b3a",
+          "oracle": {
+            "logits": [
+              1219,
+              903,
+              -2475,
+              461,
+              1399,
+              1246,
+              -3349,
+              -3781,
+              -1544,
+              -41
+            ],
+            "class": 4
+          },
+          "baseline": {
+            "logits": [
+              1219,
+              903,
+              -2475,
+              461,
+              1399,
+              1246,
+              -3349,
+              -3781,
+              -1544,
+              -41
+            ],
+            "class": 4
+          },
+          "optimized": {
+            "logits": [
+              1219,
+              903,
+              -2475,
+              461,
+              1399,
+              1246,
+              -3349,
+              -3781,
+              -1544,
+              -41
+            ],
+            "class": 4
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 16640,
+          "input_sha256": "49a19074c46a9ddad1797efe806291f5598f03f3da6c31b8a4eb9f55675b66dc",
+          "oracle": {
+            "logits": [
+              -1054,
+              1047,
+              -3386,
+              1760,
+              -7,
+              895,
+              -1984,
+              -3935,
+              -2458,
+              805
+            ],
+            "class": 3
+          },
+          "baseline": {
+            "logits": [
+              -1054,
+              1047,
+              -3386,
+              1760,
+              -7,
+              895,
+              -1984,
+              -3935,
+              -2458,
+              805
+            ],
+            "class": 3
+          },
+          "optimized": {
+            "logits": [
+              -1054,
+              1047,
+              -3386,
+              1760,
+              -7,
+              895,
+              -1984,
+              -3935,
+              -2458,
+              805
+            ],
+            "class": 3
+          },
+          "archived_tune": false
+        }
+      ]
+    },
+    "pu3_flat": {
+      "commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "baseline": {
+        "c_sha256": "ac761855c4ebbd745377f52bdffed67f413519804d382acda803751256405053",
+        "rings": [
+          8,
+          32,
+          64,
+          512
+        ],
+        "scratch": 616,
+        "int32_arrays": 4,
+        "hidden": 16,
+        "peak_bytes": 636
+      },
+      "optimized": {
+        "c_sha256": "338d43bf80136f80773d58491a42b73e6f9cee59d8968488e15045a34575417d",
+        "rings": [
+          8,
+          32,
+          64,
+          16
+        ],
+        "scratch": 120,
+        "int32_arrays": 64,
+        "hidden": 16,
+        "peak_bytes": 200
+      },
+      "reduction_pct": 68.553,
+      "meets_20pct": true,
+      "cases": [
+        {
+          "samples": 1024,
+          "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+          "oracle": {
+            "logits": [
+              1262,
+              -4104,
+              420
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              1262,
+              -4104,
+              420
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              1262,
+              -4104,
+              420
+            ],
+            "class": 0
+          },
+          "archived_tune": true
+        },
+        {
+          "samples": 1056,
+          "input_sha256": "575d77e375085c1d8c432c207dafc2eaabc85615c962a84ab875f076923c6dd7",
+          "oracle": {
+            "logits": [
+              1359,
+              -4299,
+              439
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              1359,
+              -4299,
+              439
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              1359,
+              -4299,
+              439
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 1120,
+          "input_sha256": "049b434f94dffe3dd48ef3c6734a2b50b35a60ae5f2044401e89b4a5e1408211",
+          "oracle": {
+            "logits": [
+              1505,
+              -4137,
+              237
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              1505,
+              -4137,
+              237
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              1505,
+              -4137,
+              237
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 2080,
+          "input_sha256": "6f54abfeca5047f77848ac44e923cd94e733d7d864f97a12c10ea8c6bfeed869",
+          "oracle": {
+            "logits": [
+              4453,
+              -12956,
+              -538
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              4453,
+              -12956,
+              -538
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              4453,
+              -12956,
+              -538
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        }
+      ]
+    },
+    "pu3_gap": {
+      "commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "baseline": {
+        "c_sha256": "5fddc08af276cb8c1fd34c3f6b4744536dc09d71b20a9373d39ea0644c338e46",
+        "rings": [
+          8,
+          32,
+          64,
+          512
+        ],
+        "scratch": 616,
+        "int32_arrays": 64,
+        "hidden": 16,
+        "peak_bytes": 696
+      },
+      "optimized": {
+        "c_sha256": "602b0983980c7c35827294778f44acb72528202491de1df5c66a38d0879ede06",
+        "rings": [
+          8,
+          32,
+          64,
+          16
+        ],
+        "scratch": 120,
+        "int32_arrays": 64,
+        "hidden": 16,
+        "peak_bytes": 200
+      },
+      "reduction_pct": 71.264,
+      "meets_20pct": true,
+      "cases": [
+        {
+          "samples": 1024,
+          "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+          "oracle": {
+            "logits": [
+              789,
+              -3094,
+              291
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              789,
+              -3094,
+              291
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              789,
+              -3094,
+              291
+            ],
+            "class": 0
+          },
+          "archived_tune": true
+        },
+        {
+          "samples": 1056,
+          "input_sha256": "575d77e375085c1d8c432c207dafc2eaabc85615c962a84ab875f076923c6dd7",
+          "oracle": {
+            "logits": [
+              821,
+              -3095,
+              266
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              821,
+              -3095,
+              266
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              821,
+              -3095,
+              266
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 1120,
+          "input_sha256": "049b434f94dffe3dd48ef3c6734a2b50b35a60ae5f2044401e89b4a5e1408211",
+          "oracle": {
+            "logits": [
+              1374,
+              -3222,
+              -86
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              1374,
+              -3222,
+              -86
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              1374,
+              -3222,
+              -86
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        },
+        {
+          "samples": 2080,
+          "input_sha256": "6f54abfeca5047f77848ac44e923cd94e733d7d864f97a12c10ea8c6bfeed869",
+          "oracle": {
+            "logits": [
+              7900,
+              -10304,
+              -3651
+            ],
+            "class": 0
+          },
+          "baseline": {
+            "logits": [
+              7900,
+              -10304,
+              -3651
+            ],
+            "class": 0
+          },
+          "optimized": {
+            "logits": [
+              7900,
+              -10304,
+              -3651
+            ],
+            "class": 0
+          },
+          "archived_tune": false
+        }
+      ]
+    }
+  },
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "gcc": "10.3.0",
+  "sources_sha256": {
+    "tests/run_o06.py": "20a70a1a5890e20895bd87fc91e8348b61448b3791ded9cd44ca1ad6ed9cea47",
+    "fv.py": "b192053f4ef3fdfeb25836dd46b3ab0530d67f9af53e0a82377952cc05709024",
+    "packages/fault-cc/native.py": "a65635d1d32bbbbb3a4fad29e03c35a2cbf35c920492c89a51aaa45333c7c825",
+    "packages/fault-cc/native_buffered.c": "a1047b201f0ec18e79ebae6799d2535cdde8e177ab59adac5203f11bdae60e21",
+    "packages/fault-cc/native_kernel.c": "cb2028df81a6d43637b201f3d2aff3b39f2e0865dd893a0fda844b147daf90b6",
+    "packages/fault-cc/native_stream.c": "d360c827ff6f24539a0e42ce46a1c5ed9c21548ec2e7a86888359106015ca51a",
+    "packages/fault-nn/fault_nn.c": "3235cc96e9fa2c222ef437fdf2357e965741630da52f62a1d1e6cdd5f59fb6fa"
+  }
+}

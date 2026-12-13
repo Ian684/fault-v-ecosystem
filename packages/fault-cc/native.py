@@ -94,8 +94,8 @@ def parse(model, identity):
             "fc2": affine(fc2, fc2["weight"], hidden, classes, 127, False)}
 
 
-def lower(ir):
-    code, plan, _ = emit_model(ir)
+def lower(ir, *, stream_head=False):
+    code, plan, _ = emit_model(ir, stream_head=stream_head)
     return code, plan
 
 
@@ -125,11 +125,11 @@ def check_target_memory(plan, scratch_bytes, dmem_bytes, *, strict=True):
             "final_link_required": True}
 
 
-def emit_model(ir, external_scratch=None):
+def emit_model(ir, external_scratch=None, *, stream_head=False):
     convs = ir["convs"]
     frames = ir["frames"]
     channels = convs[-1]["channels"]
-    widths = [layer["taps"] for layer in convs] + [frames]
+    widths = [layer["taps"] for layer in convs] + [1 if stream_head else frames]
     lane_counts = [layer["input_channels"] for layer in convs] + [channels]
     sizes = [count * width for count, width in zip(lane_counts, widths, strict=True)]
     offsets = [sum(sizes[:i]) for i in range(len(sizes))]
@@ -204,11 +204,20 @@ typedef struct {
     if external_scratch is not None:
         lines.extend(("int fv_native_read_block(uint8_t *, size_t);", "int fv_native_load_parameters(void)", "{",
                       *loads, "    return 1;", "}", ""))
-    lines.append((Path(__file__).with_name("native_kernel.c")).read_text(encoding="ascii"))
+    template = Path(__file__).with_name("native_kernel.c").read_text(encoding="ascii")
+    head = "native_stream.c" if stream_head else "native_buffered.c"
+    body = Path(__file__).with_name(head).read_text(encoding="ascii")
+    init = "    int32_t partial[GAP ? CHANNELS : HIDDEN] = {0};\n" if stream_head else ""
+    lines.append(template.replace("@INIT@", init).replace("@HEAD@", body))
     plan = {"workspace_bytes": work, "ring_offsets": offsets, "ring_sizes": sizes,
             "weight_and_bias_bytes": weight_bytes,
             "output_elements": len(ir["classes"]),
             "abi": "fv_native_run: stream, caller scratch, final-window logits and class"}
+    if stream_head:
+        hidden = len(ir["fc1"]["bias"])
+        partial = 4 * (channels if ir["head"] == "gap" else hidden)
+        plan.update(stream_head=True, partial_bytes=partial, hidden_bytes=hidden,
+                    activation_buffer_bytes=work + partial + hidden)
     if external_scratch is not None:
         plan.update(scratch_weight=scratch_weight, scratch_weight_bytes=scratch_weight_bytes,
                     parameter_dmem_bytes=weight_bytes - scratch_weight_bytes,
