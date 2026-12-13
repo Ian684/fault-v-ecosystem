@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261213-rel05-optional",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-13T13:21:50.985783+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-13",
+  "question": "Approve this FINAL_REPORT optional-item update? (matrix line: 4 PASS / 3 REJECTED_OPTIONAL / O07 not run; tested bullet for O01/O05/O06/O08; untested line for preemption and board single-step)",
+  "owner_messages": [
+    "Approve"
+  ],
+  "repository_head_at_approval": "5b2369b17d5c584b504e1a6d67a94ccb0030efcd",
+  "source_of_changes": "Optional rows O01/O05/O06 implemented by Codex gpt-6.3-astra (AI tool) and verified/re-run by Claude; O02/O03 source audit and O08 disposition by Claude with a Codex read-only cross-check",
+  "rel05": {
+    "final_report_sha256_before": "5dc83350fcf3aeb19f4734b129bd36fa2c27e80773a0edfde3cdaecbe91abec2",
+    "final_report_sha256_approved": "4f3d6cc7ef50a61bdf118478f781081b732d050f27b8e9ae66ad9126c0429a88",
+    "final_report_sha256_after_status_update": "de3f4767402aac20f4ae42e1da69dd1f81d7246bbdd87ef9b1522de182d21aa9",
+    "note": "After approval the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "5dc83350fcf3aeb19f4734b129bd36fa2c27e80773a0edfde3cdaecbe91abec2",
+    "FINAL_REPORT.approved.md": "4f3d6cc7ef50a61bdf118478f781081b732d050f27b8e9ae66ad9126c0429a88",
+    "FINAL_REPORT.after-rel05.md": "de3f4767402aac20f4ae42e1da69dd1f81d7246bbdd87ef9b1522de182d21aa9"
+  }
+}

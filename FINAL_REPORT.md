@@ -2,7 +2,7 @@
 
 狀態：`IN_PROGRESS`，發行預檢為 `RELEASE_BLOCKED`。owner 於 2026-12-10 核准本報告（REL05）與獨立審核（REL02），核准紀錄見 [owner 核准](evidence/owner-approval-20261210-rel02-rel05/receipt.json)。本報告不代表已發布或已結案；內容有實質變更時需再請 owner 核准。2026-12-11 為記錄 OS03 通過而更新本報告，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-os03/receipt.json)）。同日再更新以記錄 INT07 與 SDK07 通過，owner 當天再核准（[核准紀錄](evidence/owner-approval-20261211-rel05-int07-sdk07/receipt.json)）。2026-12-12 再更新：記錄 G10 獨立重算、第二次整體複審的修正，並改正三處過時的描述，owner 當天核准（[核准紀錄](evidence/owner-approval-20261212-rel05-g10/receipt.json)）。同日再更新：選配 O04 改為 REJECTED_OPTIONAL，並記錄 Studio 的 G10 頁面，owner 當天核准（[核准紀錄](evidence/owner-approval-20261212-rel05-o04-studio/receipt.json)）。同日再更新：記錄 G10 主語音格實板量測的獨立重算，owner 於 2026-12-13 核准（[核准紀錄](evidence/owner-approval-20261213-rel05-g10-board/receipt.json)）。2026-12-13 再更新：依文件一致性檢查修正過時的描述（證據等級、未通過原因、已測與未測能力、乾淨 checkout 結果），owner 當天核准（[核准紀錄](evidence/owner-approval-20261213-rel05-stale-fixes/receipt.json)）。
 
-2026-12-11 驗收矩陣：80 項必驗（E）中 **71 項 PASS、9 項 PARTIAL、0 項 NOT_RUN**（OS03、INT07、SDK07 改為 PASS）；8 項選配（O）中，O04 因硬體 G0 判定 H-P 不成立（硬體 ADR-0007，G10 登錄 R07）標為 REJECTED_OPTIONAL，其餘 7 項未執行。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過（ADR 0024；至今共三次）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。第三次上板補上 bitstream 不符、reset 邊界、鎖競爭與期限控制，INT07 與 SDK07 經兩輪獨立審查後通過。agent 的上板金鑰已在當天撤除（登入被拒）；sudo 規則與 runner 由 owner 刪除（owner 確認，agent 無法讀回）。其餘未通過項目需要 H2 實體設計證據、G10 沒有涵蓋的研究紀錄（登錄的 L1、各區域流量、stack 高水位；外部 core 只有小樣本領域）、2.0 上的額外證據或實板見證。G10 結果已在 2026-12-12 由生態系從原始紀錄獨立重算，數字與判定完全一致；主語音格的實板量測（硬體 76ef32f）也經獨立重算，B10、B7 的實板 L2 與 SIM 逐 hop 相同，B6 只核對正確性（LAB04、LAB11、INT05 仍為 PARTIAL）。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
+2026-12-11 驗收矩陣：80 項必驗（E）中 **71 項 PASS、9 項 PARTIAL、0 項 NOT_RUN**（OS03、INT07、SDK07 改為 PASS）；8 項選配（O）中 4 項 PASS（O01、O05、O06、O08）、3 項 REJECTED_OPTIONAL（O02、O03：釘選的 v1 與 2.0 RTL 沒有中斷、trap CSR 或除錯模組，依規格不開發；O04：硬體 G0 判定 H-P 不成立，硬體 ADR-0007，G10 登錄 R07），O07 未執行（2026-12-13）。2.0 目標 `fv2-pynq-k4_75` 經 owner 核准（硬體 ADR-0029）、staging 驗證（ADR 0022）、各模組在 2.0 RTL 通過（ADR 0023）、由 agent 依 owner 授權上板 16/16 通過（ADR 0024；至今共三次）後，已啟用為 `ACTIVE`（ADR 0025）。INT06 依獨立審核 R4 補上 owner 見證與裝置紀錄後通過。第三次上板補上 bitstream 不符、reset 邊界、鎖競爭與期限控制，INT07 與 SDK07 經兩輪獨立審查後通過。agent 的上板金鑰已在當天撤除（登入被拒）；sudo 規則與 runner 由 owner 刪除（owner 確認，agent 無法讀回）。其餘未通過項目需要 H2 實體設計證據、G10 沒有涵蓋的研究紀錄（登錄的 L1、各區域流量、stack 高水位；外部 core 只有小樣本領域）、2.0 上的額外證據或實板見證。G10 結果已在 2026-12-12 由生態系從原始紀錄獨立重算，數字與判定完全一致；主語音格的實板量測（硬體 76ef32f）也經獨立重算，B10、B7 的實板 L2 與 SIM 逐 hop 相同，B6 只核對正確性（LAB04、LAB11、INT05 仍為 PARTIAL）。 [驗收矩陣](docs/acceptance/ACCEPTANCE.csv) · [開發狀態](STATUS.md)
 
 ## 範圍與版本
 
@@ -44,11 +44,13 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 - 原版 v1 的 10 個測試檔、123 項全部實際執行，包括在釘選的 LibreLane 映像中執行的 ASIC 天線測試；B0–B2 新 RTL 重現原版的 5.20 倍。
 - 在 `c87da79` 的乾淨 checkout 重跑以上軟體與 RTL 主結果（Windows、Linux 各 150 個測試），產出的位元組與先前驗證過的版本相同；G8 K4_75 與 G10 K4_50 兩份 2.0 實板紀錄稽核也在乾淨 checkout 重跑，結果與封存收據相同。 [發布流程](evidence/k9-release-profile-20261212T172100Z-4b0ac580/receipt.json)
 - G10 主語音格：B6–B10 正式配對消融（SIM）與 K4_50 實板量測（B10、B7、B6，owner 操作）都由生態系從原始紀錄獨立重算。實板三組各 13,312 個 hop 全部正確，B10、B7 的實板 L2 與 SIM 逐 hop 相同，B7/B10 中位數 1.0961（`k8-g10-board-audit-20261212T145559Z-e9875c7f`）。FaultStudio 情境 D 顯示兩者並經瀏覽器核對（`k6-studio-g10-20261212T171923Z-41396cbc`）。
+- 選配（2026-12-13，Codex 實作、Claude 驗證重跑）：FaultSim `--cycles accurate` 預測 v1 每條指令的完成週期，5 個凍結套件與另外 16 個未參與規則推導的封存套件在 XSim 上逐筆 0 誤差；FaultCC 支援一維 depthwise 卷積（FaultSim 與兩次 v1 RTL 與 NumPy 一致，四個主模型套件不變）；選用的串流 head 讓四個主網路的 activation 峰值降 49–71%，輸出與凍結 oracle 完全相同（只在主機 C 量測）；O08 以既有的 v1 使用者韌體實板紀錄通過。
 
 未測或不在範圍內：
 
 - 2.0 的認證輸出（SEQ_CERT=0）、B7、joint/adaptive 策略與 v1 DMA/DOT4 job HAL：此目標不提供，依規拒絕。
-- 實板單步除錯、CPI 與 MAC 使用率（2.0 只有封存實板 OUT_TS 的離線分析）。
+- 搶佔式排程與實板單步除錯：硬體沒有中斷與除錯模組（O02、O03 依原始碼稽核拒絕）。
+- CPI 與 MAC 使用率（2.0 只有封存實板 OUT_TS 的離線分析）。
 - G10 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、外部 core 的正式比較、主語音格以外的實板量測；H2 實體設計 signoff。
 - 實板層級的自動復原（2.0 實板已測鎖競爭拒絕與逾時停止後的下一次正常執行；沒有自動重試）。
 
@@ -67,7 +69,7 @@ E 數欄依序為 PASS／PARTIAL／NOT_RUN。
 | `ECOSYSTEM_COMPLETE` | 未達成 |
 | `ECOSYSTEM_RELEASE_CANDIDATE` | 未達成（需 79 項 E 技術通過） |
 | 獨立審核（REL02） | 獨立工作階段完成審核（本機分支 review/rel02-2026-12，fa9191c），R1–R9 修正並經審核者複驗；owner 2026-12-10 核准。之後新增的 2.0 實板與啟用結果經增量複審（f6a7c80）並由 owner 核准；2026-12-12 第二次整體複審（cec1354..175b0dd）的 2 個 medium 已修正 |
-| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准；2026-12-11 再更新（INT07、SDK07）後再核准；2026-12-12 再更新（G10 重算、第二次整體複審）後再核准；同日再更新（O04、Studio G10 頁面）後再核准；2026-12-13 再更新（G10 實板獨立重算）後再核准；同日再更新（過時描述修正）後再核准 |
+| Owner 審核與核准（REL05） | 2026-12-10 核准；2026-12-11 更新（OS03）後再核准；2026-12-11 再更新（INT07、SDK07）後再核准；2026-12-12 再更新（G10 重算、第二次整體複審）後再核准；同日再更新（O04、Studio G10 頁面）後再核准；2026-12-13 再更新（G10 實板獨立重算）後再核准；同日再更新（過時描述修正）後再核准；同日再更新（選配項目）後再核准 |
 | 競賽資格 | `UNKNOWN`，由主辦單位確認，不由 agent 判定 |
 
 [硬體交接](docs/coordination/HANDOFF.md) · [發行說明](RELEASE_NOTES.md) · [執行手冊](docs/RUNBOOK.md)
