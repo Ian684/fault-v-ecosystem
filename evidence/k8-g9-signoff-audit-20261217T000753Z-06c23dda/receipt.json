@@ -1,0 +1,379 @@
+{
+  "run_id": "k8-g9-signoff-audit-20261217T000753Z-06c23dda",
+  "exit": 0,
+  "upstream_commit": "f319ccc",
+  "evidence_level": "ROUTED",
+  "scope": "Independent record review of H2 so2 TT only. No silicon or tool rerun.",
+  "software_sha256": {
+    "audit_g9_signoff.py": "ec2463f6d7be90abb868b9e1cc78289b47e75d19249b920f3d9fdb96da4bb168",
+    "mutate_g9_signoff.py": "0edddb42e8b05e83f1eab7ff18b50ce81ff56a14d4473fc12272d89be9aa2b1f"
+  },
+  "meta": {
+    "name": "g9_k5r_so2",
+    "utc": "2026-12-14T01:17:25Z",
+    "evidence_class": "ROUTED (ASIC sign-off, sky130A, LibreLane/OpenROAD/KLayout/Magic/Netgen; no silicon)",
+    "commit": "0f6884dc963a82efb9ff27871ae43e74cd97519d",
+    "dirty": [
+      "?? v2/asic/h1flow_ref/",
+      "?? v2/asic/h1repro/",
+      "?? v2/asic/h2/flow/pin_order.cfg",
+      "?? v2/asic/h2/flow/scripts/",
+      "?? v2/asic/h2/run_synth.sh",
+      "?? v2/asic/h2/scripts/",
+      "?? v2/asic/h2/sources.txt",
+      "?? v2/asic/scripts/",
+      "?? v2/docs/competition/gsa27/"
+    ],
+    "command": "wsl -d Ubuntu-D -- bash /mnt/e/Codex/Fault_V2_Diamond/fault-v/v2/asic/h2/signoff/g9_k5r_so2.sh",
+    "script_commit": "db99bac",
+    "impl": "p860x590k5r",
+    "input_odb_sha256": "c90fab77e7130d6c18628de875a023bcde9a53fa37f560fcc0d8be7889ef1afb",
+    "verdict": "PASS",
+    "wsl_root": "~/fv2_asic/ppa/h2/p860x590k5r/signoff/so2",
+    "files": {
+      "fill/dummy_grid.json": "3cb7b60432670d1d84edb0e8721002b6a540b0964bbb37591c8fd2baa1ec36e3",
+      "fill/fill_chain.log": "35149c52b789a9884fae1d14be829753d9ac9c2e88dfd28390ee0c57e76df003",
+      "fill/fom_geometry.json": "fef2dd30ed8692c7da4a56c19a775240ec41150430626fb22d3f2ff59f9d5cd3",
+      "fill/fom_repair.json": "099ce52ba35b15bfd41289ebada80b9c4c3e58aaca1d019950e815ebafe6a071",
+      "fill/li_repair.json": "1332e2b9e58b847a53917abbd7302c8f3a0e9cbe1e0bba7672853195d744a99c",
+      "fill/sliding_density.json": "1b765c447be917c4a05319edf4d9ee7a41723b7b689b4415bff85f4d1c73c262",
+      "large_artifacts.sha256": "f91356d30298a63e5714270b05499762bc287c883cfcc6fb160400233273b997",
+      "metrics/so2.json": "31692e54a7da5d2ccf32c090b03ea0da964afd0076200cfd50262c0c144e2e0a",
+      "metrics/so2_ir.json": "aa550db5e37510aa9e2a95a0fcb5f53e8dd6f3a50cca04ddd49fa01913f00cc0",
+      "metrics/so2_lvs.json": "b7a875caa9a7afeff2709f1aaeb73fd4e333c77eb4a72c0b9a967a59f9e8bde4",
+      "metrics/so2_lvs_bad.json": "4a39b002ed89dc44fdf21be0e9e269caa04b932620976ab3e728f639baa35d6a",
+      "metrics/so2_sta.json": "5490e6b9bfa623b4b617c9b1cef2f9ce5e6357116be3582dc4a92b568a237ff0",
+      "metrics/sta_max_checks.rpt": "3bf977375855b1e3f109e21dde40b4d3dad3e5927953b2d7b0899d8b853b8e38",
+      "metrics/sta_min_checks.rpt": "74d463ac91fedd07a62c23501f2c42fed87133f23e4b652d97e5afa87d91b11c",
+      "metrics/sta_nom_checks.rpt": "f54ef226479fd9ee7e3e58743e063bd09a03d3ef7c560cc3b8131602ab08a9f5",
+      "sdc/constraints_reviewed.sdc": "83ff29ffe05b0e57945ed04e6d227657410f46c8d9fd89e605d9414f650dc814",
+      "sdc/endpoints.json": "611f22c7e3fce98b6933e61313fa7a77426e4bb0aa4bd80e3e90e02c4db1f69b",
+      "sdc/timing_extra.tcl": "5b95e31629e0ac3dd9f838014c8e4470aced999cfb875cb36cee4d9023f93185",
+      "so2_chain.log": "d6e391193b2ed16f2ab235085e4dc5d2a8bae0c6639326b24e1cb7a04d25c21d",
+      "verdict.json": "db98ae0fa978bb808536f1d8974b80c6e03fa7d803d090e6e2deb96c1b71035c"
+    }
+  },
+  "meta_sha256": "bd574ff5919ab4fb880d4b27c2daa26a53c4a60121cd948bfad3f1be68d20efc",
+  "reported_verdict": "PASS",
+  "documents": {
+    "v2/G09_REPORT.md": "123493f6e9c975f3749a4969b6612848a2a6b8afefbeff08b7dfe82716a5cdb6",
+    "v2/docs/research/ADR/ADR-0031-g9-h2-signoff-flow.md": "9f6467cb60d59b265cfda9964c46f19fbc9e7c40b354b9e1aa6f6fe192cc3fbd"
+  },
+  "physical": {
+    "tool_reported": {
+      "klayout__drc_error__count": 0,
+      "antenna__violating__nets": 0,
+      "antenna__violating__pins": 0,
+      "route__antenna_violation__count": 0
+    },
+    "tool_reported_drop_V": {
+      "VPWR": 0.000584615,
+      "VGND": 0.00048292
+    },
+    "die_um": [
+      2644,
+      3607
+    ],
+    "core_um2": 8545360,
+    "macros": {
+      "sky130_sram_2kbyte_1rw1r_32x512_8": 18
+    },
+    "beol_rc": 0,
+    "lvs": {
+      "device_difference": 0,
+      "net_difference": 0,
+      "property_fail": 0,
+      "unmatched_device": 0,
+      "unmatched_net": 0,
+      "unmatched_pin": 0,
+      "total": 0
+    },
+    "negative": {
+      "device_difference": 0,
+      "net_difference": 18,
+      "property_fail": 0,
+      "unmatched_device": 0,
+      "unmatched_net": 1,
+      "unmatched_pin": 24,
+      "total": 43
+    },
+    "density": {
+      "FOM": {
+        "windows": 1247,
+        "limits": [
+          0.33,
+          0.57
+        ],
+        "failed": 0,
+        "minimum": 0.39459939204081634,
+        "maximum": 0.5013258393367347
+      },
+      "POLY": {
+        "windows": 1247,
+        "limits": [
+          null,
+          null
+        ],
+        "failed": null,
+        "minimum": 0.1943264855102041,
+        "maximum": 0.32646060158163265
+      },
+      "LI": {
+        "windows": 1247,
+        "limits": [
+          0.35,
+          0.6
+        ],
+        "failed": 0,
+        "minimum": 0.46703583464285714,
+        "maximum": 0.5666297533673469
+      },
+      "MET1": {
+        "windows": 1247,
+        "limits": [
+          0.35,
+          0.6
+        ],
+        "failed": 0,
+        "minimum": 0.4140159139734694,
+        "maximum": 0.4735563191796959
+      },
+      "MET2": {
+        "windows": 1247,
+        "limits": [
+          0.35,
+          0.6
+        ],
+        "failed": 0,
+        "minimum": 0.3763002223979592,
+        "maximum": 0.4873903881632653
+      },
+      "MET3": {
+        "windows": 1247,
+        "limits": [
+          0.35,
+          0.6
+        ],
+        "failed": 0,
+        "minimum": 0.3816816207653061,
+        "maximum": 0.4581850487755102
+      },
+      "MET4": {
+        "windows": 1247,
+        "limits": [
+          0.35,
+          0.6
+        ],
+        "failed": 0,
+        "minimum": 0.4052149804081633,
+        "maximum": 0.47752498459690895
+      },
+      "MET5": {
+        "windows": 1247,
+        "limits": [
+          0.45,
+          0.76
+        ],
+        "failed": 0,
+        "minimum": 0.4688310175510204,
+        "maximum": 0.5425634693877551
+      }
+    }
+  },
+  "controls": {
+    "slack": "slack arithmetic",
+    "LVS": "LVS total",
+    "density": "density failures",
+    "hash": "hash metrics/sta_max_checks.rpt",
+    "clock": "clock period"
+  },
+  "sources": {
+    "manifest_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+    "baseline": "f7272017389aeddd950f2be43f3a36c1217891fd",
+    "baseline_sha256": {
+      "v2/reference/oracle.py": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "v2/tools/fv2c.py": "2d7a1cef1a2cb78a3738ea87d474c69f1a118a5ddc5da4dfa95e55804c2e19b9",
+      "v2/spec/abi_v1.md": "7c33f59fff1c952e7d825acc94f92500120cc799bf127dac73074151cf916331",
+      "v2/spec/cert_theorem.md": "caeb160c16d488c8eaa33d3f0099f05f0a1eae90ef2ca593573c9741473bdb24",
+      "v2/spec/numeric_contract.md": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041",
+      "v2/spec/theorem_R.md": "0a80c3add78fd850e30bff044429c5c6b8dbcaf855fd4b98891721f7f4e587f0",
+      "v2/rtl/board/fv2_board_impl.sv": "6f78f6a503b978e1eb212f27e7396f8e8e63e51b476060a6cfd78f81f87c8cb5",
+      "v2/rtl/board/fv2_board_payload.v": "75d9e25251a6ac265949646689358c9d7197cae6d5daa5fa65907c2531a7b411",
+      "v2/rtl/bounds/fv2_cert_unit.sv": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571",
+      "v2/rtl/bounds/fv2_cert_unit_parallel.sv": "4a29332ec72cec69e88c83549f6c005e4caeeac89b1cc9c3d2fde65e69bcb712",
+      "v2/rtl/bounds/fv2_margin_cert.sv": "648692406d6c6f923ce055c68ece00643699c5acb01432dd7455c63f3121694f",
+      "v2/rtl/feed/fv2_dot_engine.sv": "5ae7722b47019bf5effaf48f97a80119bad6c49e079a5400d4d734e51b158e9a",
+      "v2/rtl/feed/fv2_dot_engine2.sv": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed",
+      "v2/rtl/fpga/sky130_sram_fpga.sv": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3",
+      "v2/rtl/perf/fv2_perf.sv": "66e48aef1a8559c89ad7bc52cd94ac3512b23a1341911a8e20f684d66f6e1679",
+      "v2/rtl/soc/fv2_mem.sv": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313",
+      "v2/rtl/soc/fv2_mmio.sv": "ae33047cad08da7d66662ccd512d2c208ab2cb8eb88ac99a2f2ca4f4b44c838b",
+      "v2/rtl/soc/fv2_soc.sv": "1144c02e9a15d5074117cc65e8ef44786b3dc4dad0aac8ddd15e537e0561e333",
+      "v2/rtl/state/fv2_ring_chk.sv": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+      "v2/rtl/state/fv2_seq.sv": "69f28460dc0e54056ffe47285ca3fca45caa31a04ac07219fdb065c638d5d58c",
+      "v2/rtl/v1_zmmul/a_stream_pkg.sv": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+      "v2/rtl/v1_zmmul/alu.sv": "f60f98248f8803872acfc2cfaf15d191545fe3bcf39f05f1b010b6fc8562ef0c",
+      "v2/rtl/v1_zmmul/branch_compare.sv": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+      "v2/rtl/v1_zmmul/control_fsm.sv": "6b84506c81c8c6afee14bd323d1b7d3c02a89d36939a7220aa2a9489c33daae2",
+      "v2/rtl/v1_zmmul/custom_exec.sv": "089fc67caf1c3fad79eaec94293af7ef8c22db934af632b62c6d42768de53e2d",
+      "v2/rtl/v1_zmmul/decoder.sv": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+      "v2/rtl/v1_zmmul/fault_v_accelerator.sv": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+      "v2/rtl/v1_zmmul/fault_v_asic_top.sv": "75d03ea9082ae6ee13f0a9bb0f7408d437d4d589c7723d0faa0b96e7c8b8b163",
+      "v2/rtl/v1_zmmul/fault_v_cpu.sv": "9336ed9128286617586ab694cfff60ab0f34c6511f792041c8130cd21c3cbf00",
+      "v2/rtl/v1_zmmul/fault_v_dma.sv": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+      "v2/rtl/v1_zmmul/fault_v_dot_pipeline.sv": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+      "v2/rtl/v1_zmmul/fault_v_io.sv": "b20d76f181ed3b15266bbbb529b929590634bd28958178e7faa368a7f2f72700",
+      "v2/rtl/v1_zmmul/fault_v_job_regs.sv": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+      "v2/rtl/v1_zmmul/fault_v_loader.sv": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+      "v2/rtl/v1_zmmul/fault_v_mem_arbiter.sv": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+      "v2/rtl/v1_zmmul/fault_v_memory.sv": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+      "v2/rtl/v1_zmmul/fault_v_pkg.sv": "3ded388c9261eda365b7dede9886f7a0ee095f26782dc41131202899a435fa33",
+      "v2/rtl/v1_zmmul/fault_v_soc.sv": "636b2ccef507f21f86262bfe5805bfb42af82423523302e58adfde6356adc501",
+      "v2/rtl/v1_zmmul/fault_v_uart_rx.sv": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+      "v2/rtl/v1_zmmul/imm_gen.sv": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+      "v2/rtl/v1_zmmul/load_extract.sv": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+      "v2/rtl/v1_zmmul/pc_reg.sv": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+      "v2/rtl/v1_zmmul/regfile.sv": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+      "v2/rtl/v1_zmmul/store_align.sv": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+      "v2/rtl/v1_zmmul/uart_tx.sv": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+      "v2/rtl/v1_zmmul_p/a_stream_pkg.sv": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+      "v2/rtl/v1_zmmul_p/alu.sv": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418",
+      "v2/rtl/v1_zmmul_p/branch_compare.sv": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+      "v2/rtl/v1_zmmul_p/control_fsm.sv": "fbac271b049e87353c1c5324923a73938dd8533bf13cf37a76db3b7033c05ee4",
+      "v2/rtl/v1_zmmul_p/custom_exec.sv": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b",
+      "v2/rtl/v1_zmmul_p/decoder.sv": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+      "v2/rtl/v1_zmmul_p/fault_v_accelerator.sv": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+      "v2/rtl/v1_zmmul_p/fault_v_asic_top.sv": "75d03ea9082ae6ee13f0a9bb0f7408d437d4d589c7723d0faa0b96e7c8b8b163",
+      "v2/rtl/v1_zmmul_p/fault_v_cpu.sv": "1cf6acfbf9d06f79083574ec47efb051ce1d25e4c7135bccea2a1be952726b51",
+      "v2/rtl/v1_zmmul_p/fault_v_dma.sv": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+      "v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+      "v2/rtl/v1_zmmul_p/fault_v_io.sv": "b20d76f181ed3b15266bbbb529b929590634bd28958178e7faa368a7f2f72700",
+      "v2/rtl/v1_zmmul_p/fault_v_job_regs.sv": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+      "v2/rtl/v1_zmmul_p/fault_v_loader.sv": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+      "v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+      "v2/rtl/v1_zmmul_p/fault_v_memory.sv": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+      "v2/rtl/v1_zmmul_p/fault_v_pkg.sv": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507",
+      "v2/rtl/v1_zmmul_p/fault_v_soc.sv": "636b2ccef507f21f86262bfe5805bfb42af82423523302e58adfde6356adc501",
+      "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+      "v2/rtl/v1_zmmul_p/imm_gen.sv": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+      "v2/rtl/v1_zmmul_p/load_extract.sv": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+      "v2/rtl/v1_zmmul_p/pc_reg.sv": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+      "v2/rtl/v1_zmmul_p/regfile.sv": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+      "v2/rtl/v1_zmmul_p/store_align.sv": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+      "v2/rtl/v1_zmmul_p/uart_tx.sv": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+      "v2/runtime/fw2/build.sh": "a0aee68343b6c83a705f775416ea2d6cab29f2ce7573b9f6bc5afa950665f9bd",
+      "v2/runtime/fw2/crt0.S": "957c6e1a4e7fd60a6faafb5e6ac45be2a7c1afcd9281ee91625739b52c3f0c40",
+      "v2/runtime/fw2/fv2_b7.c": "ac703de0b0cfcee2a98aaba6d5596b2107f414f849c77227acf627af9c5a1b4c",
+      "v2/runtime/fw2/fv2_main.c": "124680d1d7f755e314637937aaf45e8426b3d8a92b67536655a77379b67f6a53",
+      "v2/runtime/fw2/link.ld": "5f062b39acf00c0cdeaa51e0cd88bb525f46bdb69e7764bf16fa2bcf5ca3e6da",
+      "v2/fpga/g8_board/build.tcl": "f661d9bfc83b9dcb8c19cf669f04fb5fcc2516f8610fb89f842f8c1148d48eff",
+      "v2/fpga/g8_board/collect.py": "b88e63c57ea275106fdc16df8b6b4c4665a289f69ab95cf5f314634c6d8dedaf",
+      "v2/fpga/g8_board/ps_preset.tcl": "a5bdba633670e5a5e25f11e33ddde16476c2332263fcbc004e30fb815865a68b",
+      "v2/fpga/g8_board/pynq_z2_g8.xdc": "9995a8b2dc736033a34162885134c1625a963df59fb842d0a2bbb5e2c0259fce",
+      "v2/fpga/g8_board/queue.sh": "80d28f2b5103ed65eb7ac29f2b2fe44424fbe24042c0600fcaf21d0ff5d3faf4",
+      "v2/fpga/g8_board/queue1.txt": "4f42c67b862d0ae6601167f84fb984effffc91c949ef01af73650c56d3b91e06",
+      "v2/fpga/g8_board/queue2.txt": "60b82856901ac41be6d631bff36b8a3f088e79832e3818664cb36ff168e4f1e9",
+      "v2/fpga/g8_board/queue3.txt": "1585fb19ce296a143c91abc726a637eeedbe7cf0d3e584f1e49f380fbc4735ed",
+      "v2/fpga/g8_board/queue4.txt": "2392492bdaa7bdf8533721c06b294f0a5fd4455ff38b883dd641a1d918bdf812",
+      "v2/fpga/g8_board/run_build.sh": "3eb93da36a2ed8a08dfb8d2fa002b285f3e59b2895e04ba236da3dba6de798c1"
+    },
+    "changed": [
+      "v2/tools/fv2c.py"
+    ],
+    "compiler_sha256": "19ca3118b423e0c3524438e6997e1addeb9a934fd3d950812ef40f9d6e4ffe97",
+    "guards_diff": "--- f7272017389aeddd950f2be43f3a36c1217891fd\n+++ f319ccc\n@@ -99,6 +99,10 @@\n         cin = c[\"cout\"]\n     if len(convs) > NR - 1:\n         raise CompileError(\"unsupported graph: more conv layers than rings\")\n+    # ring 0 holds 1-byte frames: a CONV window starts at frame (n+1)*s0 - k0, and its byte offset in ring 0 must be a\n+    # multiple of 4 or the sequencer raises sticky ALIGN (fv2_ring_chk misalign). k0 % 4 == 0 is checked above.\n+    if convs[0][\"s\"] % 4:\n+        raise CompileError(f\"conv0: stride {convs[0]['s']} must be a multiple of 4 (ring 0 byte frames; else ALIGN)\")\n     S = int(np.prod([c[\"s\"] for c in convs]))\n     Wn = model[\"arch\"][\"window\"]\n     if Wn % S:\n@@ -212,6 +216,14 @@\n     cfg = []\n     for r, R in enumerate(rings):\n         cfg += [(r * 4, R[\"base\"]), (r * 4 + 1, R[\"C\"]), (r * 4 + 2, R[\"fb\"])]\n+    # sequencer field widths (fv2_seq: r_fb 8 bits; l_k 16, l_s 8, l_cout 11, l_g 11): reject instead of truncating\n+    for r, R in enumerate(rings):\n+        if not 0 < R[\"fb\"] < 2 ** 8:\n+            raise CompileError(f\"ring {r}: frame bytes {R['fb']} do not fit the 8-bit sequencer field\")\n+    for e, Ly in enumerate(layers):\n+        for f, bits in ((\"k\", 16), (\"s\", 8), (\"cout\", 11), (\"g\", 11)):\n+            if not 0 <= Ly[f] < 2 ** bits:\n+                raise CompileError(f\"layer {e}: {f} = {Ly[f]} does not fit the {bits}-bit sequencer field\")\n     for e, Ly in enumerate(layers):\n         b = 0x40 + e * 8\n         cfg += [(b, Ly[\"kind\"] | Ly[\"inp\"] << 2 | Ly[\"out\"] << 5 | Ly[\"relu\"] << 8 | Ly[\"rq\"] << 9\n@@ -241,6 +253,9 @@\n     if cert is not None:\n         if gap:\n             raise CompileError(\"certified head: flat heads only (ADR-0021)\")\n+        if H != 16:\n+            # the certificate unit has CH = 16 hidden units (fv2_seq parameter CH; S_CDRAIN waits for CH steps)\n+            raise CompileError(f\"certified head: hidden size {H} != CH = 16 (the sequencer would deadlock in CERT drain)\")\n         B2 = np.array(f2[\"bias\"], dtype=np.int64)\n         tab = []\n         X = lambda sel, row, j, d: tab.append((sel << 14 | row << 7 | j, int(d) & 0xFFFFFFFF))\n"
+  },
+  "archive": {
+    "sha256": {
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/gds/fault_v_asic_top.gds": "78b6d0f9feecbf6ccdbee3b3f6b5f78266483e7045bd7c53c0908c1a331f38db",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/nl/fault_v_asic_top.nl.v": "da1173e0ee49f369bce04445b8b6a7a19ff5c80cef998ef4dd7ce0bee63d4c0c",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/pnl/fault_v_asic_top.pnl.v": "e14330306c03f15636bc53fdd5822a855397378d4139336796604554ea865788",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/def/fault_v_asic_top.def": "7da7751052b9433c454c0c27bcd5e019b8c627e412f717b3f8ef8d5b9949b655",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/odb/fault_v_asic_top.odb": "61dedba830631f31a97486d802e4ffefb305e20421fdb205e9342399ce40fd25",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/fill/final_fill/filled.gds.gz": "a0f40f998da7a8d53e6f87967cd2e5c7137beb33818ce06973a13eb7422cb6c6",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/spef/max/fault_v_asic_top.max.spef": "ed5ddb446170a0decd539a471a98989a89da2fb6727f7b74d355f2299e53d725",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/spef/min/fault_v_asic_top.min.spef": "de70295d104c36b612aa62b0e43ed3d0553c33a16c03cc4a955365a5ea3d56b6",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2/final/spef/nom/fault_v_asic_top.nom.spef": "9da5111eb6bd82442284a9c02ca291090e512b5fbf9aee3d519d691358a490e7",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/inputs/k5r_so2_frozen.odb": "c90fab77e7130d6c18628de875a023bcde9a53fa37f560fcc0d8be7889ef1afb",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/fill/reports/fill_beol.rdb": "fdd87f2df056a13119d67c5050d8980a8c127f5223684a51f81df00a8af6ece2"
+    },
+    "beol_items": 0,
+    "beol_categories": 155,
+    "def_extract": "UNITS DISTANCE MICRONS 1000 ;\nDIEAREA ( 0 0 ) ( 2644000 3607000 ) ;\n    - u_soc.u_dmem.banks\\[0\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 1840000 1300000 ) N ;\n    - u_soc.u_dmem.banks\\[1\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 120000 1890000 ) N ;\n    - u_soc.u_dmem.banks\\[2\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 980000 1890000 ) N ;\n    - u_soc.u_dmem.banks\\[3\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 1840000 1890000 ) N ;\n    - u_soc.u_dmem.banks\\[4\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 120000 2480000 ) N ;\n    - u_soc.u_dmem.banks\\[5\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 980000 2480000 ) N ;\n    - u_soc.u_dmem.banks\\[6\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 1840000 2480000 ) N ;\n    - u_soc.u_dmem.banks\\[7\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 120000 3070000 ) N ;\n    - u_soc.u_imem.banks\\[0\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 120000 120000 ) N ;\n    - u_soc.u_imem.banks\\[1\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 980000 120000 ) N ;\n    - u_soc.u_imem.banks\\[2\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 1840000 120000 ) N ;\n    - u_soc.u_imem.banks\\[3\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 120000 710000 ) N ;\n    - u_soc.u_imem.banks\\[4\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 980000 710000 ) N ;\n    - u_soc.u_imem.banks\\[5\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 1840000 710000 ) N ;\n    - u_soc.u_imem.banks\\[6\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 120000 1300000 ) N ;\n    - u_soc.u_imem.banks\\[7\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 980000 1300000 ) N ;\n    - u_soc.u_scratch.banks\\[0\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 980000 3070000 ) N ;\n    - u_soc.u_scratch.banks\\[1\\].u_sram sky130_sram_2kbyte_1rw1r_32x512_8 + FIXED ( 1840000 3070000 ) N ;\n"
+  },
+  "timing": {
+    "period_ns": 40.0,
+    "MHz": 25.0,
+    "corners": {
+      "max": {
+        "max_violations": {
+          "slew": 0,
+          "cap": 0,
+          "fanout": 0
+        },
+        "git_setup_ns": 8.398647,
+        "setup": {
+          "paths": 1000,
+          "ws_ns": 8.398647,
+          "violating_endpoints": 0
+        },
+        "hold": {
+          "paths": 1000,
+          "ws_ns": 0.136759,
+          "violating_endpoints": 0
+        }
+      },
+      "min": {
+        "max_violations": {
+          "slew": 0,
+          "cap": 0,
+          "fanout": 0
+        },
+        "git_setup_ns": 9.112637,
+        "setup": {
+          "paths": 1000,
+          "ws_ns": 9.112637,
+          "violating_endpoints": 0
+        },
+        "hold": {
+          "paths": 1000,
+          "ws_ns": 0.156596,
+          "violating_endpoints": 0
+        }
+      },
+      "nom": {
+        "max_violations": {
+          "slew": 0,
+          "cap": 0,
+          "fanout": 0
+        },
+        "git_setup_ns": 8.688617,
+        "setup": {
+          "paths": 1000,
+          "ws_ns": 8.688617,
+          "violating_endpoints": 0
+        },
+        "hold": {
+          "paths": 1000,
+          "ws_ns": 0.146192,
+          "violating_endpoints": 0
+        }
+      }
+    },
+    "worst_ns": {
+      "setup": 8.398647,
+      "hold": 0.136759
+    },
+    "wsl_sha256": {
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2_sta/1-openroad-staprepnr/max_tt_025C_1v80/max.rpt": "9998c53268bc61417dfd7ae6ecd3adc8341bddbe653132a5534e5fc176180bfd",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2_sta/1-openroad-staprepnr/max_tt_025C_1v80/min.rpt": "c1120d40ff16f4e0e5af8e69d73a1e1ab6084023e3413d8db3cd1ff6088832c5",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2_sta/1-openroad-staprepnr/min_tt_025C_1v80/max.rpt": "98b2b160fc7bfa4074235f8c65a3b0133dc4d8e5ef64a7e2bc2b10a4fcaadda7",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2_sta/1-openroad-staprepnr/min_tt_025C_1v80/min.rpt": "ff4886ff673021690244e790266053b93b177b4a9010c05cc3dc5889369d69a3",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2_sta/1-openroad-staprepnr/nom_tt_025C_1v80/max.rpt": "a798b4fc14dfe4d27cc3348696d698954d10a7200205c7ace1e6ebe9fe8996b4",
+      "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2/runs/so2_sta/1-openroad-staprepnr/nom_tt_025C_1v80/min.rpt": "5f5e585823276c60d54acbaccc3d8e7bd730e83195ae4d5918886fe4c9351f56"
+    }
+  },
+  "files_sha256": {
+    "audit.json": "f3d9fd87e04032c4eac5c56bdeb7d7f4631bc06c8a226307599e521eed17d9bc"
+  }
+}
