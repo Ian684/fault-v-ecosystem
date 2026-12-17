@@ -5,7 +5,7 @@
 ## 現況
 
 - 驗收矩陣：80 項必驗 71 PASS、9 PARTIAL；8 項選配 4 PASS、3 REJECTED_OPTIONAL、1 NOT_RUN（O07）。
-- 發行預檢 `RELEASE_BLOCKED`，335 份收據雜湊相符。除 9 項 PARTIAL、實板見證與 H2 外，基準 9163f58 的 CC08 仍引用 exit 1 的 k7-v2-board-20261213T132314Z-d81702d1，觸發 FAILED_RECEIPT。需另行審查 CC08 引用，保留失敗紀錄。
+- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋只剩 9 項 PARTIAL 與兩個固定外部輸入（`board` 實板見證、`h2` 核心 H2 身分）。CC08/REL01 已改為不引用 exit 1 的 k7-v2-board-20261213T132314Z-d81702d1（40667d6）。
 - Windows 單元測試共 167 項，149 項通過、18 項略過。
 - 實板存取已全部撤除（ADR 0024 第四次 session，`k9-v2-board-cleanup-20261213`）。
 
@@ -37,7 +37,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 | 收到後要做的事 |
 |---|---|---|
-| LAB12、INT05、REL03 | 已重算 [G9 so2](../../evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json)，待 Claude 複核，仍為 PARTIAL | 補 E41 與 H1 比對、E43 平均電遷移、E44 至少三次布局試驗、E45 功耗拆分及 40/50 MHz 掃描，核對能耗與全部 DSE 收據 |
+| LAB12、INT05、REL03 | 已重算 [G9 so2](../../evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json)，Claude 已重跑複核（k8-g9-signoff-audit-20261217T000753Z-06c23dda），仍為 PARTIAL | 補 E41 與 H1 比對、E43 平均電遷移、E44 至少三次布局試驗、E45 功耗拆分及 40/50 MHz 掃描，核對能耗與全部 DSE 收據 |
 | LAB04 | B3–B5 與 B10 的配對實板量測；外部 core 只有 out-of-context synthesis | 硬體端給出配對實板紀錄後重算 |
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
 | LAB10 | 2.0 目標 SEQ_CERT=0，沒有認證路徑；需要 CERT_EN=1 的建置 | 等硬體端決定，否則維持 PARTIAL 並寫清楚 |
@@ -45,6 +45,10 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | O07 | 第三／四 dataset、100 MHz、可信 energy 等研究延伸 | 屬硬體端研究 |
 
 硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先看它是否動到釘選路徑（`f7272017`、`k4_75`）。
+
+### A2. 規格判斷
+
+- 發行預檢的 `h2: CORE_H2_IDENTITY_REQUIRED` 是寫死的外部輸入。要先確認規格的「核心 H2 身分」是否就是 2.0 H2 so2（GDS 78b6d0f9、網表 da1173e0）；若是，再讓預檢讀取 G9 稽核收據來放行，並加負控制。這是規格解讀，先問 owner。
 
 ### B. 等 owner
 
