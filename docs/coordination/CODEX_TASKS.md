@@ -59,7 +59,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 |
 |---|---|
-| REL01 | 乾淨 checkout 發行流程本身要含新的 2.0 實板端到端執行（目前只重審封存紀錄）。要上板就要 owner 依 ADR 0024 重新安裝 runner 與金鑰（流程見 `evidence/k9-v2-board-install-20261213`） |
+| REL01 | PARTIAL。已加入 `--board`，17 個案例的離線模擬和封存重審通過（`k9-rel01-offline-20261217`）。待 Claude 複核，owner 依 [RUNBOOK](../RUNBOOK.md) 安裝 runner 和新金鑰，從乾淨 checkout 實跑，核對實板與重審收據，再撤除權限。 |
 | REL04 | 最終發行包要等其他必驗列全部 PASS 才能切 |
 | REL03 | candidate 驗證要等全部 E 列 PASS |
 

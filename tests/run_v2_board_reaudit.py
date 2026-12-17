@@ -8,9 +8,11 @@ For every case in each board receipt it:
 - re-judges the raw JSONL with the strict audit: bundle hashes, mode and counts, boots 0 and 1, pushed = consumed
   = inputs, OUT_COUNT and OUT_CRC equal to the words read, no error status, and the independent reference.
 Controls: a different bundle hash, a renumbered boot, a short push, a wrong CRC and an extra output word must
-all fail. No board access. Usage: python tests/run_v2_board_reaudit.py
+all fail. No board access. Usage: python tests/run_v2_board_reaudit.py [--extra-run RUN_ID ...]
 """
+import argparse
 import copy
+import re
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -57,7 +59,34 @@ def cli_load_list(case, scratch):
     return (out / "load.hex").read_bytes()
 
 
+def extra_receipts(ids, target):
+    extra = {}
+    for run in ids:
+        if (not re.fullmatch(r"k7-v2-board-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", run)
+                or run in RECEIPTS or run in OS_SEQ_RECEIPTS or run in extra):
+            raise ValueError(f"invalid or duplicate board run: {run}")
+        folder = ROOT / "evidence" / run
+        raw = (folder / "receipt.json").read_bytes()
+        record = json.loads(raw)
+        if (record["run_id"] != run or record["exit"] != 0 or record["target"] != board.TARGET
+                or record["evidence_level"] != "BOARD_MEASURED"
+                or record["hardware_commit"] != target["hardware_commit"]
+                or record["contract_sha256"] != target["contract_sha256"]
+                or record["board"]["runner_sha256"] != board.RUNNER_SHA256
+                or set(record["cases"]) != set(board.DEFAULT_CASES)):
+            raise ValueError(f"{run}: expected a complete passing board run")
+        for case in board.DEFAULT_CASES:
+            filename = f"{case}.jsonl"
+            if sha((folder / filename).read_bytes()) != record["files_sha256"][filename]:
+                raise ValueError(f"{run}: {filename} hash differs")
+        extra[run] = sha(raw)
+    return extra
+
+
 def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--extra-run", action="append", default=[], help="additional full board run ID (repeatable)")
+    args = cli.parse_args()
     run_id = datetime.now(timezone.utc).strftime("k7-v2-board-reaudit-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence = ROOT / "evidence" / run_id
     evidence.mkdir()
@@ -69,6 +98,8 @@ def main():
     report.update(contract_sha256=entry["contract_sha256"], hardware_commit=entry["hardware_commit"])
     failures = []
     try:
+        extra = extra_receipts(args.extra_run, entry)
+        (ROOT / ".tooling").mkdir(exist_ok=True)
         plan = {case: rest for case, *rest in board.plan(type("A", (), {"cases": ["sdk", *(c for c, *_ in NN_CASES),
                                                                                 *board.OS_CASES]})())}
         with tempfile.TemporaryDirectory(dir=ROOT / ".tooling") as temp:
@@ -93,7 +124,7 @@ def main():
                 if same is False:
                     failures.append(f"{case}: CLI load list differs")
                 bundles[case] = files
-            for run, digest in RECEIPTS.items():
+            for run, digest in (RECEIPTS | extra).items():
                 folder = ROOT / "evidence" / run
                 raw = (folder / "receipt.json").read_bytes()
                 if sha(raw) != digest:
@@ -114,7 +145,7 @@ def main():
             seq_plan = {case: rest for case, *rest in board.plan(type("A", (), {"cases": ["os_seq"]})())}
             mode, rtl, inputs, results, expect = seq_plan["os_seq"]
             seq_files = board.bundle(scratch / "bundle" / "os_seq", mode, rtl, inputs, results)
-            for run, digest in OS_SEQ_RECEIPTS.items():
+            for run, digest in (OS_SEQ_RECEIPTS | extra).items():
                 folder = ROOT / "evidence" / run
                 raw = (folder / "receipt.json").read_bytes()
                 if sha(raw) != digest:
@@ -123,11 +154,13 @@ def main():
                     failures.append(f"{run}/os_seq: archived bundle hashes differ from the rebuilt bundle")
                 events = [json.loads(line) for line in (folder / "os_seq.jsonl").read_text().splitlines() if line]
                 found = board.audit("os", "os_seq", events, expect, seq_files, inputs, mode)
-                report["receipts"][run] = {"receipt_sha256": digest, "cases": {"os_seq": {
+                report["receipts"].setdefault(run, {"receipt_sha256": digest, "cases": {}})["cases"]["os_seq"] = {
                     "verdict": found["verdict"], "bundle_bound": found["bundle_bound"],
-                    "boots": [{k: b[k] for k in ("boot", "verdict", "counters_agree")} for b in found["boots"]]}}}
+                    "boots": [{k: b[k] for k in ("boot", "verdict", "counters_agree")} for b in found["boots"]]}
                 if found["verdict"] != "PASS":
                     failures.append(f"{run}/os_seq: strict audit failed")
+                if run in extra:
+                    continue  # controls below use the pinned HAL record
                 # The same record must fail if one HAL word or the halt cause is altered.
                 for label, change in (("os_seq one word flipped", lambda e: [x for x in e if x["event"] == "boot"][0]["entries"][5].__setitem__(1, [x for x in e if x["event"] == "boot"][0]["entries"][5][1] ^ 1)),
                                       ("os_seq wrong pstat", lambda e: [x for x in e if x["event"] == "boot"][1].__setitem__("pstat", 1))):
@@ -167,7 +200,7 @@ def main():
         if failures:
             raise ValueError("; ".join(failures))
         report["exit"] = 0
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as error:
         report["error"] = str(error)
     (evidence / "receipt.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(run_id, report["exit"], report.get("error", ""))

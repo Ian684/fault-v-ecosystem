@@ -13,12 +13,14 @@ From a separate, clean local checkout at the current commit this runs:
      apart from the run ID (REL02 R3);
   7. the two 2.0 board-record audits (G8 K4_75 and G10 K4_50, independent oracle from the held-out WAVs), whose
      verified sidecars must reproduce the archived results, with source hashes recorded as provenance.
-New physical-board runs are outside this profile; steps 6 and 7 only re-audit archived board records.
+  8. only with --board, a new full K4_75 board run and extended offline re-audit.
 """
 import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import sys
 from uuid import uuid4
@@ -56,8 +58,41 @@ def board_audit_result(folder):
     return audit, provenance
 
 
+def run_board(checkout, python, call, result):
+    evidence = checkout / "evidence"
+    existing = {p.name for p in evidence.iterdir()}
+
+    def step(name, prefix, script, *args):
+        command = [str(python), "-B", str(checkout / "tests" / script), *args]
+        output = call(name, command, checkout, 7200, check=False)
+        # The board prints case progress before its final summary.
+        match = re.search(rb"(?m)^(" + prefix + rb"-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}) [01]\b", output)
+        if not match or match[1].decode() in existing:
+            raise ValueError(f"{name}: missing fresh run ID")
+        run = match[1].decode()
+        # Keep the raw records even if the temporary checkout is later removed.
+        saved = ROOT / "evidence" / run
+        shutil.copytree(evidence / run, saved)
+        raw = (saved / "receipt.json").read_bytes()
+        result[name] = {"run_id": run, "receipt_sha256": sha(raw)}
+        record = json.loads(raw)
+        if result["steps"][name]["exit"] or record["run_id"] != run or record["exit"] != 0:
+            raise ValueError(f"{name}: failed run {run}")
+        return record
+
+    measured = step("board", b"k7-v2-board", "run_v2_board.py")
+    audit = step("board_reaudit", b"k7-v2-board-reaudit", "run_v2_board_reaudit.py",
+                 "--extra-run", measured["run_id"])
+    reviewed = audit["receipts"][measured["run_id"]]
+    if (reviewed["receipt_sha256"] != result["board"]["receipt_sha256"]
+            or set(reviewed["cases"]) != set(measured["cases"]) or "os_seq" not in reviewed["cases"]
+            or any(case["verdict"] != "PASS" for case in reviewed["cases"].values())):
+        raise ValueError("re-audit did not verify the new board receipt")
+
+
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    cli.add_argument("--board", action="store_true", help="run all 2.0 cases on the installed board and re-audit")
     cli.add_argument("--checkout", type=Path, required=True)
     cli.add_argument("--hardware", type=Path, required=True)
     cli.add_argument("--vivado", type=Path, required=True)
@@ -83,12 +118,12 @@ def main():
                        "INT07 negative suite, release-check, K4 physical-record and 2.0 board-record re-audits from the checkout",
               "steps": {}}
 
-    def call(name, command, cwd, timeout=900):
+    def call(name, command, cwd, timeout=900, *, check=True):
         proc = subprocess.run(command, cwd=cwd, capture_output=True, timeout=timeout)
         (folder / f"{name}.stdout").write_bytes(proc.stdout)
         (folder / f"{name}.stderr").write_bytes(proc.stderr)
         result["steps"][name] = {"argv": [str(part) for part in command], "cwd": str(cwd), "exit": proc.returncode}
-        if proc.returncode:
+        if check and proc.returncode:
             raise ValueError(f"{name} exited {proc.returncode}")
         return proc.stdout
 
@@ -115,7 +150,11 @@ def main():
         result["scenario_b"] = {}
         for name, row in audit["models"].items():
             old = row["public_compile_command"]
-            model = checkout / Path(old[5]).relative_to(ROOT)
+            if args.board:
+                # The archived command names the original machine's absolute source path.
+                model = checkout / "evidence" / audit["onnx_run"] / name / "model.onnx"
+            else:
+                model = checkout / Path(old[5]).relative_to(ROOT)
             sample = old[old.index("--input") + 1]
             out = work / name
             command = [str(args.compiler_python), "-B", str(checkout / "fv.py"), "cc", "compile", str(model),
@@ -158,7 +197,9 @@ def main():
         report = json.loads(release.stdout)
         result["steps"]["release-check"] = {"cwd": str(checkout), "exit": release.returncode}
         if (release.returncode != 1 or report["status"] != "RELEASE_BLOCKED" or "missing_raw_evidence" in report
-                or not {"board", "h2"} <= set(report["blockers"])
+                or "board" not in report["blockers"]
+                # ADR 0032 cleared h2. Preserve the legacy seven-step gate without --board.
+                or (not args.board and "h2" not in report["blockers"])
                 # Since ADR 0025 the 2.0 target is ACTIVE, so "target" is no longer an external blocker; a PASS
                 # row must never be blocked by bad provenance, a stale or unknown target, or a failed receipt.
                 or any(str(v).startswith(("INVALID", "STALE", "UNKNOWN", "FAILED", "UNSUCCESSFUL"))
@@ -189,6 +230,9 @@ def main():
                                                     "fresh_software_sha256": new_source}
             if old != new:
                 raise ValueError(f"{original}: re-audit differs from the archived receipt")
+        if args.board:
+            result["scope"] += ", new 2.0 board run and offline re-audit"
+            run_board(checkout, args.compiler_python.resolve(), call, result)
         result["exit"] = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         result["error"] = str(exc)

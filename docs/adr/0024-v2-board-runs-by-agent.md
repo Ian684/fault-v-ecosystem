@@ -59,3 +59,7 @@ The owner approved board runs again (實版也可以) and installed the hardened
 Closure: the agent deleted its key pair in WSL and tried to remove its key line from the board; its read-back did not print, so the owner's `owner_revoke.sh` re-checks and removes any `faultv-board` line, archives `/var/lib/fv2-board` to `E:/Codex/board-archive-20261213`, and removes the sudo rule, runner, bitstream copy and receipt folder.
 
 The owner ran the revoke script and confirmed it on 2026-12-13 (not read back by the agent, which no longer has a key). The receipt archive (18 JSONL files, all identical to the committed evidence) is at `E:/Codex/board-archive-20261213` (`k9-v2-board-cleanup-20261213`).
+
+## REL01 opt-in release profile (2026-12-17)
+
+After the archived checks, explicit `--board` runs all 17 cases from the clean checkout and adds the fresh ID to the pinned offline audit. The profile preserves both child directories and receipt hashes. The owner installs and revokes the reviewed runner and session key per [RUNBOOK](../RUNBOOK.md). The host checks the runner before uploading and attempts cleanup even on failure. Only offline tests have run. REL01 stays PARTIAL.

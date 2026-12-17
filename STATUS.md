@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+2026-12-17 發行流程加入 `--board`。離線測試用封存資料模擬 17 個案例，包含 FaultOS 定序器，並核對兩份收據的雜湊。這次沒有連線上板，REL01 維持 PARTIAL。仍需由 owner 安裝指定版本的執行程式和新金鑰，從乾淨的 checkout 完整跑一次，再撤除權限。[測試紀錄](evidence/k9-rel01-offline-20261217/receipt.json) · [操作步驟](docs/RUNBOOK.md)
+
 發行預檢的 H2 身分改由 owner 決定（2026-12-17）：核心 H2 就是 2.0 H2 so2 簽核（ADR 0032）。預檢只有在鎖檔、決策紀錄、通過的 G9 稽核收據與 GDS／網表雜湊全部對上時才放行這一項，6 種竄改都會被擋下。現在擋住發行的只剩 9 項部分通過與實板見證。
 
 2026-12-17 已重算 H2 的 G9 so2 佈線報告。25 MHz 下，三組 RC 條件共 6,000 條路徑，最小 setup 與 hold 裕量分別為 +8.399、+0.137 ns。11 個大型檔案的雜湊都相符。這是佈線結果，尚無晶片實測。H1 比對、平均電遷移、布局試驗與功耗分析仍未完成，LAB12、INT05、REL03 維持 PARTIAL。發行預檢另發現 CC08 引用先前失敗的實板收據，仍須複核。[稽核收據](evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json) · [ADR 0031](docs/adr/0031-g9-signoff-audit.md)

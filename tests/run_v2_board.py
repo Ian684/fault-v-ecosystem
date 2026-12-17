@@ -48,7 +48,12 @@ OS_SEQ_RUN = "k7-v2-os-seq-20261213T123906Z-cd6cafb4"
 RECEIPT_SHA256[OS_SEQ_RUN] = "381dd3f3af9f2144ab544bf42605f47f8210336f2257f1174bb33641a3f5c629"
 SSH = ["wsl", "-d", "Ubuntu-D", "--"]
 # The board's host key is pinned (the ed25519 key already trusted in the earlier 2.0 sessions): no trust on first use.
-KNOWN_HOSTS = "/mnt/e/Codex/fault-v-ecosystem/tests/v2_board_known_hosts"
+def linux(path):
+    text = path.resolve().as_posix()
+    return "/mnt/" + text[0].lower() + text[2:] if path.resolve().drive else text
+
+
+KNOWN_HOSTS = linux(ROOT / "tests/v2_board_known_hosts")
 KEY = ["-i", "/home/anton/.ssh/faultv_board", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "IdentitiesOnly=yes",
        "-o", f"UserKnownHostsFile={KNOWN_HOSTS}", "-o", "StrictHostKeyChecking=yes", "-o", "HostKeyAlgorithms=ssh-ed25519"]
 HOST = "xilinx@192.168.2.99"
@@ -68,11 +73,6 @@ def safe(value, pattern=SAFE_REMOTE):
 def remote(command, timeout=300):
     done = subprocess.run([*SSH, "ssh", *KEY, HOST, command], capture_output=True, timeout=timeout)
     return done.returncode, done.stdout.decode("utf-8", "replace"), done.stderr.decode("utf-8", "replace")
-
-
-def linux(path):
-    text = path.resolve().as_posix()
-    return "/mnt/" + text[0].lower() + text[2:]
 
 
 def words_of(path):
@@ -111,8 +111,8 @@ def plan(args):
         expected = oracle(inputs)
         if sha(b"".join(w.to_bytes(4, "little") for w in expected)) != sdk["oracle_sha256"]:
             raise ValueError("SDK oracle differs from the RTL receipt")
-        cases.append(("sdk", "halt", ROOT / ".tooling" / SDK_RUN, inputs, len(expected),
-                      {"outputs": expected, "results": len(expected),
+        cases.append(("sdk", "halt", ROOT / "evidence" / SDK_RUN, inputs, len(expected),
+                      {"load_sha256": sdk["files_sha256"]["load.hex"], "outputs": expected, "results": len(expected),
                        "crc": zlib.crc32(b"".join(w.to_bytes(4, "little") for w in expected))}))
     for case in (c for c, *_ in NN_CASES if c in args.cases):
         reference, stream, classes, hops, epoch_at, wrong = nn_reference(case)
@@ -130,8 +130,8 @@ def plan(args):
         cases.append((case, "stream", ROOT / "evidence" / NN_RUN / case, stream, results, expect))
     for case in (c for c in OS_CASES if c in args.cases):
         markers = os_["cases"][case]["expected_markers"]
-        cases.append((case, "halt", ROOT / ".tooling" / OS_RUN / case, [0], len(markers),
-                      {"markers": markers, "results": len(markers)}))
+        cases.append((case, "halt", ROOT / "evidence" / OS_RUN / case, [0], len(markers),
+                      {"load_sha256": os_["files_sha256"][f"{case}/load.hex"], "markers": markers, "results": len(markers)}))
     if "os_seq" in args.cases:
         seq = receipt(OS_SEQ_RUN)
         ir = native_onnx.import_model(ONNX / run_v2_os_seq.MODEL / "model.onnx")
@@ -142,7 +142,7 @@ def plan(args):
             raise ValueError("os_seq: recomputed reference differs from the RTL receipt")
         stream = [(x[i] & 255) | (x[i + 1] & 255) << 8 | (x[i + 2] & 255) << 16 | (x[i + 3] & 255) << 24
                   for i in range(0, len(x), 4)]
-        cases.append(("os_seq", "halt", ROOT / ".tooling" / OS_SEQ_RUN / "hal", stream, len(expected),
+        cases.append(("os_seq", "halt", ROOT / "evidence/k9-rel01-offline-20261217", stream, len(expected),
                       {"markers": expected, "results": len(expected), "load_sha256": seq["builds"]["hal"]["load_sha256"],
                        # crt0 calls main then EBREAKs; this firmware never writes PROGRAM_STATUS, so it stays at reset 0
                        # (the RTL study did not check it). The first board run (k7-v2-board-20261213T132314Z-d81702d1)
@@ -223,9 +223,12 @@ def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
     return found
 
 
+DEFAULT_CASES = ["sdk", *(c for c, *_ in NN_CASES), *OS_CASES, "os_seq"]
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--cases", nargs="+", default=["sdk", *(c for c, *_ in NN_CASES), *OS_CASES, "os_seq"])
+    cli.add_argument("--cases", nargs="+", default=DEFAULT_CASES)
     args = cli.parse_args()
     run_id = datetime.now(timezone.utc).strftime("k7-v2-board-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
@@ -238,36 +241,44 @@ def main():
               "rtl_receipts": [SDK_RUN, NN_RUN, OS_RUN, OS_SEQ_RUN], "runner": RUNNER, "cases": {}}
     failures = []
     try:
+        if RUNNER_SHA256 != "0bb81f549d14900cf035d468d11e6aa7be08381c4500f82aa0b16fa3d6526e28":
+            raise ValueError("local runner differs from ADR 0024")
         code, out, err = remote(f"sha256sum {RUNNER}; date -u +%Y-%m-%dT%H:%M:%SZ; uname -r; sudo -n -l")
         lines = out.splitlines()
+        if code or len(lines) < 3 or not lines[0].split():
+            raise ValueError(f"cannot verify board runner: {err}")
         report["board"] = {"runner_sha256": lines[0].split()[0], "board_clock_utc": lines[1], "kernel": lines[2],
                            "host_utc": datetime.now(timezone.utc).isoformat(),
                            "sudo_rules": [line.strip() for line in lines if "NOPASSWD" in line]}
-        if code or report["board"]["runner_sha256"] != RUNNER_SHA256:
+        if report["board"]["runner_sha256"] != RUNNER_SHA256:
             raise ValueError("installed board runner differs from the reviewed runner")
         for case, mode, rtl, inputs, results, expect in plan(args):
             kind = "sdk" if case == "sdk" else "os" if case in (*OS_CASES, "os_seq") else "nn"
             files = bundle(scratch / case, mode, rtl, inputs, results)
-            if kind == "nn" and files["load.hex"] != expect["load_sha256"]:
-                raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
-            if case == "os_seq" and files["load.hex"] != expect["load_sha256"]:
+            if files["load.hex"] != expect["load_sha256"]:
                 raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
             code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
             folder = out.strip()
             if code or not REMOTE_FOLDER.fullmatch(folder):
                 raise ValueError(f"cannot create a remote folder: {err}")
-            copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(scratch / case)}/{name}" for name in
-                                     ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
-                                    capture_output=True, timeout=300)
-            if copied.returncode:
-                raise ValueError(f"upload failed: {copied.stderr.decode(errors='replace')}")
-            receipt_name = safe(f"{run_id}-{case}.jsonl")
-            code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {safe(folder, REMOTE_FOLDER)} {receipt_name}"
-                                    " --program", timeout=900)
-            _, raw, _ = remote(f"cat /var/lib/fv2-board/{receipt_name}")
-            remote(f"rm -r -- {safe(folder, REMOTE_FOLDER)}")                       # the uploaded bundle copy is not kept on the board
-            (evidence / f"{case}.jsonl").write_text(raw, encoding="utf-8", newline="\n")
-            (evidence / f"{case}.stderr").write_text(err, encoding="utf-8", newline="\n")
+            try:
+                copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(scratch / case)}/{name}" for name in
+                                         ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
+                                        capture_output=True, timeout=300)
+                if copied.returncode:
+                    raise ValueError(f"upload failed: {copied.stderr.decode(errors='replace')}")
+                receipt_name = safe(f"{run_id}-{case}.jsonl")
+                code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {safe(folder, REMOTE_FOLDER)} {receipt_name}"
+                                        " --program", timeout=900)
+                read_code, raw, detail = remote(f"cat /var/lib/fv2-board/{receipt_name}")
+                (evidence / f"{case}.jsonl").write_text(raw, encoding="utf-8", newline="\n")
+                (evidence / f"{case}.stderr").write_text(err + detail, encoding="utf-8", newline="\n")
+                if read_code:
+                    raise ValueError(f"cannot retrieve {receipt_name}: {detail}")
+            finally:
+                cleanup, _, detail = remote(f"rm -r -- {safe(folder, REMOTE_FOLDER)}")
+                if cleanup:
+                    raise ValueError(f"board cleanup failed for {folder}: {detail}")
             events = [json.loads(line) for line in raw.splitlines() if line.strip()]
             found = audit(kind, case, events, expect, files, inputs, mode) if events else {"verdict": "FAIL", "error": err[-400:]}
             found.update(runner_exit=code, bundle_sha256=files, remote_folder=folder,

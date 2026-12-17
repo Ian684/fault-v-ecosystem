@@ -1,5 +1,65 @@
 # Local reproducibility runbook
 
+## REL01 owner procedure for a fresh 2.0 board run
+
+Without `--board` the seven steps only read archived board records. The legacy release gate still expects both
+`board` and `h2`, so it can stop after ADR 0032. The opt-in path accepts the cleared H2 identity, still requires
+the physical attestation blocker and runs the board last. Test offline with the FaultCC interpreter using
+`python -B tests/dry_release_board.py` and `python -B tests/run_v2_board_reaudit.py`.
+
+1. Use the local main checkout at the release commit. Check that Ubuntu-D has the complete host environment
+   (NumPy, ONNX, host GCC, RISC-V tools), Vivado is available on Windows and the archived Scenario B samples
+   and hardware audit data are present. The Linux suite must have zero skips. Set the ADR 0028 sample path
+   in PowerShell and pass it through to WSL. Use an unused checkout name.
+
+```powershell
+$env:FV_O05_SAMPLES = 'E:\Codex\fault-v-ecosystem\.tooling\k3-cc-native-20261204T094530Z-81baa670'
+$env:WSLENV = "FV_O05_SAMPLES/p:" + $env:WSLENV
+$spec = 'C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md'
+$clean = ".tooling/release-$(git rev-parse --short HEAD)-board"
+git worktree add --detach $clean HEAD
+```
+
+2. Owner only, with the approved PYNQ-Z2 connected. Stage copies of `owner_run.sh`, `owner_revoke.sh`,
+   `board_install.sh` and `SHA256SUMS` from `evidence/k9-v2-board-install-20261213/` in a fresh private
+   directory in Ubuntu-D. Place the approved K4_75 `fv2.bit`, `fv2.hwh` and
+   `packages/fault-sdk/v2_board_run.py` (named **fv2_board_run.py** in staging) there. Keep the archive intact.
+   The old key was revoked. As WSL user anton, in staging, use a fresh session key. Stop if the key path
+   is occupied. Leave the dedicated key passphrase empty for BatchMode. Change the copied revoke script's
+   archive destination to a new directory so the December 13 archive survives.
+
+```bash
+set -eu
+test ! -e ~/.ssh/faultv_board && test ! -e ~/.ssh/faultv_board.pub || exit 1
+ssh-keygen -t ed25519 -C faultv-board-rel01 -f ~/.ssh/faultv_board
+cp ~/.ssh/faultv_board.pub faultv_board.pub
+sed -i '/  faultv_board.pub$/d' SHA256SUMS
+sha256sum faultv_board.pub >> SHA256SUMS
+sha256sum -c SHA256SUMS
+sed -i "s|^OUT=.*|OUT=/mnt/e/Codex/board-archive-rel01-$(date -u +%Y%m%dT%H%M%SZ)|" owner_revoke.sh
+bash owner_run.sh
+```
+
+3. Only the owner answers login and sudo prompts during installation and revocation. Check `INSTALL OK`
+   and runner SHA-256 `0bb81f549d14900cf035d468d11e6aa7be08381c4500f82aa0b16fa3d6526e28`.
+   In PowerShell run the profile once. The automated step uses pinned SSH, BatchMode and noninteractive sudo.
+
+```powershell
+& .tooling/fault-debug-env/Scripts/python.exe -B tests/run_release_profile.py --checkout $clean --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin --compiler-python .tooling/fault-cc-env/Scripts/python.exe --spec $spec --board
+```
+
+4. Even after failure, revoke from the same Ubuntu-D staging directory with `bash owner_revoke.sh`.
+   Check the archive hash, zero agent key lines, no upload folders and removal of the rule, runner,
+   bitstream and receipt directories. If installation stopped before the receipt directory existed, the
+   archive step may fail. The owner must still verify removal of all session files and access.
+   Delete only this session's local key pair with `rm -- ~/.ssh/faultv_board ~/.ssh/faultv_board.pub`.
+   Preserve failures and inspect both worktrees before retiring the checkout.
+
+The profile copies both child evidence directories back to the source checkout. Match `board` and
+`board_reaudit` run IDs and receipt SHA-256 values to those files. Check all 17 cases including `os_seq`
+and both boots. Repeat offline with `python -B tests/run_v2_board_reaudit.py --extra-run <board-run-id>`
+using the FaultCC environment. Repeat the flag for more full runs. Pinned records are always checked.
+
 Use a local checkout of the ecosystem and a sibling hardware checkout. The hardware repository is an input. Commands below write build and experiment output into the ecosystem. Windows uses the existing WSL `Ubuntu-D` adapter for GNU RISC-V and Verilator. An installed Vivado `bin` path can run supported XSim jobs. [Toolchain versions](baseline/TOOLCHAIN.md)
 
 ```powershell

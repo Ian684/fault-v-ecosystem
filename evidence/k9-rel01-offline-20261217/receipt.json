@@ -1,0 +1,56 @@
+{
+  "run_id": "k9-rel01-offline-20261217",
+  "exit": 0,
+  "scope": "REL01 offline host tests and replay only. No live session or RTL execution.",
+  "board_access": false,
+  "reviewer": "Codex gpt-6.3-astra (AI tool), pending Claude verification",
+  "source_commit_before_changes": "53201ad68c166409f61587118afb765cc4c50e06",
+  "python": "E:/Codex/fault-v-ecosystem/.tooling/fault-cc-env/Scripts/python.exe",
+  "commands": {
+    "python -B -m unittest discover -s tests -p \"test_*.py\"": {
+      "exit": 0,
+      "total": 180,
+      "skipped": 18
+    },
+    "python -B -m unittest discover -s tests -p test_release_profile.py -v": {
+      "exit": 0,
+      "total": 6
+    },
+    "python -B tests/dry_release_board.py": {
+      "exit": 0,
+      "remote": "mocked",
+      "scp": "mocked",
+      "cli_rebuild": "tested separately",
+      "cases": 17
+    },
+    "python -B tests/run_v2_board_reaudit.py": {
+      "exit": 0,
+      "receipt_sha256": {
+        "k7-v2-board-reaudit-20261217T012611Z-60c88a3b": "34cace68a42f09ee705b6ed46f580b4dcf19aa27735a0c2c2fa278e95f350ba6",
+        "k7-v2-board-reaudit-20261217T013300Z-feee6df1": "a7d507e363f7fa44eb73797f8e3ff004987dd970ff8b32886ac73f1d8897d191"
+      }
+    }
+  },
+  "log_encoding": "PowerShell Tee-Object UTF-16LE. Empty stderr lines may appear as System.Management.Automation.RemoteException.",
+  "hal_inputs": {
+    "source": "E:/Codex/fault-v-ecosystem/.tooling/k7-v2-os-seq-20261213T123906Z-cd6cafb4/hal",
+    "rtl_receipt_sha256": "381dd3f3af9f2144ab544bf42605f47f8210336f2257f1174bb33641a3f5c629",
+    "load_sha256": "68235ae827ff48b94da10a3d15025dd4ae1c3e933be348242b6e62964dd77c02",
+    "stream_check": "Compared word for word to the recomputed stream in both offline audits."
+  },
+  "files_sha256": {
+    "load_addr.hex": "f68b75240c10f1f007739c37abb40e14bf4678d76208d27b5082947055f56dbc",
+    "load_word.hex": "d8600346f2cb43065f6f340698575907023413bb429884f6c01138ebd3c2b073",
+    "profile.log": "d56164b10a5367e6cd3b61a4c54ef739075bb69378c74bd3cf419601370e73fb",
+    "replay.log": "4d3190096baec26f3c6d0a13e6e9d6fac00b78224c009683021069f06f98728e",
+    "stream.hex": "623b8b6e4df688fc8d348ac142d3cd1657be32659819eec948d974eaf602a32d",
+    "suite.log": "eeaac3aa2ea56c3fef3567ba21616b93753861fdb6dab8205f65e4c14eb61610"
+  },
+  "software_sha256": {
+    "tests/run_release_profile.py": "d433c2651474f5025a7a76eab3d2ac6d7a4bb7a6d137712e28b8847ecb236fbb",
+    "tests/run_v2_board.py": "8015269e04ff80273a38aff4f1e50bf1a3a3665635c5e06078a1b7e82e177491",
+    "tests/run_v2_board_reaudit.py": "f09e46a43c6622f1cd31b447ea26cd9978041f7f664a13b6d4ef38f37c06a938",
+    "tests/test_release_profile.py": "8ada3e4a7da9ced5ee953ee51ac8790deb744de0520532f7028d13508c65ea7a",
+    "tests/dry_release_board.py": "03357f46a71d3a053206fb128ae06713d0a54fb8de08f17bad8a08b2cc0422a3"
+  }
+}
