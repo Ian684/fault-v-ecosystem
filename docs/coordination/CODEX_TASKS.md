@@ -66,10 +66,11 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 ### C. ecosystem 可以自己做的小項目（非必要）
 
 1. 刪掉已合入的工作樹 `E:/Codex/fault-v-ecosystem-wt-o01`、`-wt-o05`、`-wt-o06`（分支保留）。刪除前要 owner 確認。
-2. O06 的串流 head 只在主機 C 量測；可以加一次 v1 RTL 執行，確認輸出與凍結 oracle 一致（不影響 PASS）。
-3. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
+2. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
 
 ## 最近完成（給接手者參考）
+
+- O06：串流 head 已在固定版本的 v1 RTL 上跑過，4 個模型、每個 2 次開機都與凍結 oracle 一致（o06-rtl-20261217T015733Z-b241ea01）。
 
 - G9 E41 與 E43：獨立稽核通過（ADR 0033，k8-g9-gate-audit-20261217T020054Z-7cf09b6c），電遷移上限取自 PDK 規則檔、線寬取自最終 DEF。
 
