@@ -65,10 +65,11 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ### C. ecosystem 可以自己做的小項目（非必要）
 
-1. 刪掉已合入的工作樹 `E:/Codex/fault-v-ecosystem-wt-o01`、`-wt-o05`、`-wt-o06`（分支保留）。刪除前要 owner 確認。
-2. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
+1. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
 
 ## 最近完成（給接手者參考）
+
+- 2026-12-17：owner 確認後刪除 8 個已合入或未使用的工作樹（wt-o01、o05、o06、g9so、rel01、o06rtl、h2e4x、o01acc），分支保留。
 
 - O06：串流 head 已在固定版本的 v1 RTL 上跑過，4 個模型、每個 2 次開機都與凍結 oracle 一致（o06-rtl-20261217T015733Z-b241ea01）。
 
