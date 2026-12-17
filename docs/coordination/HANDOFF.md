@@ -1,5 +1,6 @@
 # Hardware handoff
 
+- 2026-12-17: O01 accurate scope +16 held-out packages (ADR 0034). REL01 opt-in `--board` step merged (offline-verified only).
 - 2026-12-17 REL01. Shared main HEAD `53201ad`, clean on initial and repeat reads, ahead of the `9163f58` checkpoint. The handoff's last board review `k7-v2-board-reaudit-20261213T132923Z-82c887cc` exited 0. Recovered only the HAL load and stream from the shared RTL scratch folder for `k7-v2-os-seq-20261213T123906Z-cd6cafb4`. The combined load matches its pinned SHA-256 and the stream matches the independent reconstruction. No hardware worktree inspection or pin changes. [Offline replay](../../evidence/k9-rel01-offline-20261217/receipt.json) and [pinned re-audit](../../evidence/k7-v2-board-reaudit-20261217T013300Z-feee6df1/receipt.json) passed. REL01 remains PARTIAL pending the [owner session](../RUNBOOK.md#rel01-owner-procedure-for-a-fresh-20-board-run). No board access. Reviewer pending Claude verification.
 
 - 2026-12-17 (H2 identity): owner decided the core H2 identity is the 2.0 H2 so2 sign-off at hardware f319ccc (ADR 0032, contracts/h2_identity.lock.json). release-check clears h2 only from that lock and the passing audit receipt. A new sign-off needs a new audit, lock and owner decision.

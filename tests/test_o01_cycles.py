@@ -41,3 +41,35 @@ class CycleTests(unittest.TestCase):
             self.timing.predict(commits, self.profile["mmio"], "unknown")
         for word in (0x02000033, 0x02004033):
             self.assertEqual(self.core.run([word]), ([], (1, 0, 0)))
+
+
+class ScopeTests(unittest.TestCase):
+    """ADR 0034: the accurate scope is the 5 derivation packages plus the 16 held-out packages, bound to the receipt."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.timing = module_at("cycle_scope", ROOT / "packages/fault-sim/v1_cycles.py")
+
+    def test_validated_set_is_exactly_the_passing_holdout(self):
+        import hashlib
+        import json
+        raw = (ROOT / "evidence/o01-holdout-20261213-01/receipt.json").read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), self.timing.HOLDOUT_RECEIPT_SHA256)
+        receipt = json.loads(raw)
+        self.assertEqual(receipt["exit"], 0)
+        passing = {p["package_sha256"] for p in receipt["programs"]
+                   if all(b["mismatched_edges"] == 0 for b in p["boots"])}
+        self.assertEqual(set(self.timing.VALIDATED), passing)
+        self.assertEqual(len(self.timing.VALIDATED), 16)
+        self.assertFalse(self.timing.VALIDATED & self.timing.FROZEN)
+
+    def test_labels(self):
+        held = next(iter(self.timing.VALIDATED))
+        frozen = next(iter(self.timing.FROZEN))
+        self.assertEqual(self.timing.predict([], {}, held)["model"], "accurate")
+        self.assertEqual(self.timing.predict([], {}, held)["basis"], "held-out")
+        self.assertEqual(self.timing.predict([], {}, frozen)["basis"], "derived")
+        # Control: a package outside both sets (one hex digit changed) stays estimated.
+        other = ("0" if held[0] != "0" else "1") + held[1:]
+        self.assertEqual(self.timing.predict([], {}, other)["model"], "estimated")
+        self.assertIsNone(self.timing.predict([], {}, other)["basis"])

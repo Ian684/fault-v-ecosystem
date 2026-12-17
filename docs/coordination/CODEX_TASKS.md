@@ -67,10 +67,12 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 1. 刪掉已合入的工作樹 `E:/Codex/fault-v-ecosystem-wt-o01`、`-wt-o05`、`-wt-o06`（分支保留）。刪除前要 owner 確認。
 2. O06 的串流 head 只在主機 C 量測；可以加一次 v1 RTL 執行，確認輸出與凍結 oracle 一致（不影響 PASS）。
-3. O01 的 `--cycles accurate` 只把 5 個凍結套件標成 accurate；另 16 個封存套件已在 `o01-holdout-20261213-01` 逐筆 0 誤差，可考慮把它們加入 accurate 範圍（需要新 ADR 與收據）。
-4. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
+3. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
 
 ## 最近完成（給接手者參考）
+
+- O01：16 個保留驗證套件已納入 accurate 範圍（ADR 0034，綁定 o01-holdout-20261213-01 收據雜湊）。
+- REL01：`run_release_profile.py --board` 已可從乾淨 checkout 跑新的實板並離線重審（4e071c1），只做離線驗證；等 owner 配合實際上板。
 
 - OS03：FaultOS sequencer 初始化檢查（f40317c），RTL 與實板都驗證（k7-v2-os-seq-20261213T123906Z-cd6cafb4、k7-v2-board-20261213T132744Z-404e3776）。
 - 第四次實板：16 個標準案例加 HAL 全過，離線重審 k7-v2-board-reaudit-20261213T132923Z-82c887cc。
