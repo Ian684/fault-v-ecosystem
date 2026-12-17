@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261217-rel05-lab12",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-17T08:46:09.388929+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop, Remote Control), 2026-12-17",
+  "question": "要我照 REL05 流程，把 FINAL_REPORT 更新成 72／8 嗎？（LAB12 改為 PASS：G9 E41–E45 獨立重算、H2 DSE 歷史核對；FaultLab 9/3/0；未測清單改為 H2 多 corner、50 MHz 與矽晶）",
+  "owner_messages": [
+    "核准更新"
+  ],
+  "repository_head_at_approval": "38a32fbc8d8ea0f94ea50c7055c46074a6afdd0f",
+  "source_of_changes": "Claude audits ADR 0035 (k8-g9-e44-e45-audit-20261217T073817Z-04526e88) and ADR 0036 (k8-h2-dse-history-20261217T075717Z-983208fb); hardware G9 verdict ce62832, history table corrected in dd950df",
+  "rel05": {
+    "final_report_sha256_before": "14c6e351900610e4b7f29b7a09b90f8f7c7baac62fb457eecc2777f47aef9ab9",
+    "final_report_sha256_approved": "abb0ce6d5d5e3e0e72be39d8d895bce59e45c9da499bba7e07d19af22b5dae9c",
+    "final_report_sha256_after_status_update": "7a9a302fd23f0c8c6a5fc24290ec9459ce5aafc49e8ea813325aa8faf1c5c221",
+    "note": "After approval the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "14c6e351900610e4b7f29b7a09b90f8f7c7baac62fb457eecc2777f47aef9ab9",
+    "FINAL_REPORT.approved.md": "abb0ce6d5d5e3e0e72be39d8d895bce59e45c9da499bba7e07d19af22b5dae9c",
+    "FINAL_REPORT.after-rel05.md": "7a9a302fd23f0c8c6a5fc24290ec9459ce5aafc49e8ea813325aa8faf1c5c221"
+  }
+}

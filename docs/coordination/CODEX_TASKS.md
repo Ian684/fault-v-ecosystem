@@ -62,7 +62,6 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | REL01 | PARTIAL。已加入 `--board`，17 個案例的離線模擬和封存重審通過（`k9-rel01-offline-20261217`）。待 Claude 複核，owner 依 [RUNBOOK](../RUNBOOK.md) 安裝 runner 和新金鑰，從乾淨 checkout 實跑，核對實板與重審收據，再撤除權限。 |
 | REL04 | 最終發行包要等其他必驗列全部 PASS 才能切 |
 | REL03 | candidate 驗證要等全部 E 列 PASS |
-| REL05 | FINAL_REPORT 仍寫 71 PASS／9 PARTIAL、FaultLab 8/4/0；LAB12 改 PASS 後要更新，需 owner 核准（照 owner-approval-<date>-rel05-<tag> 流程留 before／approved／after 與 receipt.json） |
 
 ### C. ecosystem 可以自己做的小項目（非必要）
 
@@ -70,7 +69,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成（給接手者參考）
 
-- 2026-12-17：H2 DSE 歷史和原始紀錄核對（ADR 0036，k8-h2-dse-history-20261217T074905Z-f7dfccb7），第一次 22 項中 20 項一致；k5 那處是硬體端筆記寫錯（已在 dd950df 更正），1,483 那處是我的稽核漏讀進行中數字；改正後對 dd950df 重跑（k8-h2-dse-history-20261217T075717Z-983208fb）24 項全部一致；LAB12 改為 PASS。FINAL_REPORT 仍寫 71／9，要 owner 核准才能改（REL05 流程）。
+- 2026-12-17：H2 DSE 歷史和原始紀錄核對（ADR 0036，k8-h2-dse-history-20261217T074905Z-f7dfccb7），第一次 22 項中 20 項一致；k5 那處是硬體端筆記寫錯（已在 dd950df 更正），1,483 那處是我的稽核漏讀進行中數字；改正後對 dd950df 重跑（k8-h2-dse-history-20261217T075717Z-983208fb）24 項全部一致；LAB12 改為 PASS。FINAL_REPORT 已更新為 72／8 並經 owner 核准（owner-approval-20261217-rel05-lab12）。
 - 2026-12-17：G9 E44 與 E45 獨立稽核通過（ADR 0035，k8-g9-e44-e45-audit-20261217T073817Z-04526e88），9 個負控制都被拒絕。
 - 2026-12-17：owner 確認後先把 scenario-a-clean 裡沒進 main 的 12/04 紀錄 f0d6acc9 複製到 `E:/Codex/fault-v-evidence-archive/`（附 sha256 清單），再刪 6 個舊工作樹（fault-v-release-289a93b、.tooling 的 release-7d2f77b／scenario-a-clean／scenario-a-stable-clean、fault-v-rel02-delta、fault-v-rel02-review），review 分支保留。
 - 2026-12-17：owner 確認後刪除 8 個已合入或未使用的工作樹（wt-o01、o05、o06、g9so、rel01、o06rtl、h2e4x、o01acc），分支保留。
