@@ -4,7 +4,7 @@
 
 ## 現況
 
-- 驗收矩陣：80 項必驗 71 PASS、9 PARTIAL；8 項選配 4 PASS、3 REJECTED_OPTIONAL、1 NOT_RUN（O07）。
+- 驗收矩陣：80 項必驗 72 PASS、8 PARTIAL；8 項選配 4 PASS、3 REJECTED_OPTIONAL、1 NOT_RUN（O07）。
 - 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋只剩 9 項 PARTIAL 與一個外部輸入（`board` 實板見證；`h2` 已依 ADR 0032 放行）。CC08/REL01 已改為不引用 exit 1 的 k7-v2-board-20261213T132314Z-d81702d1（40667d6）。
 - Windows 單元測試共 167 項，149 項通過、18 項略過。
 - 實板存取已全部撤除（ADR 0024 第四次 session，`k9-v2-board-cleanup-20261213`）。
@@ -37,7 +37,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 | 收到後要做的事 |
 |---|---|---|
-| LAB12、INT05、REL03 | 已重算 [G9 so2](../../evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json)，Claude 已重跑複核（k8-g9-signoff-audit-20261217T000753Z-06c23dda），仍為 PARTIAL | E41、E43 已獨立稽核（ADR 0033）；還缺 E44 的 H1 布局試驗、E45 的實際工作負載活動率，核對能耗與全部 DSE 收據 |
+| INT05 | G9 E41–E45 都已獨立稽核（ADR 0031、0033、0035），G9 不再是阻擋原因；仍為 PARTIAL | 完整 DSE／PPA、外部 core 正式比較、主語音格以外的配對實板 |
 | LAB04 | B3–B5 與 B10 的配對實板量測；外部 core 只有 out-of-context synthesis | 硬體端給出配對實板紀錄後重算 |
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
 | LAB10 | 2.0 目標 SEQ_CERT=0，沒有認證路徑；需要 CERT_EN=1 的建置 | 等硬體端決定，否則維持 PARTIAL 並寫清楚 |
@@ -62,6 +62,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | REL01 | PARTIAL。已加入 `--board`，17 個案例的離線模擬和封存重審通過（`k9-rel01-offline-20261217`）。待 Claude 複核，owner 依 [RUNBOOK](../RUNBOOK.md) 安裝 runner 和新金鑰，從乾淨 checkout 實跑，核對實板與重審收據，再撤除權限。 |
 | REL04 | 最終發行包要等其他必驗列全部 PASS 才能切 |
 | REL03 | candidate 驗證要等全部 E 列 PASS |
+| REL05 | FINAL_REPORT 仍寫 71 PASS／9 PARTIAL、FaultLab 8/4/0；LAB12 改 PASS 後要更新，需 owner 核准（照 owner-approval-<date>-rel05-<tag> 流程留 before／approved／after 與 receipt.json） |
 
 ### C. ecosystem 可以自己做的小項目（非必要）
 
@@ -69,6 +70,9 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成（給接手者參考）
 
+- 2026-12-17：H2 DSE 歷史和原始紀錄核對（ADR 0036，k8-h2-dse-history-20261217T074905Z-f7dfccb7），22 項中 20 項一致，2 項是硬體端失敗回合筆記寫錯；LAB12 改為 PASS。FINAL_REPORT 仍寫 71／9，要 owner 核准才能改（REL05 流程）。
+- 2026-12-17：G9 E44 與 E45 獨立稽核通過（ADR 0035，k8-g9-e44-e45-audit-20261217T073817Z-04526e88），9 個負控制都被拒絕。
+- 2026-12-17：owner 確認後先把 scenario-a-clean 裡沒進 main 的 12/04 紀錄 f0d6acc9 複製到 `E:/Codex/fault-v-evidence-archive/`（附 sha256 清單），再刪 6 個舊工作樹（fault-v-release-289a93b、.tooling 的 release-7d2f77b／scenario-a-clean／scenario-a-stable-clean、fault-v-rel02-delta、fault-v-rel02-review），review 分支保留。
 - 2026-12-17：owner 確認後刪除 8 個已合入或未使用的工作樹（wt-o01、o05、o06、g9so、rel01、o06rtl、h2e4x、o01acc），分支保留。
 
 - O06：串流 head 已在固定版本的 v1 RTL 上跑過，4 個模型、每個 2 次開機都與凍結 oracle 一致（o06-rtl-20261217T015733Z-b241ea01）。

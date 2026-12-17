@@ -2,7 +2,9 @@
 
 Reads the so2 sign-off tree, recomputes the average-EM screen from the raw psm resistor reports with limits read from the
 PDK tech LEF and power-strap widths read from the final DEF, hashes the PDK/macro/netlist identities and counts SRAM
-macro instances. Usage: python3 g9_gate_wsl.py <so2 dir> <fv2_asic root> [--inject-current MA]
+macro instances. With --em-dir NAME it screens <so2>/NAME instead of <so2>/em (em_saif = the workload-activity rerun)
+and reports the worst static IR drop from the v-<net>.csv node voltages.
+Usage: python3 g9_gate_wsl.py <so2 dir> <fv2_asic root> [--inject-current MA] [--em-dir NAME]
 """
 import hashlib
 import json
@@ -98,6 +100,16 @@ def em_screen(report, net, limits, widths, inject=None):
     return worst, rows
 
 
+def ir_drop_mv(path, net, nominal=1.8):
+    """Worst static IR drop in mV from a psm node-voltage CSV (VPWR: nominal - min V; VGND: max V)."""
+    with open(path) as f:
+        header = f.readline().strip().split(",")
+        if header[-1] != "Voltage":
+            raise ValueError("unexpected voltage CSV header")
+        volts = [float(line.rsplit(",", 1)[1]) for line in f if line.strip()]
+    return round(((nominal - min(volts)) if net == "VPWR" else max(volts)) * 1e3, 4), len(volts)
+
+
 def count_macros(path):
     pattern = re.compile(r"^\s*" + MACRO + r"\s+\S+\s*\(")
     with open(path) as f:
@@ -107,6 +119,7 @@ def count_macros(path):
 def main(argv):
     so2, root = Path(argv[0]), Path(argv[1])
     inject = float(argv[argv.index("--inject-current") + 1]) if "--inject-current" in argv else None
+    emdir = so2 / (argv[argv.index("--em-dir") + 1] if "--em-dir" in argv else "em")
     resolved = json.loads((so2 / "runs/so2/resolved.json").read_text())
     pdk_root = Path(str(resolved["PDK_ROOT"]).replace("/work", str(root), 1))
     tlef = pdk_root / resolved["PDK"] / "libs.ref" / resolved["STD_CELL_LIBRARY"] / "techlef" / (
@@ -116,16 +129,17 @@ def main(argv):
     widths = def_strap_widths(deffile)
     em = {}
     for net in ("VPWR", "VGND"):
-        worst, rows = em_screen(so2 / f"em/em-{net}.rpt", net, limits, widths, inject)
-        em[net] = {"resistors": rows, "worst": worst}
+        worst, rows = em_screen(emdir / f"em-{net}.rpt", net, limits, widths, inject)
+        drop, nodes = ir_drop_mv(emdir / f"v-{net}.csv", net)
+        em[net] = {"resistors": rows, "worst": worst, "ir_drop_mV": drop, "ir_nodes": nodes}
     ratios = [v["ratio"] for n in em.values() for v in n["worst"].values()]
     out = {
         "resolved_json_sha256": digest(so2 / "runs/so2/resolved.json"),
         "pdk_root": resolved["PDK_ROOT"], "pdk": resolved["PDK"], "std_cell_library": resolved["STD_CELL_LIBRARY"],
         "tlef": str(tlef), "tlef_sha256": digest(tlef), "limits": limits,
         "def_sha256": digest(deffile), "strap_min_width_um": widths,
-        "em_files_sha256": {p.name: digest(p) for p in sorted((so2 / "em").iterdir()) if p.is_file()},
-        "em": em, "worst_ratio": max(ratios), "em_pass": max(ratios) <= 1.0,
+        "em_files_sha256": {p.name: digest(p) for p in sorted(emdir.iterdir()) if p.is_file()},
+        "em_dir": emdir.name, "em": em, "worst_ratio": max(ratios), "em_pass": max(ratios) <= 1.0,
         "netlist_sha256": digest(so2 / "runs/so2/final/nl/fault_v_asic_top.nl.v"),
         "h2_sram_instances": count_macros(so2 / "runs/so2/final/nl/fault_v_asic_top.nl.v"),
         "macros_sha256": {p.name: digest(p) for p in sorted((root / "macros").glob(MACRO + "*")) if p.is_file()},
