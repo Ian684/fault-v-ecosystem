@@ -64,6 +64,11 @@ def prepare(repo, name, work, profile):
     if parameters != embedded_parameters(known_code.decode("ascii")):
         raise ValueError("streamed parameters differ from the independent host C model")
     (work / "model.c").write_text(code, encoding="ascii", newline="\n")
+    write_input_header(work, plan, parameters, sample, expected)
+    return original, expected, plan, parameters, sample
+
+
+def write_input_header(work, plan, parameters, sample, expected):
     logits = ", ".join(map(str, expected["logits"]))
     (work / "scenario_input.h").write_text(f"""#include <stdint.h>
 #define PARAMETER_CRC 0x{crc32(parameters):08x}u
@@ -75,7 +80,6 @@ def prepare(repo, name, work, profile):
 #define WORKSPACE_BYTES {plan['workspace_bytes']}u
 static const int32_t expected_logits[CLASS_COUNT] = {{ {logits} }};
 """, encoding="ascii", newline="\n")
-    return original, expected, plan, parameters, sample
 
 
 def simulate(payload, rom, profile, corrupted=False):

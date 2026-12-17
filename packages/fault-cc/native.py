@@ -99,8 +99,8 @@ def lower(ir, *, stream_head=False):
     return code, plan
 
 
-def lower_external(ir, scratch_bytes):
-    return emit_model(ir, scratch_bytes)
+def lower_external(ir, scratch_bytes, *, stream_head=False):
+    return emit_model(ir, scratch_bytes, stream_head=stream_head)
 
 
 def check_target_memory(plan, scratch_bytes, dmem_bytes, *, strict=True):
@@ -208,6 +208,10 @@ typedef struct {
     head = "native_stream.c" if stream_head else "native_buffered.c"
     body = Path(__file__).with_name(head).read_text(encoding="ascii")
     init = "    int32_t partial[GAP ? CHANNELS : HIDDEN] = {0};\n" if stream_head else ""
+    if stream_head and external_scratch is not None:
+        # GCC can turn aggregate initialization into a libc memset on RV32I.
+        init = ("    int32_t partial[GAP ? CHANNELS : HIDDEN];\n"
+                "    for (size_t k = 0; k < (GAP ? CHANNELS : HIDDEN); ++k) partial[k] = 0;\n")
     lines.append(template.replace("@INIT@", init).replace("@HEAD@", body))
     plan = {"workspace_bytes": work, "ring_offsets": offsets, "ring_sizes": sizes,
             "weight_and_bias_bytes": weight_bytes,

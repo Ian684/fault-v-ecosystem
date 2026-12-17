@@ -1,0 +1,18 @@
+{
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "--cd",
+    "/mnt/e/Codex/fault-v-ecosystem-wt-o06rtl/.tooling/o06-rtl-20261217T012806Z-f8c41dcb/kws10_primary_flat/app",
+    "--",
+    "riscv64-unknown-elf-readelf",
+    "-h",
+    "-l",
+    "-SW",
+    "-A",
+    "firmware.elf"
+  ],
+  "exit": 0,
+  "elapsed_seconds": 0.17199999996228144
+}

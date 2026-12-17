@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 
-module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, TRACE_SCHEDULE=0, TRACE_PROFILE=0, GPIO_BYTES=0, UART_BYTES=1);
+module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, TRACE_SCHEDULE=0, TRACE_PROFILE=0, GPIO_BYTES=0, UART_BYTES=1, TRACE_SCRATCH=0);
   logic clk=0, reset_n=0, uart_rx=1;
   logic [1:0] gpio_in=0;
   wire uart_tx,running,boot_error;
@@ -13,6 +13,17 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
   integer bytes, fd, fields, run_number, commits, rx_count;
   integer gpio_bits=0;
   logic [31:0] stack_min=0, stack_max=0;
+  // One bit per byte of v1 scratch SRAM. Count only accepted write lanes.
+  logic [4095:0] scratch_written;
+  if (TRACE_SCRATCH) begin : scratch_monitor
+    always @(posedge clk) begin
+      if (!running) scratch_written <= '0;
+      else if (dut.u_soc.sp_req_valid && dut.u_soc.sp_req_ready && dut.u_soc.b_req_write)
+        for (int lane=0; lane<4; lane++)
+          if (dut.u_soc.b_req_wstrb[lane])
+            scratch_written[{dut.u_soc.b_req_addr[11:2],lane[1:0]}] <= 1'b1;
+    end
+  end
 
   if (GPIO_BYTES>0) begin : data_pins
     logic [7:0] payload [0:GPIO_BYTES-1];
@@ -167,6 +178,7 @@ module tb_soc_dma #(parameter integer CLKS=217, RUN_CLKS=25000, TRACE_TIMING=0, 
         if(gpio_bits!=8*GPIO_BYTES) $fatal(1,"GPIO stream ended at bit %0d",gpio_bits);
         $display("FV_GPIO_FEED %0d %0d",run_number,gpio_bits);
         $display("FV_STACK_RANGE %0d %08h %08h",run_number,stack_min,stack_max);
+        if (TRACE_SCRATCH) $display("FV_SCRATCH %0d %h",run_number,scratch_written);
       end
       $display("FV_FINAL %0d %08h %08h %08h %01h %0d",run_number,debug_status,fault_pc,fault_addr,gpio_out,commits);
     end

@@ -38,5 +38,28 @@ Count peak reserved tensor buffers at C source level. Charge all scratch plus
 GAP 64 bytes, streaming 64 bytes for either head). Even comparing baseline
 scratch alone to all optimized buffers saves at least 48%. Exclude immutable
 parameters, caller input and output, scalar temporaries, padding and control state.
-No linked stack, total SRAM, cycle, RTL, board or accuracy claim. Shorter windows
+This host metric excludes linked stack and makes no total SRAM, cycle, RTL, board or accuracy claim. Shorter windows
 or wider heads can lose memory, so the option remains explicit.
+
+## v1 GPIO deployment, 2026-12-17
+
+Run `python -B tests/run_o06_rtl.py` from the Windows worktree with the FaultCC
+environment, the sibling main tune cache and Ubuntu-D. The runner checks the
+native `--stream-head` source against the [host rerun](../../evidence/o06-20261213T130034Z-9df12245/receipt.json).
+It passes that IR to the same emitter with external parameters and GPIO input.
+The default GPIO lowering remains buffered. The [first link](../../evidence/o06-rtl-20261217T012719Z-a4c18d88/receipt.json)
+failed on all four models because GCC 13.2 emitted a call to `memset` for the
+partial sums. The freestanding GPIO version now zeros them with a loop.
+
+For each first tune window, verify the K3 input, manifest, model and oracle
+hashes and recompute the signed logits and class with the frozen Python oracle.
+Check the full UART response of each boot against those values. The Scenario B
+application also checks both input CRCs. The existing SoC bench rejects a bad
+boot packet before loading the same valid image twice.
+
+Measure stack depth from the minimum observed x2 after initialization to the
+DMEM top. Record each accepted scratch write by byte lane, clearing the bitmap
+between boots. Require the exact contiguous footprint of staged weights followed
+by the activation rings. This counts unique bytes written, including initialization.
+The stack includes the application and kernels. Neither figure measures the
+reduction versus a buffered RTL build. Synthetic extensions remain host-only.

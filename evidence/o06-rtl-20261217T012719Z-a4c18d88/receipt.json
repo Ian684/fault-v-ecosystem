@@ -1,0 +1,337 @@
+{
+  "run_id": "o06-rtl-20261217T012719Z-a4c18d88",
+  "exit": 1,
+  "command": "python -B tests/run_o06_rtl.py",
+  "evidence_level": "SIM",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "target": "fv1-asic-core",
+  "prior": "k3-cc-native-20261204T124202Z-0487f51e",
+  "prior_sha256": "74fa83144e3a260998c1d2da278ebe9f699b753dc63690337ca62fbe6e583e13",
+  "host": "o06-20261213T130034Z-9df12245",
+  "host_sha256": "b367a9744c2d96b1608c399cb39b7fce9fe0b03d53ad1c4957b8d6890a28c50b",
+  "models": {
+    "pu3_flat": {
+      "exit": 1,
+      "commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_sha256": "27d6d169928468f8bf94fabbb45592a586529fedefe1ca35859c6dfa0d546473",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "samples": 1024,
+      "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+      "oracle": {
+        "logits": [
+          1262,
+          -4104,
+          420
+        ],
+        "class": 0
+      },
+      "cli_sha256": "338d43bf80136f80773d58491a42b73e6f9cee59d8968488e15045a34575417d",
+      "lowering": {
+        "workspace_bytes": 120,
+        "ring_offsets": [
+          0,
+          8,
+          40,
+          104
+        ],
+        "ring_sizes": [
+          8,
+          32,
+          64,
+          16
+        ],
+        "weight_and_bias_bytes": 10076,
+        "output_elements": 3,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "stream_head": true,
+        "partial_bytes": 64,
+        "hidden_bytes": 16,
+        "activation_buffer_bytes": 200,
+        "scratch_weight": "conv2_weight",
+        "scratch_weight_bytes": 1024,
+        "parameter_dmem_bytes": 9052
+      },
+      "parameter_sha256": "a0931c84b3df73a8b41e503ecb33f7ba03744f1372babb0da0a15766011facb0",
+      "memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 1024,
+          "rings": 120,
+          "ring_base_offset": 1024,
+          "remaining": 2952
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 9052,
+          "result_bytes": 16,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 6292
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "error": "RuntimeError('link-layout exited 1. See E:\\\\Codex\\\\fault-v-ecosystem-wt-o06rtl\\\\.tooling\\\\o06-rtl-20261217T012719Z-a4c18d88\\\\pu3_flat\\\\app')",
+      "files_sha256": {
+        "pu3_flat/app/gcc-version.json": "1233becb016e0b015f1841217d1b1e894b849a0b0b0d9b1757bec4b3df7a5e65",
+        "pu3_flat/app/gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+        "pu3_flat/app/link-layout.json": "9e07bbee7dee579dcbdeba5bd391a97f750068ee64feb500a4f94f46d0104eaf",
+        "pu3_flat/app/link-layout.stderr": "cb50b23702cdc13f5d37ceaddaa6e3bb915ec602c467670a22b685b5cece9d12",
+        "pu3_flat/app/model.c": "9ae95935e297c6a2cba903f5ad5e9e82545f37470ae83fa4bef64e2b141a67df",
+        "pu3_flat/app/scenario_input.h": "4030be21b3d2990f11a6663d52cc1002658f70e50a74bafa373b2bcedd5ce42d",
+        "pu3_flat/app/wslpath.json": "ef5087cfaf0d8610a8ff1adef141077c99b13e9a5d38b692b72ea46bb4b52c80",
+        "pu3_flat/lower.json": "64bf9730ebaa0896ad30b49dd3fdc2644598c84ba601b048ac1b96e1ada74726",
+        "pu3_flat/model.c": "9ae95935e297c6a2cba903f5ad5e9e82545f37470ae83fa4bef64e2b141a67df",
+        "pu3_flat/scenario_input.h": "4030be21b3d2990f11a6663d52cc1002658f70e50a74bafa373b2bcedd5ce42d"
+      }
+    },
+    "kws10_primary_flat": {
+      "exit": 1,
+      "commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "samples": 8192,
+      "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+      "oracle": {
+        "logits": [
+          2955,
+          2366,
+          -4197,
+          1637,
+          1713,
+          1606,
+          -1705,
+          -3465,
+          -1638,
+          1283
+        ],
+        "class": 0
+      },
+      "cli_sha256": "5380c45b1cc7e8ad339ecf37b052628ecb56aad0347f9c2344afa49d78c61cb5",
+      "lowering": {
+        "workspace_bytes": 368,
+        "ring_offsets": [
+          0,
+          32,
+          160,
+          352
+        ],
+        "ring_sizes": [
+          32,
+          128,
+          192,
+          16
+        ],
+        "weight_and_bias_bytes": 15336,
+        "output_elements": 10,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "stream_head": true,
+        "partial_bytes": 64,
+        "hidden_bytes": 16,
+        "activation_buffer_bytes": 448,
+        "scratch_weight": "conv1_weight",
+        "scratch_weight_bytes": 3072,
+        "parameter_dmem_bytes": 12264
+      },
+      "parameter_sha256": "2db1cfb8e601632ea21f28118a3e78d37be3bd60cb7e513a326e4607fff9c11e",
+      "memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 3072,
+          "rings": 368,
+          "ring_base_offset": 3072,
+          "remaining": 656
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 12264,
+          "result_bytes": 44,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 3052
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "error": "RuntimeError('link-layout exited 1. See E:\\\\Codex\\\\fault-v-ecosystem-wt-o06rtl\\\\.tooling\\\\o06-rtl-20261217T012719Z-a4c18d88\\\\kws10_primary_flat\\\\app')",
+      "files_sha256": {
+        "kws10_primary_flat/app/gcc-version.json": "e446d73e89b3e8682b09c33e56b5a098f53b0a967b207c11bc4ca736bf306f5a",
+        "kws10_primary_flat/app/gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+        "kws10_primary_flat/app/link-layout.json": "cfb34ee76a056a27c1078218067d8356496b4d27afe624e93d962290db08d15a",
+        "kws10_primary_flat/app/link-layout.stderr": "d52f18274efb85e0466d659a94e68efffa2a471624a1db9117715e3b966502de",
+        "kws10_primary_flat/app/model.c": "797e7f163026c6bc513dd37c17a3d549d43f4b14de5fa3311e063305a37edc45",
+        "kws10_primary_flat/app/scenario_input.h": "838b8fefb2f746d9d0e3d1fa05d4dd479c475b990c44543d8d1385a384ae798e",
+        "kws10_primary_flat/app/wslpath.json": "3800f64fc012a720533a2bf2fdcad755595c4650eef82a41dfbac55c6eb97f1b",
+        "kws10_primary_flat/lower.json": "c98ba511b22a70b822ca6328b2d8d428ce0674d56545eee32abfd2c87673bd28",
+        "kws10_primary_flat/model.c": "797e7f163026c6bc513dd37c17a3d549d43f4b14de5fa3311e063305a37edc45",
+        "kws10_primary_flat/scenario_input.h": "838b8fefb2f746d9d0e3d1fa05d4dd479c475b990c44543d8d1385a384ae798e"
+      }
+    },
+    "pu3_gap": {
+      "exit": 1,
+      "commit": "5d4b26121a855261ff5aa2558f02530b460fa3eb",
+      "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "samples": 1024,
+      "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52",
+      "oracle": {
+        "logits": [
+          789,
+          -3094,
+          291
+        ],
+        "class": 0
+      },
+      "cli_sha256": "602b0983980c7c35827294778f44acb72528202491de1df5c66a38d0879ede06",
+      "lowering": {
+        "workspace_bytes": 120,
+        "ring_offsets": [
+          0,
+          8,
+          40,
+          104
+        ],
+        "ring_sizes": [
+          8,
+          32,
+          64,
+          16
+        ],
+        "weight_and_bias_bytes": 2140,
+        "output_elements": 3,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "stream_head": true,
+        "partial_bytes": 64,
+        "hidden_bytes": 16,
+        "activation_buffer_bytes": 200,
+        "scratch_weight": "conv2_weight",
+        "scratch_weight_bytes": 1024,
+        "parameter_dmem_bytes": 1116
+      },
+      "parameter_sha256": "d6072742181dea1776d1c007edcb693820826ac92234597477a9f861decdda48",
+      "memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 1024,
+          "rings": 120,
+          "ring_base_offset": 1024,
+          "remaining": 2952
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 1116,
+          "result_bytes": 16,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 14228
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "error": "RuntimeError('link-layout exited 1. See E:\\\\Codex\\\\fault-v-ecosystem-wt-o06rtl\\\\.tooling\\\\o06-rtl-20261217T012719Z-a4c18d88\\\\pu3_gap\\\\app')",
+      "files_sha256": {
+        "pu3_gap/app/gcc-version.json": "cf381021272ad8a591564ecf84cb64cbd90636f446201ba15d58198e0605d156",
+        "pu3_gap/app/gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+        "pu3_gap/app/link-layout.json": "985e01a27090e9f9cf381595461f5f80831567c1c6484abfe69804e326b8ed1f",
+        "pu3_gap/app/link-layout.stderr": "3a57b232ee514696cad0111980bb2c3c9b1f04f85c97070d51cf976b4f991fdb",
+        "pu3_gap/app/model.c": "316759b81d10fd11281b0f98a7a6f0dddce56f00190735bfd8abbc10c8b52ae8",
+        "pu3_gap/app/scenario_input.h": "ffd0f61c2c50d0475afec0a48ef124a9716f5672784f0c8f881941c7779c0acd",
+        "pu3_gap/app/wslpath.json": "1e1df37bf6f178d2af365d4a690d49e0cc4e903a436ceb93d9a961228dcb3ff7",
+        "pu3_gap/lower.json": "1212380928db3c20e20199878fffd585fb0b476a3081cc47725e2ccc76c24379",
+        "pu3_gap/model.c": "316759b81d10fd11281b0f98a7a6f0dddce56f00190735bfd8abbc10c8b52ae8",
+        "pu3_gap/scenario_input.h": "ffd0f61c2c50d0475afec0a48ef124a9716f5672784f0c8f881941c7779c0acd"
+      }
+    },
+    "kws10_gap": {
+      "exit": 1,
+      "commit": "120ffe9a58783030d113740dbda75b5306bb59be",
+      "model_sha256": "220ec44eaed6c0b9e178aa5111fc71cec620cf56813f2e5d926dbeb3a39a5cf9",
+      "oracle_sha256": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d",
+      "samples": 8192,
+      "input_sha256": "47bb1c08a63f1d3954086e276bea99d48ff2cc62243672e873a646bacc121a33",
+      "oracle": {
+        "logits": [
+          1926,
+          1022,
+          -2918,
+          529,
+          1733,
+          1184,
+          -3863,
+          -4182,
+          -1407,
+          -247
+        ],
+        "class": 0
+      },
+      "cli_sha256": "a26c1dae3b8bd23d471107e70d1a72ec9b0486a3659e5dc34ad04ec43ce9f903",
+      "lowering": {
+        "workspace_bytes": 368,
+        "ring_offsets": [
+          0,
+          32,
+          160,
+          352
+        ],
+        "ring_sizes": [
+          32,
+          128,
+          192,
+          16
+        ],
+        "weight_and_bias_bytes": 7400,
+        "output_elements": 10,
+        "abi": "fv_native_run_stream: GPIO lab stream, caller scratch, final-window logits and class",
+        "stream_head": true,
+        "partial_bytes": 64,
+        "hidden_bytes": 16,
+        "activation_buffer_bytes": 448,
+        "scratch_weight": "conv1_weight",
+        "scratch_weight_bytes": 3072,
+        "parameter_dmem_bytes": 4328
+      },
+      "parameter_sha256": "3a4fe47a936901f7b7a6453919e49e7cd2c4b077c0473d39eb263ab45b30f7ef",
+      "memory": {
+        "scratch": {
+          "capacity": 4096,
+          "staged_weights": 3072,
+          "rings": 368,
+          "ring_base_offset": 3072,
+          "remaining": 656
+        },
+        "dmem": {
+          "capacity": 16384,
+          "parameter_bytes": 4328,
+          "result_bytes": 44,
+          "reserved_stack": 1024,
+          "unassigned_bytes": 10988
+        },
+        "minimum_fits": true,
+        "final_link_required": true
+      },
+      "error": "RuntimeError('link-layout exited 1. See E:\\\\Codex\\\\fault-v-ecosystem-wt-o06rtl\\\\.tooling\\\\o06-rtl-20261217T012719Z-a4c18d88\\\\kws10_gap\\\\app')",
+      "files_sha256": {
+        "kws10_gap/app/gcc-version.json": "9ac18b5df0f280a4f5c51648da0509b18d919ada046e32e7a293e1cf8a7846f6",
+        "kws10_gap/app/gcc-version.stdout": "b44d13490dca2fb30d8cf52505e06bf5239beabd22ee1c3ac8c41deaba584f66",
+        "kws10_gap/app/link-layout.json": "bdddd58707ebe9a2e9938f9888f7d65faf36ae431044d3013f4e9eaa5145ebfe",
+        "kws10_gap/app/link-layout.stderr": "9215dbee18f6172e66388142fb66c7e41bae9f7b54fc49a1416460c6deee8187",
+        "kws10_gap/app/model.c": "d063bc17f24fac8b8e3766de1540160726ba1f4d8f0d8152cd53eaf1dd153c04",
+        "kws10_gap/app/scenario_input.h": "90548e0656d15da6dd89208908dc1c8decda56cd4e1561d3e1579634bc82b881",
+        "kws10_gap/app/wslpath.json": "e4be283992fdb1336a47141b5199025c56b208eee61cb6b2ff6b0e9d9c952fab",
+        "kws10_gap/lower.json": "8d7cecbc303619356677a2f4bcf6918a4698cf2c911b4b3c1de9f8ba139ee160",
+        "kws10_gap/model.c": "d063bc17f24fac8b8e3766de1540160726ba1f4d8f0d8152cd53eaf1dd153c04",
+        "kws10_gap/scenario_input.h": "90548e0656d15da6dd89208908dc1c8decda56cd4e1561d3e1579634bc82b881"
+      }
+    }
+  },
+  "sources_sha256": {
+    "tests/run_o06_rtl.py": "5d4ed2a48148dfa9652c04024b28f0b4e2bcae7dff119f0f61a3aef98420dd5c",
+    "tests/run_soc_dma.py": "66cc04419246f97282ed6201f556c08a806e76b2914103571fabfc732438e281",
+    "tests/run_scenario_b_gpio.py": "ca5ac1376b253cbd4a471548fea47f403954045a489be6b55ed5f8f032a5e311",
+    "tests/run_rtl.py": "06f3e0297e639610c789cfc2477922f72c476252620173767c773c928887a865",
+    "fv.py": "548e8ac5cb79bb9eafc7355ec3b44a29acbbdc28d877ec3457bedf7fc947cf47",
+    "packages/fault-cc/native.py": "96184aaa5e73d1330ab8fa0773d95120d549096593dff4372e72fd8667e2c7b5",
+    "packages/fault-cc/native_stream.c": "d360c827ff6f24539a0e42ce46a1c5ed9c21548ec2e7a86888359106015ca51a",
+    "packages/fault-sdk/build_soc.py": "9f31040d566c1198a310ae3e1aafd0cb1c676e8f6d232be9cb2a407729e17cea",
+    "examples/scenario-b/gpio_model.c": "653e2c47fd572753e0007138c48f0d8b7df5f0840a47feb097e1956f2e4a10e2",
+    "packages/fault-nn/fault_nn.c": "3235cc96e9fa2c222ef437fdf2357e965741630da52f62a1d1e6cdd5f59fb6fa"
+  }
+}

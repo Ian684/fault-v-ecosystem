@@ -40,6 +40,19 @@ class StreamHeadTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "scratch"):
                     self.cc.check_target_memory(plan, scratch - 1, 65536)
 
+    def test_gpio_streaming_preserves_parameter_bytes_and_fits_v1(self):
+        for name in self.models:
+            with self.subTest(model=name):
+                ir = self.ir(name)
+                _, default, baseline = self.cc.lower_external(ir, 4096)
+                code, plan, payload = self.cc.lower_external(ir, 4096, stream_head=True)
+                self.assertNotIn("stream_head", default)
+                self.assertTrue(plan["stream_head"])
+                self.assertEqual(payload, baseline)
+                self.assertIn("fv_native_run_stream", code)
+                self.assertEqual(plan["workspace_bytes"], 368 if name.startswith("kws") else 120)
+                self.assertTrue(self.cc.check_target_memory(plan, 4096, 16384)["minimum_fits"])
+
     def test_unequal_hidden_and_channel_widths(self):
         for name, partial in (("pu3_gap", 64), ("pu3_flat", 12)):
             ir = self.ir(name)

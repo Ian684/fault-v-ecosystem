@@ -155,7 +155,7 @@ def verify_v2_targets(hardware, directory=CONTRACTS):
 
 
 def hardware_blob(hardware, commit, path):
-    return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=hardware, timeout=45)
+    return subprocess.check_output(["git", "-C", str(hardware), "show", f"{commit}:{path}"], timeout=45)
 
 
 def probe(argv, timeout=30):
