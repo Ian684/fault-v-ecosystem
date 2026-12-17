@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261217-rel05-h2",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-17T00:22:16.514100+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-17",
+  "question": "核准這份 FINAL_REPORT 的 H2 更新嗎？（狀態段落改為 G9 關卡剩餘項目；Release 列註明 H2 身分依 ADR 0032 綁定；新增 G9 簽核獨立重算的已測條目；未測清單改為 E41/E43/E44/E45）",
+  "owner_messages": [
+    "核准"
+  ],
+  "repository_head_at_approval": "7485b246bc9990ec61dd16113e1791a67fc3c91f",
+  "source_of_changes": "G9 audit by Codex gpt-6.3-astra (AI tool), rerun and reviewed by Claude; H2 identity decision by the owner (是, 2026-12-17)",
+  "rel05": {
+    "final_report_sha256_before": "de3f4767402aac20f4ae42e1da69dd1f81d7246bbdd87ef9b1522de182d21aa9",
+    "final_report_sha256_approved": "f9f022abcba8e3f9fd334ca2ae1eb7ddd7f90d59017c147240d67de8c545932b",
+    "final_report_sha256_after_status_update": "14c6e351900610e4b7f29b7a09b90f8f7c7baac62fb457eecc2777f47aef9ab9",
+    "note": "After approval the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "de3f4767402aac20f4ae42e1da69dd1f81d7246bbdd87ef9b1522de182d21aa9",
+    "FINAL_REPORT.approved.md": "f9f022abcba8e3f9fd334ca2ae1eb7ddd7f90d59017c147240d67de8c545932b",
+    "FINAL_REPORT.after-rel05.md": "14c6e351900610e4b7f29b7a09b90f8f7c7baac62fb457eecc2777f47aef9ab9"
+  }
+}
