@@ -1,0 +1,137 @@
+"""WSL side of tests/audit_g9_gate.py (stdlib only, read-only). Prints one JSON object.
+
+Reads the so2 sign-off tree, recomputes the average-EM screen from the raw psm resistor reports with limits read from the
+PDK tech LEF and power-strap widths read from the final DEF, hashes the PDK/macro/netlist identities and counts SRAM
+macro instances. Usage: python3 g9_gate_wsl.py <so2 dir> <fv2_asic root> [--inject-current MA]
+"""
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+CUTS = {("li1", "met1"): "mcon", ("met1", "met2"): "via", ("met2", "met3"): "via2", ("met3", "met4"): "via3",
+        ("met4", "met5"): "via4"}
+ORDER = ["li1", "met1", "met2", "met3", "met4", "met5"]
+MACRO = "sky130_sram_2kbyte_1rw1r_32x512_8"
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def lef_limits(text):
+    """DCCURRENTDENSITY AVERAGE per LAYER block (metal: mA/um, cut: mA per cut)."""
+    limits, layer = {}, None
+    for line in text.splitlines():
+        m = re.match(r"\s*LAYER\s+(\S+)\s*$", line)
+        if m:
+            layer = m[1]
+            continue
+        m = re.match(r"\s*END\s+(\S+)\s*$", line)
+        if m and m[1] == layer:
+            layer = None
+            continue
+        m = re.match(r"\s*DCCURRENTDENSITY\s+AVERAGE\s+([0-9.]+)\s*;", line)
+        if m:
+            if layer is None or layer in limits:
+                raise ValueError(f"unexpected DCCURRENTDENSITY at layer {layer}")
+            limits[layer] = float(m[1])
+    return limits
+
+
+def def_strap_widths(path):
+    """Minimum non-zero routed width per (net, metal layer) in SPECIALNETS, in um."""
+    widths, dbu, net, inside = {}, None, None, False
+    with open(path) as f:
+        for line in f:
+            if dbu is None:
+                m = re.match(r"UNITS DISTANCE MICRONS (\d+)", line)
+                if m:
+                    dbu = int(m[1])
+            if line.startswith("SPECIALNETS"):
+                inside = True
+                continue
+            if line.startswith("END SPECIALNETS"):
+                break
+            if not inside:
+                continue
+            m = re.match(r"\s*-\s+(\S+)", line)
+            if m:
+                net = m[1]
+            for layer, width in re.findall(r"(?:ROUTED|NEW)\s+(met[1-5]|li1)\s+(\d+)", line):
+                w = int(width)
+                if w and net in ("VPWR", "VGND"):
+                    key = (net, layer)
+                    widths[key] = min(widths.get(key, w), w)
+    if not dbu:
+        raise ValueError("DEF units missing")
+    return {f"{n}/{l}": w / dbu for (n, l), w in widths.items()}
+
+
+def em_screen(report, net, limits, widths, inject=None):
+    worst, rows = {}, 0
+    with open(report) as f:
+        header = f.readline().strip().split(",")
+        if header[0] != "Node0 Layer" or header[-1] != "Current":
+            raise ValueError("unexpected EM report header")
+        lines = list(f)
+    if inject is not None:  # negative control: one extra via resistor carrying `inject` mA
+        lines.append(f"met1,1.0,1.0,met2,1.0,1.0,{inject / 1e3:.6e}\n")
+    for line in lines:
+        a, _, _, b, _, _, current = line.strip().split(",")
+        ma = abs(float(current)) * 1e3            # report current is in A
+        rows += 1
+        if a == b:
+            key, allowed = a, limits[a] * widths[f"{net}/{a}"]
+        else:
+            pair = tuple(sorted((a, b), key=ORDER.index))
+            key = f"{pair[0]}->{pair[1]}"
+            allowed = limits[CUTS[pair]]
+        ratio = ma / allowed
+        if key not in worst or ratio > worst[key]["ratio"]:
+            worst[key] = {"current_mA": ma, "allowed_mA": allowed, "ratio": ratio}
+    return worst, rows
+
+
+def count_macros(path):
+    pattern = re.compile(r"^\s*" + MACRO + r"\s+\S+\s*\(")
+    with open(path) as f:
+        return sum(1 for line in f if pattern.match(line))
+
+
+def main(argv):
+    so2, root = Path(argv[0]), Path(argv[1])
+    inject = float(argv[argv.index("--inject-current") + 1]) if "--inject-current" in argv else None
+    resolved = json.loads((so2 / "runs/so2/resolved.json").read_text())
+    pdk_root = Path(str(resolved["PDK_ROOT"]).replace("/work", str(root), 1))
+    tlef = pdk_root / resolved["PDK"] / "libs.ref" / resolved["STD_CELL_LIBRARY"] / "techlef" / (
+        resolved["STD_CELL_LIBRARY"] + "__nom.tlef")
+    limits = lef_limits(tlef.read_text())
+    deffile = so2 / "runs/so2/final/def/fault_v_asic_top.def"
+    widths = def_strap_widths(deffile)
+    em = {}
+    for net in ("VPWR", "VGND"):
+        worst, rows = em_screen(so2 / f"em/em-{net}.rpt", net, limits, widths, inject)
+        em[net] = {"resistors": rows, "worst": worst}
+    ratios = [v["ratio"] for n in em.values() for v in n["worst"].values()]
+    out = {
+        "resolved_json_sha256": digest(so2 / "runs/so2/resolved.json"),
+        "pdk_root": resolved["PDK_ROOT"], "pdk": resolved["PDK"], "std_cell_library": resolved["STD_CELL_LIBRARY"],
+        "tlef": str(tlef), "tlef_sha256": digest(tlef), "limits": limits,
+        "def_sha256": digest(deffile), "strap_min_width_um": widths,
+        "em_files_sha256": {p.name: digest(p) for p in sorted((so2 / "em").iterdir()) if p.is_file()},
+        "em": em, "worst_ratio": max(ratios), "em_pass": max(ratios) <= 1.0,
+        "netlist_sha256": digest(so2 / "runs/so2/final/nl/fault_v_asic_top.nl.v"),
+        "h2_sram_instances": count_macros(so2 / "runs/so2/final/nl/fault_v_asic_top.nl.v"),
+        "macros_sha256": {p.name: digest(p) for p in sorted((root / "macros").glob(MACRO + "*")) if p.is_file()},
+    }
+    print(json.dumps(out))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

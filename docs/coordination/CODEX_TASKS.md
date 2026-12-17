@@ -37,7 +37,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 | 收到後要做的事 |
 |---|---|---|
-| LAB12、INT05、REL03 | 已重算 [G9 so2](../../evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json)，Claude 已重跑複核（k8-g9-signoff-audit-20261217T000753Z-06c23dda），仍為 PARTIAL | 補 E41 與 H1 比對、E43 平均電遷移、E44 至少三次布局試驗、E45 功耗拆分及 40/50 MHz 掃描，核對能耗與全部 DSE 收據 |
+| LAB12、INT05、REL03 | 已重算 [G9 so2](../../evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json)，Claude 已重跑複核（k8-g9-signoff-audit-20261217T000753Z-06c23dda），仍為 PARTIAL | E41、E43 已獨立稽核（ADR 0033）；還缺 E44 的 H1 布局試驗、E45 的實際工作負載活動率，核對能耗與全部 DSE 收據 |
 | LAB04 | B3–B5 與 B10 的配對實板量測；外部 core 只有 out-of-context synthesis | 硬體端給出配對實板紀錄後重算 |
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
 | LAB10 | 2.0 目標 SEQ_CERT=0，沒有認證路徑；需要 CERT_EN=1 的建置 | 等硬體端決定，否則維持 PARTIAL 並寫清楚 |
@@ -70,6 +70,8 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 3. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
 
 ## 最近完成（給接手者參考）
+
+- G9 E41 與 E43：獨立稽核通過（ADR 0033，k8-g9-gate-audit-20261217T020054Z-7cf09b6c），電遷移上限取自 PDK 規則檔、線寬取自最終 DEF。
 
 - O01：16 個保留驗證套件已納入 accurate 範圍（ADR 0034，綁定 o01-holdout-20261213-01 收據雜湊）。
 - REL01：`run_release_profile.py --board` 已可從乾淨 checkout 跑新的實板並離線重審（4e071c1），只做離線驗證；等 owner 配合實際上板。
