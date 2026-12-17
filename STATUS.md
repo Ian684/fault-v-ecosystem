@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+2026-12-17 已重算 H2 的 G9 so2 佈線報告。25 MHz 下，三組 RC 條件共 6,000 條路徑，最小 setup 與 hold 裕量分別為 +8.399、+0.137 ns。11 個大型檔案的雜湊都相符。這是佈線結果，尚無晶片實測。H1 比對、平均電遷移、布局試驗與功耗分析仍未完成，LAB12、INT05、REL03 維持 PARTIAL。發行預檢另發現 CC08 引用先前失敗的實板收據，仍須複核。[稽核收據](evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json) · [ADR 0031](docs/adr/0031-g9-signoff-audit.md)
+
 2026-12-13 第四次實板（PYNQ-Z2，K4_75）：16 個標準案例再次全數通過，FaultOS 2.0 sequencer HAL（含初始化檢查）首次上板，兩次開機的 35 個字與獨立參考完全相同。第一次執行時 HAL 案例只因沿用舊韌體的 PSTAT=1 規則而判失敗（這個韌體不寫 PSTAT），修正後重跑通過，兩份紀錄都保留。離線重審全部通過。 [實板收據](evidence/k7-v2-board-20261213T132314Z-d81702d1/receipt.json) · [HAL 重跑](evidence/k7-v2-board-20261213T132744Z-404e3776/receipt.json) · [重審](evidence/k7-v2-board-reaudit-20261213T132923Z-82c887cc/receipt.json)
 
 FaultSim 新增 `--cycles accurate`。O01 只涵蓋五個固定的 v1 ASIC 韌體套件，從首次取指被接受算到最後一條指令退休。每個套件在 RTL 開機兩次，23,150 個退休時間點和 22 個 GPIO 區間都相差 0 週期。其他支援的套件只列估計值，DMA 仲裁不在範圍內。[比對表](evidence/o01-compare-20261213-02/comparison.csv) · [ADR 0030](docs/adr/0030-v1-retirement-cycles.md)

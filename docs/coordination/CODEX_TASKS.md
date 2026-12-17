@@ -1,12 +1,12 @@
 # 交接給 Codex 的剩餘任務
 
-最後更新：2026-12-14，main `ecb72f2`（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。
+最後更新：2026-12-17，分支基準 main `9163f58`（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。
 
 ## 現況
 
 - 驗收矩陣：80 項必驗 71 PASS、9 PARTIAL；8 項選配 4 PASS、3 REJECTED_OPTIONAL、1 NOT_RUN（O07）。
-- 發行預檢 `RELEASE_BLOCKED`，334 份收據驗證通過，阻擋原因只剩 9 項 PARTIAL、實板見證與 H2。
-- Windows 單元測試全過（18 項略過）。
+- 發行預檢 `RELEASE_BLOCKED`，335 份收據雜湊相符。除 9 項 PARTIAL、實板見證與 H2 外，基準 9163f58 的 CC08 仍引用 exit 1 的 k7-v2-board-20261213T132314Z-d81702d1，觸發 FAILED_RECEIPT。需另行審查 CC08 引用，保留失敗紀錄。
+- Windows 單元測試共 167 項，149 項通過、18 項略過。
 - 實板存取已全部撤除（ADR 0024 第四次 session，`k9-v2-board-cleanup-20261213`）。
 
 ## 規則（不可違反）
@@ -37,7 +37,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 | 收到後要做的事 |
 |---|---|---|
-| LAB12、INT05、REL03 | H2 實體設計：G9 簽核、route/STA/area/DRC/LVS/energy、DSE 全收據 | 從硬體 git 物件讀報告，寫獨立重算稽核（像 `tests/audit_g10_board.py`），更新列 |
+| LAB12、INT05、REL03 | 已重算 [G9 so2](../../evidence/k8-g9-signoff-audit-20261216T235315Z-82294870/receipt.json)，待 Claude 複核，仍為 PARTIAL | 補 E41 與 H1 比對、E43 平均電遷移、E44 至少三次布局試驗、E45 功耗拆分及 40/50 MHz 掃描，核對能耗與全部 DSE 收據 |
 | LAB04 | B3–B5 與 B10 的配對實板量測；外部 core 只有 out-of-context synthesis | 硬體端給出配對實板紀錄後重算 |
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
 | LAB10 | 2.0 目標 SEQ_CERT=0，沒有認證路徑；需要 CERT_EN=1 的建置 | 等硬體端決定，否則維持 PARTIAL 並寫清楚 |
