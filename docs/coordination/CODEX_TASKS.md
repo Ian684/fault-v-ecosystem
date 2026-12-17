@@ -54,6 +54,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 - 硬體端 H2T spec v0.3.3 §2（硬體 193bdbb，owner 2026-12-17 決定）：停機模式與 H2 逐位元相同，但列出 7 種例外，t4 修正在兩種模式都生效。例外：忙碌時寫設定（#5）、非 CERT 版本的 0x408/0x40C（#10）、引擎存取 word ≥ 5120 或 RANGE 描述子（#7，bus_err 加 ENGINE 4／RANGE 2）、CERT FC2 退回時取消（#4）、CERT 失敗或 EPOCH 後的 DENSE_BUF（#6）、重置後沒寫過的層表欄位（#8）、新的 +0x8C0／+0x410。
 - 等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。
+- 2026-12-17 硬體端併入 H2T-1 核心變體（38faa34..90032da，交接 09d5a63）：只新增 `v2/rtl/h2t/`、`v2/verify/h2t/`、ADR-0032 草稿；有 M-mode 例外、Zicsr、CLINT 和 retirement「trace v1」格式（範例在 `v2/verify/h2t/example/`）。這不是 A3 的目標描述檔，H2 與釘選目標都沒變（C08／B9 週期數在 h2 和 h2t 相同）。可選的後續：用 Spike 對 trace v1 做差分（硬體端留給 ecosystem）；目前沒有任何 ACCEPTANCE 列需要它。
 
 ### B. 等 owner
 
