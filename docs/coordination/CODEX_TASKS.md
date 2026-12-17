@@ -5,7 +5,7 @@
 ## 現況
 
 - 驗收矩陣：80 項必驗 71 PASS、9 PARTIAL；8 項選配 4 PASS、3 REJECTED_OPTIONAL、1 NOT_RUN（O07）。
-- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋只剩 9 項 PARTIAL 與兩個固定外部輸入（`board` 實板見證、`h2` 核心 H2 身分）。CC08/REL01 已改為不引用 exit 1 的 k7-v2-board-20261213T132314Z-d81702d1（40667d6）。
+- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋只剩 9 項 PARTIAL 與一個外部輸入（`board` 實板見證；`h2` 已依 ADR 0032 放行）。CC08/REL01 已改為不引用 exit 1 的 k7-v2-board-20261213T132314Z-d81702d1（40667d6）。
 - Windows 單元測試共 167 項，149 項通過、18 項略過。
 - 實板存取已全部撤除（ADR 0024 第四次 session，`k9-v2-board-cleanup-20261213`）。
 
@@ -46,9 +46,9 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先看它是否動到釘選路徑（`f7272017`、`k4_75`）。
 
-### A2. 規格判斷
+### A2. 規格判斷（已完成）
 
-- 發行預檢的 `h2: CORE_H2_IDENTITY_REQUIRED` 是寫死的外部輸入。要先確認規格的「核心 H2 身分」是否就是 2.0 H2 so2（GDS 78b6d0f9、網表 da1173e0）；若是，再讓預檢讀取 G9 稽核收據來放行，並加負控制。這是規格解讀，先問 owner。
+- owner 於 2026-12-17 決定核心 H2 身分就是 2.0 H2 so2（ADR 0032），預檢已放行 `h2`。若硬體端重新簽核出新的 GDS／網表，要重做稽核、更新 `contracts/h2_identity.lock.json` 並再問 owner。
 
 ### B. 等 owner
 

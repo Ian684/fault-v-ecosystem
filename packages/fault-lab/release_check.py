@@ -238,6 +238,45 @@ def v2_contract_issue(contracts, lock, sha, read_json):
     return None
 
 
+def h2_identity_issue(root, sha, read_json):
+    """None when the owner-decided core H2 identity (contracts/h2_identity.lock.json) is bound to a passing audit
+    receipt that recomputed exactly the locked layout and netlist hashes; otherwise a blocker code."""
+    lock_path = root / "contracts/h2_identity.lock.json"
+    if not lock_path.is_file():
+        return "CORE_H2_IDENTITY_REQUIRED"
+    lock = read_json(lock_path.read_bytes())
+    if not (root / lock.get("decision_record", "")).is_file():
+        return "CORE_H2_DECISION_MISSING"
+    path = root / "evidence" / lock["audit_run_id"] / "receipt.json"
+    if not path.is_file():
+        return "CORE_H2_AUDIT_MISSING"
+    raw = path.read_bytes()
+    if sha(raw) != lock["audit_receipt_sha256"]:
+        return "CORE_H2_AUDIT_HASH_MISMATCH"
+    receipt = read_json(raw)
+    if receipt.get("exit") != 0 or receipt.get("run_id") != lock["audit_run_id"]:
+        return "CORE_H2_AUDIT_FAILED"
+    if not str(receipt.get("upstream_commit", "")).startswith(lock["hardware_commit"]):
+        return "CORE_H2_COMMIT_MISMATCH"
+    # Every locked artifact hash must appear, for that artifact, in the audit's recomputed WSL hashes.
+    found = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if isinstance(value, str) and len(value) == 64:
+                    found.setdefault(key, set()).add(value)
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+    walk(receipt.get("archive", {}))   # the audit's WSL sha256 of the large artifacts
+    for name, digest in lock["artifacts_sha256"].items():
+        if not any(key.endswith("/" + name) and digest in values for key, values in found.items()):
+            return "CORE_H2_ARTIFACT_MISMATCH"
+    return None
+
+
 def preflight(root, specification, target, sha, read_json, external=None):
     limits = read_json((root / "contracts/specs.lock.json").read_bytes())
     raw = specification.read_bytes()
@@ -263,6 +302,11 @@ def preflight(root, specification, target, sha, read_json, external=None):
             external["target"] = issue
         else:
             del external["target"]
+        h2 = h2_identity_issue(root, sha, read_json)
+        if h2:
+            external["h2"] = h2
+        else:
+            del external["h2"]
     status, blockers = decide(rows, receipts, target_contracts, external, evidence=root / "evidence")
     return {"status": status, "target": target, **result, "blockers": blockers}
 
