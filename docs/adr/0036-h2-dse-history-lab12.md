@@ -70,7 +70,22 @@ The row keeps these limits:
 - 50 MHz not met;
 - SRAM power per clock;
 - no silicon;
-- the 2 findings above.
+- the findings above (see the correction below: only the k5 one was a hardware error).
+
+## Correction (same day)
+
+Finding 2 was mine, not the hardware's. 1,483 does appear in `p860x590k5/eco/r1.log`, as the in-progress line
+"Completing 40% with 1483 violations" of the pass the reboot killed. The first scan read only completed passes. Finding 1
+stands: k5 went on past 2,226 to 2,144 and then 3,981, and the kill came during the next pass, at 40%.
+
+The hardware corrected its table in `dd950df`:
+- it gives both figures for k5 eco r1;
+- it gives the k5 kill point;
+- it adds the iteration-convention note.
+
+`tests/h2_dse_wsl.py` now also reports the in-progress count after the last completed pass, and the audit checks killed
+runs at that point. The rerun against `dd950df` is `evidence/k8-h2-dse-history-20261217T075717Z-983208fb`: exit 0,
+24/24 claims match, 6/6 controls detected, no findings. The first run (`…074905Z-f7dfccb7`) is kept.
 
 ## Consequences
 

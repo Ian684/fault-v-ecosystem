@@ -3,7 +3,7 @@
 Each claim in the history table is checked two ways: its token must appear in that table row at the pinned hardware
 commit, and the value must be recomputed from the raw OpenROAD/LibreLane log in the WSL ppa tree
 (tests/h2_dse_wsl.py: DRT violation series, ERROR codes, stop/kill markers, sha256 of every log). DRT positions count
-from 0 = the initial detailed route. Mismatches are reported as findings, not hidden; the run fails only if a log is
+from 0 = the initial detailed route; a killed run is also checked at its in-progress count. Mismatches are reported as findings, not hidden; the run fails only if a log is
 missing, a claim token is not in the table, or a control is not detected. k5r (the sign-off lead) is covered by
 tests/audit_g9_signoff.py and is not repeated here.
 Usage: python -B tests/audit_h2_dse_history.py
@@ -20,7 +20,7 @@ from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 HW = "E:/Codex/Fault_V2_Diamond/fault-v"
-COMMIT = "ce62832"
+COMMIT = "dd950df"   # history table as corrected by the hardware after ADR 0036 (first run at ce62832 kept)
 DOC = "v2/asic/h2/G9_ROUTING_HANDOVER.md"
 PPA = "/home/anton/fv2_asic/ppa/h2"
 LOGS = ("p860x590/logs/route.log", "p860x590/eco/r2.log", "p860x590k/logs/place.log", "p860x590k2/logs/route.log",
@@ -94,12 +94,16 @@ def claims(s):
         ("k5", "162,044", "first value after the zero (antenna-loop restart)",
          k5[zero + 1] if zero is not None and zero + 1 < len(k5) else None,
          zero is not None and zero + 1 < len(k5) and k5[zero + 1] == 162044),
-        ("k5", "2,226 when a reboot killed it", "last completed pass-2 value before the kill", k5[-1], k5[-1] == 2226),
+        ("k5", "2,226 -> 2,144 -> 3,981", "last three completed values", k5[-3:], k5[-3:] == [2226, 2144, 3981]),
+        ("k5", "40% (3,981)", "in-progress pass at the kill", s["p860x590k5/logs/route.log"]["in_progress"],
+         s["p860x590k5/logs/route.log"]["in_progress"] == [40, 3981]),
         ("k5a", "36,369 at iter 10", "value at position 10; stop marker",
          series(s, "p860x590k5a/logs/route.log")[10],
          series(s, "p860x590k5a/logs/route.log")[10] == 36369 and s["p860x590k5a/STOPPED.txt"] is not None),
-        ("k5 eco r1-r2", "1,483 (reboot)", "eco r1 last value", series(s, "p860x590k5/eco/r1.log")[-1],
-         series(s, "p860x590k5/eco/r1.log")[-1] == 1483),
+        ("k5 eco r1-r2", "last completed iteration 1,487", "eco r1 last completed value",
+         series(s, "p860x590k5/eco/r1.log")[-1], series(s, "p860x590k5/eco/r1.log")[-1] == 1487),
+        ("k5 eco r1-r2", "40% with 1,483", "eco r1 in-progress pass at the kill", s["p860x590k5/eco/r1.log"]["in_progress"],
+         s["p860x590k5/eco/r1.log"]["in_progress"] == [40, 1483]),
         ("k5 eco r1-r2", "1,469 plateau", "eco r2 last value, plateau", series(s, "p860x590k5/eco/r2.log")[-1],
          series(s, "p860x590k5/eco/r2.log")[-1] == 1469 and plateau(series(s, "p860x590k5/eco/r2.log"), 2)),
         ("k5 eco r3-r4", "3,199 plateau", "eco r4 last value, plateau", series(s, "p860x590k5/eco/r4.log")[-1],

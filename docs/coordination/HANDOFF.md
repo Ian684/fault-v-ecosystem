@@ -1,6 +1,6 @@
 # Hardware handoff
 
-- 2026-12-17: H2 DSE history reconciled with raw logs (ADR 0036, k8-h2-dse-history-20261217T074905Z-f7dfccb7): 20/22 claims match; 2 findings in failed-run notes (k5 "2,226" continued to 2,144/3,981; k5 eco r1 "1,483" is 1,487). LAB12 PASS (E 72/8). FINAL_REPORT still says 71/9 and needs owner re-approval to change.
+- 2026-12-17: H2 DSE history reconciled with raw logs (ADR 0036, k8-h2-dse-history-20261217T074905Z-f7dfccb7): first run 20/22; k5 "2,226" was a hardware note error (fixed in dd950df), "1,483" was this audit missing the in-progress count. Rerun at dd950df (k8-h2-dse-history-20261217T075717Z-983208fb): 24/24. LAB12 PASS (E 72/8). FINAL_REPORT still says 71/9 and needs owner re-approval to change.
 - 2026-12-17: O06 stream head verified on pinned v1 RTL (o06-rtl-20261217T015733Z-b241ea01).
 - 2026-12-17: G9 E44 and E45 independently audited (ADR 0035, k8-g9-e44-e45-audit-20261217T073817Z-04526e88, hardware ce62832 G9 PASS WITH DOCUMENTED SHORTFALLS). All of E41-E45 are now audited here; LAB12, INT05 and REL03 stay PARTIAL for non-G9 reasons. tests/g9_gate_wsl.py gained --em-dir and an IR reader.
 - 2026-12-17: G9 E41 and E43 independently audited (ADR 0033, k8-g9-gate-audit-20261217T020054Z-7cf09b6c). Open on the G9 gate: E44 H1 trials, E45 workload activity.

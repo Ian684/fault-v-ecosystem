@@ -1,0 +1,362 @@
+{
+  "run_id": "k8-h2-dse-history-20261217T075717Z-983208fb",
+  "exit": 0,
+  "upstream_commit": "dd950df9f0bf920244c9d23a97faaefa54f83654",
+  "evidence_level": "ROUTE_HISTORY (raw tool logs of kept and failed DSE runs)",
+  "scope": "H2 physical-design DSE history table reconciled with raw logs; k5r covered by the G9 sign-off audit",
+  "software_sha256": {
+    "tests/audit_h2_dse_history.py": "093e4f903aa3f954d48dbb87ac9ad31f864e810796f3a9c789ab34cbf6270b1d",
+    "tests/h2_dse_wsl.py": "fe01e20df2d5b318549f1f3d1936c86e1ae6b02cb60836197c348334a8e7d4e5"
+  },
+  "claims": [
+    {
+      "row": "p860x590",
+      "claim": "DRT 160 plateau",
+      "check": "route last value, plateau",
+      "observed": 160,
+      "match": true
+    },
+    {
+      "row": "p860x590",
+      "claim": "ECO 93",
+      "check": "eco r2 last value",
+      "observed": 93,
+      "match": true
+    },
+    {
+      "row": "k (dbBlockage after anchoring)",
+      "claim": "DPL-0033",
+      "check": "place.log ERROR codes",
+      "observed": [
+        "DPL-0033"
+      ],
+      "match": true
+    },
+    {
+      "row": "k2, k3",
+      "claim": "229",
+      "check": "k2 route last value, plateau",
+      "observed": 229,
+      "match": true
+    },
+    {
+      "row": "k2, k3",
+      "claim": "aborted",
+      "check": "k3 has a floorplan log and no route log",
+      "observed": [
+        true,
+        true
+      ],
+      "match": true
+    },
+    {
+      "row": "k4",
+      "claim": "26 at iter 36",
+      "check": "route value at position 36 and last",
+      "observed": [
+        26
+      ],
+      "match": true
+    },
+    {
+      "row": "k4",
+      "claim": "1,108",
+      "check": "eco r1 last value",
+      "observed": 1108,
+      "match": true
+    },
+    {
+      "row": "k4",
+      "claim": "~240",
+      "check": "eco r2 last value within 5%",
+      "observed": 237,
+      "match": true
+    },
+    {
+      "row": "k4g",
+      "claim": "GRT-0116",
+      "check": "route.log ERROR codes",
+      "observed": [
+        "GRT-0116"
+      ],
+      "match": true
+    },
+    {
+      "row": "k5",
+      "claim": "DRT 0 at iter 32",
+      "check": "first zero position",
+      "observed": 32,
+      "match": true
+    },
+    {
+      "row": "k5",
+      "claim": "162,044",
+      "check": "first value after the zero (antenna-loop restart)",
+      "observed": 162044,
+      "match": true
+    },
+    {
+      "row": "k5",
+      "claim": "2,226 -> 2,144 -> 3,981",
+      "check": "last three completed values",
+      "observed": [
+        2226,
+        2144,
+        3981
+      ],
+      "match": true
+    },
+    {
+      "row": "k5",
+      "claim": "40% (3,981)",
+      "check": "in-progress pass at the kill",
+      "observed": [
+        40,
+        3981
+      ],
+      "match": true
+    },
+    {
+      "row": "k5a",
+      "claim": "36,369 at iter 10",
+      "check": "value at position 10; stop marker",
+      "observed": 36369,
+      "match": true
+    },
+    {
+      "row": "k5 eco r1-r2",
+      "claim": "last completed iteration 1,487",
+      "check": "eco r1 last completed value",
+      "observed": 1487,
+      "match": true
+    },
+    {
+      "row": "k5 eco r1-r2",
+      "claim": "40% with 1,483",
+      "check": "eco r1 in-progress pass at the kill",
+      "observed": [
+        40,
+        1483
+      ],
+      "match": true
+    },
+    {
+      "row": "k5 eco r1-r2",
+      "claim": "1,469 plateau",
+      "check": "eco r2 last value, plateau",
+      "observed": 1469,
+      "match": true
+    },
+    {
+      "row": "k5 eco r3-r4",
+      "claim": "3,199 plateau",
+      "check": "eco r4 last value, plateau",
+      "observed": 3199,
+      "match": true
+    },
+    {
+      "row": "k6",
+      "claim": "187 plateau at iter 50",
+      "check": "eco r1 last value, plateau, number of passes",
+      "observed": [
+        187,
+        50
+      ],
+      "match": true
+    },
+    {
+      "row": "k5 eco r5",
+      "claim": "DRT-1231",
+      "check": "eco r5 ERROR codes",
+      "observed": [
+        "DRT-1231"
+      ],
+      "match": true
+    },
+    {
+      "row": "k5 eco r6",
+      "claim": "stopped by hand",
+      "check": "stop note",
+      "observed": "stopped by hand 2026-12-11T00:54:00Z: ECO_ANT_MODE=both inserted the same 10,899 diodes as round 5 (no post-DRT jumpers); would hit DRT-1231 again\n",
+      "match": true
+    },
+    {
+      "row": "k5j",
+      "claim": "DRT 0 at iter 51",
+      "check": "final value and number of passes",
+      "observed": [
+        0,
+        51
+      ],
+      "match": true
+    },
+    {
+      "row": "k5j eco r1 (2026-12-12 note)",
+      "claim": "387 DRC violations",
+      "check": "eco r1 last value",
+      "observed": 387,
+      "match": true
+    },
+    {
+      "row": "k5j eco r2 (2026-12-12 later)",
+      "claim": "last DRT count 3,498",
+      "check": "eco r2 last value",
+      "observed": 3498,
+      "match": true
+    }
+  ],
+  "findings": [],
+  "controls": {
+    "k5 zero moved": true,
+    "k4 last value changed": true,
+    "error code removed": true,
+    "k5j pass added": true,
+    "missing log": true,
+    "claim not in table": true
+  },
+  "history_rows": {
+    "p860x590": "p860x590 | original | DRT 160 plateau; ECO 93",
+    "k (dbBlockage after anchoring)": "k (dbBlockage after anchoring) |  | DPL-0033",
+    "k2, k3": "k2, k3 | single / low keep-outs | 229 / aborted",
+    "k4": "k4 | 10 bottom-corner keep-outs | 26 at iter 36; net-clearing ECOs worse (1,108 / ~240)",
+    "k4g": "k4g | GRT_MACRO_EXTENSION 2 | GRT-0116",
+    "k5": "k5 | k4 + \"990 2330 1060 2445\" | **DRT 0 at iter 32**; LibreLane post-DRT antenna loop (2,170 ant., 12,476 diodes) restarted DRT at 162,044, single-threaded; the last completed iterations were 2,226 -> 2,144 -> 3,981 and the next one was at 40% (3,981) when a reboot killed it (corrected 2026-12-17; WSL `KILLED_BY_REBOOT.txt` still says 2226); the step-level iter-32 snapshot was overwritten (the per-pass copy in drt-run-0 survived)",
+    "k5a": "k5a | k5 + GRT-stage diodes | 36,369 at iter 10, stopped by user decision",
+    "k5 eco r1-r2": "k5 eco r1-r2 | resume pass-2 snapshot, 8 threads | r1: last completed iteration 1,487, killed by a reboot while the next was at 40% with 1,483 (corrected 2026-12-17) -> r2 1,469 plateau; ~1,300 in 1645..1730 x 2280..2340 (banks[2] top-right corner)",
+    "k5 eco r3-r4": "k5 eco r3-r4 | clear 169 nets in that box | 3,199 plateau (auto-stopped)",
+    "k6": "k6 | k5 + top-corner keep-outs | eco r1 (resume of iter 9): 187 plateau at iter 50",
+    "k5 eco r5": "k5 eco r5 | ant. repair (margin 0, 10,899 diodes) on pass-1 0-DRC odb | DRT-1231 in iter 2",
+    "k5 eco r6": "k5 eco r6 | same, ECO_ANT_MODE=both | same diodes; stopped by hand",
+    "k5j": "k5j | k5 placement, GRT jumper-only antenna repair (2,523 -> 434 nets, ~3,800 jumpers), no post-DRT loop | **DRT 0 at iter 51** (5 h 20 min); 1,241 antenna nets after DRT; LibreLane stopped at stage 62 KLayout render (\"multiple top cells\", after stream-out)",
+    "k5j eco r1": "k5j eco r1 | diode-only, margin 0, on k5j's 0-DRC odb (sha256 b70a1c3c..., `inputs/k5j_drt0_frozen.odb`): 6,051 diodes | running (`flow/eco/eco_k5j_ant1.sh`)"
+  },
+  "logs": {
+    "p860x590/logs/route.log": {
+      "sha256": "2e707a7583fb041510ca67b6e41424493eef187d81cd11e984984d863989d051",
+      "drt_passes": 51,
+      "errors": []
+    },
+    "p860x590/eco/r2.log": {
+      "sha256": "ec91117fac1de99c5a739705670ee7039f3f33dba58fccaddd39de1cd5abeba5",
+      "drt_passes": 25,
+      "errors": []
+    },
+    "p860x590k/logs/place.log": {
+      "sha256": "90b5b8e376696181dd641edceed94d0bd0816b57bb8c6e69815a0a0f7333f3a6",
+      "drt_passes": 0,
+      "errors": [
+        "DPL-0033"
+      ]
+    },
+    "p860x590k2/logs/route.log": {
+      "sha256": "642cbced24c9d738494ce8c13bda97d3fa5acf425ebc57b2d30bf40bd57d7705",
+      "drt_passes": 28,
+      "errors": []
+    },
+    "p860x590k3_aborted/logs/route.log": null,
+    "p860x590k3_aborted/logs/floorplan.log": {
+      "sha256": "662efb391ed11af47a25c822a7b5269e73c2b5505559eddd5f9223adf8d1ec9b",
+      "drt_passes": 0,
+      "errors": []
+    },
+    "p860x590k4/logs/route.log": {
+      "sha256": "0dce405814e5d202a92813973ae2d6b1d42115d0c4bd08c88118c094e07dcbc7",
+      "drt_passes": 37,
+      "errors": []
+    },
+    "p860x590k4/eco/r1.log": {
+      "sha256": "7842e790848a0bed0b9bf0ba8682735f7d13a9dde071214b20289cee44c01c6b",
+      "drt_passes": 7,
+      "errors": []
+    },
+    "p860x590k4/eco/r2.log": {
+      "sha256": "f106dbaece828819739302c82b95d7c88a2f6fad6662dc7f1821782795fb8952",
+      "drt_passes": 6,
+      "errors": []
+    },
+    "p860x590k4g/logs/route.log": {
+      "sha256": "d61308a5614a68020bb6b347b72c032424de1988f9a4483f808e75d7041074ac",
+      "drt_passes": 0,
+      "errors": [
+        "GRT-0116"
+      ]
+    },
+    "p860x590k5/logs/route.log": {
+      "sha256": "88f60f86714e47db5b4dfeffacd5516fcce8cba415017d4c734d7ed3259e51b5",
+      "drt_passes": 67,
+      "errors": []
+    },
+    "p860x590k5/KILLED_BY_REBOOT.txt": {
+      "sha256": "1072f484090d452ee70767e1186db32c02194cec60e329e77ca62b38d92e360a",
+      "drt_passes": 0,
+      "errors": null
+    },
+    "p860x590k5a/logs/route.log": {
+      "sha256": "6527f0748e690e31cf5d3b8ac5f140d0ce092f6d06a38095d5498bb1d2926868",
+      "drt_passes": 13,
+      "errors": []
+    },
+    "p860x590k5a/STOPPED.txt": {
+      "sha256": "de869538c8731fa386a518b9d71cedbaecdb490c33dadd4583a74a72937998f8",
+      "drt_passes": 0,
+      "errors": null
+    },
+    "p860x590k5/eco/r1.log": {
+      "sha256": "9eb590c0106551f0ff0de3e12b9995e958705ec7bfccf2214d3fab0a085d1b86",
+      "drt_passes": 24,
+      "errors": []
+    },
+    "p860x590k5/eco/r2.log": {
+      "sha256": "590981f5954db770337c83d57d56421b7d0db5e2cfe75d5f2168b79c58eadb27",
+      "drt_passes": 10,
+      "errors": []
+    },
+    "p860x590k5/eco/r4.log": {
+      "sha256": "32f11753637b0b9d0a99662e062003b184b75a47e12b9b6fdaf767737b6537d3",
+      "drt_passes": 10,
+      "errors": []
+    },
+    "p860x590k6/eco/r1.log": {
+      "sha256": "4d51fce5b5cff909dd480a4f93e8e84fd4f6c98b57eabfca39eec012c84c5ac5",
+      "drt_passes": 50,
+      "errors": []
+    },
+    "p860x590k5/eco/r5.log": {
+      "sha256": "57469619bf9ee6fde0bc20944e3998fc17bc39032e851d3005ee514b096d1c85",
+      "drt_passes": 2,
+      "errors": [
+        "DRT-1231"
+      ]
+    },
+    "p860x590k5/eco/r6.exit.note": {
+      "sha256": "64a1af2966138bb838f333c9f411ce2b728ca2f3c86637c9391c84267d5e21f7",
+      "drt_passes": 0,
+      "errors": null
+    },
+    "p860x590k5j/logs/route.log": {
+      "sha256": "2ea11800158074980fed3a0a371e1523061e4fa9156679922b0c5ff3478c7a47",
+      "drt_passes": 51,
+      "errors": []
+    },
+    "p860x590k5j/eco/r1.log": {
+      "sha256": "11d84243bb6dff8066477a1c862227cffd808c1cc5fa178b6af4f7aac01a278f",
+      "drt_passes": 26,
+      "errors": []
+    },
+    "p860x590k5j/eco/r1.killed.txt": {
+      "sha256": "652c62b3a8098ec8c63aaf3e04a461137fd36eb22869ceb3c0206b145dd096bb",
+      "drt_passes": 0,
+      "errors": null
+    },
+    "p860x590k5j/eco/r2.log": {
+      "sha256": "14a7527ff47bc2c596ed7a2c5f10b405dc3421fbf33f0d86f771f693905c68ee",
+      "drt_passes": 18,
+      "errors": []
+    },
+    "p860x590k5j/eco/r2.stopped.txt": {
+      "sha256": "002b89004431edb13d74a8574da96ef37ce3f095caa3800968a7b0705ada8768",
+      "drt_passes": 0,
+      "errors": null
+    }
+  }
+}
