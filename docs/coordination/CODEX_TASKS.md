@@ -38,9 +38,8 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | 列 | 缺什麼 | 收到後要做的事 |
 |---|---|---|
 | INT05 | G9 E41–E45 都已獨立稽核（ADR 0031、0033、0035），G9 不再是阻擋原因；仍為 PARTIAL | 完整 DSE／PPA、外部 core 正式比較、主語音格以外的配對實板 |
-| LAB04 | B3–B5 與 B10 的配對實板量測；外部 core 只有 out-of-context synthesis | 硬體端給出配對實板紀錄後重算 |
+| LAB04 | 凍結的 G10 登記只有 Paderborn 6 個、fault9 9 個單位，語音對 B3–B5 因容量被拒，所以在這份登記下到不了 30 個配對單位（ADR 0038，2026-12-18）；另缺配對實板，外部 core 只有 out-of-context synthesis | 需要 owner／硬體端做新的前瞻登記，再加上配對實板；B10 相容的時間邊界已在模擬實作（tests/run_lab04.py） |
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
-| LAB10 | 2.0 目標 SEQ_CERT=0，沒有認證路徑；需要 CERT_EN=1 的建置 | 等硬體端決定，否則維持 PARTIAL 並寫清楚 |
 | INT04 | 2.0 sequencer 一次只能裝一個模型，兩個 AI 串流無法真交錯 | 需要硬體支援多模型；目前情境 C 用 v1 K4_75 證據 |
 | O07 | 第三／四 dataset、100 MHz、可信 energy 等研究延伸 | 屬硬體端研究 |
 
@@ -54,6 +53,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 - 硬體端 H2T spec v0.3.3 §2（硬體 193bdbb，owner 2026-12-17 決定）：停機模式與 H2 逐位元相同，但列出 7 種例外，t4 修正在兩種模式都生效。例外：忙碌時寫設定（#5）、非 CERT 版本的 0x408/0x40C（#10）、引擎存取 word ≥ 5120 或 RANGE 描述子（#7，bus_err 加 ENGINE 4／RANGE 2）、CERT FC2 退回時取消（#4）、CERT 失敗或 EPOCH 後的 DENSE_BUF（#6）、重置後沒寫過的層表欄位（#8）、新的 +0x8C0／+0x410。
 - 等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。
+- 2026-12-18 已完成（Codex 實作、Claude 重跑後併入 main）：LAB10 在 CERT 模擬範圍 PASS（ADR 0037）；O02 在 H2T-1 RTL 模擬 PASS（ADR 0039）；trace v1 與 Spike 逐筆比對 12 個程式 170 筆一致，misa 與重置 MTIP 兩處列為發現（ADR 0040）；LAB04 維持 PARTIAL（ADR 0038）。FINAL_REPORT 因此過期（73／7、O02），要 owner 再核准。
 - 2026-12-17 硬體端併入 H2T-1 核心變體（38faa34..90032da，交接 09d5a63）：只新增 `v2/rtl/h2t/`、`v2/verify/h2t/`、ADR-0032 草稿；有 M-mode 例外、Zicsr、CLINT 和 retirement「trace v1」格式（範例在 `v2/verify/h2t/example/`）。這不是 A3 的目標描述檔，H2 與釘選目標都沒變（C08／B9 週期數在 h2 和 h2t 相同）。可選的後續：用 Spike 對 trace v1 做差分（硬體端留給 ecosystem）；目前沒有任何 ACCEPTANCE 列需要它。
 
 ### B. 等 owner

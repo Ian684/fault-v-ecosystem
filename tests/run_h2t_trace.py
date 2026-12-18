@@ -362,7 +362,7 @@ def main():
     folder.mkdir(parents=True)
     print(run, flush=True)
     report = dict(run_id=run, hardware=PIN, evidence_level='SIM', cases={}, exit=1,
-                  policy='docs/adr/0037-h2t-trace-v1.md')
+                  policy='docs/adr/0040-h2t-trace-v1.md')
     try:
         report['inputs'] = {p: sha(ROOT/'tests'/p) for p in
                             ('run_h2t_trace.py','h2t_trace_v1.py','h2t_trace_halt.cc')}

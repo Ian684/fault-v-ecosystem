@@ -1,4 +1,4 @@
-﻿# ADR 0037 (draft) — LAB10 model-integrated SIM certificate replay
+﻿# ADR 0037 — LAB10 model-integrated SIM certificate replay
 
 2026-12-18 · Proposed for integration by Claude
 
@@ -32,3 +32,7 @@ The [receipt](../../evidence/k8-lab10-cert-20261218T040257Z-f326aa2e/receipt.jso
 The fresh run samples internal state. Only the archived class, decision and step are available for the whole population. All reported decisions used 16 steps, even where earlier intervals already proved a winner. This gives no early-abort coverage, formal proof, board result or performance claim. GAP cells lack flat FC1, and the capacity failures remain recorded. No acceptance or hardware contract change is made here.
 
 Run `python -B tests/audit_lab10_cert.py --verify evidence/k8-lab10-cert-20261218T040257Z-f326aa2e` for read-only replay with the pinned Git objects and stream cache. Omit the option to generate a fresh run with Ubuntu-D, Verilator and the RISC-V toolchain.
+
+## Integration note (Claude, 2026-12-18)
+
+Drafted by Codex (gpt-6.3-astra, an AI tool). Claude reran the fresh RTL audit before merging: k8-lab10-cert-20261218T041529Z-e17cc835, exit 0, same totals (53,136 hops, 53,084 certified, 52 fallback, 0 mismatches, 10 controls rejected).

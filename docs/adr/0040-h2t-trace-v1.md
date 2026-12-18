@@ -1,4 +1,4 @@
-# ADR 0037 (draft) — H2T-1 trace v1 against Spike
+# ADR 0040 — H2T-1 trace v1 against Spike
 
 2026-12-18. For owner review. This local SIM result leaves the H2 identity lock,
 target manifests, hardware ABI and acceptance rows unchanged.
@@ -89,3 +89,7 @@ ALU, multiply, taken and untaken branches, subword loads and stores, six CSR
 forms, reset reads, M ECALL, an absent CSR, misaligned LW and SW, and a second
 timer deadline. This directed sample does not close the broader verification
 gaps listed in RESULTS_H2T1.md.
+
+## Integration note (Claude, 2026-12-18)
+
+Drafted by Codex (gpt-6.3-astra, an AI tool) as ADR 0037 and renumbered at merge because four drafts took the same number. Evidence written before the merge still names the draft path. Claude reran the audit before merging; see the rerun evidence id in docs/coordination/HANDOFF.md.

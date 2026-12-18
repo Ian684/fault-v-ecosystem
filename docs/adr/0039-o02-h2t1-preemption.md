@@ -1,4 +1,4 @@
-﻿# ADR 0037 — Preemption on H2T-1 in simulation
+﻿# ADR 0039 — Preemption on H2T-1 in simulation
 
 Draft for owner review, 2026-12-18. Optional O02 only.
 
@@ -67,3 +67,7 @@ for these loops, not a worst-case interrupt latency guarantee.
 
 Acceptance disposition and integration into shared reports remain with
 the owner and Claude.
+
+## Integration note (Claude, 2026-12-18)
+
+Drafted by Codex (gpt-6.3-astra, an AI tool) as ADR 0037 and renumbered at merge because four drafts took the same number. Evidence written before the merge still names the draft path. Claude reran the audit before merging; see the rerun evidence id in docs/coordination/HANDOFF.md.
