@@ -40,7 +40,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | INT05 | G9 E41–E45 都已獨立稽核（ADR 0031、0033、0035），G9 不再是阻擋原因；仍為 PARTIAL | 完整 DSE／PPA、外部 core 正式比較、主語音格以外的配對實板 |
 | LAB04 | 凍結的 G10 登記只有 Paderborn 6 個、fault9 9 個單位，語音對 B3–B5 因容量被拒，所以在這份登記下到不了 30 個配對單位（ADR 0038，2026-12-18）；另缺配對實板，外部 core 只有 out-of-context synthesis | 需要 owner／硬體端做新的前瞻登記，再加上配對實板；B10 相容的時間邊界已在模擬實作（tests/run_lab04.py） |
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
-| INT04 | 2.0 sequencer 一次只能裝一個模型，兩個 AI 串流無法真交錯 | 需要硬體支援多模型；目前情境 C 用 v1 K4_75 證據。2026-12-18 經 owner 同意已請硬體端評估 H2T 或之後版本（多組模型設定／狀態，或切換時存回串流狀態），不改 H2；等回覆 |
+| INT04 | 2.0 sequencer 一次只能裝一個模型，兩個 AI 串流無法真交錯 | 需要硬體支援多模型；目前情境 C 用 v1 K4_75 證據。2026-12-18 經 owner 同意已請硬體端評估 H2T 或之後版本（多組模型設定／狀態，或切換時存回串流狀態），不改 H2。硬體端回覆（2c88c9e，ADR-0032「INT04 multi-model request」）：(b) 存回串流狀態排為 H2T-4（idle 時可寫的 ring 指標、CERT 每格最大值視窗、EPOCH ring 遮罩），(a) 小模型可共存於 5 個 ring／8 個層表項，CPU 在工作中存取 DMEM 不做（留給 H3），非 AI 工作以 job 為粒度交錯。H2T-4 定向測試通過、h2t_arch v0.4 發布後，ecosystem 要做：FaultOS 存回 HAL、兩模型交錯對單獨執行逐位元比對、錯還原一欄的 mutant 必須失敗；在那之前維持 PARTIAL |
 | O07 | 第三／四 dataset、100 MHz、可信 energy 等研究延伸 | 屬硬體端研究 |
 
 硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先看它是否動到釘選路徑（`f7272017`、`k4_75`）。
