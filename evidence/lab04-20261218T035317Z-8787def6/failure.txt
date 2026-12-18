@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "E:\Codex\fv-wt-lab04\tests\run_lab04.py", line 133, in main
+    simulate(folder)
+  File "E:\Codex\fv-wt-lab04\tests\run_lab04.py", line 122, in simulate
+    subprocess.run(["wsl", "-d", "Ubuntu-D", "-u", "anton", "--exec", "bash", "-lc",
+  File "C:\Users\anton\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['wsl', '-d', 'Ubuntu-D', '-u', 'anton', '--exec', 'bash', '-lc', 'bash tests/lab04.sh tmpn5mb0ps7 evidence/lab04-20261218T035317Z-8787def6']' returned non-zero exit status 1.
