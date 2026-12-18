@@ -1,0 +1,57 @@
+{
+  "run_id": "k8-lab10-cert-20261218T040257Z-f326aa2e",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "hardware": "e2cd0debe5d5331e9da0c381e1e5ef90f566e9d1",
+  "records": "3b8adbd651f27814bcfad0301a6ee118a0fb2982",
+  "source_run": "evidence/runs/g10_frozen_20261210T085408Z_e2cd0de/runs/",
+  "capture": "fresh build",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "numpy": "2.4.2",
+  "observed": {
+    "hops": 92,
+    "scans": 1564,
+    "certified": 90
+  },
+  "totals": {
+    "certified": 53084,
+    "step_16": 53136,
+    "fallback": 52,
+    "capacity_records": 120
+  },
+  "controls": {
+    "stale epoch": "epoch",
+    "wrong quantization shift": "rounding",
+    "wrong round": "scan round",
+    "forged U": "U",
+    "forged margin": "margin",
+    "forged verdict": "archive disagreement",
+    "certified tie": "strict verdict",
+    "wrong tie class": "class",
+    "overflow": "signed 24 overflow",
+    "MAC overflow": "signed 32 overflow"
+  },
+  "scripts": {
+    "lab10_sim.py": "9ecc32cdb189cdd5f2fefb7bbfb7118f47081d480762e4ca5e9c0bf1ebe6e65b",
+    "audit_lab10_cert.py": "15b01dbbfce0ac251496bcb36b9a521313a4b037d358caab142a0fc192ea9780"
+  },
+  "sha256": {
+    "audit.json": "8c6b8873b4b4d696634f92c528287dcf11fc489fe3be9c291978cf0c4e30de16",
+    "rtl/B8_f9_flat_128_f9_test_0.log": "807a530eb1c23af626fce6ab5161c51b367ff14234d0e2003026dc32d6789292",
+    "rtl/B8_kws10_primary_flat_256_speech_test_00.log": "0dd0438fbe70cd785599f303c65a783279e3b3e128e5fa5c94fe097c73b48d1f",
+    "rtl/B8_kws10_primary_flat_512_speech_test_00.log": "3926c98d3d28478657051965366ebcf37effe1d6b5c72cb93cf1156598662faf",
+    "rtl/B8_pu3_flat_128_pu_test_0.log": "74d3b0a840e1d4de61230a70e9606a6203904bbcbf3f73aa84db50ca52bf8163",
+    "rtl/B8_pu3_flat_256_pu_test_0.log": "00cf435c9fa84e690c08d4a8b164f5528d56edecac7ed6c26b154d58dd77872e",
+    "rtl/B8_pu3_flat_32_pu_test_0.log": "d1bbb423df1bda52424cc09e48aa6f291996ee3b2b8ded0d3d7ce5d92d1584ff",
+    "rtl/B8_pu3_flat_64_pu_test_0.log": "552ee30e11e1d3558d93d8cb88ff8dfacc8e67a303fff83e800a97ddb004fd73",
+    "rtl/B8_pu3_flat_64_pu_test_1.log": "a53327200a3b55e55eb9dbfcd386a2dd106df09374dc0d1b474e51c4981cc9f5",
+    "rtl/B9_f9_flat_128_f9_test_0.log": "82fd25364de96c71a93570044ae38a0a11237c65836ccb4b4e273d06b2916721",
+    "rtl/B9_kws10_primary_flat_256_speech_test_00.log": "18b69efa8a1737edbc301f546255bcdbbcf57e69e862b423e1a1969bb4330a29",
+    "rtl/B9_kws10_primary_flat_512_speech_test_00.log": "9aaf9f2bafe84286597ea858e88eb907b7d62df7c9b4f1fab037a7f7eb408771",
+    "rtl/B9_pu3_flat_128_pu_test_0.log": "deca63927981dd489720569f10a0a3bb08734711cb31c282cff6f86280999570",
+    "rtl/B9_pu3_flat_256_pu_test_0.log": "29443db5058b8881f9f8bca459e518dfa4527a53f9a7cb7c49d80500d7bce769",
+    "rtl/B9_pu3_flat_32_pu_test_0.log": "95a514f87290c010cd713ca7d4741534a1499f210220be1ec5c851e68f7fbd26",
+    "rtl/B9_pu3_flat_64_pu_test_0.log": "f766dec7e7c72fecf8649f99a24ef685e72d075b5c9265347a99f67e4eba557d",
+    "rtl/B9_pu3_flat_64_pu_test_1.log": "56ab9e414e9f5eb251464472e7fb78e44ffb781557a7ad98464018acd4672add"
+  }
+}
