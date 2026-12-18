@@ -1,0 +1,347 @@
+%Warning-UNSIGNED: v2/rtl/v1_zmmul_p/fault_v_memory.sv:30:23: Comparison is constant due to unsigned arithmetic
+                                                            : ... note: In instance 'tb_fw.dut.u_imem'
+   30 |  wire ram_hit=req_addr>=BASE_ADDR && word_index<WORDS && req_addr[1:0]==0;
+     make: Entering directory '/mnt/e/Codex/fv-wt-lab04/tmp8p30pimy/B4'
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtb_picorv32.cpp Vtb_picorv32___024root__DepSet_h756c6f6c__0.cpp Vtb_picorv32___024root__DepSet_h49618ccb__0.cpp Vtb_picorv32__main.cpp Vtb_picorv32___024root__Slow.cpp Vtb_picorv32___024root__DepSet_h756c6f6c__0__Slow.cpp Vtb_picorv32___024root__DepSet_h49618ccb__0__Slow.cpp Vtb_picorv32__Syms.cpp > Vtb_picorv32__ALL.cpp
+echo "" > Vtb_picorv32__ALL.verilator_deplist.tmp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o Vtb_picorv32__ALL.o Vtb_picorv32__ALL.cpp
+make: Entering directory '/mnt/e/Codex/fv-wt-lab04/tmp8p30pimy/B5'
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_cv32e40p__pch.h -o Vtb_cv32e40p__pch.h.fast.gch
+make: Entering directory '/mnt/e/Codex/fv-wt-lab04/tmp8p30pimy/B3'
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+/usr/bin/python3 /usr/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtb_fw.cpp Vtb_fw___024root__DepSet_hbdd0adc8__0.cpp Vtb_fw___024root__DepSet_he0810f35__0.cpp Vtb_fw_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_hfea03a30__0.cpp Vtb_fw_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_ha3519a7d__0.cpp Vtb_fw__main.cpp Vtb_fw___024root__Slow.cpp Vtb_fw___024root__DepSet_hbdd0adc8__0__Slow.cpp Vtb_fw___024root__DepSet_he0810f35__0__Slow.cpp Vtb_fw_sky130_sram_2kbyte_1rw1r_32x512_8__Slow.cpp Vtb_fw_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_ha3519a7d__0__Slow.cpp Vtb_fw__Syms.cpp > Vtb_fw__ALL.cpp
+echo "" > Vtb_fw__ALL.verilator_deplist.tmp
+Archive ar -rcs Vtb_picorv32__ALL.a Vtb_picorv32__ALL.o
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o Vtb_fw__ALL.o Vtb_fw__ALL.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_cv32e40p__pch.h -o Vtb_cv32e40p__pch.h.slow.gch
+echo "" > Vtb_cv32e40p__ALL.verilator_deplist.tmp
+g++     verilated.o verilated_timing.o verilated_threads.o Vtb_picorv32__ALL.a    -pthread -lpthread -latomic   -o sim
+Archive ar -rcs Vtb_fw__ALL.a Vtb_fw__ALL.o
+rm Vtb_picorv32__ALL.verilator_deplist.tmp
+make: Leaving directory '/mnt/e/Codex/fv-wt-lab04/tmp8p30pimy/B4'
+g++     verilated.o verilated_timing.o verilated_threads.o Vtb_fw__ALL.a    -pthread -lpthread -latomic   -o sim
+rm Vtb_fw__ALL.verilator_deplist.tmp
+make: Leaving directory '/mnt/e/Codex/fv-wt-lab04/tmp8p30pimy/B3'
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.fast -c -o Vtb_cv32e40p.o Vtb_cv32e40p.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.fast -c -o Vtb_cv32e40p___024root__DepSet_ha40be97c__0.o Vtb_cv32e40p___024root__DepSet_ha40be97c__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.fast -c -o Vtb_cv32e40p___024root__DepSet_he0633bf4__0.o Vtb_cv32e40p___024root__DepSet_he0633bf4__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.fast -c -o Vtb_cv32e40p___024root__DepSet_he0633bf4__1.o Vtb_cv32e40p___024root__DepSet_he0633bf4__1.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.fast -c -o Vtb_cv32e40p__main.o Vtb_cv32e40p__main.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.slow -c -o Vtb_cv32e40p__ConstPool_0.o Vtb_cv32e40p__ConstPool_0.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.slow -c -o Vtb_cv32e40p___024root__Slow.o Vtb_cv32e40p___024root__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.slow -c -o Vtb_cv32e40p___024root__DepSet_ha40be97c__0__Slow.o Vtb_cv32e40p___024root__DepSet_ha40be97c__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.slow -c -o Vtb_cv32e40p___024root__DepSet_he0633bf4__0__Slow.o Vtb_cv32e40p___024root__DepSet_he0633bf4__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.slow -c -o Vtb_cv32e40p___024root__DepSet_he0633bf4__1__Slow.o Vtb_cv32e40p___024root__DepSet_he0633bf4__1__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_cv32e40p__pch.h.slow -c -o Vtb_cv32e40p__Syms.o Vtb_cv32e40p__Syms.cpp
+Archive ar -rcs Vtb_cv32e40p__ALL.a Vtb_cv32e40p.o Vtb_cv32e40p___024root__DepSet_ha40be97c__0.o Vtb_cv32e40p___024root__DepSet_he0633bf4__0.o Vtb_cv32e40p___024root__DepSet_he0633bf4__1.o Vtb_cv32e40p__main.o Vtb_cv32e40p__ConstPool_0.o Vtb_cv32e40p___024root__Slow.o Vtb_cv32e40p___024root__DepSet_ha40be97c__0__Slow.o Vtb_cv32e40p___024root__DepSet_he0633bf4__0__Slow.o Vtb_cv32e40p___024root__DepSet_he0633bf4__1__Slow.o Vtb_cv32e40p__Syms.o
+g++     verilated.o verilated_timing.o verilated_threads.o Vtb_cv32e40p__ALL.a    -pthread -lpthread -latomic   -o sim
+rm Vtb_cv32e40p__ALL.verilator_deplist.tmp
+make: Leaving directory '/mnt/e/Codex/fv-wt-lab04/tmp8p30pimy/B5'
+ssign RHS, but Assign RHS's UNSIGNED generates 2 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  261 |   assign clpx_shift_ex = $unsigned(clpx_shift_i);
+      |                        ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:275:35: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  275 |         shift_right_result[31:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:278:34: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  278 |         shift_right_result[15:0] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:284:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  284 |         shift_right_result[31:24] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:287:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  287 |         shift_right_result[23:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:290:34: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  290 |         shift_right_result[15:8] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:293:33: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  293 |         shift_right_result[7:0] = $signed(
+      |                                 ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:300:28: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SHIFTR generates 64 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  300 |         shift_right_result = shift_op_a_32 >> shift_amt_int[4:0];
+      |                            ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:122:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MEIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  122 |     else if (irq_local_qual[CSR_MEIX_BIT]) irq_id_ctrl_o = CSR_MEIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:123:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MSIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  123 |     else if (irq_local_qual[CSR_MSIX_BIT]) irq_id_ctrl_o = CSR_MSIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:124:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MTIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  124 |     else if (irq_local_qual[CSR_MTIX_BIT]) irq_id_ctrl_o = CSR_MTIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:147:24: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MTIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  147 |     else irq_id_ctrl_o = CSR_MTIX_BIT;   
+      |                        ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:108:37: Operator COND expects 33 bits on the Conditional False, but Conditional False's SIGNED generates 32 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  108 |   assign short_op_c = mulh_active_o ? $signed({mulh_carry_q, op_c_i}) : $signed(op_c_i);
+      |                                     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:111:63: Operator ADD expects 34 bits on the RHS, but RHS's SIGNED generates 32 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  111 |   assign short_mac = $signed(short_op_c) + $signed(short_mul) + $signed(short_round);
+      |                                                               ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:273:5: Operator ADD expects 32 bits on the LHS, but LHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  273 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:273:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  273 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:275:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  275 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:277:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  277 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:302:29: Operator ASSIGNW expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 17 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  302 |   assign dot_short_op_b_ext = $signed(dot_short_op_b[1]);
+      |                             ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_mult.sv:312:28: Operator ASSIGNW expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  312 |   assign clpx_shift_result = $signed(dot_short_result[31:15]) >>> clpx_shift_i;
+      |                            ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_hwloop_regs.sv:101:42: Operator EQ expects 32 bits on the RHS, but RHS's VARREF 'hwlp_regid_i' generates 1 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.gen_hwloop_regs.hwloop_regs_i'
+  101 |         if ((hwlp_we_i[2] == 1'b1) && (i == hwlp_regid_i)) begin
+      |                                          ^~
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:422:35: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's CONST '1'h1' generates 1 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  422 |             data_sign_extension_o = 1'b1;
+      |                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:893:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:893:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                   : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:894:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:894:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                   : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:895:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:895:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                   : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1135:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1135 |               if (instr_rdata_i[24:23]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1239:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1239 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1249:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1249 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1281:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 5 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1281 |               if (instr_rdata_i[24:20]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1349:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1349:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1350:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1350:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1351:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1351:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1352:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1352:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1479:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1479:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1480:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1480:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1481:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1481:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1482:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1482:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_cs_registers.sv:521:34: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'tinfo_types' generates 16 bits.
+                                                         : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  521 |         CSR_TINFO: csr_rdata_int = tinfo_types;
+      |                                  ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:586:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  586 |         CSR_LPSTART0: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_start_i[0];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:587:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  587 |         CSR_LPEND0:   csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_end_i[0];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:588:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  588 |         CSR_LPCOUNT0: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_cnt_i[0];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:589:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  589 |         CSR_LPSTART1: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_start_i[1];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:590:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  590 |         CSR_LPEND1:   csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_end_i[1];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:591:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  591 |         CSR_LPCOUNT1: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_cnt_i[1];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:595:38: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  595 |         CSR_UHARTID: csr_rdata_int = !COREV_PULP ? 'b0 : hart_id_i;
+      |                                      ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:597:37: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  597 |         CSR_PRIVLV: csr_rdata_int = !COREV_PULP ? 'b0 : {30'h0, priv_lvl_q};
+      |                                     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_id_stage.sv:661:35: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 5 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i'
+  661 |       OP_B_BMASK:       operand_b = $unsigned(operand_b_fw_id[4:0]);
+      |                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_id_stage.sv:1484:30: Operator ASSIGNDLY expects 6 bits on the Assign RHS, but Assign RHS's CONST '5'h0' generates 5 bits.
+                                                      : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i'
+ 1484 |       atop_ex_o              <= 5'b0;
+      |                              ^~
+%Warning-CASEINCOMPLETE: rtl/cv32e40p_aligner.sv:102:5: Case values incompletely covered (example pattern 0x4)
+  102 |     case (state)
+      |     ^~~~
+%Warning-CASEINCOMPLETE: rtl/cv32e40p_alu.sv:139:7: Case values incompletely covered (example pattern 0x0)
+  139 |       case (vector_mode_i)
+      |       ^~~~
+%Warning-CASEINCOMPLETE: rtl/cv32e40p_alu.sv:153:7: Case values incompletely covered (example pattern 0x0)
+  153 |       case (vector_mode_i)
+      |       ^~~~
+%Warning-CASEINCOMPLETE: rtl/cv32e40p_alu.sv:752:5: Case values incompletely covered (example pattern 0x0)
+  752 |     case (operator_i)
+      |     ^~~~
+%Warning-CASEINCOMPLETE: rtl/cv32e40p_mult.sv:140:5: Case values incompletely covered (example pattern 0x5)
+  140 |     case (mulh_CS)
+      |     ^~~~
+%Warning-CASEINCOMPLETE: rtl/cv32e40p_load_store_unit.sv:332:7: Case values incompletely covered (example pattern 0x2)
+  332 |       case (data_type_ex_i)
+      |       ^~~~
+%Warning-CASEINCOMPLETE: rtl/cv32e40p_cs_registers.sv:920:7: Case values incompletely covered (example pattern 0x0)
+  920 |       case (csr_addr_i)
+      |       ^~~~
+%Warning-COMBDLY: rtl/../bhv/cv32e40p_sim_clock_gate.sv:25:31: Non-blocking assignment '<=' in combinational logic process
+                                                             : ... This will be executed as a blocking assignment '='!
+   25 |     if (clk_i == 1'b0) clk_en <= en_i | scan_cg_en_i;
+      |                               ^~
+                  *** See https://verilator.org/warn/COMBDLY before disabling this,
+                  else you may end up with different sim results.
+%Warning-UNOPTFLAT: rtl/cv32e40p_alu.sv:882:16: Signal unoptimizable: Circular combinational logic: 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.div_ready'
+  882 |   logic        div_ready;
+      |                ^~~~~~~~~
+                    rtl/cv32e40p_alu.sv:882:16:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.div_ready
+                    rtl/cv32e40p_ex_stage.sv:474:47:      Example path: ASSIGNW
+                    rtl/cv32e40p_ex_stage.sv:474:47:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.__VdfgTmp_he43db108__0
+                    rtl/cv32e40p_ex_stage.sv:474:21:      Example path: ASSIGNW
+                    rtl/cv32e40p_core.sv:276:23:      Example path: tb_cv32e40p.cpu.core_i.ex_ready
+                    rtl/cv32e40p_alu_div.sv:123:3:      Example path: ALWAYS
+                    rtl/cv32e40p_alu.sv:882:16:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.div_ready
+%Warning-UNOPTFLAT: rtl/cv32e40p_ff_one.sv:37:45: Signal unoptimizable: Circular combinational logic: 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.ff_one_i.sel_nodes'
+   37 |   logic [2**NUM_LEVELS-1:0]                 sel_nodes;
+      |                                             ^~~~~~~~~
+                    rtl/cv32e40p_ff_one.sv:37:45:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.ff_one_i.sel_nodes
+                    rtl/cv32e40p_ff_one.sv:64:86:      Example path: ASSIGNW
+                    rtl/cv32e40p_ff_one.sv:38:45:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.ff_one_i.index_nodes
+                    rtl/cv32e40p_ff_one.sv:64:86:      Example path: ASSIGNW
+%Warning-UNOPTFLAT: rtl/cv32e40p_ff_one.sv:38:45: Signal unoptimizable: Circular combinational logic: 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.ff_one_i.index_nodes'
+   38 |   logic [2**NUM_LEVELS-1:0][NUM_LEVELS-1:0] index_nodes;
+      |                                             ^~~~~~~~~~~
+                    rtl/cv32e40p_ff_one.sv:38:45:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.ff_one_i.index_nodes
+                    rtl/cv32e40p_ff_one.sv:64:86:      Example path: ASSIGNW
+                    rtl/cv32e40p_ff_one.sv:38:45:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.ff_one_i.index_nodes
+%Warning-UNOPTFLAT: rtl/cv32e40p_mult.sv:71:16: Signal unoptimizable: Circular combinational logic: 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i.short_op_a'
+   71 |   logic [16:0] short_op_a;
+      |                ^~~~~~~~~~
+                    rtl/cv32e40p_mult.sv:71:16:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i.short_op_a
+                    rtl/cv32e40p_mult.sv:102:46:      Example path: ASSIGNW
+                    rtl/cv32e40p_mult.sv:71:16:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i.short_op_a
+%Warning-UNOPTFLAT: rtl/cv32e40p_mult.sv:72:16: Signal unoptimizable: Circular combinational logic: 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i.short_op_b'
+   72 |   logic [16:0] short_op_b;
+      |                ^~~~~~~~~~
+                    rtl/cv32e40p_mult.sv:72:16:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i.short_op_b
+                    rtl/cv32e40p_mult.sv:103:46:      Example path: ASSIGNW
+                    rtl/cv32e40p_mult.sv:72:16:      Example path: tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i.short_op_b
+make: Warning: File 'Vtb_picorv32__ver.d' has modification time 0.036 s in the future
+make: warning:  Clock skew detected.  Your build may be incomplete.

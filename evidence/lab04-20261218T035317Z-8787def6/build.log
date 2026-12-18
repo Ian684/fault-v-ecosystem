@@ -1,0 +1,469 @@
+%Error-LIFETIME: tb_picorv32.v:57:19: Invalid reference: Process might outlive variable `__Vrepeat1`.
+                                    : ... note: In instance 'tb_picorv32'
+                                    : ... Suggest use it as read-only to initialize a local copy at the beginning of the process, or declare it as static. It is also possible to refer by reference to objects and their members.
+   57 |             begin repeat (200000000) @(posedge clk); $display("TIMEOUT");  end
+      |                   ^~~~~~
+                 ... For error description see https://verilator.org/warn/LIFETIME?v=5.020
+%Error: Exiting due to 1 error(s)
+%Warning-WIDTHTRUNC: tb_fw.sv:58:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'maxcyc' generates 64 bits.
+                                   : ... note: In instance 'tb_fw'
+   58 |             begin repeat (maxcyc) @(posedge clk); $display("TIMEOUT"); end
+      |                   ^~~~~~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.020
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-UNSIGNED: v2/rtl/v1_zmmul_p/fault_v_memory.sv:30:23: Comparison is constant due to unsigned arithmetic
+                                                            : ... note: In instance 'tb_fw.dut.u_imem'
+   30 |  wire ram_hit=req_addr>=BASE_ADDR && word_index<WORDS && req_addr[1:0]==0;
+      |                       ^~
+%Warning-UNSIGNED: v2/rtl/v1_zmmul_p/fault_v_memory.sv:31:25: Comparison is constant due to unsigned arithmetic
+                                                            : ... note: In instance 'tb_fw.dut.u_imem'
+   31 |  wire boot_hit=boot_addr>=BASE_ADDR && boot_index<WORDS && boot_addr[1:0]==0;
+      |                         ^~
+%Error-LIFETIME: tb_fw.sv:58:19: Invalid reference: Process might outlive variable `__Vrepeat1`.
+                               : ... note: In instance 'tb_fw'
+                               : ... Suggest use it as read-only to initialize a local copy at the beginning of the process, or declare it as static. It is also possible to refer by reference to objects and their members.
+   58 |             begin repeat (maxcyc) @(posedge clk); $display("TIMEOUT"); end
+      |                   ^~~~~~
+%Error: Exiting due to 1 error(s)
+%Warning-TIMESCALEMOD: rtl/include/cv32e40p_apu_core_pkg.sv:22:9: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   22 | package cv32e40p_apu_core_pkg;
+      |         ^~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+                       ... For warning description see https://verilator.org/warn/TIMESCALEMOD?v=5.020
+                       ... Use "/* verilator lint_off TIMESCALEMOD */" and lint_on around source to disable this message.
+%Warning-TIMESCALEMOD: rtl/include/cv32e40p_fpu_pkg.sv:38:9: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   38 | package cv32e40p_fpu_pkg;
+      |         ^~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/include/cv32e40p_pkg.sv:26:9: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   26 | package cv32e40p_pkg;
+      |         ^~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_if_stage.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   28 | module cv32e40p_if_stage #(
+      |        ^~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_cs_registers.sv:30:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   30 | module cv32e40p_cs_registers
+      |        ^~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_register_file_ff.sv:30:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   30 | module cv32e40p_register_file #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_load_store_unit.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   26 | module cv32e40p_load_store_unit #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_id_stage.sv:30:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   30 | module cv32e40p_id_stage
+      |        ^~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_aligner.sv:23:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   23 | module cv32e40p_aligner (
+      |        ^~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_decoder.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   28 | module cv32e40p_decoder
+      |        ^~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_compressed_decoder.sv:27:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   27 | module cv32e40p_compressed_decoder #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_fifo.sv:15:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   15 | module cv32e40p_fifo #(
+      |        ^~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_prefetch_buffer.sv:27:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   27 | module cv32e40p_prefetch_buffer #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_hwloop_regs.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   25 | module cv32e40p_hwloop_regs #(
+      |        ^~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_mult.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   26 | module cv32e40p_mult
+      |        ^~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_int_controller.sv:24:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   24 | module cv32e40p_int_controller
+      |        ^~~~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_ex_stage.sv:32:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   32 | module cv32e40p_ex_stage
+      |        ^~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_alu_div.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   26 | module cv32e40p_alu_div #(
+      |        ^~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_alu.sv:28:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   28 | module cv32e40p_alu
+      |        ^~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_ff_one.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   25 | module cv32e40p_ff_one #(
+      |        ^~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_popcnt.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   25 | module cv32e40p_popcnt (
+      |        ^~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_apu_disp.sv:25:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   25 | module cv32e40p_apu_disp (
+      |        ^~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_controller.sv:31:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   31 | module cv32e40p_controller import cv32e40p_pkg::*;
+      |        ^~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_obi_interface.sv:38:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   38 | module cv32e40p_obi_interface #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_prefetch_controller.sv:40:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   40 | module cv32e40p_prefetch_controller #(
+      |        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_sleep_unit.sv:56:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   56 | module cv32e40p_sleep_unit #(
+      |        ^~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_core.sv:31:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   31 | module cv32e40p_core
+      |        ^~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/cv32e40p_top.sv:26:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   26 | module cv32e40p_top #(
+      |        ^~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-TIMESCALEMOD: rtl/../bhv/cv32e40p_sim_clock_gate.sv:15:8: Timescale missing on this module as other modules have it (IEEE 1800-2017 3.14.2.3)
+   15 | module cv32e40p_clock_gate (
+      |        ^~~~~~~~~~~~~~~~~~~
+                       tb_cv32e40p.sv:9:8: ... Location of module with timescale
+    9 | module tb_cv32e40p #(parameter int COREV_PULP = 0);
+      |        ^~~~~~~~~~~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:176:21: Logical operator LOGOR expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  176 |   | (32'(COREV_PULP || COREV_CLUSTER) << 23)   
+      |                     ^~
+%Warning-WIDTHEXPAND: rtl/cv32e40p_fifo.sv:128:49: Operator COND expects 2 bits on the Conditional True, but Conditional True's CONST '1'h1' generates 1 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.if_stage_i.prefetch_buffer_i.fifo_i'
+  128 |           status_cnt_q    <= (status_cnt_q > 0) ? 1'b1 : '0;
+      |                                                 ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_prefetch_controller.sv:114:26: Operator NEQ expects 3 bits on the LHS, but LHS's VARREF 'cnt_q' generates 2 bits.
+                                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.if_stage_i.prefetch_buffer_i.prefetch_controller_i'
+  114 |   assign busy_o = (cnt_q != 3'b000) || trans_valid_o;
+      |                          ^~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_ff_one.sv:48:27: Operator ASSIGNW expects 5 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 32 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i.ff_one_i'
+   48 |       assign index_lut[j] = $unsigned(j);
+      |                           ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_alu.sv:213:32: Operator COND expects 32 bits on the Conditional True, but Conditional True's VARREF 'div_shift' generates 6 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  213 |   assign shift_amt = div_valid ? div_shift : operand_b_i;
+      |                                ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_alu.sv:261:24: Operator ASSIGNW expects 16 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 2 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  261 |   assign clpx_shift_ex = $unsigned(clpx_shift_i);
+      |                        ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:275:35: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  275 |         shift_right_result[31:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:278:34: Operator ASSIGN expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  278 |         shift_right_result[15:0] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:284:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  284 |         shift_right_result[31:24] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:287:35: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  287 |         shift_right_result[23:16] = $signed(
+      |                                   ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:290:34: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  290 |         shift_right_result[15:8] = $signed(
+      |                                  ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:293:33: Operator ASSIGN expects 8 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 9 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  293 |         shift_right_result[7:0] = $signed(
+      |                                 ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_alu.sv:300:28: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SHIFTR generates 64 bits.
+                                               : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.alu_i'
+  300 |         shift_right_result = shift_op_a_32 >> shift_amt_int[4:0];
+      |                            ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:122:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MEIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  122 |     else if (irq_local_qual[CSR_MEIX_BIT]) irq_id_ctrl_o = CSR_MEIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:123:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MSIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  123 |     else if (irq_local_qual[CSR_MSIX_BIT]) irq_id_ctrl_o = CSR_MSIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:124:58: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MTIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  124 |     else if (irq_local_qual[CSR_MTIX_BIT]) irq_id_ctrl_o = CSR_MTIX_BIT;   
+      |                                                          ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_int_controller.sv:147:24: Operator ASSIGN expects 5 bits on the Assign RHS, but Assign RHS's VARREF 'CSR_MTIX_BIT' generates 32 bits.
+                                                          : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.int_controller_i'
+  147 |     else irq_id_ctrl_o = CSR_MTIX_BIT;   
+      |                        ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:108:37: Operator COND expects 33 bits on the Conditional False, but Conditional False's SIGNED generates 32 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  108 |   assign short_op_c = mulh_active_o ? $signed({mulh_carry_q, op_c_i}) : $signed(op_c_i);
+      |                                     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:111:63: Operator ADD expects 34 bits on the RHS, but RHS's SIGNED generates 32 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  111 |   assign short_mac = $signed(short_op_c) + $signed(short_mul) + $signed(short_round);
+      |                                                               ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:273:5: Operator ADD expects 32 bits on the LHS, but LHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  273 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:273:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  273 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:275:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  275 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:277:5: Operator ADD expects 32 bits on the RHS, but RHS's SIGNED generates 18 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  277 |   ) + $signed(
+      |     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_mult.sv:302:29: Operator ASSIGNW expects 32 bits on the Assign RHS, but Assign RHS's SIGNED generates 17 bits.
+                                                 : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  302 |   assign dot_short_op_b_ext = $signed(dot_short_op_b[1]);
+      |                             ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_mult.sv:312:28: Operator ASSIGNW expects 16 bits on the Assign RHS, but Assign RHS's SHIFTRS generates 17 bits.
+                                                : ... note: In instance 'tb_cv32e40p.cpu.core_i.ex_stage_i.mult_i'
+  312 |   assign clpx_shift_result = $signed(dot_short_result[31:15]) >>> clpx_shift_i;
+      |                            ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_hwloop_regs.sv:101:42: Operator EQ expects 32 bits on the RHS, but RHS's VARREF 'hwlp_regid_i' generates 1 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.gen_hwloop_regs.hwloop_regs_i'
+  101 |         if ((hwlp_we_i[2] == 1'b1) && (i == hwlp_regid_i)) begin
+      |                                          ^~
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:422:35: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's CONST '1'h1' generates 1 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  422 |             data_sign_extension_o = 1'b1;
+      |                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:893:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:893:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                   : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  893 |                     cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:894:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:894:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                   : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  894 |                     cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                           ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:895:79: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                               ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:895:59: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                   : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+  895 |                     cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1135:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 2 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1135 |               if (instr_rdata_i[24:23]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1239:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1239 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1249:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 4 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1249 |               if (instr_rdata_i[24:21]) illegal_insn_o = 1'b1;    
+      |               ^~
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1281:15: Logical operator IF expects 1 bit on the If, but If's SEL generates 5 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1281 |               if (instr_rdata_i[24:20]) illegal_insn_o = 1'b1;
+      |               ^~
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1349:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1349:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1349 |                 cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1350:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1350:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1350 |                 cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1351:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1351:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1351 |                 cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1352:75: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1352:55: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1352 |                 cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                       ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1479:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1479:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1479 |             cv32e40p_fpu_pkg::FP64    : apu_lat_o = (C_LAT_FP64<2)    ? C_LAT_FP64+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1480:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1480:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1480 |             cv32e40p_fpu_pkg::FP16    : apu_lat_o = (C_LAT_FP16<2)    ? C_LAT_FP16+1    : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1481:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1481:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1481 |             cv32e40p_fpu_pkg::FP16ALT : apu_lat_o = (C_LAT_FP16ALT<2) ? C_LAT_FP16ALT+1 : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_decoder.sv:1482:71: Operator COND expects 32 bits on the Conditional False, but Conditional False's CONST '2'h3' generates 2 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_decoder.sv:1482:51: Operator ASSIGN expects 2 bits on the Assign RHS, but Assign RHS's COND generates 32 bits.
+                                                    : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i.decoder_i'
+ 1482 |             cv32e40p_fpu_pkg::FP8     : apu_lat_o = (C_LAT_FP8<2)     ? C_LAT_FP8+1     : 2'h3;
+      |                                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_cs_registers.sv:521:34: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'tinfo_types' generates 16 bits.
+                                                         : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  521 |         CSR_TINFO: csr_rdata_int = tinfo_types;
+      |                                  ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:586:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  586 |         CSR_LPSTART0: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_start_i[0];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:587:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  587 |         CSR_LPEND0:   csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_end_i[0];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:588:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  588 |         CSR_LPCOUNT0: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_cnt_i[0];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:589:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  589 |         CSR_LPSTART1: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_start_i[1];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:590:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  590 |         CSR_LPEND1:   csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_end_i[1];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:591:39: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  591 |         CSR_LPCOUNT1: csr_rdata_int = !COREV_PULP ? 'b0 : hwlp_cnt_i[1];
+      |                                       ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:595:38: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  595 |         CSR_UHARTID: csr_rdata_int = !COREV_PULP ? 'b0 : hart_id_i;
+      |                                      ^
+%Warning-WIDTHTRUNC: rtl/cv32e40p_cs_registers.sv:597:37: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'COREV_PULP' generates 32 bits.
+                                                        : ... note: In instance 'tb_cv32e40p.cpu.core_i.cs_registers_i'
+  597 |         CSR_PRIVLV: csr_rdata_int = !COREV_PULP ? 'b0 : {30'h0, priv_lvl_q};
+      |                                     ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_id_stage.sv:661:35: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's UNSIGNED generates 5 bits.
+                                                     : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i'
+  661 |       OP_B_BMASK:       operand_b = $unsigned(operand_b_fw_id[4:0]);
+      |                                   ^
+%Warning-WIDTHEXPAND: rtl/cv32e40p_id_stage.sv:1484:30: Operator ASSIGNDLY expects 6 bits on the Assign RHS, but Assign RHS's CONST '5'h0' generates 5 bits.
+                                                      : ... note: In instance 'tb_cv32e40p.cpu.core_i.id_stage_i'
+ 1484 |       atop_ex_o              <= 5'b0;
+      |                              ^~
+%Warning-WIDTHTRUNC: tb_cv32e40p.sv:67:19: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's VARREF 'maxcyc' generates 64 bits.
+                                         : ... note: In instance 'tb_cv32e40p'
+   67 |             begin repeat (maxcyc) @(posedge clk); $display("TIMEOUT");  end
+      |                   ^~~~~~
+%Error-LIFETIME: tb_cv32e40p.sv:67:19: Invalid reference: Process might outlive variable `__Vrepeat1`.
+                                     : ... note: In instance 'tb_cv32e40p'
+                                     : ... Suggest use it as read-only to initialize a local copy at the beginning of the process, or declare it as static. It is also possible to refer by reference to objects and their members.
+   67 |             begin repeat (maxcyc) @(posedge clk); $display("TIMEOUT");  end
+      |                   ^~~~~~
+%Error: Exiting due to 1 error(s)
