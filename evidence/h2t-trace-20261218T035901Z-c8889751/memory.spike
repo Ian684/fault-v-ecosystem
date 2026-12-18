@@ -1,0 +1,38 @@
+warning: tohost and fromhost symbols not in ELF; can't communicate with target
+core   0: 0x00001000 (0x00000297) auipc   t0, 0x0
+core   0: 3 0x00001000 (0x00000297) x5  0x00001000
+core   0: 0x00001004 (0x02028593) addi    a1, t0, 32
+core   0: 3 0x00001004 (0x02028593) x11 0x00001020
+core   0: 0x00001008 (0xf1402573) csrr    a0, mhartid
+core   0: 3 0x00001008 (0xf1402573) x10 0x00000000
+core   0: 0x0000100c (0x0182a283) lw      t0, 24(t0)
+core   0: 3 0x0000100c (0x0182a283) x5  0x80001000 mem 0x00001018
+core   0: 0x00001010 (0x00028067) jr      t0
+core   0: 3 0x00001010 (0x00028067)
+core   0: 0x80001000 (0x00000f97) auipc   t6, 0x0
+core   0: 3 0x80001000 (0x00000f97) x31 0x80001000
+core   0: 0x80001004 (0x010f8f93) addi    t6, t6, 16
+core   0: 3 0x80001004 (0x010f8f93) x31 0x80001010
+core   0: 0x80001008 (0x305f9073) csrw    mtvec, t6
+core   0: 3 0x80001008 (0x305f9073) c773_mtvec 0x80001010
+core   0: 0x8000100c (0xff5fe06f) j       pc - 0x100c
+core   0: 3 0x8000100c (0xff5fe06f)
+core   0: 0x80000000 (0x110000b7) lui     ra, 0x11000
+core   0: 3 0x80000000 (0x110000b7) x1  0x11000000
+core   0: 0x80000004 (0x00008093) mv      ra, ra
+core   0: 3 0x80000004 (0x00008093) x1  0x11000000
+core   0: 0x80000008 (0x12345137) lui     sp, 0x12345
+core   0: 3 0x80000008 (0x12345137) x2  0x12345000
+core   0: 0x8000000c (0x67810113) addi    sp, sp, 1656
+core   0: 3 0x8000000c (0x67810113) x2  0x12345678
+core   0: 0x80000010 (0x0020a023) sw      sp, 0(ra)
+core   0: 3 0x80000010 (0x0020a023) mem 0x11000000 0x12345678
+core   0: 0x80000014 (0x00208123) sb      sp, 2(ra)
+core   0: 3 0x80000014 (0x00208123) mem 0x11000002 0x78
+core   0: 0x80000018 (0x00208503) lb      a0, 2(ra)
+core   0: 3 0x80000018 (0x00208503) x10 0x00000078 mem 0x11000002
+core   0: 0x8000001c (0x0000a503) lw      a0, 0(ra)
+core   0: 3 0x8000001c (0x0000a503) x10 0x12785678 mem 0x11000000
+core   0: 0x80000020 (0x00100073) ebreak
+core   0: exception trap_breakpoint, epc 0x80000020
+core   0:           tval 0x80000020

@@ -1,0 +1,566 @@
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sin_valid'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.020
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sin_data'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sin_ready'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sout_valid'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'sout_data'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'trap_seen'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'trap_cause'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: fault_v_asic_top.sv:27:55: Cell has missing pin: 'seq_busy'
+   27 |  fault_v_soc #(.UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                       ^~~~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'boot_ready'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'gpio_out'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'uart_tx'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'program_status'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'halted'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'halt_cause'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'fault_pc'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'fault_addr'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'pc'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'state'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'retire_valid'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'retire_rd_we'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'retire_pc'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'retire_instruction'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'retire_rd_data'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'retire_rd_addr'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'sin_ready'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'sout_valid'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'sout_data'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'trap_seen'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'trap_cause'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-PINMISSING: tb_core.sv:8:17: Cell has missing pin: 'seq_busy'
+    8 |     fault_v_soc dut(.clk,.rst,.boot_valid,.boot_addr,.boot_wdata,.boot_wstrb(4'hf),
+      |                 ^~~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:71:33: Operator SUB expects 25 bits on the LHS, but LHS's VARREF 'ng' generates 11 bits.
+                                              : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+   71 |     wire [AW+10:0] a_span = (ng - 11'd1) * v_a_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:71:33: Operator SUB expects 25 bits on the RHS, but RHS's CONST '11'h1' generates 11 bits.
+                                              : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+   71 |     wire [AW+10:0] a_span = (ng - 11'd1) * v_a_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:72:33: Operator SUB expects 25 bits on the LHS, but LHS's VARREF 'ng' generates 11 bits.
+                                              : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+   72 |     wire [AW+10:0] b_span = (ng - 11'd1) * v_b_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:72:33: Operator SUB expects 25 bits on the RHS, but RHS's CONST '11'h1' generates 11 bits.
+                                              : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+   72 |     wire [AW+10:0] b_span = (ng - 11'd1) * v_b_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:77:68: Operator ADD expects 27 bits on the LHS, but LHS's VARREF 'u_outputs' generates 11 bits.
+                                              : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+   77 |     wire [WW-1:0] d_end = WW'(u_dst_base) + (u_rq ? WW'((u_outputs + 11'd3) >> 2) : WW'(u_outputs)) - 1;
+      |                                                                    ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:77:68: Operator ADD expects 27 bits on the RHS, but RHS's CONST '11'h3' generates 11 bits.
+                                              : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+   77 |     wire [WW-1:0] d_end = WW'(u_dst_base) + (u_rq ? WW'((u_outputs + 11'd3) >> 2) : WW'(u_outputs)) - 1;
+      |                                                                    ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:199:61: Operator SHIFTR expects 14 bits on the LHS, but LHS's VARREF 'rm4' generates 11 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  199 |                 pushv[0] = 1'b1; pusha[0] = dst_r + AW'(rm4 >> 2);
+      |                                                             ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:202:61: Operator SHIFTR expects 14 bits on the LHS, but LHS's VARREF 'rm4' generates 11 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  202 |                 pushv[0] = 1'b1; pusha[0] = dst_r + AW'(rm4 >> 2);
+      |                                                             ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:206:43: Operator ADD expects 4 bits on the RHS, but RHS's SEL generates 1 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  206 |         for (int k = 0; k < P; k++) npush += pushv[k];
+      |                                           ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:58: Operator ADD expects 32 bits on the LHS, but LHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][3]));
+      |                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:58: Operator ADD expects 32 bits on the RHS, but RHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][3]));
+      |                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:74: Operator ADD expects 32 bits on the RHS, but RHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][3]));
+      |                                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:90: Operator ADD expects 32 bits on the RHS, but RHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][3]));
+      |                                                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:287:60: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'q_tail' generates 3 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  287 |                     if (pushv[k]) begin q_data[QIW'(q_tail + k)] <= pushd[k]; q_addr[QIW'(q_tail + k)] <= pusha[k]; end   
+      |                                                            ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:287:98: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'q_tail' generates 3 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  287 |                     if (pushv[k]) begin q_data[QIW'(q_tail + k)] <= pushd[k]; q_addr[QIW'(q_tail + k)] <= pusha[k]; end   
+      |                                                                                                  ^
+%Warning-WIDTHTRUNC: fv2_dot_engine2.sv:288:24: Operator ASSIGNDLY expects 3 bits on the Assign RHS, but Assign RHS's ADD generates 4 bits.
+                                              : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  288 |                 q_tail <= q_tail + npush;
+      |                        ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:289:44: Operator SUB expects 4 bits on the RHS, but RHS's VARREF 'pop' generates 1 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  289 |                 q_count <= q_count + npush - pop;
+      |                                            ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:291:38: Operator ADD expects 4 bits on the RHS, but RHS's LOGAND generates 1 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  291 |                 inflight <= inflight + (data_last && !do_abort) - exit_grp;
+      |                                      ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:291:65: Operator SUB expects 4 bits on the RHS, but RHS's VARREF 'exit_grp' generates 1 bits.
+                                               : ... note: In instance 'tb_core.dut.u_seq.u_eng'
+  291 |                 inflight <= inflight + (data_last && !do_abort) - exit_grp;
+      |                                                                 ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:115:30: Bit extraction of array[4:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  115 |                     0: r_base[cfg_addr[5:2]] <= cfg_wdata[AW-1:0];
+      |                              ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:116:29: Bit extraction of array[4:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  116 |                     1: r_cap[cfg_addr[5:2]]  <= cfg_wdata[W-2:0];
+      |                             ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:117:28: Bit extraction of array[4:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  117 |                     2: r_fb[cfg_addr[5:2]]   <= cfg_wdata[7:0];
+      |                            ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:114:35: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  114 |                 if (cfg_addr[5:2] < NR) case (cfg_addr[1:0])
+      |                                   ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:121:43: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  121 |                 automatic int e = cfg_addr[5:3];
+      |                                           ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:120:66: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  120 |             end else if (cfg_addr[7:6] == 2'b01 && cfg_addr[5:3] < NL) begin    
+      |                                                                  ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:162:37: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  162 |     wire [W-1:0] a_c = W'(n * W'(l_s[e_cur])) + W'(l_s[e_cur]) - W'(l_k[e_cur]);
+      |                                     ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:162:55: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  162 |     wire [W-1:0] a_c = W'(n * W'(l_s[e_cur])) + W'(l_s[e_cur]) - W'(l_k[e_cur]);
+      |                                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:162:72: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  162 |     wire [W-1:0] a_c = W'(n * W'(l_s[e_cur])) + W'(l_s[e_cur]) - W'(l_k[e_cur]);
+      |                                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:200:27: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  200 |     wire cert_job = l_kind[e_cur] == K_CERT;
+      |                           ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:209:36: Operator GTE expects 17 bits on the RHS, but RHS's REPLICATE generates 16 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  209 |     wire [W-1:0] xs_slot = (xs_sum >= {1'b0, cap_ir}) ? W'(xs_sum - {1'b0, cap_ir}) : W'(xs_sum);
+      |                                    ^~
+%Warning-WIDTHTRUNC: fv2_seq.sv:228:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  228 |     wire cancel_ok = cancel && (l_kind[e_cur] == K_CERT || l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_DBUF) &&
+      |                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:228:66: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  228 |     wire cancel_ok = cancel && (l_kind[e_cur] == K_CERT || l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_DBUF) &&
+      |                                                                  ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:228:94: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  228 |     wire cancel_ok = cancel && (l_kind[e_cur] == K_CERT || l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_DBUF) &&
+      |                                                                                              ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:232:45: Operator FUNCREF 'rwords' expects 32 bits on the Function Argument, but Function Argument's VARREF 'fr' generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  232 |     assign w_valid = (st == S_FILL) ? (fw < rwords(fr)) : ew_valid;
+      |                                             ^~~~~~
+%Warning-WIDTHEXPAND: fv2_seq.sv:246:47: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  246 |             [8'h10:8'h17]: if (stat_addr[2:0] < NR) stat_rdata = 32'(hi[stat_addr[2:0]]);
+      |                                               ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:247:47: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  247 |             [8'h18:8'h1f]: if (stat_addr[2:0] < NR) stat_rdata = 32'(slot_hi[stat_addr[2:0]]);
+      |                                               ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:248:47: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  248 |             [8'h20:8'h27]: if (stat_addr[2:0] < NR) stat_rdata = 32'(rd_lo[stat_addr[2:0]]);
+      |                                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:276:40: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  276 |             if (st == S_START && l_kind[e_cur] == K_CONV) xm_run <= 0;
+      |                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:277:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  277 |             if (st == S_WAIT && l_kind[e_cur] == K_CONV && ro == x_ring && ew_valid && w_ready)
+      |                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:282:75: Bit extraction of array[15:0] requires 4 bit index, not 8 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  282 |                 for (int b = 0; b < 4; b++) if (hw + 8'(b) < 8'(CH)) h_mem[hw + 8'(b)] <= ew_data[b*8 +: 8];
+      |                                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:286:51: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  286 |             if (cert_job && st == S_WAIT && l_mode[e_cur] && c_certified && e_busy && !abort_sent) begin
+      |                                                   ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:302:36: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'cmd_id' generates 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  302 |                         if (cmd_id >= NR || r_cap[cmd_id[2:0]] == 0) fail(5);
+      |                                    ^~
+%Warning-WIDTHTRUNC: fv2_seq.sv:305:52: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  305 |                         e_cur <= cmd_id; ri <= l_in[cmd_id]; ro <= l_out[cmd_id]; n_end <= cmd_arg;
+      |                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:305:73: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  305 |                         e_cur <= cmd_id; ri <= l_in[cmd_id]; ro <= l_out[cmd_id]; n_end <= cmd_arg;
+      |                                                                         ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:308:77: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  308 |                             automatic logic [W-1:0] dd = cmd_arg - (hi[l_out[cmd_id]] + 1'b1);
+      |                                                                             ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:309:42: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  309 |                             n <= hi[l_out[cmd_id]] + 1;
+      |                                          ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:311:60: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  311 |                             else if (cmd_arg != W'(hi[l_out[cmd_id]] + 1)) st <= S_POS1;
+      |                                                            ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:311:70: Operator ADD expects 32 bits on the LHS, but LHS's ARRAYSEL generates 16 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  311 |                             else if (cmd_arg != W'(hi[l_out[cmd_id]] + 1)) st <= S_POS1;
+      |                                                                      ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:307:40: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  307 |                         else if (l_kind[cmd_id] == K_CONV) begin
+      |                                        ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:306:36: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'cmd_id' generates 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  306 |                         if (cmd_id >= NL || !l_valid[cmd_id] || (!CERT_EN && l_kind[cmd_id] == K_CERT)) fail(5);
+      |                                    ^~
+%Warning-WIDTHTRUNC: fv2_seq.sv:306:53: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  306 |                         if (cmd_id >= NL || !l_valid[cmd_id] || (!CERT_EN && l_kind[cmd_id] == K_CERT)) fail(5);
+      |                                                     ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:306:84: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  306 |                         if (cmd_id >= NL || !l_valid[cmd_id] || (!CERT_EN && l_kind[cmd_id] == K_CERT)) fail(5);
+      |                                                                                    ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:315:36: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'cmd_id' generates 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  315 |                         if (cmd_id >= NR) fail(5); else begin rd_lo[cmd_id[2:0]] <= cmd_arg; done_pending <= 1; end
+      |                                    ^~
+%Warning-WIDTHEXPAND: fv2_seq.sv:320:33: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'fr' generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  320 |                     else if (fr == NR - 1) begin
+      |                                 ^~
+%Warning-WIDTHEXPAND: fv2_seq.sv:319:30: Operator FUNCREF 'rwords' expects 32 bits on the Function Argument, but Function Argument's VARREF 'fr' generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  319 |                     if (fw < rwords(fr)) begin if (w_ready) fw <= fw + 1; end
+      |                              ^~~~~~
+%Warning-WIDTHTRUNC: fv2_seq.sv:329:111: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  329 |                     hi_ir <= hi[ri]; cap_ir <= r_cap[ri]; slh_ir <= slot_hi[ri]; fb_ir <= r_fb[ri]; k_r <= l_k[e_cur];
+      |                                                                                                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:342:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  342 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:342:56: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  342 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:342:81: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  342 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                 ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:342:100: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  342 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:343:38: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  343 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                      ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:343:63: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  343 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:343:84: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  343 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:343:107: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  343 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                                                                                           ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:344:96: Operator FUNCREF 'rwords' expects 32 bits on the Function Argument, but Function Argument's VARREF 'ri' generates 3 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  344 |                         e_b <= r_base[ri] + AW'(p2_boff >> 2); e_blim <= (AW+1)'(r_base[ri]) + rwords(ri); e_bwrap <= rwords(ri);
+      |                                                                                                ^~~~~~
+%Warning-WIDTHEXPAND: fv2_seq.sv:344:119: Operator FUNCREF 'rwords' expects 32 bits on the Function Argument, but Function Argument's VARREF 'ri' generates 3 bits.
+                                        : ... note: In instance 'tb_core.dut.u_seq'
+  344 |                         e_b <= r_base[ri] + AW'(p2_boff >> 2); e_blim <= (AW+1)'(r_base[ri]) + rwords(ri); e_bwrap <= rwords(ri);
+      |                                                                                                                       ^~~~~~
+%Warning-WIDTHTRUNC: fv2_seq.sv:345:56: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  345 |                         if (dense_r) begin e_rq <= l_rq[e_cur]; e_dst <= l_outbuf[e_cur]; end
+      |                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:345:82: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  345 |                         if (dense_r) begin e_rq <= l_rq[e_cur]; e_dst <= l_outbuf[e_cur]; end
+      |                                                                                  ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:347:46: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  347 |                         if (dense_r && l_kind[e_cur] == K_CERT) begin c_init <= 1; st <= S_CINIT; end    
+      |                                              ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:353:48: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  353 |                         a_r <= hi[ri] - (W'(l_k[e_cur]) - W'(1)); dense_r <= 1;
+      |                                                ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:357:61: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  357 |                             cs_valid <= 0; cs_mode <= l_mode[e_cur]; cs_cert <= 0; cs_early <= 0; cs_cancel <= 0;
+      |                                                             ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:355:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  355 |                         if (l_kind[e_cur] == K_CERT) begin
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:360:115: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  360 |                         hi_ir <= hi[ri]; cap_ir <= r_cap[ri]; slh_ir <= slot_hi[ri]; fb_ir <= r_fb[ri]; k_r <= l_k[e_cur];
+      |                                                                                                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:363:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  363 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:363:56: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  363 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:363:81: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  363 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                 ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:363:100: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  363 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:364:38: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  364 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                      ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:364:59: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  364 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:364:84: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  364 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:364:105: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  364 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                                                                                         ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:365:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  365 |                         e_rqsh <= l_sh[e_cur]; e_dst <= l_outbuf[e_cur];
+      |                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:365:65: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  365 |                         e_rqsh <= l_sh[e_cur]; e_dst <= l_outbuf[e_cur];
+      |                                                                 ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:366:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  366 |                         e_b <= l_inbuf[e_cur]; e_blim <= 0; e_bwrap <= 0; e_start <= 1; st <= S_START;
+      |                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:352:31: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  352 |                     if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) begin
+      |                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:352:59: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  352 |                     if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) begin
+      |                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:377:86: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  377 |                         hi[ro] <= n; slot_hi[ro] <= slot_n; rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                                                      ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:380:34: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'n' generates 16 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  380 |                         if (W'(n + 1) == n_end) done_pending <= 1;
+      |                                  ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:381:37: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'n' generates 16 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  381 |                         st <= (W'(n + 1) == n_end) ? S_IDLE : S_POS1;    
+      |                                     ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:385:80: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  385 |                         if (l_kind[e_cur] == K_DRING) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                                                ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:385:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  385 |                         if (l_kind[e_cur] == K_DRING) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:382:40: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  382 |                     end else if (l_kind[e_cur] == K_CERT) begin
+      |                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:376:36: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  376 |                     else if (l_kind[e_cur] == K_CONV) begin
+      |                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:393:46: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  393 |                     rd_lo[ri] <= a_r + W'(l_s[e_cur]);           
+      |                                              ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:398:57: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  398 |                         fb_pending <= 1; e_cur <= l_next[e_cur]; st <= S_DENSE;
+      |                                                         ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:395:31: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  395 |                     if (l_mode[e_cur] && c_certified) begin      
+      |                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:417:107: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'tb_core.dut.u_seq'
+  417 |                         if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:417:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  417 |                         if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:417:63: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'tb_core.dut.u_seq'
+  417 |                         if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                               ^
+%Warning-WIDTHEXPAND: fv2_mmio.sv:105:28: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'cnt' generates 7 bits.
+                                        : ... note: In instance 'tb_core.dut.u_sio'
+  105 |     assign sin_ready = cnt < DEPTH;
+      |                            ^
+%Warning-WIDTHEXPAND: fv2_mmio.sv:117:24: Operator ADD expects 7 bits on the RHS, but RHS's VARREF 'push' generates 1 bits.
+                                        : ... note: In instance 'tb_core.dut.u_sio'
+  117 |             cnt <= cnt + push - pop;
+      |                        ^
+%Warning-WIDTHEXPAND: fv2_mmio.sv:117:31: Operator SUB expects 7 bits on the RHS, but RHS's VARREF 'pop' generates 1 bits.
+                                        : ... note: In instance 'tb_core.dut.u_sio'
+  117 |             cnt <= cnt + push - pop;
+      |                               ^
+%Warning-WIDTHTRUNC: fv2_soc.sv:271:24: Operator ASSIGNW expects 13 bits on the Assign RHS, but Assign RHS's COND generates 14 bits.
+                                      : ... note: In instance 'tb_core.dut'
+  271 |     wire [12:0] ra_loc = ra_sp ? e_ra_addr - 14'd4096 : e_ra_addr, rb_loc = rb_sp ? e_rb_addr - 14'd4096 : e_rb_addr;
+      |                        ^
+%Warning-WIDTHTRUNC: fv2_soc.sv:271:75: Operator ASSIGNW expects 13 bits on the Assign RHS, but Assign RHS's COND generates 14 bits.
+                                      : ... note: In instance 'tb_core.dut'
+  271 |     wire [12:0] ra_loc = ra_sp ? e_ra_addr - 14'd4096 : e_ra_addr, rb_loc = rb_sp ? e_rb_addr - 14'd4096 : e_rb_addr;
+      |                                                                           ^
+%Warning-WIDTHTRUNC: fv2_soc.sv:272:23: Operator ASSIGNW expects 13 bits on the Assign RHS, but Assign RHS's COND generates 14 bits.
+                                      : ... note: In instance 'tb_core.dut'
+  272 |     wire [12:0] w_loc = w_sp ? e_w_addr - 14'd4096 : e_w_addr;
+      |                       ^
+%Warning-WIDTHTRUNC: tb_core.sv:67:13: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'images' generates 32 bits.
+                                     : ... note: In instance 'tb_core'
+   67 |         if (!images) $fatal(1,"missing images");
+      |             ^
+%Warning-WIDTHTRUNC: tb_core.sv:72:17: Logical operator LOGNOT expects 1 bit on the LHS, but LHS's VARREF 'trace' generates 32 bits.
+                                     : ... note: In instance 'tb_core'
+   72 |             if (!trace) $fatal(1,"trace");
+      |                 ^
+%Warning-UNSIGNED: fault_v_memory.sv:30:23: Comparison is constant due to unsigned arithmetic
+                                          : ... note: In instance 'tb_core.dut.u_imem'
+   30 |  wire ram_hit=req_addr>=BASE_ADDR && word_index<WORDS && req_addr[1:0]==0;
+      |                       ^~
+%Warning-UNSIGNED: fault_v_memory.sv:31:25: Comparison is constant due to unsigned arithmetic
+                                          : ... note: In instance 'tb_core.dut.u_imem'
+   31 |  wire boot_hit=boot_addr>=BASE_ADDR && boot_index<WORDS && boot_addr[1:0]==0;
+      |                         ^~
+%Warning-UNOPTFLAT: fv2_soc.sv:75:17: Signal unoptimizable: Circular combinational logic: 'tb_core.dut.m_req_valid'
+   75 |     logic [2:0] m_req_valid,m_req_write,m_req_ready,m_rsp_valid,m_rsp_err,m_rsp_ready;
+      |                 ^~~~~~~~~~~
+                    fv2_soc.sv:75:17:      Example path: tb_core.dut.m_req_valid
+                    fault_v_mem_arbiter.sv:22:2:      Example path: ALWAYS
+                    fault_v_mem_arbiter.sv:19:26:      Example path: tb_core.dut.u_arb.grant
+                    fault_v_mem_arbiter.sv:32:2:      Example path: ALWAYS
+                    fv2_soc.sv:75:41:      Example path: tb_core.dut.m_req_ready
+                    fv2_soc.sv:126:5:      Example path: ALWAYS
+                    fv2_soc.sv:63:33:      Example path: tb_core.dut.request_target
+                    fv2_soc.sv:159:32:      Example path: ASSIGNW
+                    fv2_soc.sv:75:17:      Example path: tb_core.dut.m_req_valid
+make: Entering directory '/mnt/e/Codex/fv-wt-trace/tmp6cg_375w/obj_dir'
+make: Warning: File 'Vtb_core__ver.d' has modification time 0.93 s in the future
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_core__pch.h -o Vtb_core__pch.h.fast.gch
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_core__pch.h -o Vtb_core__pch.h.slow.gch
+echo "" > Vtb_core__ALL.verilator_deplist.tmp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.slow -c -o Vtb_core___024root__Slow.o Vtb_core___024root__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.slow -c -o Vtb_core___024root__DepSet_hf5fb91d4__0__Slow.o Vtb_core___024root__DepSet_hf5fb91d4__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.slow -c -o Vtb_core___024root__DepSet_h543a8c1a__0__Slow.o Vtb_core___024root__DepSet_h543a8c1a__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.slow -c -o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__Slow.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.slow -c -o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_hfb29661e__0__Slow.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_hfb29661e__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.slow -c -o Vtb_core__Syms.o Vtb_core__Syms.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.fast -c -o Vtb_core.o Vtb_core.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.fast -c -o Vtb_core___024root__DepSet_hf5fb91d4__0.o Vtb_core___024root__DepSet_hf5fb91d4__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.fast -c -o Vtb_core___024root__DepSet_hf5fb91d4__1.o Vtb_core___024root__DepSet_hf5fb91d4__1.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.fast -c -o Vtb_core___024root__DepSet_h543a8c1a__0.o Vtb_core___024root__DepSet_h543a8c1a__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.fast -c -o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_h5ce4cfe8__0.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_h5ce4cfe8__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.fast -c -o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_hfb29661e__0.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_hfb29661e__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-overloaded-virtual -Wno-shadow -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable     -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_core__pch.h.fast -c -o Vtb_core__main.o Vtb_core__main.cpp
+Archive ar -rcs Vtb_core__ALL.a Vtb_core.o Vtb_core___024root__DepSet_hf5fb91d4__0.o Vtb_core___024root__DepSet_hf5fb91d4__1.o Vtb_core___024root__DepSet_h543a8c1a__0.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_h5ce4cfe8__0.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_hfb29661e__0.o Vtb_core__main.o Vtb_core___024root__Slow.o Vtb_core___024root__DepSet_hf5fb91d4__0__Slow.o Vtb_core___024root__DepSet_h543a8c1a__0__Slow.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__Slow.o Vtb_core_sky130_sram_2kbyte_1rw1r_32x512_8__DepSet_hfb29661e__0__Slow.o Vtb_core__Syms.o
+g++     verilated.o verilated_timing.o verilated_threads.o Vtb_core__ALL.a    -pthread -lpthread -latomic   -o Vtb_core
+make: warning:  Clock skew detected.  Your build may be incomplete.
+rm Vtb_core__ALL.verilator_deplist.tmp
+make: Leaving directory '/mnt/e/Codex/fv-wt-trace/tmp6cg_375w/obj_dir'
