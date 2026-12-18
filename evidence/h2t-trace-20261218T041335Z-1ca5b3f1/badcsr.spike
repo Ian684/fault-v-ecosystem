@@ -1,0 +1,49 @@
+warning: tohost and fromhost symbols not in ELF; can't communicate with target
+core   0: 0x00001000 (0x00000297) auipc   t0, 0x0
+core   0: 3 0x00001000 (0x00000297) x5  0x00001000
+core   0: 0x00001004 (0x02028593) addi    a1, t0, 32
+core   0: 3 0x00001004 (0x02028593) x11 0x00001020
+core   0: 0x00001008 (0xf1402573) csrr    a0, mhartid
+core   0: 3 0x00001008 (0xf1402573) x10 0x00000000
+core   0: 0x0000100c (0x0182a283) lw      t0, 24(t0)
+core   0: 3 0x0000100c (0x0182a283) x5  0x80001000 mem 0x00001018
+core   0: 0x00001010 (0x00028067) jr      t0
+core   0: 3 0x00001010 (0x00028067)
+core   0: 0x80001000 (0x00000f97) auipc   t6, 0x0
+core   0: 3 0x80001000 (0x00000f97) x31 0x80001000
+core   0: 0x80001004 (0x010f8f93) addi    t6, t6, 16
+core   0: 3 0x80001004 (0x010f8f93) x31 0x80001010
+core   0: 0x80001008 (0x305f9073) csrw    mtvec, t6
+core   0: 3 0x80001008 (0x305f9073) c773_mtvec 0x80001010
+core   0: 0x8000100c (0xff5fe06f) j       pc - 0x100c
+core   0: 3 0x8000100c (0xff5fe06f)
+core   0: 0x80000000 (0x800001b7) lui     gp, 0x80000
+core   0: 3 0x80000000 (0x800001b7) x3  0x80000000
+core   0: 0x80000004 (0x20018193) addi    gp, gp, 512
+core   0: 3 0x80000004 (0x20018193) x3  0x80000200
+core   0: 0x80000008 (0x30519073) csrw    mtvec, gp
+core   0: 3 0x80000008 (0x30519073) c773_mtvec 0x80000200
+core   0: 0x8000000c (0x30046073) csrsi   mstatus, 8
+core   0: 3 0x8000000c (0x30046073) c768_mstatus 0x00001808
+core   0: 0x80000010 (0x7c00f073) csrci   unknown_7c0, 1
+core   0: 3 0x80000010 (0x7c00f073) c1984_unknown-csr 0x00000000
+core   0: 0x80000014 (0x110000b7) lui     ra, 0x11000
+core   0: 3 0x80000014 (0x110000b7) x1  0x11000000
+core   0: 0x80000018 (0x00500113) li      sp, 5
+core   0: 3 0x80000018 (0x00500113) x2  0x00000005
+core   0: 0x8000001c (0x7ff02273) csrr    tp, unknown_7ff
+core   0: exception trap_illegal_instruction, epc 0x8000001c
+core   0:           tval 0x7ff02273
+core   0: 0x80000200 (0x34102273) csrr    tp, mepc
+core   0: 3 0x80000200 (0x34102273) x4  0x8000001c
+core   0: 0x80000204 (0x00420213) addi    tp, tp, 4
+core   0: 3 0x80000204 (0x00420213) x4  0x80000020
+core   0: 0x80000208 (0x34121073) csrw    mepc, tp
+core   0: 3 0x80000208 (0x34121073) c833_mepc 0x80000020
+core   0: 0x8000020c (0x30200073) mret
+core   0: 3 0x8000020c (0x30200073) c768_mstatus 0x00001888 c784_mstatush 0x00000000 c1957_tcontrol 0x00000000
+core   0: 0x80000020 (0x7c00e073) csrsi   unknown_7c0, 1
+core   0: 3 0x80000020 (0x7c00e073) c1984_unknown-csr 0x00000001
+core   0: 0x80000024 (0x00100073) ebreak
+core   0: exception trap_breakpoint, epc 0x80000024
+core   0:           tval 0x80000024

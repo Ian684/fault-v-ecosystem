@@ -1,0 +1,290 @@
+{
+  "run_id": "h2t-trace-20261218T041335Z-1ca5b3f1",
+  "hardware": "90032da62ddfd2491d4ccefc83ad03ab84bd78ea",
+  "evidence_level": "SIM",
+  "cases": {
+    "timer": {
+      "events": 24,
+      "retired": 22,
+      "traps": [
+        3
+      ],
+      "irq_epc": [
+        64
+      ],
+      "stores": 2,
+      "csr_writes": 10,
+      "example_match": true,
+      "rejected": {
+        "16.irq_cause=80000003": "line 17: entry CSR list"
+      }
+    },
+    "memory": {
+      "events": 9,
+      "retired": 8,
+      "traps": [
+        3
+      ],
+      "irq_epc": [],
+      "stores": 2,
+      "csr_writes": 0,
+      "example_match": true,
+      "rejected": {
+        "5.addr=10000004": "event 5 addr: RTL 268435460 vs reference 268435456",
+        "5.wmask=8": "event 5 wmask: RTL 8 vs reference 4",
+        "5.wdata=00790000": "event 5 wdata: RTL 7929856 vs reference 7864320",
+        "6.rdata=12795678": "event 6 rdata: RTL 7929856 vs reference 7864320"
+      }
+    },
+    "illegal": {
+      "events": 14,
+      "retired": 12,
+      "traps": [
+        2,
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 10,
+      "example_match": true,
+      "rejected": {
+        "7.cause=00000003": "line 8: entry CSR list",
+        "7.epc=00000020": "line 8: imprecise entry",
+        "7.tval=fffffffe": "line 8: entry CSR list",
+        "4.mfvhalt=0": "event 4 mfvhalt: RTL 0 vs reference 1",
+        "7.writes=341=0000001c,342=00000002,343=ffffffff,300=00001800": "event 7 writes: RTL ((833, 28), (834, 2), (835, 4294967295), (768, 6144)) vs reference ((833, 28), (834, 2), (835, 4294967295), (768, 6272))"
+      }
+    },
+    "alu": {
+      "events": 21,
+      "retired": 20,
+      "traps": [
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 0,
+      "rejected": {
+        "1.pc=00000000": "event 1 pc: RTL 0 vs reference 4",
+        "1.insn=00600113": "event 1 insn: RTL 6291731 vs reference 7340307",
+        "1.rd=3": "event 1 rd: RTL 3 vs reference 2",
+        "1.value=00000006": "event 1 value: RTL 6 vs reference 7"
+      }
+    },
+    "lanes": {
+      "events": 10,
+      "retired": 9,
+      "traps": [
+        3
+      ],
+      "irq_epc": [],
+      "stores": 3,
+      "csr_writes": 0
+    },
+    "csr": {
+      "events": 9,
+      "retired": 8,
+      "traps": [
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 6,
+      "rejected": {
+        "1.writes=340=00000054": "event 1 writes: RTL ((832, 84),) vs reference ((832, 85),)"
+      }
+    },
+    "reset": {
+      "events": 3,
+      "retired": 2,
+      "traps": [
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 0,
+      "rejected": {
+        "0.value=00000000": "event 0 value: RTL 0 vs reference 128",
+        "1.value=40001100": "event 1 value: RTL 1073746176 vs reference 1083183360"
+      }
+    },
+    "ecall": {
+      "events": 14,
+      "retired": 12,
+      "traps": [
+        11,
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 10
+    },
+    "badcsr": {
+      "events": 14,
+      "retired": 12,
+      "traps": [
+        2,
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 10
+    },
+    "misload": {
+      "events": 14,
+      "retired": 12,
+      "traps": [
+        4,
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 10
+    },
+    "misstore": {
+      "events": 14,
+      "retired": 12,
+      "traps": [
+        6,
+        3
+      ],
+      "irq_epc": [],
+      "stores": 0,
+      "csr_writes": 10
+    },
+    "late": {
+      "events": 24,
+      "retired": 22,
+      "traps": [
+        3
+      ],
+      "irq_epc": [
+        64
+      ],
+      "stores": 2,
+      "csr_writes": 10
+    }
+  },
+  "exit": 0,
+  "policy": "docs/adr/0037-h2t-trace-v1.md",
+  "inputs": {
+    "run_h2t_trace.py": "ee877aa252571728f5a95523d055492dbe75bbe863fb1444e8b51f3da58e3897",
+    "h2t_trace_v1.py": "6066e3c9cd1163c4f5ce5248c2b5535d7c3646c788b017ee93d350a4bb84ef2a",
+    "h2t_trace_halt.cc": "781675ea51f789f1c73dd221184c06fc3bafa506efefbfd44e0a1cfe51f142aa"
+  },
+  "spike": "629f3dda2c8782a91f9d78555b2ac58b91e0ecde92caa31ff5172ef2e1e0b1ab",
+  "compiled_sources": {
+    "v2/rtl/v1_zmmul_p/fault_v_pkg.sv": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507",
+    "v2/rtl/v1_zmmul_p/a_stream_pkg.sv": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+    "v2/rtl/h2t/h2t_csr.sv": "f83af3f556f54e4e5377eebc7978590902b638e2ef0a0b99f5b50ba454b3757b",
+    "v2/rtl/h2t/h2t_clint.sv": "bf7e4b6f40a428a3479b4a40a871a4643ab4923605585b0778b37f60c0a27949",
+    "v2/rtl/v1_zmmul_p/alu.sv": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418",
+    "v2/rtl/v1_zmmul_p/branch_compare.sv": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+    "v2/rtl/h2t/control_fsm.sv": "bbc0af9912920214c3dff209a473d23270d8740e80baff59cfc234ef5cb103eb",
+    "v2/rtl/v1_zmmul_p/custom_exec.sv": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b",
+    "v2/rtl/v1_zmmul_p/decoder.sv": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+    "v2/rtl/v1_zmmul_p/fault_v_accelerator.sv": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+    "v2/rtl/v1_zmmul_p/fault_v_asic_top.sv": "75d03ea9082ae6ee13f0a9bb0f7408d437d4d589c7723d0faa0b96e7c8b8b163",
+    "v2/rtl/h2t/fault_v_cpu.sv": "1639466e274af28e5db8fbfa785e59185095638963083beed3e6f9a83085f88b",
+    "v2/rtl/v1_zmmul_p/fault_v_dma.sv": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+    "v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+    "v2/rtl/v1_zmmul_p/fault_v_io.sv": "b20d76f181ed3b15266bbbb529b929590634bd28958178e7faa368a7f2f72700",
+    "v2/rtl/v1_zmmul_p/fault_v_job_regs.sv": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+    "v2/rtl/v1_zmmul_p/fault_v_loader.sv": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+    "v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+    "v2/rtl/v1_zmmul_p/fault_v_memory.sv": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+    "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+    "v2/rtl/v1_zmmul_p/imm_gen.sv": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+    "v2/rtl/v1_zmmul_p/load_extract.sv": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+    "v2/rtl/v1_zmmul_p/pc_reg.sv": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+    "v2/rtl/v1_zmmul_p/regfile.sv": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+    "v2/rtl/v1_zmmul_p/store_align.sv": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+    "v2/rtl/v1_zmmul_p/uart_tx.sv": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+    "v2/rtl/feed/fv2_dot_engine2.sv": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed",
+    "v2/rtl/state/fv2_ring_chk.sv": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+    "v2/rtl/bounds/fv2_cert_unit.sv": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571",
+    "v2/rtl/h2t/fv2_seq.sv": "bf70d2b6f234d75657d49d2d99c7c65b232d0c873e88abfac5e93cea8207214f",
+    "v2/rtl/soc/fv2_mem.sv": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313",
+    "v2/rtl/h2t/fv2_mmio.sv": "29f3a7b38d1e7de2538a83db75a271a71cb2b34d18f13909cccf5bc92f5926d5",
+    "v2/rtl/h2t/fv2_soc.sv": "a4d7e36cd1298617a0b863c55824ada97948f4016578156b22c4f1cc48c0be8e",
+    "final/design/macros/model.v": "7ac78a401f144ef19c165f82a75d7cba287bd678a69f50dd6afcfbc2ec6335ae",
+    "v2/verify/h2t/tb_core.sv": "92ba66e0bd83421924873f126b034df69c8f47ef03f88423cf632678c06f9c8b"
+  },
+  "command": [
+    "wsl",
+    "-d",
+    "Ubuntu-D",
+    "-u",
+    "anton",
+    "--exec",
+    "bash",
+    "-lc",
+    "bash build.sh"
+  ],
+  "simulation_exit": 0,
+  "extension": "03c3272e9378a936729947aab7fd2710bafec9f1d0cfb6209e621e3d4562bc10",
+  "findings": {
+    "mtvec": "0x203 -> 0x200 RTL vs relocated 0x80000201 Spike. Direct vector requested on Spike.",
+    "misa": "RTL 40901100 (M/U premature), Spike 40001100 (RV32IM M-only privilege)",
+    "reset_mip": "Both 00000080. ADR-0032 immediate MTIP interpretation vs section 3 zero."
+  },
+  "sha256": {
+    "alu.elf": "c25e8b90063e6cb6894762087fd484869b37427bb4dde21ddc05511485ad21b1",
+    "alu.s": "8e456214f2ce2c4c548cd32f02ade95a5084110227bff4513eb1ac239737cac5",
+    "alu.spike": "b4fa2b70471f4db7830697049f5c7495fe6aa039eba09c80ac5a82e6f0a91df0",
+    "alu.trace": "5a952cfe0cfeef90cf2486efb9180981085c609f1ad6f34e1ea81eda2999c93c",
+    "badcsr.elf": "f09526ee42847176aae8b15117c581c2f4baff2e17bf255d9031756b5ee4755e",
+    "badcsr.s": "f3a89439af554d68a25f8f94c0be9f4200a226898d3b992f6606518ff94e09b0",
+    "badcsr.spike": "d2ca4fa3a9f96a6dddefe0606e27fb790e749e55c43c6d0baf03b3cc388ed75e",
+    "badcsr.trace": "114e634b375c687c6c60bfca1af107fb4ebb7ca6d3e26943d2b6a495031b5583",
+    "build.log": "4f7d089c0b061ca2ffe953a0a251a286ade28fdb2663f772ad304e177b787ed0",
+    "build.sh": "007a1b05b468117b28a444a892471d2ffd984e44b1ac7d2de41d57fc4f2a2fda",
+    "csr.elf": "0a21d23b6565c890f37c55b0285449edfc5279052e8a8ce45dbe58dbea7f048f",
+    "csr.s": "1699671f5e1e1b415ddcc9dc36115a3a1375901b675267332030e14543fd6fe2",
+    "csr.spike": "8af7a5ae533a5337179e71af3b5064cdfd2cbfd7e7c68ea452d4a97440242b44",
+    "csr.trace": "c6f295f66362de50b4921381aa7f7eccafe97d6283c1865c53b8d17a246e4816",
+    "ecall.elf": "c5057546d091b9c83d02cab8e279241f694ebf23dd26725c17e11a216088fa90",
+    "ecall.s": "740364e7f5e8fe2cd519a1ff723d37c07b4ba50369646eefd6f52668f148a4e9",
+    "ecall.spike": "810bec2a519f462b7321f199a4906a6364951e251bc15df9622f6facd3a01266",
+    "ecall.trace": "f23ab01a05514e9ca686edb8aaa178bfc2e0fa098227e9696edce3d4f683ab7b",
+    "files.txt": "4c2f81d65bcf83eb97157f08d680808b972b787030f8ed764602c8c899d3b7d2",
+    "illegal.elf": "f2b884fbb1b6cf5be6059589e09ea9cf7dccd71fbddecbb740470a3bd518598e",
+    "illegal.s": "80cb9049b3c91dc94f0907cf61e1940cdfba0380080365350bc86df8964a9b21",
+    "illegal.spike": "99cbd9b44d119927c793d471ec77aba36c348578e098bc8eb92203f572042cb1",
+    "illegal.trace": "7b30ea18eeff813c289efa2cc5ec925a340ab2c60b0310e94a9c068caa64e72d",
+    "images.txt": "a0236a312395868ff8e1e5f00d82da5683d702efcaf0ec9fc0a66c86e48de456",
+    "lanes.elf": "366028c3ea3d7d6641add4e11eaa7b648a96ef450aa5e7291e1490c95703c6e6",
+    "lanes.s": "5e36a97c919f05fd65c3103d2fedc7c93168659b6ccc3e8539cdf2e6fcb873c1",
+    "lanes.spike": "2a2111c988b2d0e64859be73214d39b951ae087f8b3e26c99a27c4da2a34b3bd",
+    "lanes.trace": "1b73b1aacc8561c304e42e61a123f96422a73f4116d694473839b8901b13571c",
+    "late.elf": "947bab9a5da9880bde2bcb90d3104f9fbaf3a5b8235ec8355199accd973052da",
+    "late.s": "9398b0ea6f15dda6ad8704c31f0b0ed81c5cef3cfab5ee0e5c23b5e80299a699",
+    "late.spike": "2e02a94ef2eda95d49b758d85a620bdac5250a4aac3f22e32ca95bb5f52aa019",
+    "late.trace": "5ca31666fd7639f0134882458ddc557b25a2b2e55bb74eab373a71c5160a1c3e",
+    "memory.elf": "2355bec74c7ed30f46bd96556b0ebe1667b418340822504a6487fc40ea0a733a",
+    "memory.s": "d3c3a2759c5072ca76fa0f0daf35f6c86f2c9a62932f6813ce77a9c71716b898",
+    "memory.spike": "ade6e1baa95b1a633fbac0d3224c997fafbebb36b897796016198ea20d071b2a",
+    "memory.trace": "789281f995bdaeea87613b51edc58087027c621ea0f8e14a5e3ea74c64d988b4",
+    "misload.elf": "0f75f0f3d305a5fd2f2bd292a106f1965333fd8336899d74667c31931d7a6f2d",
+    "misload.s": "cae5673c3700453799043343e7035a72f90e340517cf6ef1a77e865ed860cd46",
+    "misload.spike": "caded291f2922024aef443532983005c0b060c141a4fd873d4eaccc83abb83f5",
+    "misload.trace": "c63bd4c0399f1507b5cf6d2481cd5aa18fd9ce6d3cbcd914d54a82eb9fe0ae29",
+    "misstore.elf": "a2413a18f25d62b4b276cabd16df0cee5cfc02a59b7d37b62998d41c12699ecd",
+    "misstore.s": "81bdc0ae3b0ea8262958fae2a48c6a6a5823f949e05618ddc73e1fd4bc4bd9f2",
+    "misstore.spike": "0c1874215ff78f097040b82520aa21c07b8c7e7702446d89dfc7f118bb6802d7",
+    "misstore.trace": "643f65c921cce29f14a624f8e517c6c99ff14a2ae9ca469a7204182a1e4d2c8b",
+    "raw.elf": "b614be35c64b09a82eb0a4e4f103c87fb8096b227276739e155514c67e110079",
+    "raw.s": "8742b4d54fa5e41cd2b486f34465a5b3d96ddfd86aeb600033d087de314d8dc9",
+    "raw.spike": "05d32d127bf273d90916b48227d414dbf615e1bdf8de47279fc18fd32e2376d2",
+    "reset.elf": "3f6668c67c0f100243645ffd6a174c91ba825cdfc98fb73b2ac7695c4f653136",
+    "reset.s": "431174748bcc2fb8d02e3bad769bb6b88587201176e658286b3dd1f3329118ca",
+    "reset.spike": "7904d8065936d29a44c60244e02459b2f7425d8e5b07c468e224877235447a59",
+    "reset.trace": "32da35d7b79acfa6ab0f499073e4fcce0e6afb5cd2a1ca123cbc999c902ac113",
+    "rtl.log": "13672b2dc7019aeada63ab5639e84dd04275e7709a34e69d1deae27b9083b0b5",
+    "timer.elf": "1563bf0c13c7ef8dab04cfe1adc6b1610d93bc132a307350e9662f9312a1214d",
+    "timer.s": "f83d79e12c7e288b85296227b8324293a4b9a3661ee0b3f155bb21379739298b",
+    "timer.spike": "f7410a8c8c7637558182ee667507f14ec68ab28d9db9c92dae19eca054acaedc",
+    "timer.trace": "76b2fc54ca069bfe5b090d217257061018ff56708a4e1a06061d38ac7afd4e01",
+    "tools.log": "eb030e50aeb4ab74113d1970f9fdd46902d51f99e856ac79877b3f23516ce931"
+  }
+}
