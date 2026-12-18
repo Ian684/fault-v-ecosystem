@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261218-rel05-lab10-o02",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-18T05:19:05.021049+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop, Remote Control), 2026-12-18",
+  "question": "FINAL_REPORT 還是舊的 72／8，O02 也還寫著「拒絕」。要照新結果更新嗎？（LAB10、O02 改為 PASS，只在模擬範圍；E 73／7；LAB04 登記限制；trace v1 與 Spike 比對）請回「核准更新」或「先不要」。",
+  "owner_messages": [
+    "核准"
+  ],
+  "repository_head_at_approval": "8741b496b5d26e2a1b9501a46b31b0f4a1d9fd74",
+  "source_of_changes": "Codex implementations verified by Claude reruns: ADR 0037 (k8-lab10-cert-20261218T041529Z-e17cc835), ADR 0038 (lab04-20261218T035712Z-14633a05), ADR 0039 (o02-h2t1-20261218T035806Z-74d76b38), ADR 0040 (h2t-trace-20261218T041335Z-1ca5b3f1); commit 8741b49",
+  "rel05": {
+    "final_report_sha256_before": "7a9a302fd23f0c8c6a5fc24290ec9459ce5aafc49e8ea813325aa8faf1c5c221",
+    "final_report_sha256_approved": "968317b83617425e094fc458de1732ff49d1cf5eea7967911ba890c13fa8b893",
+    "final_report_sha256_after_status_update": "3d8d266c09d82ce46ead620dc0ac7546f970e9600afb8ce7388b626d9af1f595",
+    "note": "The owner approved the described update; the exact approved text was written by the agent after approval. After that the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "7a9a302fd23f0c8c6a5fc24290ec9459ce5aafc49e8ea813325aa8faf1c5c221",
+    "FINAL_REPORT.approved.md": "968317b83617425e094fc458de1732ff49d1cf5eea7967911ba890c13fa8b893",
+    "FINAL_REPORT.after-rel05.md": "3d8d266c09d82ce46ead620dc0ac7546f970e9600afb8ce7388b626d9af1f595"
+  }
+}
