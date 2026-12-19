@@ -24,6 +24,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[1]
 HARDWARE = ROOT.parent / "Fault_V2_Diamond/fault-v"
 RUNNER = ROOT / "packages/fault-sdk/v2_board_run.py"
+CONTRACTS = ROOT / "contracts"
 BITS = {"fv2-pynq-k4_75": ("v2/fpga/g8_board/out/K4_75/K4_75", ""),
         "fv2-pynq-h2t-k4_62": ("v2/fpga/h2t_board/out/H2T5_K4_62_main/H2T5_K4_62_main", "h2t/")}
 HOST = "xilinx@192.168.2.99"
@@ -165,7 +166,7 @@ def main():
     (out / "fv2_board_run.py").write_bytes(runner)
     files = ["fv2_board_run.py", "board_install.sh", "faultv_board.pub", "SHA256SUMS"]
     for target in targets:
-        manifest = json.loads((ROOT / f"contracts/{target}.target.json").read_text(encoding="utf-8"))
+        manifest = json.loads((CONTRACTS / f"{target}.target.json").read_text(encoding="utf-8"))
         stem, sub = BITS[target]
         for ext, key in ((".bit", "bitstream"), (".hwh", "hwh")):
             data = (HARDWARE / (stem + ext)).read_bytes()
