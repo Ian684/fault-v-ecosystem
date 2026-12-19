@@ -13,6 +13,9 @@ REVIEWED_RUNNERS = (
     "3c6af13f3bd924fcba2c8f027b431342c3b1d70aa77d574387186c5e32cc06d6",
     "f4f2d16b969fd740731032d968306434ac8bf49b7063131fd83706ac71d47f64",
     "0bb81f549d14900cf035d468d11e6aa7be08381c4500f82aa0b16fa3d6526e28",
+    # ADR 0043: target-aware runner; owner approval in chat 2026-12-19 (evidence/owner-approval-20261219-runner-h2t),
+    # no independent code review.
+    "548b17b70643ea423533a4afa8bc9bce64eac1467be9089ea570071d6946d52b",
 )
 LEGACY_CONTROL_DIGESTS = {
     "k8-v2-board-bitstream-negative-20261211T011718Z-41cc905b":

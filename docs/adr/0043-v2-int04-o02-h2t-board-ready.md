@@ -1,7 +1,8 @@
 # ADR 0043: INT04 and O02 on fv2-pynq-h2t-k4_62, ready for one owner board session
 
-Date: 2026-12-19. Status: accepted for RTL; the board part waits for the owner session and an independent review of
-the runner change.
+Date: 2026-12-19. Status: accepted for RTL. The runner change was approved by the owner the same day (「我核准改動」,
+`evidence/owner-approval-20261219-runner-h2t`; no independent code review) and replaced `v2_board_run.py`
+(sha256 `548b17b7…`, added to `REVIEWED_RUNNERS`). The board part waits only for the owner session.
 
 ## Context
 

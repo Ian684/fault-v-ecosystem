@@ -70,7 +70,7 @@ bash owner_run.sh
 ```
 
 3. Only the owner answers login and sudo prompts during installation and revocation. Check `INSTALL OK`
-   and runner SHA-256 `0bb81f549d14900cf035d468d11e6aa7be08381c4500f82aa0b16fa3d6526e28`.
+   and runner SHA-256 `548b17b70643ea423533a4afa8bc9bce64eac1467be9089ea570071d6946d52b` (ADR 0043; owner-approved target-aware revision of `0bb81f54…`).
    In PowerShell run the profile once. The automated step uses pinned SSH, BatchMode and noninteractive sudo.
 
 ```powershell

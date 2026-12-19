@@ -1,6 +1,9 @@
-"""Device-side runner for the locked 2.0 board target fv2-pynq-k4_75 (PYNQ-Z2, K4_75).
+"""Device-side runner for the locked 2.0 board targets fv2-pynq-k4_75 (K4_75) and fv2-pynq-h2t-k4_62 (PYNQ-Z2).
 
 Installed root-owned and run through one narrow sudo rule, so it trusts nothing from the caller except data:
+- The bundle's manifest names one of the two locked targets; its approved bitstream/HWH (own root-owned directory,
+  own hashes from the target's locked manifest; both targets have the same PL identity registers) is the only one
+  loaded for it (ADR 0043).
 - Only the approved bitstream/HWH are loaded. Root reads them once from the root-owned BITSTREAM_DIR, checks
   their SHA-256 against the locked manifest, and programs a root-only copy of exactly those bytes.
 - The bundle directory is only read: fixed file names, regular files only, never through a link, each in one
@@ -36,6 +39,10 @@ TARGET = "fv2-pynq-k4_75"
 BITSTREAM = {"fv2.bit": "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf",
              "fv2.hwh": "c3b4206e5c43b5faf366aae66001de7398297c6b532d413b645aa9bd959d3024"}
 IDENTITY = (0xF2B00100, 4, 0x90083128)
+# Second locked target (contracts/fv2-pynq-h2t-k4_62.target.json board.bitstream / board.hwh), installed beside it.
+H2T_TARGET = "fv2-pynq-h2t-k4_62"
+H2T_BITSTREAM = {"fv2.bit": "b261e2cc345f433e21514bdecbb09d6afe2451cbb36be7d43ab2135004cfeb2a",
+                 "fv2.hwh": "8a826300e548ebe7374900283d20d867e82ae47601a665a8779ac60a02e49b5c"}
 REGIONS = ((0x00000000, 16384), (0x10000000, 16384), (0x10010000, 4096))
 CTRL, STAT, ADDR, DATA, IN_DATA, IN_LEVEL = 0x00, 0x04, 0x08, 0x0C, 0x10, 0x14
 OUT_TS, OUT_DATA, OUT_LEVEL, OUT_CRC, OUT_COUNT, IN_CONSUMED = 0x18, 0x1C, 0x20, 0x2C, 0x30, 0x34
@@ -44,6 +51,7 @@ MAX_LOADS, MAX_INPUTS, MAX_RESULTS, DEADLINE_S = 9216, 65536, 16384, 120
 # Root-owned locations; nothing the caller names is used as a path except the bundle directory, which is only
 # read (by fixed file names, regular files only, never through a link) and never written.
 BITSTREAM_DIR = "/usr/local/share/fv2-board"
+H2T_BITSTREAM_DIR = "/usr/local/share/fv2-board/h2t"
 RECEIPT_DIR = "/var/lib/fv2-board"
 LOCK_PATH = "/run/fv2-board/lock"
 LOCK_OWNER_UID = 0
@@ -51,6 +59,15 @@ PRIVATE_DIR = "/run"                               # root-only copy of the appro
 RECEIPT_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}\.jsonl")
 LIMITS = {"manifest.json": 1 << 16, "load.hex": 1 << 20, "stream.bin": 4 * MAX_INPUTS,
           "fv2.bit": 1 << 23, "fv2.hwh": 1 << 20}
+
+
+def approved(target):
+    """(root-owned directory, {file: sha256}) of the bitstream approved for a locked target."""
+    if target == TARGET:
+        return BITSTREAM_DIR, BITSTREAM
+    if target == H2T_TARGET:
+        return H2T_BITSTREAM_DIR, H2T_BITSTREAM
+    raise Rejected("bundle is not for a locked 2.0 target")
 
 
 class Rejected(Exception):
@@ -93,8 +110,8 @@ def read_bundle(path):
             manifest = json.loads(read_file(directory, "manifest.json"))
         except ValueError:
             raise Rejected("manifest.json is not JSON") from None
-        if not isinstance(manifest, dict) or manifest.get("target") != TARGET or manifest.get("mode") not in ("halt", "stream"):
-            raise Rejected("bundle is not for the locked 2.0 target")
+        if not isinstance(manifest, dict) or manifest.get("target") not in (TARGET, H2T_TARGET) or manifest.get("mode") not in ("halt", "stream"):
+            raise Rejected("bundle is not for a locked 2.0 target")
         files = manifest.get("files_sha256")
         if not isinstance(files, dict) or set(files) not in ({"load.hex"}, {"load.hex", "stream.bin"}):
             raise Rejected("bundle file list is invalid")
@@ -206,27 +223,28 @@ def run(cli, args):
             def log(event, **values):
                 output.write(json.dumps({"event": event, "utc": datetime.now(timezone.utc).isoformat(), **values}) + "\n")
 
-            log("begin", host=socket.gethostname(), target=TARGET, mode=manifest["mode"], loads=len(loads),
+            bitstream_dir, bitstream = approved(manifest["target"])
+            log("begin", host=socket.gethostname(), target=manifest["target"], mode=manifest["mode"], loads=len(loads),
                 inputs=len(inputs), results=manifest["results"], files_sha256=manifest["files_sha256"])
             mmio, identified = None, False
             private = tempfile.mkdtemp(prefix="fv2-", dir=PRIVATE_DIR)
             try:
                 os.chmod(private, 0o700)
-                source = open_dir(BITSTREAM_DIR)
+                source = open_dir(bitstream_dir)
                 try:
-                    approved = {name: read_file(source, name) for name in BITSTREAM}
+                    files = {name: read_file(source, name) for name in bitstream}
                 finally:
                     os.close(source)
-                for name, wanted in BITSTREAM.items():
-                    if sha256(approved[name]).hexdigest() != wanted:
+                for name, wanted in bitstream.items():
+                    if sha256(files[name]).hexdigest() != wanted:
                         raise Rejected(f"{name} differs from the locked manifest")
                     # The hashed bytes themselves are written to the root-only copy that is programmed.
-                    (Path(private) / name).write_bytes(approved[name])
+                    (Path(private) / name).write_bytes(files[name])
                 Overlay(str(Path(private) / "fv2.bit"))
                 mmio = MMIO(0x43C00000, 0x10000)
                 found = tuple(int(mmio.read(reg)) for reg in (ID, CAND, PARAMS))
                 log("identity", id=found[0], candidate=found[1], params=found[2], clock_mhz=float(Clocks.fclk0_mhz),
-                    bitstream_sha256=BITSTREAM)
+                    bitstream_sha256=bitstream)
                 if found != IDENTITY:
                     raise Rejected("unexpected PL identity")
                 identified = True

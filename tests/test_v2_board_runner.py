@@ -31,6 +31,23 @@ class ReviewedRunnerTests(unittest.TestCase):
         self.assertIn(sha256(RUNNER.read_bytes()).hexdigest(), release_check.REVIEWED_RUNNERS)
 
 
+class RunnerTargetTests(unittest.TestCase):
+    def test_each_locked_target_has_its_own_approved_bitstream(self):
+        # ADR 0043: the bundle names the target; each target's bitstream hashes come from its own locked manifest.
+        root = Path(__file__).resolve().parents[1]
+        for target in (runner.TARGET, runner.H2T_TARGET):
+            manifest = json.loads((root / f"contracts/{target}.target.json").read_text(encoding="utf-8"))
+            directory, hashes = runner.approved(target)
+            self.assertEqual(hashes, {"fv2.bit": manifest["board"]["bitstream"]["sha256"],
+                                      "fv2.hwh": manifest["board"]["hwh"]["sha256"]})
+            registers = manifest["board"]["expected_registers"]
+            self.assertEqual(runner.IDENTITY, (int(registers["ID"], 16), registers["CAND_ID"],
+                                               int(registers["PARAMS"], 16)))
+        self.assertNotEqual(runner.approved(runner.TARGET)[0], runner.approved(runner.H2T_TARGET)[0])
+        with self.assertRaises(runner.Rejected):
+            runner.approved("fv2-pynq-other")
+
+
 @unittest.skipIf(os.name != "posix", "uses POSIX dir_fd, links and FIFOs")
 class RunnerInputTests(unittest.TestCase):
     def setUp(self):
@@ -90,7 +107,7 @@ class RunnerInputTests(unittest.TestCase):
         self.write(b"20000000 00000001\n", b"")
         self.rejected("outside the 2.0 memory map")
         self.write(b"00000000 00000013\n", b"", target="fv1-asic-core")
-        self.rejected("not for the locked 2.0 target")
+        self.rejected("not for a locked 2.0 target")
 
     def test_receipt_name_is_a_plain_name(self):
         for name in ("../etc/ld.so.preload", "/etc/x.jsonl", "a/b.jsonl", "x.json", "x y.jsonl"):

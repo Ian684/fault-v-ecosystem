@@ -201,7 +201,7 @@ def require_reviewed_runner_for_h2t():
     if RUNNER_SHA256 not in release_check.REVIEWED_RUNNERS or H2T_TARGET.encode() not in (
             ROOT / "packages/fault-sdk/v2_board_run.py").read_bytes():
         raise ValueError("the reviewed runner does not support fv2-pynq-h2t-k4_62 yet (ADR 0043 candidate "
-                         "packages/fault-sdk/v2_board_run_h2t_candidate.py awaits an independent review)")
+                         "approval, ADR 0043)")
 
 
 def bundle(folder, mode, rtl, inputs, results, target=TARGET, rtl_stream=None):
@@ -309,8 +309,9 @@ def main():
                                    "session is approved separately (2026-12-19: 直接做完INT4 O02到可以上板)")
     failures = []
     try:
-        if target == TARGET and RUNNER_SHA256 != "0bb81f549d14900cf035d468d11e6aa7be08381c4500f82aa0b16fa3d6526e28":
-            raise ValueError("local runner differs from ADR 0024")
+        # ADR 0024 runner 0bb81f54…, made target-aware by ADR 0043 (owner-approved 2026-12-19).
+        if target == TARGET and RUNNER_SHA256 != "548b17b70643ea423533a4afa8bc9bce64eac1467be9089ea570071d6946d52b":
+            raise ValueError("local runner differs from ADR 0024/0043")
         if target != TARGET:
             require_reviewed_runner_for_h2t()
         code, out, err = remote(f"sha256sum {RUNNER}; date -u +%Y-%m-%dT%H:%M:%SZ; uname -r; sudo -n -l")
