@@ -18,6 +18,7 @@ from uuid import uuid4
 
 from run_rtl import ROOT, execute, hardware_blob, sha
 from run_v2_sdk import RTL_ORDER, RTL_TAIL
+import v2_target  # noqa: E402
 
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "packages/fault-cc"))
@@ -127,19 +128,18 @@ def main():
     cli.add_argument("--wsl", default="Ubuntu-D")
     cli.add_argument("--cases", nargs="+", default=[case for case, *_ in CASES])
     cli.add_argument("--rtl-patch", type=Path, help="mutation study only: JSON {file, old, new} applied to staged RTL")
+    v2_target.add_argument(cli)
     args = cli.parse_args()
     run_id = datetime.now(timezone.utc).strftime("k7-v2-nn-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
     evidence.mkdir()
     scratch.mkdir()
-    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": "fv2-pynq-k4_75",
+    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": args.target,
               "scope": "FaultCC IR -> bound fv2c + fw2 -> 2.0 RTL via the board AXI loader; per-hop exact check",
               "models": {}}
     try:
-        status = verify_v2_targets(args.hardware)["fv2-pynq-k4_75"]
-        entry = next(item for item in read_json((CONTRACTS / "target.lock.json").read_bytes())["v2_targets"]
-                     if item["id"] == "fv2-pynq-k4_75")
-        manifest = read_json((CONTRACTS / entry["manifest"]).read_bytes())
+        entry, manifest, status, inherited = v2_target.load(args.target, args.hardware)
+        report["inherited_from_default"] = inherited
         commit = entry["hardware_commit"]
         report.update(hardware_commit=commit, contract_sha256=entry["contract_sha256"], target_status=status["status"])
         bound = {name: digest for group in manifest["bound_files"].values() for name, digest in group.items()}
@@ -165,17 +165,17 @@ def main():
         patch = read_json(args.rtl_patch.read_bytes()) if args.rtl_patch else None
         if patch:
             report["evidence_level"] = "SIM_MUTANT"
-        paths = [name for name in manifest["bitstream_sources"] if name.endswith((".sv", ".v"))]
-        if paths[:2] != RTL_ORDER or not set(RTL_TAIL) <= set(paths):
-            raise ValueError("manifest bitstream sources lack the expected 2.0 SoC files")
+        paths = v2_target.rtl_paths(manifest, args.target)
         rtl = scratch / "rtl"
         rtl.mkdir()
         for name in paths:
             raw = hardware_blob(args.hardware, commit, name)
             if sha(raw) != manifest["bitstream_sources"][name]["git_blob_sha256"]:
                 raise ValueError(f"RTL source not bound by the manifest: {name}")
-            if name.endswith("/fv2_soc.sv"):
-                raw = raw.replace(b"sin_valid = 1'b0", b"sin_valid").replace(b"sin_data = 32'd0", b"sin_data")
+            patched = v2_target.verilator_patch(name, raw, args.target)
+            if patched != raw:
+                report.setdefault("verilator_staged_sha256", {})[name] = sha(patched)
+            raw = patched
             if patch and Path(name).name == patch["file"]:
                 old, new = patch["old"].encode(), patch["new"].encode()
                 if raw.count(old) != 1 or old == new:

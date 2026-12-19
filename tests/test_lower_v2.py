@@ -105,12 +105,22 @@ class LowerV2Test(unittest.TestCase):
             copy = Path(folder) / "v2_bound"
             shutil.copytree(lower_v2.BOUND, copy)
             (copy / "fw2/fv2_main.c").write_bytes((copy / "fw2/fv2_main.c").read_bytes() + b"\n")
-            original, lower_v2.BOUND = lower_v2.BOUND, copy
+            original, lower_v2.BOUND_SETS = lower_v2.BOUND_SETS, (copy, *lower_v2.BOUND_SETS[1:])
             try:
-                with self.assertRaises(ValueError):
+                with self.assertRaisesRegex(ValueError, "ABI_MISMATCH"):
                     lower_v2.bound_tools(MANIFEST)
             finally:
-                lower_v2.BOUND = original
+                lower_v2.BOUND_SETS = original
+
+    def test_bound_tools_pick_the_set_of_each_target(self):
+        # ADR 0042: the second target binds a different fv2c.py, so its own vendored set is chosen.
+        h2t = json.loads((ROOT / "contracts/fv2-pynq-h2t-k4_62.target.json").read_text(encoding="utf-8"))
+        self.assertEqual(lower_v2.bound_tools(MANIFEST)[0].parent.name, "v2_bound")
+        self.assertEqual(lower_v2.bound_tools(h2t)[0].parent.name, "v2_bound_h2t")
+        other = json.loads(json.dumps(h2t))
+        other["bound_files"]["compiler"]["v2/tools/fv2c.py"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "no vendored"):
+            lower_v2.bound_tools(other)
 
 
 if __name__ == "__main__":

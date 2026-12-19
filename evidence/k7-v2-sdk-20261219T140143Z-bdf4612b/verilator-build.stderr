@@ -1,0 +1,42 @@
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'uart_rx'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.020
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_valid'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_data'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_ready'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sout_valid'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sout_data'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'trap_seen'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'trap_cause'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'seq_busy'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:60:77: Cell has missing pin: 'uart_rx'
+   60 |                       .CPU_REQ_REG(CPU_REQ_REG), .CPU_REQ_DEC(CPU_REQ_DEC)) u_soc(
+      |                                                                             ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:60:77: Cell has missing pin: 'trap_seen'
+   60 |                       .CPU_REQ_REG(CPU_REQ_REG), .CPU_REQ_DEC(CPU_REQ_DEC)) u_soc(
+      |                                                                             ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:60:77: Cell has missing pin: 'trap_cause'
+   60 |                       .CPU_REQ_REG(CPU_REQ_REG), .CPU_REQ_DEC(CPU_REQ_DEC)) u_soc(
+      |                                                                             ^~~~~
+%Error-UNSUPPORTED: fv2_soc.sv:31:18: Unsupported: Default value on module input: 'uart_rx'
+   31 |     input  logic uart_rx = 1'b1,      
+      |                  ^~~~~~~
+%Error: Exiting due to 1 error(s)

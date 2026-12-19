@@ -7,6 +7,7 @@ plus an independent opcode check of every IMEM word: only RV32I, Zmmul and the d
 import json
 
 MARCH = "rv32i_zmmul"
+SUPERSETS = ("rv32im_zicsr",)
 LIMIT_STACK = 768
 
 START = """    .section .text.start,"ax",@progbits
@@ -99,7 +100,9 @@ def illegal(word):
 
 def build(work, sources, execute, manifest, entry, *, include_dirs=(), cflags=(), linux=()):
     """Compile, link and check; returns the image description and the load list."""
-    if manifest["isa"]["march"] != MARCH:
+    # A superset target (fv2-pynq-h2t-k4_62, ADR 0041) runs rv32i_zmmul images as a declared subset; its own
+    # extensions (divide, Zicsr, traps) are not emitted, and illegal() below still rejects them in the image.
+    if manifest["isa"]["march"] not in (MARCH, *SUPERSETS):
         raise ValueError("UNSUPPORTED_TARGET: manifest ISA differs from the SDK's rv32i_zmmul support")
     mem = regions(manifest)
     (work / "fv2_target.h").write_text(header(manifest), encoding="ascii", newline="\n")
@@ -139,7 +142,8 @@ def build(work, sources, execute, manifest, entry, *, include_dirs=(), cflags=()
     (work / "load.hex").write_text("".join(f"{addr:08x} {word:08x}\n" for addr, word in loads), encoding="ascii",
                                    newline="\n")
     image = {"target": entry["id"], "contract_sha256": entry["contract_sha256"],
-             "hardware_commit": entry["hardware_commit"], "march": MARCH, "entry": symbols["_start"],
+             "hardware_commit": entry["hardware_commit"], "march": MARCH, "target_march": manifest["isa"]["march"],
+             "entry": symbols["_start"],
              "imem_words": len(imem), "dmem_base": symbols["__data_start"], "dmem_words": len(dmem),
              "stack_bytes": mem["dmem"][0] + mem["dmem"][1] - symbols["__bss_end"],
              "zmmul_instructions": sum(1 for word in imem if word & 127 == 0x33 and word >> 25 == 1),

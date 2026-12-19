@@ -1,0 +1,452 @@
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_valid'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+                     ... For warning description see https://verilator.org/warn/PINMISSING?v=5.020
+                     ... Use "/* verilator lint_off PINMISSING */" and lint_on around source to disable this message.
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_data'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sin_ready'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sout_valid'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'sout_data'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'trap_seen'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'trap_cause'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:51:87: Cell has missing pin: 'seq_busy'
+   51 |         fault_v_soc #(.DMEM_DELAY(DMEM_DELAY), .UART_CLKS_PER_BIT(UART_CLKS_PER_BIT)) u_soc(
+      |                                                                                       ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:60:77: Cell has missing pin: 'trap_seen'
+   60 |                       .CPU_REQ_REG(CPU_REQ_REG), .CPU_REQ_DEC(CPU_REQ_DEC)) u_soc(
+      |                                                                             ^~~~~
+%Warning-PINMISSING: fv2_board_impl.sv:60:77: Cell has missing pin: 'trap_cause'
+   60 |                       .CPU_REQ_REG(CPU_REQ_REG), .CPU_REQ_DEC(CPU_REQ_DEC)) u_soc(
+      |                                                                             ^~~~~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:71:33: Operator SUB expects 25 bits on the LHS, but LHS's VARREF 'ng' generates 11 bits.
+                                              : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+   71 |     wire [AW+10:0] a_span = (ng - 11'd1) * v_a_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:71:33: Operator SUB expects 25 bits on the RHS, but RHS's CONST '11'h1' generates 11 bits.
+                                              : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+   71 |     wire [AW+10:0] a_span = (ng - 11'd1) * v_a_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:72:33: Operator SUB expects 25 bits on the LHS, but LHS's VARREF 'ng' generates 11 bits.
+                                              : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+   72 |     wire [AW+10:0] b_span = (ng - 11'd1) * v_b_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:72:33: Operator SUB expects 25 bits on the RHS, but RHS's CONST '11'h1' generates 11 bits.
+                                              : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+   72 |     wire [AW+10:0] b_span = (ng - 11'd1) * v_b_stride;
+      |                                 ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:77:68: Operator ADD expects 27 bits on the LHS, but LHS's VARREF 'u_outputs' generates 11 bits.
+                                              : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+   77 |     wire [WW-1:0] d_end = WW'(u_dst_base) + (u_rq ? WW'((u_outputs + 11'd3) >> 2) : WW'(u_outputs)) - 1;
+      |                                                                    ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:77:68: Operator ADD expects 27 bits on the RHS, but RHS's CONST '11'h3' generates 11 bits.
+                                              : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+   77 |     wire [WW-1:0] d_end = WW'(u_dst_base) + (u_rq ? WW'((u_outputs + 11'd3) >> 2) : WW'(u_outputs)) - 1;
+      |                                                                    ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:199:61: Operator SHIFTR expects 14 bits on the LHS, but LHS's VARREF 'rm4' generates 11 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  199 |                 pushv[0] = 1'b1; pusha[0] = dst_r + AW'(rm4 >> 2);
+      |                                                             ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:202:61: Operator SHIFTR expects 14 bits on the LHS, but LHS's VARREF 'rm4' generates 11 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  202 |                 pushv[0] = 1'b1; pusha[0] = dst_r + AW'(rm4 >> 2);
+      |                                                             ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:206:43: Operator ADD expects 4 bits on the RHS, but RHS's SEL generates 1 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  206 |         for (int k = 0; k < P; k++) npush += pushv[k];
+      |                                           ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:58: Operator ADD expects 32 bits on the LHS, but LHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][2]));
+      |                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:58: Operator ADD expects 32 bits on the RHS, but RHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][2]));
+      |                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:74: Operator ADD expects 32 bits on the RHS, but RHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][2]));
+      |                                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:265:90: Operator ADD expects 32 bits on the RHS, but RHS's EXTENDS generates 18 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  265 |                 s3[k] <= b2 ? bq2[k] : 32'(18'(p2[k][0]) + 18'(p2[k][1]) + 18'(p2[k][2]) + 18'(p2[k][2]));
+      |                                                                                          ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:287:60: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'q_tail' generates 3 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  287 |                     if (pushv[k]) begin q_data[QIW'(q_tail + k)] <= pushd[k]; q_addr[QIW'(q_tail + k)] <= pusha[k]; end   
+      |                                                            ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:287:98: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'q_tail' generates 3 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  287 |                     if (pushv[k]) begin q_data[QIW'(q_tail + k)] <= pushd[k]; q_addr[QIW'(q_tail + k)] <= pusha[k]; end   
+      |                                                                                                  ^
+%Warning-WIDTHTRUNC: fv2_dot_engine2.sv:288:24: Operator ASSIGNDLY expects 3 bits on the Assign RHS, but Assign RHS's ADD generates 4 bits.
+                                              : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  288 |                 q_tail <= q_tail + npush;
+      |                        ^~
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:289:44: Operator SUB expects 4 bits on the RHS, but RHS's VARREF 'pop' generates 1 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  289 |                 q_count <= q_count + npush - pop;
+      |                                            ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:291:38: Operator ADD expects 4 bits on the RHS, but RHS's LOGAND generates 1 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  291 |                 inflight <= inflight + (data_last && !do_abort) - exit_grp;
+      |                                      ^
+%Warning-WIDTHEXPAND: fv2_dot_engine2.sv:291:65: Operator SUB expects 4 bits on the RHS, but RHS's VARREF 'exit_grp' generates 1 bits.
+                                               : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq.u_eng'
+  291 |                 inflight <= inflight + (data_last && !do_abort) - exit_grp;
+      |                                                                 ^
+%Warning-WIDTHEXPAND: h2t_csr.sv:97:78: Bit extraction of var[31:0] requires 5 bit index, not 2 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_cpu.u_csr'
+   97 |     wire counter_off = !priv_m && user_counter && !(addr[4:0]<3 && mcounteren[addr[1:0]]);
+      |                                                                              ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:116:30: Bit extraction of array[4:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  116 |                     0: r_base[cfg_addr[5:2]] <= cfg_wdata[AW-1:0];
+      |                              ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:117:29: Bit extraction of array[4:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  117 |                     1: r_cap[cfg_addr[5:2]]  <= cfg_wdata[W-2:0];
+      |                             ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:118:28: Bit extraction of array[4:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  118 |                     2: r_fb[cfg_addr[5:2]]   <= cfg_wdata[7:0];
+      |                            ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:115:35: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  115 |                 if (cfg_addr[5:2] < NR) case (cfg_addr[1:0])
+      |                                   ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:122:43: Operator ASSIGN expects 32 bits on the Assign RHS, but Assign RHS's SEL generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  122 |                 automatic int e = cfg_addr[5:3];
+      |                                           ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:121:66: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  121 |             end else if (cfg_addr[7:6] == 2'b01 && cfg_addr[5:3] < NL) begin    
+      |                                                                  ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:166:37: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  166 |     wire [W-1:0] a_c = W'(n * W'(l_s[e_cur])) + W'(l_s[e_cur]) - W'(l_k[e_cur]);
+      |                                     ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:166:55: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  166 |     wire [W-1:0] a_c = W'(n * W'(l_s[e_cur])) + W'(l_s[e_cur]) - W'(l_k[e_cur]);
+      |                                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:166:72: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  166 |     wire [W-1:0] a_c = W'(n * W'(l_s[e_cur])) + W'(l_s[e_cur]) - W'(l_k[e_cur]);
+      |                                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:204:27: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  204 |     wire cert_job = l_kind[e_cur] == K_CERT;
+      |                           ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:213:36: Operator GTE expects 17 bits on the RHS, but RHS's REPLICATE generates 16 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  213 |     wire [W-1:0] xs_slot = (xs_sum >= {1'b0, cap_ir}) ? W'(xs_sum - {1'b0, cap_ir}) : W'(xs_sum);
+      |                                    ^~
+%Warning-WIDTHTRUNC: fv2_seq.sv:232:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  232 |     wire cancel_ok = cancel && (l_kind[e_cur] == K_CERT || l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_DBUF) &&
+      |                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:232:66: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  232 |     wire cancel_ok = cancel && (l_kind[e_cur] == K_CERT || l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_DBUF) &&
+      |                                                                  ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:232:94: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  232 |     wire cancel_ok = cancel && (l_kind[e_cur] == K_CERT || l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_DBUF) &&
+      |                                                                                              ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:258:47: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  258 |             [8'h10:8'h17]: if (stat_addr[2:0] < NR) stat_rdata = 32'(hi[stat_addr[2:0]]);
+      |                                               ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:259:47: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  259 |             [8'h18:8'h1f]: if (stat_addr[2:0] < NR) stat_rdata = 32'(slot_hi[stat_addr[2:0]]);
+      |                                               ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:260:47: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  260 |             [8'h20:8'h27]: if (stat_addr[2:0] < NR) stat_rdata = 32'(rd_lo[stat_addr[2:0]]);
+      |                                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:290:40: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  290 |             if (st == S_START && l_kind[e_cur] == K_CONV) xm_run <= 0;
+      |                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:291:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  291 |             if (st == S_WAIT && l_kind[e_cur] == K_CONV && ro == x_ring && ew_valid && w_ready)
+      |                                       ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:293:40: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'x_ring' generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  293 |             if (st == S_FILL && x_ring < NR && selected[x_ring])
+      |                                        ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:299:76: Operator LT expects 32 bits on the LHS, but LHS's SEL generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  299 |                 if (cfg_addr >= 8'h80 && cfg_addr < 8'h98 && cfg_addr[2:0] < NR) begin
+      |                                                                            ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:315:75: Bit extraction of array[15:0] requires 4 bit index, not 8 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  315 |                 for (int b = 0; b < 4; b++) if (hw + 8'(b) < 8'(CH)) h_mem[hw + 8'(b)] <= ew_data[b*8 +: 8];
+      |                                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:319:51: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  319 |             if (cert_job && st == S_WAIT && l_mode[e_cur] && c_certified && e_busy && !abort_sent) begin
+      |                                                   ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:335:36: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'cmd_id' generates 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  335 |                         if (cmd_id >= NR || r_cap[cmd_id[2:0]] == 0) fail(5);
+      |                                    ^~
+%Warning-WIDTHTRUNC: fv2_seq.sv:338:52: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  338 |                         e_cur <= cmd_id; ri <= l_in[cmd_id]; ro <= l_out[cmd_id]; n_end <= cmd_arg;
+      |                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:338:73: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  338 |                         e_cur <= cmd_id; ri <= l_in[cmd_id]; ro <= l_out[cmd_id]; n_end <= cmd_arg;
+      |                                                                         ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:341:77: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  341 |                             automatic logic [W-1:0] dd = cmd_arg - (hi[l_out[cmd_id]] + 1'b1);
+      |                                                                             ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:342:42: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  342 |                             n <= hi[l_out[cmd_id]] + 1;
+      |                                          ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:344:60: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  344 |                             else if (cmd_arg != W'(hi[l_out[cmd_id]] + 1)) st <= S_POS1;
+      |                                                            ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:344:70: Operator ADD expects 32 bits on the LHS, but LHS's ARRAYSEL generates 16 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  344 |                             else if (cmd_arg != W'(hi[l_out[cmd_id]] + 1)) st <= S_POS1;
+      |                                                                      ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:340:40: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  340 |                         else if (l_kind[cmd_id] == K_CONV) begin
+      |                                        ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:339:36: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'cmd_id' generates 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  339 |                         if (cmd_id >= NL || !l_valid[cmd_id] || (!CERT_EN && l_kind[cmd_id] == K_CERT)) fail(5);
+      |                                    ^~
+%Warning-WIDTHTRUNC: fv2_seq.sv:339:53: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  339 |                         if (cmd_id >= NL || !l_valid[cmd_id] || (!CERT_EN && l_kind[cmd_id] == K_CERT)) fail(5);
+      |                                                     ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:339:84: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  339 |                         if (cmd_id >= NL || !l_valid[cmd_id] || (!CERT_EN && l_kind[cmd_id] == K_CERT)) fail(5);
+      |                                                                                    ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:348:36: Operator GTE expects 32 bits on the LHS, but LHS's VARREF 'cmd_id' generates 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  348 |                         if (cmd_id >= NR) fail(5); else begin rd_lo[cmd_id[2:0]] <= cmd_arg; done_pending <= 1; end
+      |                                    ^~
+%Warning-WIDTHEXPAND: fv2_seq.sv:353:33: Operator EQ expects 32 bits on the LHS, but LHS's VARREF 'fr' generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  353 |                     else if (fr == NR - 1) begin
+      |                                 ^~
+%Warning-WIDTHTRUNC: fv2_seq.sv:362:111: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  362 |                     hi_ir <= hi[ri]; cap_ir <= r_cap[ri]; slh_ir <= slot_hi[ri]; fb_ir <= r_fb[ri]; k_r <= l_k[e_cur];
+      |                                                                                                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:375:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  375 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:375:56: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  375 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:375:81: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  375 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                 ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:375:100: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  375 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:376:38: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  376 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                      ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:376:63: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  376 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:376:84: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  376 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:376:107: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  376 |                         e_m <= l_cout[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur]; e_rqsh <= l_sh[e_cur];
+      |                                                                                                           ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:377:96: Operator FUNCREF 'rwords' expects 32 bits on the Function Argument, but Function Argument's VARREF 'ri' generates 3 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  377 |                         e_b <= r_base[ri] + AW'(p2_boff >> 2); e_blim <= (AW+1)'(r_base[ri]) + rwords(ri); e_bwrap <= rwords(ri);
+      |                                                                                                ^~~~~~
+%Warning-WIDTHEXPAND: fv2_seq.sv:377:119: Operator FUNCREF 'rwords' expects 32 bits on the Function Argument, but Function Argument's VARREF 'ri' generates 3 bits.
+                                        : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  377 |                         e_b <= r_base[ri] + AW'(p2_boff >> 2); e_blim <= (AW+1)'(r_base[ri]) + rwords(ri); e_bwrap <= rwords(ri);
+      |                                                                                                                       ^~~~~~
+%Warning-WIDTHTRUNC: fv2_seq.sv:378:56: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  378 |                         if (dense_r) begin e_rq <= l_rq[e_cur]; e_dst <= l_outbuf[e_cur]; end
+      |                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:378:82: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  378 |                         if (dense_r) begin e_rq <= l_rq[e_cur]; e_dst <= l_outbuf[e_cur]; end
+      |                                                                                  ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:380:46: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  380 |                         if (dense_r && l_kind[e_cur] == K_CERT) begin c_init <= 1; st <= S_CINIT; end    
+      |                                              ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:386:48: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  386 |                         a_r <= hi[ri] - (W'(l_k[e_cur]) - W'(1)); dense_r <= 1;
+      |                                                ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:390:61: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  390 |                             cs_valid <= 0; cs_mode <= l_mode[e_cur]; cs_cert <= 0; cs_early <= 0; cs_cancel <= 0;
+      |                                                             ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:388:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  388 |                         if (l_kind[e_cur] == K_CERT) begin
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:393:115: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  393 |                         hi_ir <= hi[ri]; cap_ir <= r_cap[ri]; slh_ir <= slot_hi[ri]; fb_ir <= r_fb[ri]; k_r <= l_k[e_cur];
+      |                                                                                                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:396:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  396 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:396:56: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  396 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:396:81: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  396 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                 ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:396:100: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  396 |                         e_a <= l_w[e_cur]; e_as <= l_as[e_cur]; e_bias <= l_bias[e_cur]; e_g <= l_g[e_cur];
+      |                                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:397:38: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  397 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                      ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:397:59: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  397 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:397:84: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  397 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                                                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:397:105: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  397 |                         e_m <= l_cout[e_cur]; e_rq <= l_rq[e_cur]; e_relu <= l_relu[e_cur]; e_rqm <= l_m[e_cur];
+      |                                                                                                         ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:398:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  398 |                         e_rqsh <= l_sh[e_cur]; e_dst <= l_outbuf[e_cur];
+      |                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:398:65: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  398 |                         e_rqsh <= l_sh[e_cur]; e_dst <= l_outbuf[e_cur];
+      |                                                                 ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:399:39: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  399 |                         e_b <= l_inbuf[e_cur]; e_blim <= 0; e_bwrap <= 0; e_start <= 1; st <= S_START;
+      |                                       ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:385:31: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  385 |                     if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) begin
+      |                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:385:59: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  385 |                     if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) begin
+      |                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:410:86: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  410 |                         hi[ro] <= n; slot_hi[ro] <= slot_n; rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                                                      ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:413:34: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'n' generates 16 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  413 |                         if (W'(n + 1) == n_end) done_pending <= 1;
+      |                                  ^
+%Warning-WIDTHEXPAND: fv2_seq.sv:414:37: Operator ADD expects 32 bits on the LHS, but LHS's VARREF 'n' generates 16 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  414 |                         st <= (W'(n + 1) == n_end) ? S_IDLE : S_POS1;    
+      |                                     ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:418:80: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  418 |                         if (l_kind[e_cur] == K_DRING) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                                                ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:418:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  418 |                         if (l_kind[e_cur] == K_DRING) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:415:40: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  415 |                     end else if (l_kind[e_cur] == K_CERT) begin
+      |                                        ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:409:36: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  409 |                     else if (l_kind[e_cur] == K_CONV) begin
+      |                                    ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:426:46: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  426 |                     rd_lo[ri] <= a_r + W'(l_s[e_cur]);           
+      |                                              ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:431:57: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  431 |                         fb_pending <= 1; e_cur <= l_next[e_cur]; st <= S_DENSE;
+      |                                                         ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:428:31: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  428 |                     if (l_mode[e_cur] && c_certified) begin      
+      |                               ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:450:107: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                       : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  450 |                         if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                                                                           ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:450:35: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  450 |                         if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                   ^
+%Warning-WIDTHTRUNC: fv2_seq.sv:450:63: Bit extraction of array[7:0] requires 3 bit index, not 4 bits.
+                                      : ... note: In instance 'top.t.dut.g_soc.u_soc.u_seq'
+  450 |                         if (l_kind[e_cur] == K_DRING || l_kind[e_cur] == K_CERT) rd_lo[ri] <= a_r + W'(l_s[e_cur]);
+      |                                                               ^
+%Warning-WIDTHEXPAND: fv2_mmio.sv:106:28: Operator LT expects 32 bits on the LHS, but LHS's VARREF 'cnt' generates 7 bits.
+                                        : ... note: In instance 'top.t.dut.g_soc.u_soc.u_sio'
+  106 |     assign sin_ready = cnt < DEPTH;
+      |                            ^
+%Warning-WIDTHEXPAND: fv2_mmio.sv:119:24: Operator ADD expects 7 bits on the RHS, but RHS's VARREF 'push' generates 1 bits.
+                                        : ... note: In instance 'top.t.dut.g_soc.u_soc.u_sio'
+  119 |             cnt <= cnt + push - pop;
+      |                        ^
+%Warning-WIDTHEXPAND: fv2_mmio.sv:119:31: Operator SUB expects 7 bits on the RHS, but RHS's VARREF 'pop' generates 1 bits.
+                                        : ... note: In instance 'top.t.dut.g_soc.u_soc.u_sio'
+  119 |             cnt <= cnt + push - pop;
+      |                               ^
+%Warning-UNSIGNED: fault_v_memory.sv:30:23: Comparison is constant due to unsigned arithmetic
+                                          : ... note: In instance 'top.t.dut.g_soc.u_soc.u_imem'
+   30 |  wire ram_hit=req_addr>=BASE_ADDR && word_index<WORDS && req_addr[1:0]==0;
+      |                       ^~
+%Warning-UNSIGNED: fault_v_memory.sv:31:25: Comparison is constant due to unsigned arithmetic
+                                          : ... note: In instance 'top.t.dut.g_soc.u_soc.u_imem'
+   31 |  wire boot_hit=boot_addr>=BASE_ADDR && boot_index<WORDS && boot_addr[1:0]==0;
+      |                         ^~

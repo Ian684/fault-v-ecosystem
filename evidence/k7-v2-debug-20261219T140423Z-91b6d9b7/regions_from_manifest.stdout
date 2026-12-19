@@ -1,0 +1,52 @@
+{
+  "source": "faultsim",
+  "target": "fv2-pynq-h2t-k4_62",
+  "target_status": "APPROVED_STAGED",
+  "results": [
+    {
+      "op": "regions",
+      "regions": {
+        "imem": [
+          "0x00000000",
+          16384
+        ],
+        "dmem": [
+          "0x10000000",
+          16384
+        ],
+        "scratchpad": [
+          "0x10010000",
+          4096
+        ],
+        "clint": [
+          "0x02000000",
+          65536
+        ],
+        "plic": [
+          "0x0C000000",
+          4194304
+        ],
+        "program_status": [
+          "0x20000000",
+          4
+        ],
+        "uart": [
+          "0x20000100",
+          12
+        ],
+        "gpio": [
+          "0x20000200",
+          12
+        ],
+        "sequencer_mmio": [
+          "0x20001000",
+          4096
+        ],
+        "stream_io": [
+          "0x20002000",
+          16
+        ]
+      }
+    }
+  ]
+}

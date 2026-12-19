@@ -31,8 +31,9 @@ MUTANTS = [
 CASES = ["pu3_gap", "pu3_flat", "pu3_gap-full_scale", "pu3_flat-full_scale"]
 
 
-def nn(hardware, patch=None):
-    argv = [sys.executable, "-B", str(ROOT / "tests/run_v2_nn.py"), "--hardware", str(hardware), "--cases", *CASES]
+def nn(hardware, patch=None, target="fv2-pynq-k4_75"):
+    argv = [sys.executable, "-B", str(ROOT / "tests/run_v2_nn.py"), "--hardware", str(hardware), "--cases", *CASES,
+            "--target", target]
     if patch:
         argv += ["--rtl-patch", str(patch)]
     proc = subprocess.run(argv, cwd=ROOT, capture_output=True, timeout=3600)
@@ -43,14 +44,15 @@ def nn(hardware, patch=None):
 
 def main():
     hardware = Path(sys.argv[sys.argv.index("--hardware") + 1])
+    target = sys.argv[sys.argv.index("--target") + 1] if "--target" in sys.argv else "fv2-pynq-k4_75"
     run_id = datetime.now(timezone.utc).strftime("k7-v2-mutations-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
     evidence.mkdir()
     scratch.mkdir()
-    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": "fv2-pynq-k4_75",
+    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": target,
               "harness": "tests/run_v2_nn.py --cases " + " ".join(CASES), "mutants": {}}
     try:
-        code, line, receipt = nn(hardware)
+        code, line, receipt = nn(hardware, target=target)
         report["control"] = {"run_id": line["run_id"], "exit": code, "receipt_sha256": sha(receipt.read_bytes())}
         if code:
             raise ValueError(f"unmutated control failed: {line}")
@@ -59,7 +61,7 @@ def main():
         for name, kind, file, old, new in MUTANTS:
             patch = scratch / f"{name}.json"
             patch.write_text(json.dumps({"file": file, "old": old, "new": new, "mutant": name}), encoding="ascii")
-            code, line, receipt = nn(hardware, patch)
+            code, line, receipt = nn(hardware, patch, target)
             data = json.loads(receipt.read_text(encoding="utf-8"))
             applied = data.get("rtl_patch", {}).get("old") == old
             outcomes = {case: {"verdict": item.get("verdict"),

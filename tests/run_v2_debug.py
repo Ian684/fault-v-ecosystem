@@ -14,7 +14,8 @@ from uuid import uuid4
 from run_rtl import ROOT, sha
 
 FV = [sys.executable, "-B", str(ROOT / "fv.py")]
-TARGET = ["--target", "fv2-pynq-k4_75"]
+TARGET_ID = sys.argv[sys.argv.index("--target") + 1] if "--target" in sys.argv else "fv2-pynq-k4_75"
+TARGET = ["--target", TARGET_ID]
 STAGED = [*TARGET, "--allow-staged-target"]
 INPUTS = [3, 5, 0xFFFFFFFF, 0x80000000]
 SALT = (0x243F6A88, 0x85A308D3, 0x13198A2E, 0x03707344)
@@ -30,15 +31,15 @@ def main():
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
     evidence.mkdir()
     scratch.mkdir()
-    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": "fv2-pynq-k4_75",
+    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": TARGET_ID,
               "debug_target": "faultsim", "scenarios": {}, "rejections": {}}
     try:
         sys.path.insert(0, str(ROOT))
         from fv import CONTRACTS, read_json, verify_v2_targets
         entry = next(item for item in read_json((CONTRACTS / "target.lock.json").read_bytes())["v2_targets"]
-                     if item["id"] == "fv2-pynq-k4_75")
+                     if item["id"] == TARGET_ID)
         report.update(hardware_commit=entry["hardware_commit"], contract_sha256=entry["contract_sha256"],
-                      target_status=verify_v2_targets(None)["fv2-pynq-k4_75"]["status"])
+                      target_status=verify_v2_targets(None)[TARGET_ID]["status"])
         image_dir = scratch / "image"
         code, out, err = cli(["v2", "build", str(ROOT / "examples/v2-zmmul/main.c"), "--output-dir",
                               str(image_dir), *STAGED], scratch)
@@ -104,9 +105,12 @@ def main():
                    lambda r, c, e: c != 0 and "SRAM" in e),
             script("reject_break_outside_code", [{"op": "break", "address": counter}],
                    lambda r, c, e: c != 0 and "instruction image" in e),
-            # ADR 0025: the target is ACTIVE, so the opt-in flag is no longer needed (staged refusal is unit-tested).
+            # ADR 0025: an ACTIVE target needs no opt-in flag; a staged one (ADR 0041) must refuse without it.
             script("active_without_flag", [{"op": "regions"}],
-                   lambda r, c, e: c == 0 and r[0]["regions"]["sequencer_mmio"] == ["0x20001000", 4096], staged=False),
+                   lambda r, c, e: c == 0 and r[0]["regions"]["sequencer_mmio"] == ["0x20001000", 4096], staged=False)
+            if report["target_status"] == "ACTIVE" else
+            script("staged_without_flag", [{"op": "regions"}],
+                   lambda r, c, e: c != 0 and "UNSUPPORTED_TARGET" in e and "APPROVED_STAGED" in e, staged=False),
         ]
         tampered = scratch / "tampered"
         tampered.mkdir()

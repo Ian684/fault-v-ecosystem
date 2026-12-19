@@ -51,6 +51,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ### A3. 未來的 H2T 目標（尚未發布）
 
+- 2026-12-19 已完成：新目標 staging（ADR 0041）與各模組 RTL 移植（ADR 0042，SDK／OS／NN／序列器 OS／除錯 exit 0，突變 9/9），k4_75 回歸 exit 0。下一步：(1) 新目標上板（要 owner）後才能 ACTIVE；(2) 這個版本已有 H2T-4 context 暫存器，INT04 可在此目標先做 RTL；(3) O02 搶占核心改走新目標 PL wrapper，之後可上板。
 - 2026-12-19 硬體端核准第二個選用目標 `fv2-pynq-h2t-k4_62`（描述檔在硬體 0404403，sha256 52f4c761…，已上板 62.5 MHz 通過）。預設目標仍是 fv2-pynq-k4_75 @ f7272017。ecosystem 尚未採用，要不要採用等 owner 決定；採用時照下面兩點做，並比照 ADR 0022–0025 的 staging → 各模組 RTL → 實板 → ACTIVE 流程。
 - 硬體端 H2T spec v0.3.3 §2（硬體 193bdbb，owner 2026-12-17 決定）：停機模式與 H2 逐位元相同，但列出 7 種例外，t4 修正在兩種模式都生效。例外：忙碌時寫設定（#5）、非 CERT 版本的 0x408/0x40C（#10）、引擎存取 word ≥ 5120 或 RANGE 描述子（#7，bus_err 加 ENGINE 4／RANGE 2）、CERT FC2 退回時取消（#4）、CERT 失敗或 EPOCH 後的 DENSE_BUF（#6）、重置後沒寫過的層表欄位（#8）、新的 +0x8C0／+0x410。
 - 等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。

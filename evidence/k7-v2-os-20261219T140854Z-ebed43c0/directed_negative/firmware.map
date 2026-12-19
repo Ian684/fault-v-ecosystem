@@ -1,0 +1,110 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /tmp/ccKoX5BF.o
+ .data          0x00000000        0x0 /tmp/ccKoX5BF.o
+ .bss           0x00000000        0x0 /tmp/ccKoX5BF.o
+ .riscv.attributes
+                0x00000000       0x23 /tmp/ccKoX5BF.o
+ .text          0x00000000        0x0 /tmp/ccdphuBT.o
+ .data          0x00000000        0x0 /tmp/ccdphuBT.o
+ .bss           0x00000000        0x0 /tmp/ccdphuBT.o
+ .comment       0x00000000       0x23 /tmp/ccdphuBT.o
+ .riscv.attributes
+                0x00000000       0x25 /tmp/ccdphuBT.o
+ .text          0x00000000        0x0 /tmp/ccfPE5Kq.o
+ .data          0x00000000        0x0 /tmp/ccfPE5Kq.o
+ .bss           0x00000000        0x0 /tmp/ccfPE5Kq.o
+ .comment       0x00000000       0x23 /tmp/ccfPE5Kq.o
+ .riscv.attributes
+                0x00000000       0x25 /tmp/ccfPE5Kq.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccKoX5BF.o
+LOAD /tmp/ccdphuBT.o
+LOAD /tmp/ccfPE5Kq.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000     0x163c
+ *(.text.start)
+ .text.start    0x00000000       0x40 /tmp/ccKoX5BF.o
+                0x00000000                _start
+ .text.start    0x00000040       0x48 /tmp/ccdphuBT.o
+ *(.text .text.*)
+ .text.step     0x00000088       0x20 /tmp/ccdphuBT.o
+ .text.in_state
+                0x000000a8       0x58 /tmp/ccdphuBT.o
+ .text.callback_checks
+                0x00000100      0x168 /tmp/ccdphuBT.o
+ .text.startup.main
+                0x00000268      0xd44 /tmp/ccdphuBT.o
+                0x00000268                main
+ .text.fv_os_init
+                0x00000fac       0x48 /tmp/ccfPE5Kq.o
+                0x00000fac                fv_os_init
+ .text.fv_os_reset
+                0x00000ff4       0x38 /tmp/ccfPE5Kq.o
+                0x00000ff4                fv_os_reset
+ .text.fv_os_start
+                0x0000102c      0x110 /tmp/ccfPE5Kq.o
+                0x0000102c                fv_os_start
+ .text.fv_os_get_state
+                0x0000113c       0x58 /tmp/ccfPE5Kq.o
+                0x0000113c                fv_os_get_state
+ .text.fv_os_dispatch
+                0x00001194      0x230 /tmp/ccfPE5Kq.o
+                0x00001194                fv_os_dispatch
+ .text.fv_os_cancel
+                0x000013c4       0x70 /tmp/ccfPE5Kq.o
+                0x000013c4                fv_os_cancel
+ .text.fv_os_release
+                0x00001434       0x64 /tmp/ccfPE5Kq.o
+                0x00001434                fv_os_release
+ .text.fv_os_send
+                0x00001498       0xa8 /tmp/ccfPE5Kq.o
+                0x00001498                fv_os_send
+ .text.fv_os_receive
+                0x00001540       0xa0 /tmp/ccfPE5Kq.o
+                0x00001540                fv_os_receive
+ .text.fv_os_wake
+                0x000015e0       0x5c /tmp/ccfPE5Kq.o
+                0x000015e0                fv_os_wake
+
+.rela.dyn       0x0000163c        0x0
+ .rela.text.start
+                0x0000163c        0x0 /tmp/ccKoX5BF.o
+
+.data           0x10000000        0x0
+                0x10000000                        __data_start = .
+ *(.rodata .rodata.* .srodata .srodata.*)
+ *(.data .data.* .sdata .sdata.*)
+                0x10000000                        . = ALIGN (0x4)
+                0x10000000                        __data_end = .
+
+.bss            0x10000000      0x2f0
+                0x10000000                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+ .bss.calls     0x10000000        0x4 /tmp/ccdphuBT.o
+ .bss.callback_failures
+                0x10000004        0x4 /tmp/ccdphuBT.o
+ *fill*         0x10000008        0x8 
+ .bss.runtime   0x10000010      0x2e0 /tmp/ccdphuBT.o
+                0x100002f0                        . = ALIGN (0x4)
+                0x100002f0                        __bss_end = .
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT (((__stack_top - __bss_end) >= 0x300), less than 768 bytes of stack)
+
+/DISCARD/
+ *(.comment)
+ *(.riscv.attributes)
+ *(.note*)
+ *(.eh_frame*)
+OUTPUT(firmware.elf elf32-littleriscv)

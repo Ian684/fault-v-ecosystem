@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+第二個 2.0 目標 fv2-pynq-h2t-k4_62 已進 staging 並完成模組 RTL 移植（2026-12-19，ADR 0041、0042）。描述檔 24 項獨立檢查全過；SDK、OS、NN/CC、序列器 OS、除錯在新目標 RTL 都通過，9 個 RTL 突變全部被抓到；同一批腳本在預設目標 k4_75 重跑也全過。新目標還不是 ACTIVE，要 owner 配合上板一次。這個版本已含 H2T-4 的狀態存回暫存器，INT04 可以在它上面先做 RTL。驗收數字不變（73／7）。
+
 LAB10 與選配 O02 改為 PASS（2026-12-18，E 列 73 PASS／7 PARTIAL）。由 Codex 實作，我重跑過後才併入。LAB10：用自己寫的整數推論重算 G10 封存的 B8/B9 模擬紀錄，53,136 個 hop 的憑證判定全部一致；再用 SEQ_CERT=1 的 RTL 在 Verilator 新跑 14 個登記格，1,564 次區間掃描一致；10 種攻擊控制（過期 epoch、錯 round、偽造邊界與判定、平手、溢位等）都被拒（ADR 0037）。範圍只限 CERT 模擬，上板目標仍沒有憑證路徑，提早中止也沒測到。O02：在 H2T-1 RTL 模擬上用 CLINT 計時中斷做三個不讓出的工作輪轉，結果等於主機參考，兩個負控制被抓到（ADR 0039）；上板目標仍沒有中斷。trace v1 和 Spike 逐筆比對 12 個程式一致，misa 和重置後 MTIP 兩處列為給硬體端的發現（ADR 0040）。LAB04 仍 PARTIAL：凍結的 G10 登記把外部 core 限在 6／9 個單位，重跑也湊不到 30 個，要新登記加上板（ADR 0038）。FINAL_REPORT 已更新為 73／7，owner 當天核准（evidence/owner-approval-20261218-rel05-lab10-o02）。
 
 LAB12 改為 PASS（2026-12-17，E 列 72 PASS／8 PARTIAL）。H2 的身分、面積、25 MHz STA、LVS、能耗和完整 DSE 歷史都已在這裡從原始資料重算。DSE 歷史表和原始 OpenROAD 紀錄核對：第一次跑找到 2 處不符。k5 的「2,226」之後其實還跑到 2,144 和 3,981，是硬體端筆記寫錯，已在 dd950df 更正。另一處「1,483」是我的稽核漏讀了被中斷那一輪的進行中數字，不是硬體端的錯。改正稽核後對 dd950df 重跑，24 項全部一致（ADR 0036）。限制照舊：只在 TT 簽核、50 MHz 沒達到、沒有實體晶片。FINAL_REPORT 已更新為 72／8，owner 當天核准（evidence/owner-approval-20261217-rel05-lab12）。

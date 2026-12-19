@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "packages/fault-cc"))
 sys.path.insert(0, str(ROOT / "packages/fault-nn"))
 from run_rtl import execute, hardware_blob, sha  # noqa: E402
 from run_v2_sdk import RTL_ORDER, RTL_TAIL  # noqa: E402
+import v2_target  # noqa: E402
 from run_v2_nn import IMEM_WORDS, DMEM_WORDS, SCRATCH_WORDS, MODELS, ONNX, bench, samples  # noqa: E402
 from fv import CONTRACTS, read_json, verify_v2_targets  # noqa: E402
 import native_onnx  # noqa: E402
@@ -75,12 +76,13 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--hardware", required=True, type=Path)
     cli.add_argument("--wsl", default="Ubuntu-D")
+    v2_target.add_argument(cli)
     args = cli.parse_args()
     run_id = datetime.now(timezone.utc).strftime("k7-v2-os-seq-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
     evidence.mkdir()
     scratch.mkdir()
-    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": "fv2-pynq-k4_75", "model": MODEL,
+    report = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "target": args.target, "model": MODEL,
               "scope": "FaultOS sequencer HAL on 2.0 RTL: ownership, error/EPOCH, stale tickets, drain, cancel, "
                        "single completion, reset; hop records against stream_v2", "builds": {}}
     wsl = ["wsl", "-d", args.wsl]
@@ -89,12 +91,10 @@ def main():
         return execute([*wsl, "--", "wslpath", "-a", path.as_posix()], scratch, "wslpath").strip()
 
     try:
-        verify_v2_targets(args.hardware)
-        entry = next(item for item in read_json((CONTRACTS / "target.lock.json").read_bytes())["v2_targets"]
-                     if item["id"] == "fv2-pynq-k4_75")
-        manifest = read_json((CONTRACTS / entry["manifest"]).read_bytes())
+        entry, manifest, status, inherited = v2_target.load(args.target, args.hardware)
+        report["inherited_from_default"] = inherited
         commit = entry["hardware_commit"]
-        report.update(hardware_commit=commit, contract_sha256=entry["contract_sha256"], target_status=entry["status"])
+        report.update(hardware_commit=commit, contract_sha256=entry["contract_sha256"], target_status=status["status"])
         bound = {name: digest for group in manifest["bound_files"].values() for name, digest in group.items()}
         tools = scratch / "tools"
         tools.mkdir()
@@ -127,15 +127,15 @@ def main():
         # RTL: manifest sources, board bench, two boots per firmware.
         rtl = scratch / "rtl"
         rtl.mkdir()
-        paths = [name for name in manifest["bitstream_sources"] if name.endswith((".sv", ".v"))]
-        if paths[:2] != RTL_ORDER or not set(RTL_TAIL) <= set(paths):
-            raise ValueError("manifest bitstream sources lack the expected 2.0 SoC files")
+        paths = v2_target.rtl_paths(manifest, args.target)
         for name in paths:
             raw = hardware_blob(args.hardware, commit, name)
             if sha(raw) != manifest["bitstream_sources"][name]["git_blob_sha256"]:
                 raise ValueError(f"RTL source not bound by the manifest: {name}")
-            if name.endswith("/fv2_soc.sv"):
-                raw = raw.replace(b"sin_valid = 1'b0", b"sin_valid").replace(b"sin_data = 32'd0", b"sin_data")
+            patched = v2_target.verilator_patch(name, raw, args.target)
+            if patched != raw:
+                report.setdefault("verilator_staged_sha256", {})[name] = sha(patched)
+            raw = patched
             (rtl / Path(name).name).write_bytes(raw)
         tb = hardware_blob(args.hardware, commit, "v2/verify/board/tb_board.sv").decode("ascii")
         text = bench(tb)
