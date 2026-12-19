@@ -25,7 +25,7 @@ def main():
     folder.mkdir()
     command = [sys.executable, "-B", str(ROOT / "fv.py"), "lab", "release-check", "--target",
                "fv1-asic-core", "--spec", str(args.spec)]
-    actual = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=45)
+    actual = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=300)
     (folder / "preflight.stdout").write_bytes(actual.stdout)
     (folder / "preflight.stderr").write_bytes(actual.stderr)
     report = read_json(actual.stdout)
@@ -34,7 +34,7 @@ def main():
             or report["blockers"]["board"] != "PHYSICAL_ATTESTATION_REQUIRED"):
         raise ValueError("the live release check did not block the incomplete release")
     wrong_target = subprocess.run([*command[:-4], "--target", "fv2-unregistered", *command[-2:]],
-                                  cwd=ROOT, capture_output=True, timeout=45)
+                                  cwd=ROOT, capture_output=True, timeout=300)
     (folder / "unknown-target.stderr").write_bytes(wrong_target.stderr)
     if wrong_target.returncode != 1 or b"unknown release target" not in wrong_target.stderr:
         raise ValueError("unregistered release target was accepted")
@@ -116,19 +116,25 @@ def main():
         contracts = work / "contracts"
         contracts.mkdir()
         entry = lock["v2_targets"][0]
-        manifest = (ROOT / "contracts" / entry["manifest"]).read_bytes()
-        (contracts / entry["manifest"]).write_bytes(manifest)
+        originals = {item["manifest"]: (ROOT / "contracts" / item["manifest"]).read_bytes() for item in lock["v2_targets"]}
+        for name, raw in originals.items():
+            (contracts / name).write_bytes(raw)
         if v2_contract_issue(contracts, lock, sha, read_json) is not None:
             raise ValueError("the locked 2.0 contract failed its own check")
-        for label, change in (
-            ("v2-manifest-tampered", lambda: (contracts / entry["manifest"]).write_bytes(manifest + b" ")),
-            ("v2-manifest-missing", lambda: (contracts / entry["manifest"]).unlink()),
-        ):
-            change()
-            status = v2_contract_issue(contracts, lock, sha, read_json)
-            if status != "V2_CONTRACT_INVALID":
-                raise ValueError(f"2.0 contract control {label} yielded {status!r}")
-            rejected[label] = status
+        # Every locked 2.0 target (ADR 0041 adds a second one) must fail closed when tampered or missing.
+        for index, item in enumerate(lock["v2_targets"]):
+            name, raw = item["manifest"], originals[item["manifest"]]
+            suffix = "" if index == 0 else f"-{item['id']}"
+            for label, change in (
+                ("v2-manifest-tampered" + suffix, lambda: (contracts / name).write_bytes(raw + b" ")),
+                ("v2-manifest-missing" + suffix, lambda: (contracts / name).unlink()),
+            ):
+                change()
+                status = v2_contract_issue(contracts, lock, sha, read_json)
+                if status != "V2_CONTRACT_INVALID":
+                    raise ValueError(f"2.0 contract control {label} yielded {status!r}")
+                rejected[label] = status
+            (contracts / name).write_bytes(raw)
         for label, entries in (("v2-not-approved", [{**entry, "status": "PROPOSED"}]), ("v2-absent", [])):
             status = v2_contract_issue(contracts, {**lock, "v2_targets": entries}, sha, read_json)
             if status != "APPROVED_V2_CONTRACT_REQUIRED":

@@ -1,0 +1,259 @@
+{
+  "status": {
+    "fv2-pynq-k4_75": {
+      "status": "ACTIVE",
+      "sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+      "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+      "matches_hardware_git": true
+    },
+    "fv2-pynq-h2t-k4_62": {
+      "status": "APPROVED_STAGED",
+      "sha256": "52f4c7619e138ddf4db4415f26af2db184a07efafc9199c162ff02e278236276",
+      "hardware_commit": "80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba",
+      "matches_hardware_git": true
+    }
+  },
+  "isa": {
+    "base": {
+      "k4_75": "the Fault-V 1.0 RV32I decoder, unchanged except four Zmmul rows (v2/rtl/v1_zmmul_p/decoder.sv)",
+      "h2t_k4_62": null
+    },
+    "custom": {
+      "k4_75": {
+        "funct7=0": {
+          "0": "DOT4",
+          "1": "MUL16",
+          "2": "ADDSAT",
+          "3": "QNT8"
+        },
+        "funct7=1": {
+          "0": "DOT4ACC",
+          "1": "MAC16",
+          "2": "ADD8SAT",
+          "3": "SUB8SAT",
+          "4": "RQNT8",
+          "5": "DOT2SAT",
+          "6": "DOT8",
+          "7": "DOT4SU"
+        }
+      },
+      "h2t_k4_62": null
+    },
+    "custom_opcode": {
+      "k4_75": "0x0B (custom-0)",
+      "h2t_k4_62": "0x0B (custom-0), the same 12 ops, encodings and semantics as fv2-pynq-k4_75"
+    },
+    "custom_semantics": {
+      "k4_75": "identical to Fault-V 1.0 (same custom_exec.sv role); see the 1.0 contract",
+      "h2t_k4_62": null
+    },
+    "divide": {
+      "k4_75": null,
+      "h2t_k4_62": "DIV, DIVU, REM, REMU (multi-cycle)"
+    },
+    "halt_mode_vs_k4_75": {
+      "k4_75": null,
+      "h2t_k4_62": "identical except the seven sequencer cases of h2t_arch §2 (owner decision 2026-12-17); on this build (SEQ_CERT 0) that includes: a store to sequencer +0x408/+0x40C halts with store_access (7) on H2T, K4_75 acknowledges it, so CERT firmware (B9) halts at boot here"
+    },
+    "interrupts": {
+      "k4_75": null,
+      "h2t_k4_62": "CLINT 0x02000000 (msip, mtimecmp, mtime), PLIC 0x0C000000 (8 sources, one M context); MEIP is registered: one cycle after the PLIC state; a claim may return 0 and the handler must then not complete (h2t_arch v0.5.0 §5, §6.2)"
+    },
+    "march": {
+      "k4_75": "rv32i_zmmul",
+      "h2t_k4_62": "rv32im_zicsr"
+    },
+    "modes": {
+      "k4_75": null,
+      "h2t_k4_62": "halt-on-trap ON at reset (mfvhalt CSR 0x7C0 bit 0): every trap halts with the K4_75 halt_cause values; software may clear it (csrci 0x7C0,1) to take precise traps instead"
+    },
+    "privilege": {
+      "k4_75": null,
+      "h2t_k4_62": "M and U; no S-mode, no delegation; PMP 16 entries (G=0)"
+    },
+    "spec": {
+      "k4_75": null,
+      "h2t_k4_62": "v2/spec/h2t_arch.md (v0.5.0)"
+    },
+    "zmmul": {
+      "k4_75": [
+        "MUL",
+        "MULH",
+        "MULHSU",
+        "MULHU"
+      ],
+      "h2t_k4_62": null
+    },
+    "zmmul_note": {
+      "k4_75": "pipelined multiply states ST_MUL_A/B/C (ADR-0019); no divide, no CSRs, no interrupts",
+      "h2t_k4_62": null
+    }
+  },
+  "halt_causes_equal": true,
+  "memory_map": {
+    "clint": {
+      "k4_75": null,
+      "h2t_k4_62": [
+        "0x02000000",
+        65536
+      ]
+    },
+    "gpio": {
+      "k4_75": null,
+      "h2t_k4_62": [
+        "0x20000200",
+        12
+      ]
+    },
+    "plic": {
+      "k4_75": null,
+      "h2t_k4_62": [
+        "0x0C000000",
+        4194304
+      ]
+    },
+    "uart": {
+      "k4_75": null,
+      "h2t_k4_62": [
+        "0x20000100",
+        12
+      ]
+    }
+  },
+  "abi_other": {
+    "firmware_region": {
+      "k4_75": "top 2048 B of DMEM (.data/.rodata/.bss/stack, >= 768 B stack asserted by link.ld)",
+      "h2t_k4_62": null
+    },
+    "not_on_this_board": {
+      "k4_75": null,
+      "h2t_k4_62": "the PL wrapper ties gpio_in to 0 and has no UART RX pin: those PLIC sources never fire here; timer, software and sequencer interrupts work"
+    },
+    "toolchain": {
+      "k4_75": "riscv64-unknown-elf-gcc 13.2.0, -march=rv32i_zmmul -mabi=ilp32 -O2 -ffreestanding -nostdlib -nostartfiles, linked with v2/runtime/fw2/link.ld + crt0.S, -lgcc",
+      "h2t_k4_62": "riscv64-unknown-elf-gcc 13.2.0, -march=rv32im_zicsr -mabi=ilp32; fw2 images built for rv32i_zmmul also run (subset)"
+    },
+    "user_firmware": {
+      "k4_75": "any ilp32 image that fits IMEM (.text) and the firmware DMEM region; images are word lists (imem.hex 4096 w, dmem.hex 4096 w, scratch.hex 1024 w)",
+      "h2t_k4_62": null
+    }
+  },
+  "boot": {
+    "k4_75": {
+      "method": "AXI4-Lite word loader in the PL wrapper (rtl/board/fv2_board_impl.sv), SoC held in reset",
+      "sequence": [
+        "CTRL=2 (hold SoC in reset, clear FIFOs, counters, CRC, sticky errors)",
+        "for each word: BOOT_ADDR=<CPU byte address>, BOOT_DATA=<word> (IMEM 0x0.., DMEM 0x10000000.., scratchpad 0x10010000..)",
+        "check STAT[1] boot_busy=0 and STAT[7] boot_error=0",
+        "CTRL=1 (release reset, run from PC 0)"
+      ],
+      "rejections": "a boot write while running, while busy or to a bad address is dropped and sets sticky boot_error; the AXI bus never stalls",
+      "end_of_program": "EBREAK -> STAT[0] halted, STAT[23:16] halt_cause=9; firmware errors write 0xEE000000|status to the stream then EBREAK"
+    },
+    "h2t_k4_62": "as fv2-pynq-k4_75: same PL wrapper rtl/board/fv2_board_impl.sv, same AXI register map and boot sequence, base 0x43C00000"
+  },
+  "numeric": {
+    "known_gap": {
+      "k4_75": "the numeric_contract.md header still reads 'DRAFT for G0'; the semantics bound here are the ones the G1 freeze and all later gates used (oracle.py at this commit)",
+      "h2t_k4_62": null
+    },
+    "note": {
+      "k4_75": null,
+      "h2t_k4_62": "unchanged from fv2-pynq-k4_75"
+    },
+    "reference": {
+      "k4_75": "v2/reference/oracle.py (independent of the hardware; every SIM/board hop compared bit-exact)",
+      "h2t_k4_62": "v2/reference/oracle.py"
+    },
+    "rules": {
+      "k4_75": [
+        "int8 activations and weights, int32 bias and accumulators",
+        "global-time causal convolution, zero only at negative indices, epoch restarts at reset",
+        "requantisation = 1.0 RQNT8: acc*M exact (M int16, 0<sh<=31), round half away from zero, clamp [-128,127], then ReLU",
+        "FC2 logits exact int32, class = argmax with ties to the lowest index",
+        "hop must be a positive multiple of the total stride S, else REJECTED (never approximated)"
+      ],
+      "h2t_k4_62": null
+    }
+  },
+  "top_level_only_k4_75": [
+    "counters",
+    "stream"
+  ],
+  "top_level_only_h2t_k4_62": [
+    "bitstream_build_commit",
+    "manifest_version",
+    "status_history"
+  ],
+  "registers_equal": true,
+  "fclk0_mhz": [
+    76.923077,
+    62.5
+  ],
+  "bitstream": [
+    "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf",
+    "b261e2cc345f433e21514bdecbb09d6afe2451cbb36be7d43ab2135004cfeb2a"
+  ],
+  "bitstream_sources": {
+    "same_path_same_blob": [
+      "v2/fpga/g8_board/ps_preset.tcl",
+      "v2/fpga/g8_board/pynq_z2_g8.xdc",
+      "v2/rtl/board/fv2_board_impl.sv",
+      "v2/rtl/board/fv2_board_payload.v",
+      "v2/rtl/bounds/fv2_cert_unit.sv",
+      "v2/rtl/feed/fv2_dot_engine2.sv",
+      "v2/rtl/fpga/sky130_sram_fpga.sv",
+      "v2/rtl/soc/fv2_mem.sv",
+      "v2/rtl/state/fv2_ring_chk.sv",
+      "v2/rtl/v1_zmmul_p/a_stream_pkg.sv",
+      "v2/rtl/v1_zmmul_p/alu.sv",
+      "v2/rtl/v1_zmmul_p/branch_compare.sv",
+      "v2/rtl/v1_zmmul_p/custom_exec.sv",
+      "v2/rtl/v1_zmmul_p/decoder.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_accelerator.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_dma.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_job_regs.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_loader.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_memory.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_pkg.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv",
+      "v2/rtl/v1_zmmul_p/imm_gen.sv",
+      "v2/rtl/v1_zmmul_p/load_extract.sv",
+      "v2/rtl/v1_zmmul_p/pc_reg.sv",
+      "v2/rtl/v1_zmmul_p/regfile.sv",
+      "v2/rtl/v1_zmmul_p/store_align.sv",
+      "v2/rtl/v1_zmmul_p/uart_tx.sv"
+    ],
+    "same_path_changed_blob": [],
+    "only_k4_75": [
+      "v2/fpga/g8_board/build.tcl",
+      "v2/rtl/soc/fv2_mmio.sv",
+      "v2/rtl/soc/fv2_soc.sv",
+      "v2/rtl/state/fv2_seq.sv",
+      "v2/rtl/v1_zmmul_p/control_fsm.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_cpu.sv",
+      "v2/rtl/v1_zmmul_p/fault_v_io.sv"
+    ],
+    "only_h2t_k4_62": [
+      "v2/fpga/h2t_board/build_h2t.tcl",
+      "v2/rtl/h2t/control_fsm.sv",
+      "v2/rtl/h2t/fault_v_cpu.sv",
+      "v2/rtl/h2t/fault_v_io.sv",
+      "v2/rtl/h2t/fv2_mmio.sv",
+      "v2/rtl/h2t/fv2_seq.sv",
+      "v2/rtl/h2t/fv2_soc.sv",
+      "v2/rtl/h2t/h2t_clint.sv",
+      "v2/rtl/h2t/h2t_csr.sv",
+      "v2/rtl/h2t/h2t_div.sv",
+      "v2/rtl/h2t/h2t_plic.sv",
+      "v2/rtl/h2t/h2t_pmp.sv"
+    ]
+  },
+  "scope_limits_h2t_k4_62": [
+    "no board throughput claim: the Python host paces the input (board cycle counts are not SoC cycles)",
+    "62.5 MHz: the 16-entry PMP match limits Fmax; pipelining it would break cycle identity with H2",
+    "certificate mode is not in this build (SEQ_CERT 0), as in fv2-pynq-k4_75"
+  ]
+}

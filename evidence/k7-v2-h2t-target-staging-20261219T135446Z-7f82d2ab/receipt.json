@@ -1,0 +1,224 @@
+{
+  "run_id": "k7-v2-h2t-target-staging-20261219T135446Z-7f82d2ab",
+  "exit": 0,
+  "evidence_level": "CONTRACT",
+  "target": "fv2-pynq-h2t-k4_62",
+  "scope": "staging verification of the owner-approved second (opt-in) 2.0 board target manifest",
+  "checks": {
+    "manifest-hash": {
+      "ok": true,
+      "detail": "52f4c7619e138ddf4db4415f26af2db184a07efafc9199c162ff02e278236276"
+    },
+    "staging-copy-unchanged": {
+      "ok": true,
+      "detail": "existing staged bytes"
+    },
+    "identity": {
+      "ok": true,
+      "detail": "APPROVED"
+    },
+    "owner-approval": {
+      "ok": true,
+      "detail": "Approved in the Fault_V2_Diamond session (reply: \u6838\u51c6) after the draft v2/docs/proposals/H2T_TARGET_62_DRAFT.md; recorded in ADR-0035. Approval covers the target definition; it is a second, opt-in target. fv2-pynq-k4_75 stays the default and stays pinned."
+    },
+    "approval-adr-bound": {
+      "ok": true,
+      "detail": "v2/docs/research/ADR/ADR-0035-h2t-board-target.md"
+    },
+    "board-measured": {
+      "ok": true,
+      "detail": "BOARD_MEASURED (board_run below, PYNQ-Z2"
+    },
+    "hardware-commit-form": {
+      "ok": true,
+      "detail": "80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba 2dd55951b6ec82a119544f67fe872b2350d4f955"
+    },
+    "commit-order": {
+      "ok": true,
+      "detail": "2dd55951b6ec82a119544f67fe872b2350d4f955 <= 80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba <= 04044038c1474e272c3e84a7c1753057defe2801"
+    },
+    "bound-files": {
+      "ok": true,
+      "detail": "36 files, mismatches {}"
+    },
+    "bitstream-source-blobs": {
+      "ok": true,
+      "detail": "41 files equal at hardware and build commit, mismatches []"
+    },
+    "bitstream-bytes": {
+      "ok": true,
+      "detail": "H2T5_K4_62_main.bit b261e2cc345f433e21514bdecbb09d6afe2451cbb36be7d43ab2135004cfeb2a 4045673"
+    },
+    "hwh-bytes": {
+      "ok": true,
+      "detail": "H2T5_K4_62_main.hwh 8a826300e548ebe7374900283d20d867e82ae47601a665a8779ac60a02e49b5c 143304"
+    },
+    "build-dict": {
+      "ok": true,
+      "detail": "build.tcl.dict"
+    },
+    "sources-list": {
+      "ok": true,
+      "detail": "sources.sha256"
+    },
+    "built-source-bytes": {
+      "ok": true,
+      "detail": "41 listed, mismatches []"
+    },
+    "board-receipts-bound": {
+      "ok": true,
+      "detail": "['c08', 'irq', 'run1', 'stress'] bound in board_evidence or a bound EXTERNAL.txt; missing []"
+    },
+    "external-receipts": {
+      "ok": true,
+      "detail": {
+        "E:\\Codex\\Fault_V2_Diamond\\data\\board_runs\\h2t_stress\\receipts_stress_20260930T104617Z.jsonl": {
+          "expected": "4324518d820057aee1a9e359c579582eed7df7225a2efbc5b64e46339f81e389",
+          "present": true,
+          "sha256": "4324518d820057aee1a9e359c579582eed7df7225a2efbc5b64e46339f81e389"
+        }
+      }
+    },
+    "default-target-unchanged": {
+      "ok": true,
+      "detail": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855"
+    },
+    "shared-memory-map": {
+      "ok": true,
+      "detail": {
+        "imem": [
+          [
+            "0x00000000",
+            16384
+          ],
+          [
+            "0x00000000",
+            16384
+          ]
+        ],
+        "dmem": [
+          [
+            "0x10000000",
+            16384
+          ],
+          [
+            "0x10000000",
+            16384
+          ]
+        ],
+        "scratchpad": [
+          [
+            "0x10010000",
+            4096
+          ],
+          [
+            "0x10010000",
+            4096
+          ]
+        ],
+        "program_status": [
+          [
+            "0x20000000",
+            4
+          ],
+          [
+            "0x20000000",
+            4
+          ]
+        ],
+        "sequencer_mmio": [
+          [
+            "0x20001000",
+            4096
+          ],
+          [
+            "0x20001000",
+            4096
+          ]
+        ],
+        "stream_io": [
+          [
+            "0x20002000",
+            16
+          ],
+          [
+            "0x20002000",
+            16
+          ]
+        ]
+      }
+    },
+    "halt-causes": {
+      "ok": true,
+      "detail": {
+        "illegal": 1,
+        "instruction_alignment": 2,
+        "fetch_access": 3,
+        "load_alignment": 4,
+        "store_alignment": 5,
+        "load_access": 6,
+        "store_access": 7,
+        "ecall": 8,
+        "ebreak": 9,
+        "internal": 10
+      }
+    },
+    "identity-registers": {
+      "ok": true,
+      "detail": "{'ID': '0xF2B00100', 'CAND_ID': 4, 'PARAMS': '0x90083128'} vs default {'ID': '0xF2B00100', 'CAND_ID': 4, 'PARAMS': '0x90083128'}"
+    },
+    "seq-cert-off": {
+      "ok": true,
+      "detail": "0x90083128"
+    },
+    "generator-matches-bound": {
+      "ok": true,
+      "detail": "working-tree make_target_manifest_h2t.py"
+    },
+    "hardware-verify": {
+      "ok": true,
+      "detail": "exit 0"
+    }
+  },
+  "manifest_commit": "04044038c1474e272c3e84a7c1753057defe2801",
+  "hardware_commit": "80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba",
+  "bitstream_build_commit": "2dd55951b6ec82a119544f67fe872b2350d4f955",
+  "board_run": {
+    "status": "PASS (2026-12-19, BOARD_MEASURED, fclk0 62.5 MHz, PL ID 0xF2B00100, PARAMS 0x90083128; board clock unsynchronised, so receipt stamps of runs 2-4 read 2026-09-30)",
+    "fclk0_mhz": 62.5
+  },
+  "differences_from_default": {
+    "march": [
+      "rv32i_zmmul",
+      "rv32im_zicsr"
+    ],
+    "new_memory_map": {
+      "clint": [
+        "0x02000000",
+        65536
+      ],
+      "plic": [
+        "0x0C000000",
+        4194304
+      ],
+      "uart": [
+        "0x20000100",
+        12
+      ],
+      "gpio": [
+        "0x20000200",
+        12
+      ]
+    },
+    "fclk0_mhz": [
+      76.923077,
+      62.5
+    ],
+    "halt_mode": "identical except the seven sequencer cases of h2t_arch \u00a72 (owner decision 2026-12-17); on this build (SEQ_CERT 0) that includes: a store to sequencer +0x408/+0x40C halts with store_access (7) on H2T, K4_75 acknowledges it, so CERT firmware (B9) halts at boot here"
+  },
+  "files_sha256": {
+    "hardware-verify.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hardware-verify.stdout": "50e598c0ddf9ea3346ac337d7a765ebba8de72d16f390cae647124c8a32777be",
+    "manifest.json": "52f4c7619e138ddf4db4415f26af2db184a07efafc9199c162ff02e278236276"
+  }
+}

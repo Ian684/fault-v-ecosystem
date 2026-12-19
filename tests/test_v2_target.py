@@ -16,7 +16,7 @@ class V2TargetTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.dir = Path(self.temp.name)
-        for name in ("target.lock.json", "fv2-pynq-k4_75.target.json"):
+        for name in ("target.lock.json", "fv2-pynq-k4_75.target.json", "fv2-pynq-h2t-k4_62.target.json"):
             shutil.copy(CONTRACTS / name, self.dir / name)
 
     def tearDown(self):
@@ -71,6 +71,24 @@ class V2TargetTests(unittest.TestCase):
 
     def test_active_target_needs_no_flag(self):
         self.assertEqual(staged_v2_target("fv2-pynq-k4_75", False)[0]["status"], "ACTIVE")
+
+    def test_second_target_is_staged_and_opt_in(self):
+        # ADR 0041: the H2T target is a second, staged entry; k4_75 stays ACTIVE and the default.
+        result = verify_v2_targets(None, self.dir)
+        self.assertEqual(result["fv2-pynq-h2t-k4_62"]["status"], "APPROVED_STAGED")
+        self.assertEqual(result["fv2-pynq-k4_75"]["status"], "ACTIVE")
+        with self.assertRaisesRegex(ValueError, "UNSUPPORTED_TARGET.*APPROVED_STAGED"):
+            staged_v2_target("fv2-pynq-h2t-k4_62", False)
+        self.assertEqual(staged_v2_target("fv2-pynq-h2t-k4_62", True)[1]["isa"]["march"], "rv32im_zicsr")
+
+    def test_tampered_second_manifest_rejected(self):
+        path = self.dir / "fv2-pynq-h2t-k4_62.target.json"
+        path.write_bytes(path.read_bytes().replace(b'"rv32im_zicsr"', b'"rv32im"', 1))
+        with self.assertRaisesRegex(ValueError, "fv2-pynq-h2t-k4_62 manifest hash"):
+            verify_v2_targets(None, self.dir)
+        path.unlink()
+        with self.assertRaises(OSError):
+            verify_v2_targets(None, self.dir)
 
     def test_not_a_v1_profile(self):
         with self.assertRaisesRegex(ValueError, "UNSUPPORTED_TARGET"):
