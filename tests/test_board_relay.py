@@ -12,20 +12,30 @@ from pathlib import Path
 
 @unittest.skipUnless(shutil.which("bash"), "the agent runs jobs with bash")
 class RelayTests(unittest.TestCase):
-    def setUp(self):
-        self.folder = Path(tempfile.mkdtemp())
-        (self.folder / "key").write_text("k" * 64, encoding="ascii")
-        os.environ.update(FV_BOARD_RELAY="http://127.0.0.1:48299", FV_BOARD_RELAY_DIR=str(self.folder))
+    @classmethod
+    def setUpClass(cls):
+        # One relay for the class: a second server on the same port would fail to bind.
+        cls.folder = Path(tempfile.mkdtemp())
+        (cls.folder / "key").write_text("k" * 64, encoding="ascii")
+        os.environ.update(FV_BOARD_RELAY="http://127.0.0.1:48299", FV_BOARD_RELAY_DIR=str(cls.folder))
         sys.path.insert(0, str(Path(__file__).parent))
         import board_relay
-        self.relay = importlib.reload(board_relay)
-        threading.Thread(target=self.relay.serve, args=(48299, "127.0.0.1"), daemon=True).start()
+        cls.relay = importlib.reload(board_relay)
+        threading.Thread(target=cls.relay.serve, args=(48299, "127.0.0.1"), daemon=True).start()
         time.sleep(0.5)
 
-    def tearDown(self):
+    @classmethod
+    def tearDownClass(cls):
         for name in ("FV_BOARD_RELAY", "FV_BOARD_RELAY_DIR"):
             os.environ.pop(name)
-        shutil.rmtree(self.folder, ignore_errors=True)
+
+    def setUp(self):
+        # Each test starts its agent at job 1, so the job counter and folders start empty.
+        for sub in ("serve", "inbox"):
+            for path in (self.folder / sub).glob("*"):
+                if path.name != "agent.py":
+                    path.unlink()
+        (self.folder / "seq").unlink(missing_ok=True)
 
     def agent(self, key):
         return subprocess.Popen([sys.executable, str(self.folder / "serve/agent.py"), "http://127.0.0.1:48299", key],

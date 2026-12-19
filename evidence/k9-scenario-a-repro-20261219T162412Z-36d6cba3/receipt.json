@@ -1,0 +1,97 @@
+{
+  "run_id": "k9-scenario-a-repro-20261219T162412Z-36d6cba3",
+  "exit": 1,
+  "scope": "v1 scenario A clean checkout, Windows and WSL host tests",
+  "commands": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7add5c2-board-relay",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7add5c2-board-relay",
+      "exit": 0
+    },
+    "windows-host": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7add5c2-board-relay",
+      "exit": 0
+    },
+    "wsl-path": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "wslpath",
+        "-a",
+        "E:/Codex/fault-v-ecosystem/.tooling/release-7add5c2-board-relay"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "linux-host": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/e/Codex/fault-v-ecosystem/.tooling/release-7add5c2-board-relay",
+        "--",
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    }
+  },
+  "commit": "1b5ba1fe26f678238cb0b0d810baef3cd30b5b1f",
+  "error": "host environments did not run the same unit subset",
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "b3aae46a5b33c2d22332c16fc345370cee5764f959de48ae2ab06f7daf13cf8a",
+    "linux-host.stderr": "af39f5dedcf0ee04972b1ae436b10858a701b1707793b25baae9434b6b1b48bd",
+    "linux-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "b3aae46a5b33c2d22332c16fc345370cee5764f959de48ae2ab06f7daf13cf8a",
+    "windows-host.stderr": "efe9ff6bd222e59ca314892a2e13239c05096489b44a2a2a624807a16262b7a5",
+    "windows-host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stdout": "9a2d92d5d84b6a13397dbdf153aaab7aa25690daedd8697de7851d0e666cb147"
+  }
+}

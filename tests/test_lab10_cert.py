@@ -1,14 +1,16 @@
-﻿"""Small hand-calculated fixtures for the LAB10 integer reference and trace reader."""
+"""Small hand-calculated fixtures for the LAB10 integer reference and trace reader."""
 import unittest
 
 try:
     import numpy as np
 except ModuleNotFoundError:  # The minimal Windows debug interpreter has no numpy; the Linux host suite runs these.
-    raise unittest.SkipTest("numpy is not installed in this interpreter; the Linux host suite runs it")
+    np = None
 
-from audit_lab10_cert import box, check_decision, check_trace, features, parse, quant, signed, weights
+if np is not None:
+    from audit_lab10_cert import box, check_decision, check_trace, features, parse, quant, signed, weights
 
 
+@unittest.skipIf(np is None, "numpy is not installed in this interpreter; the Linux host suite runs it")
 class Lab10Test(unittest.TestCase):
     def test_round_and_limits(self):
         values = np.array([-3, 0, 1, 2, 3, 255, 300])
