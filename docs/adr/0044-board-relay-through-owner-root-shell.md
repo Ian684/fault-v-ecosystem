@@ -1,0 +1,31 @@
+# ADR 0044: board session through the owner's root shell
+
+Date: 2026-12-19. Status: accepted (owner instruction in chat: 「現在上板，但你可以用瀏覽器內部的terminal他就是root」).
+
+## Context
+
+ADR 0024 reaches the board with a session SSH key and one NOPASSWD sudo rule for the reviewed runner; the owner types
+the xilinx password at install and revoke. For the 2026-12-19 session the owner instead opened the board's Jupyter
+terminal (already signed in, running as root) in the agent's built-in browser and told the agent to use it.
+
+## Decision
+
+`tests/board_relay.py` replaces only the transport of `tests/run_v2_board.py` when `FV_BOARD_RELAY` is set:
+
+- The host serves numbered jobs and hash-named file blobs over HTTP on the private board link (192.168.2.1). Each job
+  and each answer carries an HMAC-SHA256 over its body with a per-session random key; the board agent stops at the
+  first job whose signature or number does not match.
+- The agent (`AGENT` in the same file) is fetched by the owner's root shell, checked against its SHA-256 and started
+  there with the key. It runs each job with `bash -c` and a timeout.
+- Uploaded files are checked on the board with `sha256sum -c` before use.
+- Everything else is unchanged: the reviewed runner (`548b17b7…`, ADR 0043) is installed at the same path and checked
+  by hash before the first case, it programs only the approved bitstreams, and the receipts and audits are the same.
+  Board receipts record `"transport": "owner root shell relay (ADR 0044)"`.
+
+## Consequences
+
+- No SSH key and no sudo rule are installed. Revoke = stop the agent, remove the runner, the bitstream copies, the
+  install folder and `/var/lib/fv2-board` after archiving it, and stop the host relay.
+- The agent runs as root, so for the length of the session anything holding the key can run commands on the board. The
+  key lives only in the host scratch folder and the board's process list, and is discarded at revoke.
+- The ADR 0024 SSH path stays the default and is still used when `FV_BOARD_RELAY` is unset.

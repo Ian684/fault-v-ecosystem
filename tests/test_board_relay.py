@@ -1,0 +1,69 @@
+import importlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+
+@unittest.skipUnless(shutil.which("bash"), "the agent runs jobs with bash")
+class RelayTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp())
+        (self.folder / "key").write_text("k" * 64, encoding="ascii")
+        os.environ.update(FV_BOARD_RELAY="http://127.0.0.1:48299", FV_BOARD_RELAY_DIR=str(self.folder))
+        sys.path.insert(0, str(Path(__file__).parent))
+        import board_relay
+        self.relay = importlib.reload(board_relay)
+        threading.Thread(target=self.relay.serve, args=(48299, "127.0.0.1"), daemon=True).start()
+        time.sleep(0.5)
+
+    def tearDown(self):
+        for name in ("FV_BOARD_RELAY", "FV_BOARD_RELAY_DIR"):
+            os.environ.pop(name)
+        shutil.rmtree(self.folder, ignore_errors=True)
+
+    def agent(self, key):
+        return subprocess.Popen([sys.executable, str(self.folder / "serve/agent.py"), "http://127.0.0.1:48299", key],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+    def test_signed_jobs_run_in_order(self):
+        agent = self.agent("k" * 64)
+        try:
+            self.assertEqual(self.relay.remote("echo one", 30)[:2], (0, "one\n"))
+            self.assertEqual(self.relay.remote("exit 3", 30)[0], 3)
+            self.assertEqual(self.relay.remote("__exit__", 30)[1], "bye")
+            self.assertEqual(agent.wait(30), 0)
+        finally:
+            agent.kill()
+
+    def test_agent_rejects_a_job_signed_with_another_key(self):
+        agent = self.agent("x" * 64)
+        try:
+            with self.assertRaises(TimeoutError):
+                self.relay.remote("echo never", -55)
+            self.assertEqual(agent.wait(30), 2)
+        finally:
+            agent.kill()
+
+
+class ReceiptNameTests(unittest.TestCase):
+    def test_every_case_name_fits_the_runner_rule(self):
+        # k8-v2-h2t-board-20261219T152950Z-6583c48f stopped on a 66-character receipt name the runner rejected.
+        root = Path(__file__).resolve().parents[1]
+        runner = (root / "packages/fault-sdk/v2_board_run.py").read_text(encoding="utf-8")
+        self.assertIn('RECEIPT_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}\\.jsonl")', runner)
+        sys.path.insert(0, str(root / "tests"))
+        import run_v2_board as board
+        for run_id in ("k7-v2-board-20261219T152950Z-6583c48f", "k8-v2-h2t-board-20261219T152950Z-6583c48f"):
+            names = [board.receipt_file(run_id, i, case) for i, case in enumerate(board.H2T_CASES)]
+            self.assertEqual(len(set(names)), len(names))
+            self.assertTrue(all(board.RUNNER_RECEIPT_NAME.fullmatch(name) for name in names))
+
+
+if __name__ == "__main__":
+    unittest.main()

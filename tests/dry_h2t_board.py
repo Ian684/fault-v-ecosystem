@@ -58,6 +58,7 @@ def run(flip):
     def bundle(folder, *rest):
         files = real_bundle(folder, *rest)
         bundles[folder.name] = files
+        bundles["current"] = folder.name  # receipt names may be truncated; the case is the last bundle built
         return files
 
     def remote(command, **kwargs):
@@ -66,7 +67,8 @@ def run(flip):
         if command.startswith("mktemp "):
             return 0, FOLDER, ""
         if command.startswith("cat /var/lib/fv2-board/"):
-            case = next(c for c in sorted(board.H2T_CASES, key=len, reverse=True) if command.endswith("-" + c + ".jsonl"))
+            case = bundles["current"]
+            assert board.RUNNER_RECEIPT_NAME.fullmatch(command.rsplit("/", 1)[1]), command
             events, _ = synthesise(case, plan, flip)
             events[0]["files_sha256"] = bundles[case]
             return 0, "".join(json.dumps(e) + "\n" for e in events), ""

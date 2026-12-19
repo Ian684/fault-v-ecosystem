@@ -31,6 +31,7 @@ import stream_v2  # noqa: E402
 import run_v2_os_seq  # noqa: E402
 import run_v2_int04  # noqa: E402
 import run_o02_board  # noqa: E402
+import board_relay  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
 # The installed runner must be byte-identical to the reviewed source in this repository (3c6af13f… was the runner of
@@ -82,7 +83,21 @@ def safe(value, pattern=SAFE_REMOTE):
     return value
 
 
+# The runner accepts only [A-Za-z0-9_-]{1,64}.jsonl (RECEIPT_NAME in v2_board_run.py). The index keeps truncated
+# names unique; the 2026-12-19 run k8-v2-h2t-board-20261219T152950Z-6583c48f stopped on a 66-character name.
+RUNNER_RECEIPT_NAME = re.compile(r"[A-Za-z0-9_-]{1,64}\.jsonl")
+
+
+def receipt_file(run_id, index, case):
+    name = f"{run_id}-{index:02d}-{case}"[:64] + ".jsonl"
+    if not RUNNER_RECEIPT_NAME.fullmatch(name):
+        raise ValueError(f"receipt name the runner would reject: {name}")
+    return safe(name)
+
+
 def remote(command, timeout=300):
+    if board_relay.enabled():
+        return board_relay.remote(command, timeout)
     done = subprocess.run([*SSH, "ssh", *KEY, HOST, command], capture_output=True, timeout=timeout)
     return done.returncode, done.stdout.decode("utf-8", "replace"), done.stderr.decode("utf-8", "replace")
 
@@ -320,10 +335,12 @@ def main():
             raise ValueError(f"cannot verify board runner: {err}")
         report["board"] = {"runner_sha256": lines[0].split()[0], "board_clock_utc": lines[1], "kernel": lines[2],
                            "host_utc": datetime.now(timezone.utc).isoformat(),
-                           "sudo_rules": [line.strip() for line in lines if "NOPASSWD" in line]}
+                           "sudo_rules": [line.strip() for line in lines if "NOPASSWD" in line],
+                           "transport": "owner root shell relay (ADR 0044)" if board_relay.enabled() else "ssh key + sudo rule"}
         if report["board"]["runner_sha256"] != RUNNER_SHA256:
             raise ValueError("installed board runner differs from the reviewed runner")
-        for case, mode, rtl, inputs, results, expect in (plan(args) if target == TARGET else plan_h2t(args)):
+        for index, (case, mode, rtl, inputs, results, expect) in enumerate(
+                plan(args) if target == TARGET else plan_h2t(args)):
             kind = ("sdk" if case == "sdk" else "os" if case in (*OS_CASES, "os_seq") else "int04"
                     if case.startswith("int04") else "o02" if case == "o02" else "nn")
             files = bundle(scratch / case, mode, rtl, inputs, results, target, expect.get("rtl_stream"))
@@ -334,12 +351,17 @@ def main():
             if code or not REMOTE_FOLDER.fullmatch(folder):
                 raise ValueError(f"cannot create a remote folder: {err}")
             try:
-                copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(scratch / case)}/{name}" for name in
-                                         ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
-                                        capture_output=True, timeout=300)
+                if board_relay.enabled():
+                    board_relay.upload([scratch / case / name for name in ("manifest.json", "load.hex", "stream.bin")],
+                                       folder)
+                    copied = subprocess.CompletedProcess([], 0)
+                else:
+                    copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(scratch / case)}/{name}" for name in
+                                             ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
+                                            capture_output=True, timeout=300)
                 if copied.returncode:
                     raise ValueError(f"upload failed: {copied.stderr.decode(errors='replace')}")
-                receipt_name = safe(f"{run_id}-{case}.jsonl")
+                receipt_name = receipt_file(run_id, index, case)
                 code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {safe(folder, REMOTE_FOLDER)} {receipt_name}"
                                         " --program", timeout=900)
                 read_code, raw, detail = remote(f"cat /var/lib/fv2-board/{receipt_name}")

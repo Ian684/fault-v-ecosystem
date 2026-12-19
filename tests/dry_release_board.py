@@ -21,6 +21,12 @@ def main():
     hal = "k7-v2-board-20261213T132744Z-404e3776"
     folder = "/home/xilinx/fv2_run_1234abcd"
     result = {"steps": {}}
+    current = {}
+    real_bundle = board.bundle
+
+    def bundle(folder, *rest):
+        current["case"] = folder.name
+        return real_bundle(folder, *rest)
 
     def remote(command, **kwargs):
         if command.startswith("sha256sum "):
@@ -28,7 +34,8 @@ def main():
         if command.startswith("mktemp "):
             return 0, folder, ""
         if command.startswith("cat /var/lib/fv2-board/"):
-            case = next(c for c in board.DEFAULT_CASES if command.endswith("-" + c + ".jsonl"))
+            case = current["case"]  # receipt names may be truncated; the case is the last bundle built
+            assert board.RUNNER_RECEIPT_NAME.fullmatch(command.rsplit("/", 1)[1]), command
             return 0, (archive / (hal if case == "os_seq" else standard) / f"{case}.jsonl").read_text(), ""
         if command.startswith("sudo -n ") or command == "rm -r -- " + folder:
             return 0, "", ""
@@ -38,7 +45,8 @@ def main():
         out = io.StringIO()
         with patch.object(sys, "argv", argv[2:]), redirect_stdout(out):
             if name == "board":
-                with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as scp:
+                with patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as scp, \
+                        patch.object(board, "bundle", bundle):
                     code = board.main()
                     assert scp.call_count == 17
             else:
