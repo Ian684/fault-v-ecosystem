@@ -51,6 +51,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ### A3. 未來的 H2T 目標（尚未發布）
 
+- 2026-12-19 硬體端核准第二個選用目標 `fv2-pynq-h2t-k4_62`（描述檔在硬體 0404403，sha256 52f4c761…，已上板 62.5 MHz 通過）。預設目標仍是 fv2-pynq-k4_75 @ f7272017。ecosystem 尚未採用，要不要採用等 owner 決定；採用時照下面兩點做，並比照 ADR 0022–0025 的 staging → 各模組 RTL → 實板 → ACTIVE 流程。
 - 硬體端 H2T spec v0.3.3 §2（硬體 193bdbb，owner 2026-12-17 決定）：停機模式與 H2 逐位元相同，但列出 7 種例外，t4 修正在兩種模式都生效。例外：忙碌時寫設定（#5）、非 CERT 版本的 0x408/0x40C（#10）、引擎存取 word ≥ 5120 或 RANGE 描述子（#7，bus_err 加 ENGINE 4／RANGE 2）、CERT FC2 退回時取消（#4）、CERT 失敗或 EPOCH 後的 DENSE_BUF（#6）、重置後沒寫過的層表欄位（#8）、新的 +0x8C0／+0x410。
 - 等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。
 - 2026-12-18 已完成（Codex 實作、Claude 重跑後併入 main）：LAB10 在 CERT 模擬範圍 PASS（ADR 0037）；O02 在 H2T-1 RTL 模擬 PASS（ADR 0039）；trace v1 與 Spike 逐筆比對 12 個程式 170 筆一致，misa 與重置 MTIP 兩處列為發現（ADR 0040）；LAB04 維持 PARTIAL（ADR 0038）。FINAL_REPORT 已更新為 73／7，owner 當天核准（owner-approval-20261218-rel05-lab10-o02）。
