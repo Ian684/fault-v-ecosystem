@@ -72,14 +72,13 @@ class V2TargetTests(unittest.TestCase):
     def test_active_target_needs_no_flag(self):
         self.assertEqual(staged_v2_target("fv2-pynq-k4_75", False)[0]["status"], "ACTIVE")
 
-    def test_second_target_is_staged_and_opt_in(self):
-        # ADR 0041: the H2T target is a second, staged entry; k4_75 stays ACTIVE and the default.
+    def test_second_target_is_active(self):
+        # ADR 0041 staged the H2T target; ADR 0045 activated it after its board run. Both are ACTIVE now and the
+        # staged refusal is still covered by test_staged_target_needs_explicit_opt_in.
         result = verify_v2_targets(None, self.dir)
-        self.assertEqual(result["fv2-pynq-h2t-k4_62"]["status"], "APPROVED_STAGED")
+        self.assertEqual(result["fv2-pynq-h2t-k4_62"]["status"], "ACTIVE")
         self.assertEqual(result["fv2-pynq-k4_75"]["status"], "ACTIVE")
-        with self.assertRaisesRegex(ValueError, "UNSUPPORTED_TARGET.*APPROVED_STAGED"):
-            staged_v2_target("fv2-pynq-h2t-k4_62", False)
-        self.assertEqual(staged_v2_target("fv2-pynq-h2t-k4_62", True)[1]["isa"]["march"], "rv32im_zicsr")
+        self.assertEqual(staged_v2_target("fv2-pynq-h2t-k4_62", False)[1]["isa"]["march"], "rv32im_zicsr")
 
     def test_tampered_second_manifest_rejected(self):
         path = self.dir / "fv2-pynq-h2t-k4_62.target.json"

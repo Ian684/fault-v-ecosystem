@@ -43,7 +43,7 @@ def main():
         old = next(item for item in base["v2_targets"] if item["id"] == DEFAULT)
         if entries[DEFAULT] != old or status[DEFAULT]["status"] != "ACTIVE":
             raise ValueError("the default 2.0 target's lock entry changed")
-        if status[SECOND]["status"] != "APPROVED_STAGED" or not status[SECOND]["matches_hardware_git"]:
+        if status[SECOND]["status"] not in {"APPROVED_STAGED", "ACTIVE"} or not status[SECOND]["matches_hardware_git"]:
             raise ValueError(f"the second target is not a staged, hardware-equal manifest: {status[SECOND]}")
         a = read_json((CONTRACTS / entries[DEFAULT]["manifest"]).read_bytes())
         b = read_json((CONTRACTS / entries[SECOND]["manifest"]).read_bytes())

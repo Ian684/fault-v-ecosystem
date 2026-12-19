@@ -143,15 +143,41 @@
     },
     {
       "id": "fv2-pynq-h2t-k4_62",
-      "status": "APPROVED_STAGED",
-      "status_note": "Second, opt-in 2.0 target staged 2026-12-19 (ADR 0041); not a build target until its modules pass and an owner board run activates it. fv2-pynq-k4_75 stays the default.",
+      "status": "ACTIVE",
+      "status_note": "Second 2.0 target, ACTIVE since 2026-12-19 (ADR 0045): SDK/CC/OS/OS-seq/Debug/Lab passed on its RTL (ADR 0042) and all 20 board cases passed (incl. INT04 and O02). fv2-pynq-k4_75 stays the default.",
       "manifest": "fv2-pynq-h2t-k4_62.target.json",
       "contract_sha256": "52f4c7619e138ddf4db4415f26af2db184a07efafc9199c162ff02e278236276",
       "hardware_commit": "80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba",
       "manifest_commit": "04044038c1474e272c3e84a7c1753057defe2801",
       "manifest_path": "v2/contracts/fv2-pynq-h2t-k4_62.target.json",
       "approval": "ADR-0035 in the hardware repository (owner, 2026-12-19); ecosystem adoption decided by the owner 2026-12-19",
-      "staging_receipt": "k7-v2-h2t-target-staging-20261219T135446Z-7f82d2ab"
+      "staging_receipt": "k7-v2-h2t-target-staging-20261219T135446Z-7f82d2ab",
+      "activation": {
+        "adr": "docs/adr/0045-v2-h2t-target-activation.md",
+        "board_receipt": "k8-v2-h2t-board-20261219T153535Z-f86e7e3a",
+        "first_board_receipt": "k8-v2-h2t-board-20261219T152950Z-6583c48f",
+        "rtl_receipts": [
+          "k7-v2-sdk-20261219T140215Z-5a1977c4",
+          "k7-v2-nn-20261219T140440Z-b849c0bb",
+          "k7-v2-os-20261219T140311Z-b37be502",
+          "k7-v2-os-seq-20261219T140658Z-2acc8373",
+          "k7-v2-debug-20261219T140423Z-91b6d9b7",
+          "k7-v2-mutations-20261219T141351Z-74a216bf",
+          "k8-v2-int04-20261219T150141Z-9d5966e7",
+          "o02-board-path-20261219T145639Z-396e8c52"
+        ],
+        "receipt_sha256": {
+          "k8-v2-h2t-board-20261219T153535Z-f86e7e3a": "b7c474c36668cb4791bd62c8d496426a6ebc268efdf81a2059fb0b8f2b0a5cc3",
+          "k7-v2-sdk-20261219T140215Z-5a1977c4": "fe0e858fb57ab23a359329de741994ef20d11d8a84640974dc53aa9b3378e1ed",
+          "k7-v2-nn-20261219T140440Z-b849c0bb": "c61c02d531e9f6ddad839341f1ba25f7dd2d16864fbc3e1f2008216bbe9b1167",
+          "k7-v2-os-20261219T140311Z-b37be502": "b134eea0e0e36ed94789b7d3034b40857b69c39926b83042c61718da7efcf6aa",
+          "k7-v2-os-seq-20261219T140658Z-2acc8373": "ff59a1be10c5152f812e385d843b6cdeaed8fa666e5381990e4c0e8084e81e0b",
+          "k7-v2-debug-20261219T140423Z-91b6d9b7": "e1e97e31fefb776bc0444d67d35d2ce44958866731ace148a3e8dced9fa53339",
+          "k7-v2-mutations-20261219T141351Z-74a216bf": "c27ad3751b51f722e36cff0ef3fefd0fdd86ec3ec96d4933372456b53e9896a0",
+          "k8-v2-int04-20261219T150141Z-9d5966e7": "7e79a5025ed1f0772979936f2f0d38757b6df62f9eec5e7d8dcfc9771cca685f",
+          "o02-board-path-20261219T145639Z-396e8c52": "7c16ade0dfeed40c8889482455d4b5926e00dc4d8d0fddf0202fcf798fef5099"
+        }
+      }
     }
   ]
 }

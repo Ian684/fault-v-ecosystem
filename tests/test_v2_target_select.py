@@ -27,7 +27,7 @@ class V2TargetSelectTests(unittest.TestCase):
         self.assertEqual(inherited, [])
         _, manifest, status, inherited = v2_target.load(v2_target.SECOND, None)
         self.assertEqual(sorted(inherited), ["counters", "stream"])
-        self.assertEqual(status["status"], "APPROVED_STAGED")
+        self.assertEqual(status["status"], "ACTIVE")  # ADR 0045
         self.assertIn("output_record", manifest["stream"])
 
     def test_verilator_patch(self):
