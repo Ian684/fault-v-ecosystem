@@ -1,7 +1,10 @@
 ﻿"""Small hand-calculated fixtures for the LAB10 integer reference and trace reader."""
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError:  # The minimal Windows debug interpreter has no numpy; the Linux host suite runs these.
+    raise unittest.SkipTest("numpy is not installed in this interpreter; the Linux host suite runs it")
 
 from audit_lab10_cert import box, check_decision, check_trace, features, parse, quant, signed, weights
 

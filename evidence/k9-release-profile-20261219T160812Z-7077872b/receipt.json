@@ -1,0 +1,33 @@
+{
+  "run_id": "k9-release-profile-20261219T160812Z-7077872b",
+  "exit": 1,
+  "evidence_level": "RTL",
+  "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run, INT07 negative suite, release-check, K4 physical-record and 2.0 board-record re-audits from the checkout",
+  "steps": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7add5c2-board-relay",
+      "exit": 0
+    }
+  },
+  "error": "the checkout must be clean at the current commit",
+  "files_sha256": {
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "b88a595920b3a1358c817dae4ef1ed74b8498479182b97a70c76725df190a1a2",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "f42aa347a99720dc011fb118823084bd399dfb510c26ddfc98985d914816b9c2"
+  }
+}

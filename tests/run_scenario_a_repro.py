@@ -28,7 +28,7 @@ def main():
               "commands": {}}
 
     def call(name, command, work=ROOT):
-        proc = subprocess.run(command, cwd=work, capture_output=True, timeout=150)
+        proc = subprocess.run(command, cwd=work, capture_output=True, timeout=900)  # the suite grew past 150 s (2026-12-19)
         (folder / f"{name}.stdout").write_bytes(proc.stdout)
         (folder / f"{name}.stderr").write_bytes(proc.stderr)
         result["commands"][name] = {"argv": command, "cwd": str(work), "exit": proc.returncode}

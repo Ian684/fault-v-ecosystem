@@ -1,4 +1,5 @@
 """Exercise the production sequencer init against a write recorder, without RTL."""
+import importlib.util
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,6 +14,7 @@ ARCHIVE = ROOT / "evidence/k7-v2-nn-20261210T144949Z-8bcd8c50"
 
 class SequencerInit(unittest.TestCase):
     @unittest.skipUnless(shutil.which("gcc"), "host gcc required")
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "fv2c needs numpy; numpy is not installed in this interpreter; the Linux host suite runs it")
     def test_write_trace_and_rejections(self):
         with tempfile.TemporaryDirectory() as work:
             exe = Path(work) / "os_seq_host.exe"

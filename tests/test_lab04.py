@@ -1,3 +1,4 @@
+import importlib.util
 import unittest
 from lab04_checks import check, compare, ports, recompute, reject
 
@@ -26,6 +27,7 @@ PORT 59 615 00000001""")
         with self.assertRaises(ValueError):
             ports("PORT 0 0 xxxxxxxx")
 
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "numpy is not installed in this interpreter; the Linux host suite runs it")
     def test_statistics(self):
         self.assertEqual(recompute([1., 3.]), (2., [1., 3.]))
         item = dict(limited=True, n_ok=2, n_units=2, failed_or_missing=[],

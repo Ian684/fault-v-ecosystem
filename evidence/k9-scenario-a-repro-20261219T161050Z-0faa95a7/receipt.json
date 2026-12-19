@@ -1,0 +1,44 @@
+{
+  "run_id": "k9-scenario-a-repro-20261219T161050Z-0faa95a7",
+  "exit": 1,
+  "scope": "v1 scenario A clean checkout, Windows and WSL host tests",
+  "commands": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7add5c2-board-relay",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem\\.tooling\\release-7add5c2-board-relay",
+      "exit": 0
+    }
+  },
+  "commit": "7efdb077dbd2c8526893a6082dff1df66dcbcf54",
+  "error": "Command '['E:\\\\Codex\\\\fault-v-ecosystem\\\\.tooling\\\\fault-debug-env\\\\Scripts\\\\python.exe', '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-q']' timed out after 150 seconds",
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "f42aa347a99720dc011fb118823084bd399dfb510c26ddfc98985d914816b9c2",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "f42aa347a99720dc011fb118823084bd399dfb510c26ddfc98985d914816b9c2"
+  }
+}
