@@ -1,0 +1,304 @@
+{
+  "run_id": "k8-v2-int04-20261219T144842Z-dc25c8c6",
+  "exit": 1,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-h2t-k4_62",
+  "models": {
+    "A": "kws10_gap",
+    "B": "pu3_gap"
+  },
+  "hops": {
+    "A": 6,
+    "B": 12
+  },
+  "b_epoch_at": 5,
+  "scope": "INT04 on 2.0 RTL: two AI models + one non-AI task under FaultOS sharing one sequencer with H2T-4 context save/restore; per-model records vs the standalone stream_v2 reference, interleaved and solo; model B error recovered with its own ring mask",
+  "builds": {
+    "interleaved": {
+      "solo": false,
+      "imem_words": 2230,
+      "fw_data_bytes": 764,
+      "input_words": 960,
+      "load_sha256": "e1e1c2ba6116876ce9543c1bd42d91a23d9754c774f25ba2642325e594108232",
+      "boots": [
+        {
+          "parsed": false,
+          "ok": false,
+          "words": 5,
+          "status": "00090105",
+          "words_sha256": "ea51484b18c65df4a64687d2ee789e767d771385e2858bf956eee1c92c8fab3c",
+          "halted_cleanly": true
+        },
+        {
+          "parsed": false,
+          "ok": false,
+          "words": 5,
+          "status": "00090105",
+          "words_sha256": "ea51484b18c65df4a64687d2ee789e767d771385e2858bf956eee1c92c8fab3c",
+          "halted_cleanly": true
+        }
+      ]
+    }
+  },
+  "inherited_from_default": [
+    "stream",
+    "counters"
+  ],
+  "hardware_commit": "80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba",
+  "contract_sha256": "52f4c7619e138ddf4db4415f26af2db184a07efafc9199c162ff02e278236276",
+  "target_status": "APPROVED_STAGED",
+  "placement": [
+    {
+      "model": "kws10_gap",
+      "blob": "conv1.weight",
+      "start": 0,
+      "end": 768,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "conv2.weight",
+      "start": 768,
+      "end": 1536,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "ring1",
+      "start": 1536,
+      "end": 1808,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "ring0",
+      "start": 1808,
+      "end": 1942,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "conv0.weight",
+      "start": 1944,
+      "end": 2072,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "ring3",
+      "start": 2072,
+      "end": 2200,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "ring2",
+      "start": 2200,
+      "end": 2296,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "fc1.weight_cpu",
+      "start": 2296,
+      "end": 2360,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "fc2.weight",
+      "start": 2360,
+      "end": 2400,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "conv1.bias",
+      "start": 2400,
+      "end": 2424,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "conv0.bias",
+      "start": 2424,
+      "end": 2440,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "conv2.bias",
+      "start": 2440,
+      "end": 2456,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "logits",
+      "start": 2456,
+      "end": 2472,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "fc1.bias_cpu",
+      "start": 2472,
+      "end": 2488,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "fc2.bias",
+      "start": 2488,
+      "end": 2498,
+      "region": "DMEM"
+    },
+    {
+      "model": "kws10_gap",
+      "blob": "h",
+      "start": 2500,
+      "end": 2504,
+      "region": "DMEM"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "conv2.weight",
+      "start": 2504,
+      "end": 2760,
+      "region": "DMEM"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "conv1.weight",
+      "start": 2760,
+      "end": 2888,
+      "region": "DMEM"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "ring3",
+      "start": 2888,
+      "end": 3016,
+      "region": "DMEM"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "fc1.weight_cpu",
+      "start": 4096,
+      "end": 4160,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "ring1",
+      "start": 3016,
+      "end": 3048,
+      "region": "DMEM"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "ring2",
+      "start": 3048,
+      "end": 3072,
+      "region": "DMEM"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "ring0",
+      "start": 4160,
+      "end": 4177,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "conv0.weight",
+      "start": 4180,
+      "end": 4196,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "conv1.bias",
+      "start": 4196,
+      "end": 4212,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "conv2.bias",
+      "start": 4212,
+      "end": 4228,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "logits",
+      "start": 4228,
+      "end": 4244,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "fc1.bias_cpu",
+      "start": 4244,
+      "end": 4260,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "fc2.weight",
+      "start": 4260,
+      "end": 4272,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "conv0.bias",
+      "start": 4272,
+      "end": 4280,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "h",
+      "start": 4280,
+      "end": 4284,
+      "region": "SCRATCH"
+    },
+    {
+      "model": "pu3_gap",
+      "blob": "fc2.bias",
+      "start": 4284,
+      "end": 4287,
+      "region": "SCRATCH"
+    }
+  ],
+  "headers_sha256": {
+    "model_a.h": "05faad86c9703ce14108d6b34d0798d9d450680126d26cbeccc3d8f134f32848",
+    "model_b.h": "2979e7e07a4533905cdc84f39ad90c9ae540e50b6d76dd1ea4a68307418aaa6d"
+  },
+  "epoch_discriminates": true,
+  "reference_sha256": "949be33cf1516a35beb654bdee63c34c770962ee9e0ec41bb724626a670bd19b",
+  "verilator_staged_sha256": {
+    "v2/rtl/h2t/fv2_soc.sv": "bc80461ac0db77dd4e9f707f5157fa9b06c46a2b2a64841e08ab8567248cc3ba",
+    "v2/rtl/board/fv2_board_impl.sv": "c6cd4aee679f2cf29b09a3e375ed256e8d20ba9db235db6970459875b88573aa"
+  },
+  "sources_sha256": {
+    "packages/fault-os/fault_os.c": "43709caf2ac4dd8b1b0aee2d1a97dc56313a0c19340e28c523118d2e0e5cb473",
+    "packages/fault-os/fault_os_seq.c": "9aa8e65d8c901d112e06680d4c9144f7039214bdcc392969cd766dba91391637",
+    "packages/fault-os/fault_os_seq_ctx.c": "c00bec689d50a42481ed51aca8b073b3dc8f3ab5e2e7513f62d9ffa0d8d7e58a",
+    "examples/v2-int04/main.c": "0d3eccf23c0cb2e230f3181fa591955a3cff666a7b870f64fcb4b3c4578c7c57",
+    "packages/fault-os/fault_os.h": "d17747a433cd6a801b56252549f0b41d9b5ba107589093ecead5922eefed6f2e",
+    "packages/fault-os/fault_os_seq.h": "58b31f956189e30fe888730fdb2129722dc9366f80ca155cd64e9c8127618d2e",
+    "packages/fault-os/fault_os_seq_ctx.h": "18e689fe0c2df9e4347a8e8bfca9c2a9411b0348b531fca451c80f69f5887ead",
+    "packages/fault-cc/colink_v2.py": "da7e4f3602b9de2b288b59facf0c896d00c26407eefb344493615e289f579b4c",
+    "tests/run_v2_int04.py": "95abefd4412c9a2ebb52bfbaa468ea12c628bc556eea1d406909ed4c0f39d2ab"
+  },
+  "error": "the interleaved build did not behave as required",
+  "files_sha256": {
+    "interleaved/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interleaved/gcc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interleaved/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "interleaved/verilator-run.stdout": "588b8b9aa81553df54310b97e66883f2f9e44d208dfb32deebd5481db68fdee6"
+  }
+}

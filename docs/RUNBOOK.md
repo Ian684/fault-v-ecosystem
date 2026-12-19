@@ -1,5 +1,34 @@
 # Local reproducibility runbook
 
+## One-step board session for both 2.0 targets (ADR 0043)
+
+`tests/make_board_session.py` stages everything for the procedure below in a fresh `.tooling/board-session-<UTC>`
+folder:
+
+- the reviewed runner;
+- the K4_75 and H2T bitstreams, checked against their locks;
+- install and revoke scripts that share one SSH login;
+- `session.ps1`.
+
+Run it from PowerShell:
+
+```powershell
+& .tooling/fault-cc-env/Scripts/python.exe -B tests/make_board_session.py
+powershell -ExecutionPolicy Bypass -File <stage>\session.ps1
+```
+
+The owner types the xilinx password three times: to log in, for sudo at install, and for sudo at revoke. The session
+runs these steps in order and stops at the first failure:
+
+1. Creates the session key.
+2. Installs the runner, bitstreams and key.
+3. Runs the `fv2-pynq-h2t-k4_62` cases (`tests/run_v2_board.py --target fv2-pynq-h2t-k4_62`). The script skips
+   them if the reviewed runner does not yet support that target.
+4. Runs the REL01 release profile with `--board` from a clean checkout.
+
+Revoke and key deletion run in `finally`, so they run even after a failure. Check the session against the receipts
+afterwards as described below.
+
 ## REL01 owner procedure for a fresh 2.0 board run
 
 Without `--board` the seven steps only read archived board records. The legacy release gate still expects both

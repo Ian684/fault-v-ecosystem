@@ -1,0 +1,398 @@
+{
+  "run_id": "o02-board-path-20261219T145043Z-c2a95447",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-h2t-k4_62",
+  "scope": "O02 preemptive kernel through the fv2-pynq-h2t-k4_62 PL wrapper loader and stream IO (RTL)",
+  "builds": {
+    "kernel": {
+      "flag": null,
+      "imem_words": 176,
+      "data_words": 100,
+      "load_sha256": "fa673d30e9eab40545816c5097a50ffd69372f1ff6bc07dcf0bac6b0e6df0a0e",
+      "boots": [
+        {
+          "ok": true,
+          "ticks": [
+            {
+              "task": "sum",
+              "mepc": "0000024c",
+              "latency": 329
+            },
+            {
+              "task": "squares",
+              "mepc": "0000026c",
+              "latency": 326
+            },
+            {
+              "task": "hash",
+              "mepc": "000002a0",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "00000274",
+              "latency": 324
+            },
+            {
+              "task": "hash",
+              "mepc": "0000029c",
+              "latency": 327
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "0000028c",
+              "latency": 328
+            },
+            {
+              "task": "hash",
+              "mepc": "000002b8",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 326
+            },
+            {
+              "task": "squares",
+              "mepc": "0000028c",
+              "latency": 329
+            },
+            {
+              "task": "hash",
+              "mepc": "000002bc",
+              "latency": 326
+            }
+          ],
+          "results": [
+            16290,
+            1960230,
+            4212110708
+          ],
+          "reference": [
+            16290,
+            1960230,
+            4212110708
+          ],
+          "interrupted_mid_loop": 5,
+          "preempted_while_spinning": 7,
+          "status": "00090101",
+          "halted_cleanly": true,
+          "words_sha256": "126313406bc6424b2a81c95c9b39042e6ad86a801e459265f8fb4039c75d4643"
+        },
+        {
+          "ok": true,
+          "ticks": [
+            {
+              "task": "sum",
+              "mepc": "0000024c",
+              "latency": 329
+            },
+            {
+              "task": "squares",
+              "mepc": "0000026c",
+              "latency": 326
+            },
+            {
+              "task": "hash",
+              "mepc": "000002a0",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "00000274",
+              "latency": 324
+            },
+            {
+              "task": "hash",
+              "mepc": "0000029c",
+              "latency": 327
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "0000028c",
+              "latency": 328
+            },
+            {
+              "task": "hash",
+              "mepc": "000002b8",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 326
+            },
+            {
+              "task": "squares",
+              "mepc": "0000028c",
+              "latency": 329
+            },
+            {
+              "task": "hash",
+              "mepc": "000002bc",
+              "latency": 326
+            }
+          ],
+          "results": [
+            16290,
+            1960230,
+            4212110708
+          ],
+          "reference": [
+            16290,
+            1960230,
+            4212110708
+          ],
+          "interrupted_mid_loop": 5,
+          "preempted_while_spinning": 7,
+          "status": "00090101",
+          "halted_cleanly": true,
+          "words_sha256": "126313406bc6424b2a81c95c9b39042e6ad86a801e459265f8fb4039c75d4643"
+        }
+      ]
+    },
+    "control corrupt": {
+      "flag": "-DCORRUPT",
+      "imem_words": 177,
+      "data_words": 100,
+      "load_sha256": "d67e7c6cfe6e21061785e8e5425026389a501d645e2adfeb5d3cc2b8b2ce425c",
+      "boots": [
+        {
+          "ok": false,
+          "ticks": [
+            {
+              "task": "sum",
+              "mepc": "0000024c",
+              "latency": 329
+            },
+            {
+              "task": "squares",
+              "mepc": "0000027c",
+              "latency": 326
+            },
+            {
+              "task": "hash",
+              "mepc": "000002a0",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000264",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "00000274",
+              "latency": 330
+            },
+            {
+              "task": "hash",
+              "mepc": "000002a8",
+              "latency": 327
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "00000290",
+              "latency": 328
+            },
+            {
+              "task": "hash",
+              "mepc": "000002bc",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000264",
+              "latency": 326
+            },
+            {
+              "task": "squares",
+              "mepc": "0000028c",
+              "latency": 329
+            },
+            {
+              "task": "hash",
+              "mepc": "000002bc",
+              "latency": 326
+            }
+          ],
+          "results": [
+            16291,
+            1960232,
+            31801524
+          ],
+          "reference": [
+            16290,
+            1960230,
+            4212110708
+          ],
+          "interrupted_mid_loop": 5,
+          "preempted_while_spinning": 7,
+          "status": "00090101",
+          "halted_cleanly": true,
+          "words_sha256": "db5112459fef189cdee290f5ddc9088206cf743c414cef2e5ae774805b1ba662"
+        },
+        {
+          "ok": false,
+          "ticks": [
+            {
+              "task": "sum",
+              "mepc": "0000024c",
+              "latency": 329
+            },
+            {
+              "task": "squares",
+              "mepc": "0000027c",
+              "latency": 326
+            },
+            {
+              "task": "hash",
+              "mepc": "000002a0",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000264",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "00000274",
+              "latency": 330
+            },
+            {
+              "task": "hash",
+              "mepc": "000002a8",
+              "latency": 327
+            },
+            {
+              "task": "sum",
+              "mepc": "00000260",
+              "latency": 324
+            },
+            {
+              "task": "squares",
+              "mepc": "00000290",
+              "latency": 328
+            },
+            {
+              "task": "hash",
+              "mepc": "000002bc",
+              "latency": 329
+            },
+            {
+              "task": "sum",
+              "mepc": "00000264",
+              "latency": 326
+            },
+            {
+              "task": "squares",
+              "mepc": "0000028c",
+              "latency": 329
+            },
+            {
+              "task": "hash",
+              "mepc": "000002bc",
+              "latency": 326
+            }
+          ],
+          "results": [
+            16291,
+            1960232,
+            31801524
+          ],
+          "reference": [
+            16290,
+            1960230,
+            4212110708
+          ],
+          "interrupted_mid_loop": 5,
+          "preempted_while_spinning": 7,
+          "status": "00090101",
+          "halted_cleanly": true,
+          "words_sha256": "db5112459fef189cdee290f5ddc9088206cf743c414cef2e5ae774805b1ba662"
+        }
+      ],
+      "detected": true
+    },
+    "control no advance": {
+      "flag": "-DNO_ADVANCE",
+      "imem_words": 175,
+      "data_words": 100,
+      "load_sha256": "4ad6c3095acce4bc2558f6ed18b5df8cb336d6c06d14858b13d4cf4a32987969",
+      "boots": [
+        {
+          "ok": false,
+          "reason": "tick 2: header f6000200",
+          "status": "00090101",
+          "halted_cleanly": true,
+          "words_sha256": "6150eb88aeac07550c5f566e44822dafa8304bfac131f68c8b4163e8959b95db"
+        },
+        {
+          "ok": false,
+          "reason": "tick 2: header f6000200",
+          "status": "00090101",
+          "halted_cleanly": true,
+          "words_sha256": "6150eb88aeac07550c5f566e44822dafa8304bfac131f68c8b4163e8959b95db"
+        }
+      ],
+      "detected": true
+    }
+  },
+  "hardware_commit": "80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba",
+  "contract_sha256": "52f4c7619e138ddf4db4415f26af2db184a07efafc9199c162ff02e278236276",
+  "target_status": "APPROVED_STAGED",
+  "inherited_from_default": [
+    "stream",
+    "counters"
+  ],
+  "verilator_staged_sha256": {
+    "v2/rtl/h2t/fv2_soc.sv": "bc80461ac0db77dd4e9f707f5157fa9b06c46a2b2a64841e08ab8567248cc3ba",
+    "v2/rtl/board/fv2_board_impl.sv": "c6cd4aee679f2cf29b09a3e375ed256e8d20ba9db235db6970459875b88573aa"
+  },
+  "sources_sha256": {
+    "packages/fault-os/h2t/preempt_board.S": "85ea4e477aecb18db4e41749a44e3c354e092f9d83c84044803120a51f3f64ae",
+    "tests/run_o02_board.py": "77a9c4d79538727b3a0e86d90198145e1898bfd4f7cc548389f564a345783288"
+  },
+  "files_sha256": {
+    "control_corrupt/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "control_corrupt/k.elf": "0f70b4533f86e2783767c669b803311a863d4acf27c5734bb642e2c08d4b5422",
+    "control_corrupt/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "control_corrupt/verilator-run.stdout": "897d2775ae0663155628c826505255dca2772287d49dec73552eeacf2b34c4be",
+    "control_no_advance/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "control_no_advance/k.elf": "826d8f30360dc941fa445de91ac31c3b9d5e884cf10c40d7abd7d9c0127167b6",
+    "control_no_advance/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "control_no_advance/verilator-run.stdout": "64ce000bb61c9fee66c01be0674ea14389c65a91948da621c8d631616e1de1f2",
+    "kernel/gcc.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kernel/k.elf": "d3ba8f194c8756cbae10aa9d5d43338583f78c38e96c36b2da028df61c054eef",
+    "kernel/verilator-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kernel/verilator-run.stdout": "b7b7e6164bf0bd954d6a87b24f9519ed3c3002672d1dd0f27d08a1a4f98b3722"
+  }
+}

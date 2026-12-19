@@ -8,6 +8,7 @@ the RTL receipt by its hash) and the FaultOS markers fixed in the OS test.
 Usage: python tests/run_v2_board.py [--cases ...]
 """
 import argparse
+import importlib.util
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -28,6 +29,8 @@ import native_onnx  # noqa: E402
 from lower_v2 import variant  # noqa: E402
 import stream_v2  # noqa: E402
 import run_v2_os_seq  # noqa: E402
+import run_v2_int04  # noqa: E402
+import run_o02_board  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
 # The installed runner must be byte-identical to the reviewed source in this repository (3c6af13f… was the runner of
@@ -46,6 +49,15 @@ OS_CASES = ("round_robin", "priority_aging", "directed_negative")
 # FaultOS sequencer HAL with the init guard (OS03): the load list of the guarded RTL run, judged against stream_v2.
 OS_SEQ_RUN = "k7-v2-os-seq-20261213T123906Z-cd6cafb4"
 RECEIPT_SHA256[OS_SEQ_RUN] = "381dd3f3af9f2144ab544bf42605f47f8210336f2257f1174bb33641a3f5c629"
+# Second locked target (ADR 0041-0043): the same module cases from its own RTL receipts, plus INT04 and O02.
+H2T_TARGET = "fv2-pynq-h2t-k4_62"
+H2T_RUNS = {"sdk": "k7-v2-sdk-20261219T140215Z-5a1977c4", "nn": "k7-v2-nn-20261219T140440Z-b849c0bb",
+            "os": "k7-v2-os-20261219T140311Z-b37be502", "os_seq": "k7-v2-os-seq-20261219T140658Z-2acc8373",
+            "int04": "k8-v2-int04-20261219T150141Z-9d5966e7", "o02": "o02-board-path-20261219T145639Z-396e8c52"}
+H2T_INPUTS = "k9-h2t-board-inputs-20261219"          # os_seq load lists (the OS-seq runner keeps them in scratch)
+RECEIPT_SHA256.update({H2T_RUNS["sdk"]: "fe0e858fb57ab23a359329de741994ef20d11d8a84640974dc53aa9b3378e1ed", H2T_RUNS["nn"]: "c61c02d531e9f6ddad839341f1ba25f7dd2d16864fbc3e1f2008216bbe9b1167", H2T_RUNS["os"]: "b134eea0e0e36ed94789b7d3034b40857b69c39926b83042c61718da7efcf6aa",
+                       H2T_RUNS["os_seq"]: "ff59a1be10c5152f812e385d843b6cdeaed8fa666e5381990e4c0e8084e81e0b", H2T_RUNS["int04"]: "7e79a5025ed1f0772979936f2f0d38757b6df62f9eec5e7d8dcfc9771cca685f", H2T_RUNS["o02"]: "7c16ade0dfeed40c8889482455d4b5926e00dc4d8d0fddf0202fcf798fef5099",
+                       H2T_INPUTS: "96058be74902b7b9bee4b5006c4ccefb7c52532278d71b1b9dfed6f2edc9c2a8"})
 SSH = ["wsl", "-d", "Ubuntu-D", "--"]
 # The board's host key is pinned (the ed25519 key already trusted in the earlier 2.0 sessions): no trust on first use.
 def linux(path):
@@ -102,16 +114,19 @@ def nn_reference(case):
     return stream_v2.stream(ir, x, hop, epoch_at=epoch_at), stream, len(ir["classes"]), hops, epoch_at, wrong
 
 
-def plan(args):
+def plan(args, runs=None):
     """(case, kind, rtl scratch folder, inputs, result count, expectation) for every selected case."""
-    sdk, nn, os_ = receipt(SDK_RUN), receipt(NN_RUN), receipt(OS_RUN)
+    runs = runs or {"sdk": SDK_RUN, "nn": NN_RUN, "os": OS_RUN, "os_seq": OS_SEQ_RUN,
+                    "os_seq_folder": ROOT / "evidence/k9-rel01-offline-20261217"}
+    SDK_RUN_, NN_RUN_, OS_RUN_ = runs["sdk"], runs["nn"], runs["os"]
+    sdk, nn, os_ = receipt(SDK_RUN_), receipt(NN_RUN_), receipt(OS_RUN_)
     cases = []
     if "sdk" in args.cases:
         inputs = [len(DATA), *DATA]
         expected = oracle(inputs)
         if sha(b"".join(w.to_bytes(4, "little") for w in expected)) != sdk["oracle_sha256"]:
             raise ValueError("SDK oracle differs from the RTL receipt")
-        cases.append(("sdk", "halt", ROOT / "evidence" / SDK_RUN, inputs, len(expected),
+        cases.append(("sdk", "halt", ROOT / "evidence" / SDK_RUN_, inputs, len(expected),
                       {"load_sha256": sdk["files_sha256"]["load.hex"], "outputs": expected, "results": len(expected),
                        "crc": zlib.crc32(b"".join(w.to_bytes(4, "little") for w in expected))}))
     for case in (c for c, *_ in NN_CASES if c in args.cases):
@@ -127,13 +142,13 @@ def plan(args):
                 raise ValueError(f"{case}: the epoch restart is not observable in this stream")
             expect.update(epoch_at=epoch_at, wrong_epoch_reference=wrong)
         # The RTL study keeps the exact load list and stream of each case in its evidence (hashed in its receipt).
-        cases.append((case, "stream", ROOT / "evidence" / NN_RUN / case, stream, results, expect))
+        cases.append((case, "stream", ROOT / "evidence" / NN_RUN_ / case, stream, results, expect))
     for case in (c for c in OS_CASES if c in args.cases):
         markers = os_["cases"][case]["expected_markers"]
-        cases.append((case, "halt", ROOT / "evidence" / OS_RUN / case, [0], len(markers),
+        cases.append((case, "halt", ROOT / "evidence" / OS_RUN_ / case, [0], len(markers),
                       {"load_sha256": os_["files_sha256"][f"{case}/load.hex"], "markers": markers, "results": len(markers)}))
     if "os_seq" in args.cases:
-        seq = receipt(OS_SEQ_RUN)
+        seq = receipt(runs["os_seq"])
         ir = native_onnx.import_model(ONNX / run_v2_os_seq.MODEL / "model.onnx")
         hop = MODELS[run_v2_os_seq.MODEL][0]
         x = samples(hop * run_v2_os_seq.HOPS, 0x0503)
@@ -142,7 +157,7 @@ def plan(args):
             raise ValueError("os_seq: recomputed reference differs from the RTL receipt")
         stream = [(x[i] & 255) | (x[i + 1] & 255) << 8 | (x[i + 2] & 255) << 16 | (x[i + 3] & 255) << 24
                   for i in range(0, len(x), 4)]
-        cases.append(("os_seq", "halt", ROOT / "evidence/k9-rel01-offline-20261217", stream, len(expected),
+        cases.append(("os_seq", "halt", runs["os_seq_folder"], stream, len(expected),
                       {"markers": expected, "results": len(expected), "load_sha256": seq["builds"]["hal"]["load_sha256"],
                        # crt0 calls main then EBREAKs; this firmware never writes PROGRAM_STATUS, so it stays at reset 0
                        # (the RTL study did not check it). The first board run (k7-v2-board-20261213T132314Z-d81702d1)
@@ -151,21 +166,60 @@ def plan(args):
     return cases
 
 
-def bundle(folder, mode, rtl, inputs, results):
+H2T_CASES = ["sdk", *(c for c, *_ in NN_CASES), *OS_CASES, "os_seq", "int04_interleaved", "int04_solo", "o02"]
+
+
+def plan_h2t(args):
+    """The second target's cases: module cases from its RTL receipts, INT04 (two models + non-AI) and O02."""
+    receipt(H2T_INPUTS)
+    cases = plan(args, {**H2T_RUNS, "os_seq_folder": ROOT / "evidence" / H2T_INPUTS / "os_seq"})
+    if any(c.startswith("int04") for c in args.cases):
+        int04 = receipt(H2T_RUNS["int04"])
+        exp = run_v2_int04.expectations(run_v2_int04.load_irs())
+        if exp["reference_sha256"] != int04["reference_sha256"]:
+            raise ValueError("int04: recomputed reference differs from the RTL receipt")
+        for label in ("interleaved", "solo"):
+            if f"int04_{label}" in args.cases:
+                stream = exp["streams"][label]
+                cases.append((f"int04_{label}", "halt", ROOT / "evidence" / H2T_RUNS["int04"] / label, stream,
+                              exp["n_words"], {"results": exp["n_words"], "solo": label == "solo", "int04": exp,
+                                               "load_sha256": int04["builds"][label]["load_sha256"], "pstat": 0}))
+    if "o02" in args.cases:
+        o02 = receipt(H2T_RUNS["o02"])["builds"]["kernel"]
+        results = 3 * run_o02_board.TICKS + 4
+        cases.append(("o02", "halt", ROOT / "evidence" / H2T_RUNS["o02"] / "kernel", [], results,
+                      {"results": results, "symbols": {k: int(v, 16) for k, v in o02["symbols"].items()},
+                       "load_sha256": o02["load_sha256"], "pstat": 0, "rtl_stream": [0]}))
+    return cases
+
+
+def require_reviewed_runner_for_h2t():
+    """ADR 0043: the second target needs a target-aware runner that an independent review accepted."""
+    spec = importlib.util.spec_from_file_location("release_check_board", ROOT / "packages/fault-lab/release_check.py")
+    release_check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(release_check)
+    if RUNNER_SHA256 not in release_check.REVIEWED_RUNNERS or H2T_TARGET.encode() not in (
+            ROOT / "packages/fault-sdk/v2_board_run.py").read_bytes():
+        raise ValueError("the reviewed runner does not support fv2-pynq-h2t-k4_62 yet (ADR 0043 candidate "
+                         "packages/fault-sdk/v2_board_run_h2t_candidate.py awaits an independent review)")
+
+
+def bundle(folder, mode, rtl, inputs, results, target=TARGET, rtl_stream=None):
     folder.mkdir(parents=True)
     addresses, values = words_of(rtl / "load_addr.hex"), words_of(rtl / "load_word.hex")
-    if len(addresses) != len(values) or words_of(rtl / "stream.hex") != inputs:
+    # O02 pushes no input: its RTL run wrote one placeholder word and passed +inputs=0 (rtl_stream).
+    if len(addresses) != len(values) or words_of(rtl / "stream.hex") != (inputs if rtl_stream is None else rtl_stream):
         raise ValueError(f"RTL inputs in {rtl.name} differ from the recomputed stream")
     (folder / "load.hex").write_text("".join(f"{a:08x} {w:08x}\n" for a, w in zip(addresses, values)),
                                      encoding="ascii", newline="\n")
     (folder / "stream.bin").write_bytes(b"".join(w.to_bytes(4, "little") for w in inputs))
     files = {name: sha((folder / name).read_bytes()) for name in ("load.hex", "stream.bin")}
-    (folder / "manifest.json").write_text(json.dumps({"target": TARGET, "mode": mode, "results": results,
+    (folder / "manifest.json").write_text(json.dumps({"target": target, "mode": mode, "results": results,
                                                       "files_sha256": files}, indent=1), encoding="ascii")
     return files
 
 
-def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
+def audit(kind, case, events, expect, files=None, inputs=None, mode=None, target=TARGET):
     """Judge one case's raw JSONL. Binds it to the uploaded bundle (files, inputs, mode) and to the independent
     expectation; device counters (count, CRC, pushed/consumed) must agree with the words actually read."""
     begin = events[0] if events else {}
@@ -176,7 +230,7 @@ def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
              "end": end.get("ok"), "error": end.get("error"), "boots": []}
     ok = (begin.get("event") == "begin" and end.get("event") == "end" and end.get("ok") is True
           and [b["boot"] for b in boots] == [0, 1] and found["identity"] == [0xF2B00100, 4, 0x90083128]
-          and begin.get("target") == TARGET)
+          and begin.get("target") == target)
     if files is not None:
         bound = (begin.get("files_sha256") == files and begin.get("mode") == mode
                  and begin.get("inputs") == len(inputs) and begin.get("results") == expect["results"])
@@ -212,6 +266,12 @@ def audit(kind, case, events, expect, files=None, inputs=None, mode=None):
                 row.update(epoch_at=e, hops_matching_wrong_epoch=sum(same),
                            epoch_mismatch_rejected=len(got) == expect["hops"] and all(same[:e]) and not all(same[e:]))
                 good = good and row["epoch_mismatch_rejected"]
+        elif kind in ("int04", "o02"):
+            judged = (run_v2_int04.judge(words, expect["solo"], expect["int04"]) if kind == "int04"
+                      else run_o02_board.judge(words, expect["symbols"]))
+            row["judged"] = {k: v for k, v in judged.items() if k != "ticks"}
+            good = (judged["ok"] and boot["status"] & 1 and (boot["status"] >> 16) & 255 == 9
+                    and boot["pstat"] == expect["pstat"])
         else:
             row["markers_match"] = words == expect["markers"]
             good = (row["markers_match"] and boot["status"] & 1 and (boot["status"] >> 16) & 255 == 9
@@ -228,21 +288,31 @@ DEFAULT_CASES = ["sdk", *(c for c, *_ in NN_CASES), *OS_CASES, "os_seq"]
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--cases", nargs="+", default=DEFAULT_CASES)
+    cli.add_argument("--cases", nargs="+")
+    cli.add_argument("--target", default=TARGET, choices=[TARGET, H2T_TARGET])
     args = cli.parse_args()
-    run_id = datetime.now(timezone.utc).strftime("k7-v2-board-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    target = args.target
+    args.cases = args.cases or (DEFAULT_CASES if target == TARGET else H2T_CASES)
+    prefix = "k7-v2-board-" if target == TARGET else "k8-v2-h2t-board-"
+    run_id = datetime.now(timezone.utc).strftime(prefix + "%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
     evidence.mkdir()
     lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
-    entry = next(item for item in lock["v2_targets"] if item["id"] == TARGET)
-    report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD_MEASURED", "target": TARGET,
+    entry = next(item for item in lock["v2_targets"] if item["id"] == target)
+    report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD_MEASURED", "target": target,
               "target_status": entry["status"], "contract_sha256": entry["contract_sha256"],
               "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你); 2026-12-11 session: owner issued a new key and installed the revised runner; 2026-12-13 session: owner approved board runs (實版也可以), installed runner 0bb81f54 and a new agent key",
-              "rtl_receipts": [SDK_RUN, NN_RUN, OS_RUN, OS_SEQ_RUN], "runner": RUNNER, "cases": {}}
+              "rtl_receipts": ([SDK_RUN, NN_RUN, OS_RUN, OS_SEQ_RUN] if target == TARGET
+                               else [*H2T_RUNS.values(), H2T_INPUTS]), "runner": RUNNER, "cases": {}}
+    if target != TARGET:
+        report["authorization"] = ("ADR 0043: the owner types the board credentials for install and revoke; each "
+                                   "session is approved separately (2026-12-19: 直接做完INT4 O02到可以上板)")
     failures = []
     try:
-        if RUNNER_SHA256 != "0bb81f549d14900cf035d468d11e6aa7be08381c4500f82aa0b16fa3d6526e28":
+        if target == TARGET and RUNNER_SHA256 != "0bb81f549d14900cf035d468d11e6aa7be08381c4500f82aa0b16fa3d6526e28":
             raise ValueError("local runner differs from ADR 0024")
+        if target != TARGET:
+            require_reviewed_runner_for_h2t()
         code, out, err = remote(f"sha256sum {RUNNER}; date -u +%Y-%m-%dT%H:%M:%SZ; uname -r; sudo -n -l")
         lines = out.splitlines()
         if code or len(lines) < 3 or not lines[0].split():
@@ -252,9 +322,10 @@ def main():
                            "sudo_rules": [line.strip() for line in lines if "NOPASSWD" in line]}
         if report["board"]["runner_sha256"] != RUNNER_SHA256:
             raise ValueError("installed board runner differs from the reviewed runner")
-        for case, mode, rtl, inputs, results, expect in plan(args):
-            kind = "sdk" if case == "sdk" else "os" if case in (*OS_CASES, "os_seq") else "nn"
-            files = bundle(scratch / case, mode, rtl, inputs, results)
+        for case, mode, rtl, inputs, results, expect in (plan(args) if target == TARGET else plan_h2t(args)):
+            kind = ("sdk" if case == "sdk" else "os" if case in (*OS_CASES, "os_seq") else "int04"
+                    if case.startswith("int04") else "o02" if case == "o02" else "nn")
+            files = bundle(scratch / case, mode, rtl, inputs, results, target, expect.get("rtl_stream"))
             if files["load.hex"] != expect["load_sha256"]:
                 raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
             code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
@@ -280,11 +351,13 @@ def main():
                 if cleanup:
                     raise ValueError(f"board cleanup failed for {folder}: {detail}")
             events = [json.loads(line) for line in raw.splitlines() if line.strip()]
-            found = audit(kind, case, events, expect, files, inputs, mode) if events else {"verdict": "FAIL", "error": err[-400:]}
-            found.update(runner_exit=code, bundle_sha256=files, remote_folder=folder,
-                         **({"rtl_receipt": SDK_RUN} if kind == "sdk" else {"rtl_receipt": OS_SEQ_RUN} if case == "os_seq"
-                            else {"rtl_receipt": OS_RUN} if kind == "os"
-                            else {"rtl_receipt": NN_RUN}))
+            found = audit(kind, case, events, expect, files, inputs, mode, target) if events else {"verdict": "FAIL", "error": err[-400:]}
+            if target == TARGET:
+                rtl_receipt = (SDK_RUN if kind == "sdk" else OS_SEQ_RUN if case == "os_seq" else OS_RUN if kind == "os"
+                               else NN_RUN)
+            else:
+                rtl_receipt = H2T_RUNS["os_seq" if case == "os_seq" else kind]
+            found.update(runner_exit=code, bundle_sha256=files, remote_folder=folder, rtl_receipt=rtl_receipt)
             report["cases"][case] = found
             print(case, found["verdict"], flush=True)
             if found["verdict"] != "PASS" or code:
