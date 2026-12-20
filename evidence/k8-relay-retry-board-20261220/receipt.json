@@ -1,0 +1,64 @@
+{
+  "run_id": "k8-relay-retry-board-20261220",
+  "exit": 0,
+  "evidence_level": "BOARD_RECORD",
+  "recorded_utc": "2026-12-20T05:42:40.060717+00:00",
+  "purpose": "real-board check of the relay result-delivery fix (d7129fb): retry without re-running the command, and exit 3 after five failed deliveries",
+  "transport": "owner root Jupyter shell + HMAC relay (ADR 0044); session approved by the owner in chat 2026-12-20 (你自己上板阿)",
+  "repository_head": "94e1b4c",
+  "agent_sha256": "2aa205a6c65015c57ca525d8b8f15008d42f7553918d3f4adae9051874b9a9db",
+  "agent_matches_tests_board_relay_AGENT": true,
+  "method": "the host puts a directory where the relay server stages out-N.json.part, so the board agent's PUT fails (server logs PermissionError); the job's command appends one line to /root/fv2_install/retry_count on the board",
+  "cases": {
+    "accidental_give_up_job_103": {
+      "what": "first retry attempt; the script's completion mark used curl -T /dev/null, which sends no Content-Length, so the server refused the mark and the obstacle stayed",
+      "observed": "agent-run1.log: 'result delivery failed for job 103 after 5 attempts', agent exit 3 (Jupyter job status), retry_count 1 line",
+      "verdict": "PASS (as a give-up case); script bug fixed before the cases below"
+    },
+    "retry_job_104": {
+      "observed": {
+        "case": "retry",
+        "utc": "2026-12-20T05:38:01.795285+00:00",
+        "agent_sha256": "2aa205a6c65015c57ca525d8b8f15008d42f7553918d3f4adae9051874b9a9db",
+        "job": 104,
+        "code": 0,
+        "out": "1\n",
+        "err": "",
+        "runs_on_board": "1",
+        "seconds": 2.12,
+        "verdict": "PASS"
+      },
+      "server_failed_attempts": 3,
+      "verdict": "PASS"
+    },
+    "give_up_job_106": {
+      "observed": {
+        "case": "give-up",
+        "utc": "2026-12-20T05:39:11.683964+00:00",
+        "agent_sha256": "2aa205a6c65015c57ca525d8b8f15008d42f7553918d3f4adae9051874b9a9db",
+        "job": 106,
+        "host_outcome": "timeout",
+        "restart_agent_with_n": 107,
+        "verdict": "PENDING_BOARD_LOG"
+      },
+      "board": "agent-run2.log: 'result delivery failed for job 106 after 5 attempts', exit 3; retry_count 2 lines (104 and 106 once each)",
+      "server_failed_attempts": 5,
+      "verdict": "PASS"
+    }
+  },
+  "server_failed_attempts_total": 13,
+  "limitations": "one board, one session; failures injected on the host side only (connection closed without response); network loss on the board link itself was not simulated",
+  "related_board_run": "k8-v2-h2t-board-20261220T052907Z-034385cb (20/20 PASS through the same agent; receipt records ADR 0044 authorization and per-case cleanup ok)",
+  "archive": "E:/Codex/board-archive-20261220-relay/fv2-board-receipts-20261220.tgz sha256 5e2906bfd1025555845befbad82e2135ecd6140fd9feb5ac0801d101d1657955",
+  "files_sha256": {
+    "agent-run1.log": "ef000fa48b7213308c3fa3517042fcc9287bc41b2e558f25d9637f2dca932126",
+    "agent-run2.log": "9e7d81c0c38981a1ae5110fcd7f63fc2212778ccc843a8246824a8d92496bbdf",
+    "agent.log": "0ea7cf1d885ad4976e0150df9dce6ffc37f00cf7db07e24b2b2e886ad0493c46",
+    "agent.py": "2aa205a6c65015c57ca525d8b8f15008d42f7553918d3f4adae9051874b9a9db",
+    "board_relay_retry_check.py": "93650dc574cc850808ebf20f9e97a9bd6da8b2182686234380e72702086144e4",
+    "give-up.json": "8db95c7767496459a137bdf0af845796464b978193bf6afc81323fb391789193",
+    "relay-server.log": "7d163906bbbd63d55e201064f76b9901eeaf39f05bc4f62acdba3e1c9f48b434",
+    "retry.json": "53b1b355c8ee77bb594fea07211e1b65c361481b4e12f11c4cc3d3320787e9f1",
+    "retry_count": "dc4e0d12b0bc48acf6c7a82864307fac78ea3d286bd89bb2752075f3e870ea1e"
+  }
+}

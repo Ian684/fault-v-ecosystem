@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+2026-12-20 再次上板（owner 核准：「你自己上板阿」），同樣用 owner 的 root Jupyter 終端加中繼（ADR 0044）。新目標 20 個案例再跑一次，全部 PASS（[收據](evidence/k8-v2-h2t-board-20261220T052907Z-034385cb/receipt.json)）；收據的授權欄位已改寫 ADR 0044，每個案例的清理都記為 ok。中繼修正也在真板上驗證過（[收據](evidence/k8-relay-retry-board-20261220/receipt.json)）：電腦端故意讓結果寫不進去，代理第 4 次重送成功，指令只跑一次；一直寫不進去時，代理試 5 次後以 exit 3 結束並留下訊息。第一次嘗試因為測試腳本的標記用 `curl -T /dev/null`（沒有 Content-Length）而沒移除障礙，結果剛好變成一次放棄案例，也保留。做完後板上的 runner、bitstream、收據資料夾和安裝資料夾都已移除，中繼停止、金鑰刪除，收據封存在 E:\Codex\board-archive-20261220-relay。安全審查仍然沒有：Codex 兩次都拒絕（一次是對抗測試，一次是改成一般的無效輸入單元測試），沒有寫任何測試（[紀錄](evidence/k5-codex-security-attempt-20261220/receipt.json)）。
+
 2026-12-20 中繼修正（離線驗證）。板上代理只重送已簽署的結果，最多嘗試五次。主機按個案記錄清理結果，保留原始錯誤，並依傳輸方式記載授權。ADR 0043 已標明舊候選流程。13 項單元測試及 H2T、REL01 離線演練通過，未連板，未變更已核准的 runner 或既有收據。
 
 FINAL_REPORT 已由 owner 於 2026-12-20 核准（原話「核准 FINAL_REPORT」，[核准紀錄](evidence/owner-approval-20261220-rel05-int04-rel01/receipt.json)）。重跑發行預檢時發現 REL01 的證據欄還列著 12-10 兩次失敗的執行（exit 1），預檢因此回報 FAILED_RECEIPT；這兩筆改記在限制說明，收據本身保留，現在只剩 LAB04、LAB11、INT05、REL03、REL04 和實板見證。Codex 對 runner 548b17b7 和上板中繼做了一次唯讀審查（[審查](evidence/k5-codex-review-20261220-runner-relay/REVIEW.md)）：沒有高風險問題，有 2 個中等問題（結果回傳失敗時板上代理會直接結束；清理失敗會蓋掉原本的錯誤）和 1 個低風險問題（中繼模式的授權文字仍寫 ADR 0043 的密碼流程）。Codex 沒有做安全審查，所以這不算安全簽核。

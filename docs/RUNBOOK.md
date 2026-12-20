@@ -14,6 +14,10 @@ Used on 2026-12-19 instead of the SSH key and sudo rule. The owner signs in to t
 3. Host, with `FV_BOARD_RELAY=http://192.168.2.1:48232` and `FV_BOARD_RELAY_DIR` set:
    `tests/run_v2_board.py --target fv2-pynq-h2t-k4_62`, then the REL01 profile with `--board` (also set
    `FV_O05_SAMPLES` and `WSLENV` as in the REL01 section; do not pass a relative `--compiler-python`).
+   Start the relay with both `FV_BOARD_RELAY` and `FV_BOARD_RELAY_DIR` set (without `FV_BOARD_RELAY` the folder is
+   not read). If the agent stops with exit 3 ("result delivery failed for job N"), job N ran but its result was not
+   stored: check what it did before going on, then restart the agent with `N+1` as its third argument.
+   `tests/board_relay_retry_check.py retry|give-up --out <folder>` checks this path on the board.
 4. Revoke: archive `/var/lib/fv2-board` (tar, `curl -T` to the relay), remove the runner, `/usr/local/share/fv2-board`,
    `/var/lib/fv2-board`, `/run/fv2-board` and the install folder, send the `__exit__` job, stop the relay and delete
    its key.
