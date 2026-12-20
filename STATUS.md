@@ -1,5 +1,5 @@
 # Fault-V Ecosystem 開發狀態
-2026-12-20 [ADR 0046 提案](docs/adr/0046-h2t-spec-differences.md) 逐項核對 H2T §2 第 1–8 項。FaultOS 在切換模型前檢查引擎位址與層表完整性。74 項單元測試及既有 Spike 紀錄重播通過。Claude 合併後在 WSL 重跑 RTL：os_seq 在 k4_75（k7-v2-os-seq-20261220T083346Z-2db1c886）和 h2t（k7-v2-os-seq-20261220T083507Z-2aa6cb7e）都 exit 0、9/9 突變抓到；INT04 在 h2t（k8-v2-int04-20261220T083619Z-fbb79bd4）exit 0、7/7 突變抓到。驗收列不變；實板上跑的仍是改版前的 HAL，下次上板會用新版。
+2026-12-20 [ADR 0046 提案](docs/adr/0046-h2t-spec-differences.md) 逐項核對 H2T §2 第 1–8 項。FaultOS 在切換模型前檢查引擎位址與層表完整性。74 項單元測試及既有 Spike 紀錄重播通過。Claude 合併後在 WSL 重跑 RTL：os_seq 在 k4_75（k7-v2-os-seq-20261220T083346Z-2db1c886）和 h2t（k7-v2-os-seq-20261220T083507Z-2aa6cb7e）都 exit 0、9/9 突變抓到；INT04 在 h2t（k8-v2-int04-20261220T083619Z-fbb79bd4）exit 0、7/7 突變抓到。驗收列不變。同日上板（owner：「直接上版啊」，ADR 0044 中繼，新代理 3bb3b632）：h2t 20/20（k8-v2-h2t-board-20261220T084949Z-7871b5d0）、k4_75 17/17（k7-v2-board-20261220T085233Z-2cad8eb1），新版 HAL 的 os_seq 與 INT04 在實板通過；板子已清除、中繼停止、金鑰刪除（[紀錄](evidence/k8-board-session-20261220b/receipt.json)）。
 
 2026-12-20 中繼輸入處理（ADR 0044，離線驗證）。PUT 上限為 64 MiB，截斷的上傳不會覆寫既有檔案。代理程式遇到格式錯誤的工作會在執行前以狀態碼 2 結束。中繼與發行設定共 20 項測試通過，未上板。
 

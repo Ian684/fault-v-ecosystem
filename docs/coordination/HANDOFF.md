@@ -1,5 +1,6 @@
 # Hardware handoff
 
+- 2026-12-20: third relay board session (owner: 直接上版啊) after the HAL/relay merge: h2t 20/20 (k8-v2-h2t-board-20261220T084949Z-7871b5d0), k4_75 17/17 (k7-v2-board-20261220T085233Z-2cad8eb1), new agent 3bb3b632, runner 548b17b7. Board cleaned, relay stopped, key deleted, archive E:/Codex/board-archive-20261220b-relay (evidence/k8-board-session-20261220b). No hardware request.
 - 2026-12-20: owner approved the FINAL_REPORT consistency corrections ("核准"; evidence/owner-approval-20261220-rel05-consistency). release-check: 355 receipts, 75 PASS, blockers unchanged; audit_ledger 0.
 - 2026-12-20: [ADR 0046](../adr/0046-h2t-spec-differences.md) inventories §2 items 1–8 at 80e8693. FaultOS now preflights multiplexed tables and rejects absent RUN entries. Both CPU modes map H2T devices. Host tests and archived Spike replay passed. Engine execution remains outside the CPU comparison. After merge (303ba98, 43529bd) the RTL regressions passed: os_seq on k4_75 and h2t (9/9 mutants each), INT04 on h2t (7/7). No hardware request.
 - 2026-12-20: ADR 0044 relay input changes passed 20 offline relay and release profile tests, including loopback PUTs and a Python 3.6 grammar check. The agent source changed since the board receipt. Verify the new agent digest before any future owner-approved session. No board action or hardware change.

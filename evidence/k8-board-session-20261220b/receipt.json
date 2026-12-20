@@ -1,0 +1,27 @@
+{
+  "run_id": "k8-board-session-20261220b",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-20T08:56:12.489924+00:00",
+  "owner_approval": "owner message in the agent session 2026-12-20: 直接上版啊 (board session after merging a971538/bafd18c)",
+  "transport": "ADR 0044 relay through the owner's root Jupyter terminal (terminal 5 created and deleted, 204); owner terminals 1-4 untouched",
+  "why": "FaultOS sequencer HAL (fault_os_seq.c, fault_os_seq_ctx.c) and relay agent changed in a971538/bafd18c; rerun both 2.0 targets on the board",
+  "agent_sha256": "3bb3b6325b6ca200679cf442c14ec0f3ffca2b7da0839bdad01e51dad44ec3ab",
+  "runner_sha256": "548b17b70643ea423533a4afa8bc9bce64eac1467be9089ea570071d6946d52b",
+  "runs": {
+    "k8-v2-h2t-board-20261220T084949Z-7871b5d0": "fv2-pynq-h2t-k4_62, exit 0, 20/20 PASS, cleanup ok on all 20, sudo_rules []",
+    "k7-v2-board-20261220T085233Z-2cad8eb1": "fv2-pynq-k4_75, exit 0, 17/17 PASS, cleanup ok on all 17, sudo_rules []"
+  },
+  "archive": {
+    "path": "E:/Codex/board-archive-20261220b-relay/fv2-board-receipts-20261220b.tgz",
+    "sha256": "5fc3bf302e199ccbf34bb58970e645299721f830f556ca4ba0928f9eb8f3edf7",
+    "bytes": 68394,
+    "sha256_matches_board": true
+  },
+  "revoke": "removed /usr/local/sbin/fv2_board_run.py, /usr/local/share/fv2-board, /var/lib/fv2-board, /run/fv2-board, the tmp archive and /root/fv2_install; /etc/sudoers.d holds only README; no faultv entry in authorized_keys; __exit__ returned (0, 'bye'); agent no longer running; relay stopped (no LISTEN on 48232); key file deleted and not present in any evidence file",
+  "files_sha256": {
+    "agent.log": "465698813f05b7bd8200d272e01aae66a9e20d9296b66111c2b7d00504d3298e",
+    "relay-server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "served-SHA256SUMS": "d4a39858f6270a5f290367a666a0adf1744f48a208af91fb807e87852564a0ec"
+  }
+}
