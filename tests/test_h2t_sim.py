@@ -274,16 +274,15 @@ class V03Tests(unittest.TestCase):
                         self.assertEqual(machine.registers[2], 1)
                         self.assertEqual(machine.clint.msip, 0)
 
-    def test_halt_mode_uses_h2_bus_and_alignment(self):
-        # §2 and §3.1: CLINT and PLIC are absent on H2. H2 alignment still precedes the bus.
-        for address in (0x02000000, 0x0C000000):
-            for offset, halt_cause in ((0, 6), (2, 4)):
-                with self.subTest(address=hex(address), offset=offset):
-                    machine = h2t.H2TMachine([imm(3, 2, 2, 1, offset)], ram())
-                    machine.registers[1] = address
-                    self.assertIsNone(machine.step())
-                    self.assertEqual(machine.halt, (halt_cause, 0, address + offset))
-                    self.assertFalse(machine.trap_seen)
+    def test_halt_mode_maps_controllers_before_enabling_interrupts(self):
+        for address in (0x02000000, 0x0C000004):
+            machine = h2t.H2TMachine([imm(3, 2, 2, 1, 0), imm(3, 2, 2, 1, 2)], ram())
+            machine.registers[1] = address
+            machine.bus.write(address, 1)
+            self.assertEqual(machine.step().value, 1)
+            self.assertIsNone(machine.step())
+            self.assertEqual(machine.halt, (4, 4, address + 2))
+            self.assertFalse(machine.trap_seen)
 
     def test_pmp_first_entry_matching_any_byte_wins(self):
         # §7: entry 0 matches only the final two bytes, so entry 1 cannot authorize the access.

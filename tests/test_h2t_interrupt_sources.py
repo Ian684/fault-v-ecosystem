@@ -1,8 +1,8 @@
-"""Directed rules from h2t_arch.md v0.3.1 at f8e4b24."""
+"""Directed rules from h2t_arch.md including §2 at 80e8693."""
 import json
 import unittest
 
-from test_h2t_sim import BusAccessError, MIE, MIP, MSTATUS, ROOT, WordBus, h2t, imm, nop, store
+from test_h2t_sim import BusAccessError, MIE, MIP, MSTATUS, ROOT, WordBus, h2t, nop, store
 
 
 PENDING, ENABLE, CLAIM = 0x0C001000, 0x0C002000, 0x0C200004
@@ -18,9 +18,9 @@ class SequencerFixture:
 
     def write(self, addr, value, size):
         self.writes.append((addr, value, size))
-        if self.reject or size != 4 or addr != CMD:
+        if self.reject or size != 4 or addr not in (CMD, 0x20001000):
             raise BusAccessError("fixture rejected the write")
-        if value == 0:  # EPOCH clears the inherited sticky error.
+        if addr == CMD and value == 0:  # EPOCH clears the inherited sticky error.
             self.status = 0
 
     def read(self, addr, size):
@@ -209,21 +209,36 @@ class InterruptSourcesTests(unittest.TestCase):
             m.bus.write(FLAGS, 3)
         self.assertEqual(m.bus.read(FLAGS), 1)
 
-    def test_halt_mode_keeps_h2_mmio_and_masks_interrupts(self):
-        # §2 lines 48–52, §5 line 188, §6.2 lines 276–277: use H2 side effects in halt mode.
-        inner = SequencerFixture()
-        bus = h2t.SequencerBus(inner, lambda: self.fail("halt-mode command sampled H2T status"))
-        m = h2t.H2TMachine([store(2, 1, 2, 0), imm(3, 3, 2, 1, 0)], bus)
-        m.plic.priority[1], m.plic.enable = 3, 2
-        m.csr_write(MIE, 0x800)
-        m.csr_write(MSTATUS, 0x1808)
-        m.registers[1:3] = [CMD, 0x300000]
-        self.assertIsInstance(m.step(), h2t.Retire)
-        self.assertEqual(inner.writes, [(CMD, 0x300000, 4)])
-        self.assertFalse(m.devices.done_pending)
-        m.devices.done_pending = True
-        m.registers[1] = FLAGS
-        self.assertEqual(m.step().value, 0)
-        with self.assertRaises(BusAccessError):
+    def test_config_and_cert_store_access_faults(self):
+        for halt in (False, True):
+            for addr, status in ((0x20001000, 2), (0x20001408, 0), (0x2000140C, 0)):
+                with self.subTest(halt=halt, addr=hex(addr)):
+                    inner = SequencerFixture()
+                    inner.status = status
+                    bus = h2t.SequencerBus(inner, lambda: inner.status)
+                    m = h2t.H2TMachine([store(2, 1, 2, 0)], bus, halt_on_trap=halt)
+                    m.registers[1:3] = [addr, 42]
+                    event = m.step()
+                    if halt:
+                        self.assertEqual(m.halt, (7, 0, addr))
+                    else:
+                        self.assertEqual(event, h2t.Trap(7, 0, addr, 3))
+                    self.assertEqual(inner.writes, [])
+                    inner.status = 0
+                    m.bus.write(0x20001000, 42)
+                    self.assertEqual(inner.writes, [(0x20001000, 42, 4)])
+
+    def test_h2t_mmio_in_both_modes(self):
+        for halt in (False, True):
+            inner = SequencerFixture()
+            m = h2t.H2TMachine([nop()], h2t.SequencerBus(inner, lambda: inner.status), halt_on_trap=halt)
+            m.bus.write(CMD, 0x300000)
+            self.assertEqual(m.bus.read(FLAGS), 1)
             m.bus.write(ACK, 1)
-        self.assertTrue(m.devices.done_pending)
+            self.assertEqual(m.bus.read(FLAGS), 0)
+            m.devices.receive_uart(65)
+            m.devices.sample_gpio(3)
+            self.assertEqual(m.bus.read(0x20000108), 65)
+            self.assertEqual(m.bus.read(0x20000208), 3)
+            self.assertEqual(inner.writes, [(CMD, 0x300000, 4)])
+            self.assertEqual(m.bus.read(FLAGS), 0)

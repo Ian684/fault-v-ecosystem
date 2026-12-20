@@ -46,13 +46,18 @@ fv_os_status fv_os_seq_mux_init(fv_os_seq_mux *mux, fv_os_seq_manager *seq, fv_o
 {
     if (!mux || !seq || !contexts || !count)
         return FV_OS_INVALID;
+    /* Validate every model before the first install. */
+    for (uint32_t c = 0; c < count; ++c) {
+        const fv_os_seq_ctx *ctx = contexts[c];
+        if (!ctx || !ctx->mask || ctx->mask >= 1u << FV_SEQ_NR ||
+            !fv_os_seq_valid_config(ctx->addresses, ctx->values, ctx->count))
+            return FV_OS_INVALID;
+    }
     mux->seq = seq;
     mux->loaded = 0;
     mux->switches = 0;
     for (uint32_t c = 0; c < count; ++c) {
         fv_os_seq_ctx *ctx = contexts[c];
-        if (!ctx || !ctx->mask || ctx->mask >= 1u << FV_SEQ_NR)
-            return FV_OS_INVALID;
         for (uint32_t i = 0; i < 16; ++i)
             ctx->kinds[i] = 0xFFu;
         for (uint32_t i = 0; i < ctx->count; ++i)
@@ -72,10 +77,12 @@ fv_os_status fv_os_seq_mux_init(fv_os_seq_mux *mux, fv_os_seq_manager *seq, fv_o
 
 fv_os_status fv_os_seq_bind(fv_os_seq_mux *mux, fv_os_seq_ctx *ctx)
 {
-    if (!mux || !ctx || !ctx->saved)
+    if (!mux || !mux->loaded || !ctx || !ctx->saved)
         return FV_OS_INVALID;
     if (mux->loaded == ctx)
         return FV_OS_OK;
+    if (!fv_os_seq_valid_config(ctx->addresses, ctx->values, ctx->count))
+        return FV_OS_INVALID;
     if (!idle(mux))
         return FV_OS_BUSY;
     if (mux->seq->faulted || (FV_SEQ_STAT(0) & FV_SEQ_ERROR))

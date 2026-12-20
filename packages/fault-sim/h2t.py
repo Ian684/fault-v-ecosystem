@@ -1,7 +1,7 @@
-"""Functional model of the H2T core (Fault-V 2.0 with traps), from v2/spec/h2t_arch.md v0.3.1 (hardware f8e4b24).
+"""Functional model of the H2T core (Fault-V 2.0 with traps), from v2/spec/h2t_arch.md (hardware 80e8693).
 
-H2T is a draft variant: no RTL exists yet and no target is locked, so nothing here is evidence about hardware. The
-model is written from the specification alone, to be compared later with Spike and with the H2T RTL.
+Section 2 items 3-6 are outside this CPU oracle. There is no engine, CERT pipeline or
+layer RAM. SequencerBus supplies status and completion events, never descriptor results.
 
 What it adds to the H2 core model (`core.Machine`, reused unchanged for decoding and execution):
 - M and U privilege; precise exceptions (spec §4) with mepc/mcause/mtval; `ecall`, `ebreak`, `mret`, `wfi`.
@@ -238,30 +238,35 @@ class Pmp:
 
 
 class GuardedBus:
-    """Route halt-mode data accesses to H2 and check trap-mode requests before dispatch."""
+    """Both modes map H2T devices. Trap mode prechecks PMP and legacy sequencer sizes."""
 
     def __init__(self, machine, inner):
         self.machine, self.inner = machine, inner
 
     def _route(self, addr, size, kind):
         machine = self.machine
-        if not machine.halting():
-            if not machine.pmp.allows(addr, size, kind, machine.data_mode()):
-                raise BusAccessError(f"PMP denies {kind} at 0x{addr:08x}")
-            device, offset = self.interrupt_controller(addr)
-            if device is not None:
-                if size != 4 or addr & 3:
-                    raise BusAccessError("CLINT/PLIC accept aligned word accesses only")
-                return device, offset
-            if SEQ_BASE <= addr < SEQ_BASE + 0x1000:
-                offset = addr - SEQ_BASE
+        if not machine.halting() and not machine.pmp.allows(addr, size, kind, machine.data_mode()):
+            raise BusAccessError(f"PMP denies {kind} at 0x{addr:08x}")
+        device, offset = self.interrupt_controller(addr)
+        if device is not None:
+            if size != 4 or addr & 3:
+                raise BusAccessError("CLINT/PLIC accept aligned word accesses only")
+            return device, offset
+        if SEQ_BASE <= addr < SEQ_BASE + 0x1000:
+            offset = addr - SEQ_BASE
+            if kind == "w" and (offset & ~3) in (0x408, 0x40C):
+                raise BusAccessError("SEQ_CERT absent on k4_62")
+            if kind == "w" and offset < 0x400 and isinstance(self.inner, SequencerBus):
+                if self.inner.status() & SEQ_BUSY:
+                    raise BusAccessError("busy sequencer configuration")
+            if not machine.halting():
                 permitted = 0x800 <= offset <= 0xBFC if kind == "r" else offset <= 0x410
                 if size != 4 or offset & 3 or not permitted:
                     raise BusAccessError(f"unsupported sequencer {kind} at 0x{addr:08x}")
-            if (addr & ~3) in (SEQ_FLAGS, SEQ_ACK, GPIO_CHANGE, UART_RX):
-                if size != 4 or addr & 3:
-                    raise BusAccessError("H2T device additions accept word accesses only")
-                return self, addr
+        if (addr & ~3) in (SEQ_FLAGS, SEQ_ACK, GPIO_CHANGE, UART_RX):
+            if size != 4 or addr & 3 or (addr == SEQ_FLAGS and kind != "r") or (addr == SEQ_ACK and kind != "w"):
+                raise BusAccessError("invalid H2T device access")
+            return self, addr
         if self.inner is None:
             raise BusAccessError(f"no bus at 0x{addr:08x}")
         return None, None
@@ -285,7 +290,7 @@ class GuardedBus:
         if device is not None:
             return device.read(offset)
         value = self.inner.read(addr, size)
-        if addr == UART_STATUS and not self.machine.halting():
+        if addr == UART_STATUS:
             return (value & ~12) | (4 if devices.uart_rx is not None else 0) | (8 if devices.uart_overrun else 0)
         return value
 
@@ -301,7 +306,7 @@ class GuardedBus:
                 devices.uart_rx, devices.uart_overrun = None, False
         elif device is not None:
             return device.write(offset, value)
-        elif addr == SEQ_COMMAND and not self.machine.halting() and isinstance(self.inner, SequencerBus):
+        elif addr == SEQ_COMMAND and size == 4 and isinstance(self.inner, SequencerBus):
             self.inner.write_command(value, devices)
         else:
             return self.inner.write(addr, value, size)

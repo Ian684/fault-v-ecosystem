@@ -1,4 +1,5 @@
 # Fault-V Ecosystem 開發狀態
+2026-12-20 [ADR 0046 提案](docs/adr/0046-h2t-spec-differences.md) 逐項核對 H2T §2 第 1–8 項。FaultOS 在切換模型前檢查引擎位址與層表完整性。74 項單元測試及既有 Spike 紀錄重播通過，未執行 RTL 或上板。
 
 2026-12-20 再次上板（owner 核准：「你自己上板阿」），同樣用 owner 的 root Jupyter 終端加中繼（ADR 0044）。新目標 20 個案例再跑一次，全部 PASS（[收據](evidence/k8-v2-h2t-board-20261220T052907Z-034385cb/receipt.json)）；收據的授權欄位已改寫 ADR 0044，每個案例的清理都記為 ok。中繼修正也在真板上驗證過（[收據](evidence/k8-relay-retry-board-20261220/receipt.json)）：電腦端故意讓結果寫不進去，代理第 4 次重送成功，指令只跑一次；一直寫不進去時，代理試 5 次後以 exit 3 結束並留下訊息。第一次嘗試因為測試腳本的標記用 `curl -T /dev/null`（沒有 Content-Length）而沒移除障礙，結果剛好變成一次放棄案例，也保留。做完後板上的 runner、bitstream、收據資料夾和安裝資料夾都已移除，中繼停止、金鑰刪除，收據封存在 E:\Codex\board-archive-20261220-relay。安全審查仍然沒有：Codex 兩次都拒絕（一次是對抗測試，一次是改成一般的無效輸入單元測試），沒有寫任何測試（[紀錄](evidence/k5-codex-security-attempt-20261220/receipt.json)）。
 

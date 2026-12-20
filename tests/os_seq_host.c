@@ -17,6 +17,7 @@ static unsigned *record(unsigned a)
 #define FV_SEQ_CMD (*record(256))
 #define FV_SEQ_STAT(a) status_word
 #include "fault_os_seq.c"
+#include "fault_os_seq_ctx.c"
 
 static fv_os_seq_manager manager;
 static void check(const uint16_t *a, const unsigned *v, unsigned count, fv_os_status expected)
@@ -42,6 +43,38 @@ int main(void)
     uint16_t a[] = {0, 1, 2, 0x47, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x40};
     unsigned v[] = {5118, 2, 4, (5118u << 16) | 5115, 0, (2u << 16) | 3, 5108, 4, 5112, 0, 2};
     check(a, v, 11, FV_OS_OK);
+    /* Independent P=1 fixture. Last input word is 5119. */
+    fv_os_seq_ctx first = {.addresses=a, .values=v, .count=11, .mask=1};
+    unsigned second_values[11];
+    for (unsigned i = 0; i < 11; ++i)
+        second_values[i] = v[i];
+    fv_os_seq_ctx second = {.addresses=a, .values=second_values, .count=11, .mask=1};
+    fv_os_seq_ctx *contexts[] = {&first, &second};
+    fv_os_seq_mux mux;
+    used = 0;
+    second_values[3] += 1u << 16; /* B ends at 5120 */
+    assert(fv_os_seq_mux_init(&mux, &manager, contexts, 2) == FV_OS_INVALID && !used);
+    second_values[3] = v[3];
+    for (unsigned i = 3; i < 11; ++i) {
+        uint16_t saved = a[i];
+        a[i] = i == 10 ? 0x41 : 0x40; /* keep count, omit one packed word */
+        assert(fv_os_seq_mux_init(&mux, &manager, contexts, 2) == FV_OS_INVALID && !used);
+        check(a, v, 11, FV_OS_INVALID);
+        a[i] = saved;
+    }
+    assert(fv_os_seq_mux_init(&mux, &manager, contexts, 2) == FV_OS_OK && used == 26);
+    used = 0;
+    v[8] = 5118;
+    assert(fv_os_seq_bind(&mux, &first) == FV_OS_INVALID && !used);
+    v[8] = 5112;
+    assert(fv_os_seq_bind(&mux, &first) == FV_OS_OK && used);
+    fv_os os = {0};
+    os.tasks[0].state = FV_OS_READY;
+    fv_os_id owner = {0};
+    uint32_t ticket;
+    used = 0;
+    assert(fv_os_seq_submit(&manager, &os, owner, FV_SEQ_OP_RUN, 1, 0, &ticket) == FV_OS_INVALID && !used);
+    assert(fv_os_seq_submit(&manager, &os, owner, FV_SEQ_OP_RUN, 0, 0, &ticket) == FV_OS_OK && used == 1);
     const unsigned bad[][2] = {
         {0, 5119}, {0, 5120}, {0, 8192}, {0, 4095 - FV_OS_SEQ_FW_BYTES / 4}, {0, 4095},
         {1, 0xffffffff}, {2, 256},
