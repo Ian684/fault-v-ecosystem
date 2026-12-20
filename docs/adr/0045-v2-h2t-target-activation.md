@@ -26,3 +26,7 @@ to its module receipts plus an owner board session. Both now exist:
 3. Not adopted, as on k4_75: certified/class-only output, B7, joint/adaptive policies, the v1 DMA/DOT4 job HAL.
 4. The release target and FINAL_REPORT are unchanged; any FINAL_REPORT wording about this target needs the owner's
    re-approval.
+
+## Follow-up (2026-12-20)
+
+FINAL_REPORT was unchanged at activation; the revision recording INT04, REL01 and this activation was approved by the owner on 2026-12-20 (`evidence/owner-approval-20261220-rel05-int04-rel01`). A second relay session the same day ran the 20 cases again (`k8-v2-h2t-board-20261220T052907Z-034385cb`, 20/20 PASS). The spec §2 differences from H2 are tracked in ADR 0046.

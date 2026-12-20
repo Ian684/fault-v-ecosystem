@@ -1,13 +1,14 @@
 # 交接給 Codex 的剩餘任務
 
-最後更新：2026-12-17，分支基準 main `9163f58`（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。
+最後更新：2026-12-20，分支基準 main `e8aa235`（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。
 
 ## 現況
 
-- 驗收矩陣：80 項必驗 72 PASS、8 PARTIAL；8 項選配 4 PASS、3 REJECTED_OPTIONAL、1 NOT_RUN（O07）。
-- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋只剩 9 項 PARTIAL 與一個外部輸入（`board` 實板見證；`h2` 已依 ADR 0032 放行）。CC08/REL01 已改為不引用 exit 1 的 k7-v2-board-20261213T132314Z-d81702d1（40667d6）。
-- Windows 單元測試共 167 項，149 項通過、18 項略過。
-- 實板存取已全部撤除（ADR 0024 第四次 session，`k9-v2-board-cleanup-20261213`）。
+- 驗收矩陣：80 項必驗 75 PASS、5 PARTIAL（LAB04、LAB11、INT05、REL03、REL04）；8 項選配 5 PASS（O01、O02、O05、O06、O08）、2 REJECTED_OPTIONAL（O03、O04）、1 NOT_RUN（O07）。
+- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋是上面 5 項 PARTIAL 加外部輸入 `board`（實板見證）；`h2` 已依 ADR 0032 放行。
+- 2.0 目標兩個都是 ACTIVE：預設 `fv2-pynq-k4_75` @ `f7272017`，選用 `fv2-pynq-h2t-k4_62` @ `80e8693`（ADR 0045）。
+- 實板：最近一次是 2026-12-20（ADR 0044 中繼，owner 的 root Jupyter 終端），做完已清除、中繼停止、金鑰刪除。
+- 硬體端到 `cf3e40c` 為止的新提交都沒動到釘選路徑（Codex 唯讀檢查 2026-12-20，evidence/k5-codex-consistency-20261220）。
 
 ## 規則（不可違反）
 
@@ -17,7 +18,7 @@
 - 已 PASS 的列不改狀態。改 `FINAL_REPORT.md` 前要 owner 核准，核准存成 `evidence/owner-approval-<date>-rel05-<tag>/`（before/approved/after-rel05 + receipt.json），再更新 REL05。
 - 驗證過的變更要同步 STATUS.md（繁中）、ACCEPTANCE.csv、ADR、`docs/coordination/HANDOFF.md`。AI 審查記為 AI tool，不是 human reviewer。
 - 上板、sudo、資格判定、不可逆操作先問 owner。不可替 owner 輸入密碼。
-- 目前釘選：2.0 `f7272017`、v1 `78ac5daf`、目標 `fv2-pynq-k4_75`（k4_75）。
+- 目前釘選：2.0 預設 k4_75 @ `f7272017`、選用 h2t-k4_62 @ `80e8693`（兩者 ACTIVE）、v1 `78ac5daf`。
 
 ## 常用指令
 
@@ -42,20 +43,20 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
 | O07 | 第三／四 dataset、100 MHz、可信 energy 等研究延伸 | 屬硬體端研究 |
 
-硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先看它是否動到釘選路徑（`f7272017`、`k4_75`）。
+硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先核對 `contracts/target.lock.json` 的全部目標、兩份 2.0 描述檔和 `contracts/h2_identity.lock.json` 的釘選路徑是否被動到。
 
 ### A2. 規格判斷（已完成）
 
 - owner 於 2026-12-17 決定核心 H2 身分就是 2.0 H2 so2（ADR 0032），預檢已放行 `h2`。若硬體端重新簽核出新的 GDS／網表，要重做稽核、更新 `contracts/h2_identity.lock.json` 並再問 owner。
 
-### A3. 未來的 H2T 目標（尚未發布）
+### A3. H2T 第二目標（已啟用，ADR 0045；以下依時間由新到舊，較舊的「下一步」都已完成）
 
 - 2026-12-19 上板完成（Claude，owner 開 root Jupyter 終端，ADR 0044）：新目標 20/20 PASS（k8-v2-h2t-board-20261219T153535Z-f86e7e3a），已設 ACTIVE（ADR 0045）；INT04 改 PASS；REL01 改 PASS（k9-release-profile-20261219T170306Z-941d1fb0）。驗收 75 PASS／5 PARTIAL。FINAL_REPORT 已於 2026-12-20 由 owner 核准。Codex 唯讀審查已做（2026-12-20，evidence/k5-codex-review-20261220-runner-relay）：0 高、2 中、1 低、1 nit，沒有安全簽核。**已完成（Codex d7129fb，2026-12-20；Claude 重跑驗證：relay、清理、授權等 32 個單元測試含 localhost HTTP 測試、h2t 20 案例與 REL01 17 案例離線演練全過，runner 雜湊仍是 548b17b7，受保護路徑未動）**：(1) `tests/board_relay.py` 板上代理回傳結果失敗時要有限次重試，不要直接結束；(2) `tests/run_v2_board.py` 清理失敗時保留原本的錯誤，清理狀態另記在收據；(3) 中繼模式的 authorization 欄位改寫成 ADR 0044 的流程（舊收據不改）；(4) ADR 0043 把已過時的候選 runner 段落標為歷史。runner 本身沒改。relay 修正已在 2026-12-20 真板上驗證（evidence/k8-relay-retry-board-20261220）。仍缺安全審查：Codex 2026-12-20 再拒絕兩次（evidence/k5-codex-security-attempt-20261220），需要人或其他審查者。
 - 2026-12-19 ADR 0043 已完成（Claude）：INT04 雙模型＋非 AI 在新目標 RTL 通過（k8-v2-int04-20261219T150141Z-9d5966e7，突變 7/7）；O02 走新目標 PL wrapper 通過（o02-board-path-20261219T145639Z-396e8c52）；`run_v2_board.py --target fv2-pynq-h2t-k4_62` 20 個案例離線演練全過（`tests/dry_h2t_board.py`）；上板套件 `tests/make_board_session.py`。板上 runner 改成認得兩個目標，owner 2026-12-19 直接核准（evidence/owner-approval-20261219-runner-h2t，沒有獨立程式審查），已換上 `v2_board_run.py`（548b17b7…）。可選：Codex 12/24 後補一次獨立審查。剩下只差 owner 上板一次（`tests/make_board_session.py` → `session.ps1`）。
 - 2026-12-19 已完成：新目標 staging（ADR 0041）與各模組 RTL 移植（ADR 0042，SDK／OS／NN／序列器 OS／除錯 exit 0，突變 9/9），k4_75 回歸 exit 0。下一步：(1) 新目標上板（要 owner）後才能 ACTIVE；(2) 這個版本已有 H2T-4 context 暫存器，INT04 可在此目標先做 RTL；(3) O02 搶占核心改走新目標 PL wrapper，之後可上板。
 - 2026-12-19 硬體端核准第二個選用目標 `fv2-pynq-h2t-k4_62`（描述檔在硬體 0404403，sha256 52f4c761…，已上板 62.5 MHz 通過）。預設目標仍是 fv2-pynq-k4_75 @ f7272017。ecosystem 尚未採用，要不要採用等 owner 決定；採用時照下面兩點做，並比照 ADR 0022–0025 的 staging → 各模組 RTL → 實板 → ACTIVE 流程。
 - 硬體端 H2T spec v0.3.3 §2（硬體 193bdbb，owner 2026-12-17 決定）：停機模式與 H2 逐位元相同，但列出 7 種例外，t4 修正在兩種模式都生效。例外：忙碌時寫設定（#5）、非 CERT 版本的 0x408/0x40C（#10）、引擎存取 word ≥ 5120 或 RANGE 描述子（#7，bus_err 加 ENGINE 4／RANGE 2）、CERT FC2 退回時取消（#4）、CERT 失敗或 EPOCH 後的 DENSE_BUF（#6）、重置後沒寫過的層表欄位（#8）、新的 +0x8C0／+0x410。
-- 等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。
+- （描述檔已在硬體 0404403 核准並採用；下列兩項中的模型與 HAL 檢查交給 Codex，2026-12-20 開始，見 ADR 0046 草稿）原記：等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。
 - 2026-12-18 已完成（Codex 實作、Claude 重跑後併入 main）：LAB10 在 CERT 模擬範圍 PASS（ADR 0037）；O02 在 H2T-1 RTL 模擬 PASS（ADR 0039）；trace v1 與 Spike 逐筆比對 12 個程式 170 筆一致，misa 與重置 MTIP 兩處列為發現（ADR 0040）；LAB04 維持 PARTIAL（ADR 0038）。FINAL_REPORT 已更新為 73／7，owner 當天核准（owner-approval-20261218-rel05-lab10-o02）。
 - 2026-12-17 硬體端併入 H2T-1 核心變體（38faa34..90032da，交接 09d5a63）：只新增 `v2/rtl/h2t/`、`v2/verify/h2t/`、ADR-0032 草稿；有 M-mode 例外、Zicsr、CLINT 和 retirement「trace v1」格式（範例在 `v2/verify/h2t/example/`）。這不是 A3 的目標描述檔，H2 與釘選目標都沒變（C08／B9 週期數在 h2 和 h2t 相同）。可選的後續：用 Spike 對 trace v1 做差分（硬體端留給 ecosystem）；目前沒有任何 ACCEPTANCE 列需要它。
 
@@ -83,8 +84,8 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 - G9 E41 與 E43：獨立稽核通過（ADR 0033，k8-g9-gate-audit-20261217T020054Z-7cf09b6c），電遷移上限取自 PDK 規則檔、線寬取自最終 DEF。
 
 - O01：16 個保留驗證套件已納入 accurate 範圍（ADR 0034，綁定 o01-holdout-20261213-01 收據雜湊）。
-- REL01：`run_release_profile.py --board` 已可從乾淨 checkout 跑新的實板並離線重審（4e071c1），只做離線驗證；等 owner 配合實際上板。
+- REL01：`run_release_profile.py --board` 已可從乾淨 checkout 跑新的實板並離線重審（4e071c1），只做離線驗證；（後續：2026-12-19 已完成實板，REL01 PASS）
 
 - OS03：FaultOS sequencer 初始化檢查（f40317c），RTL 與實板都驗證（k7-v2-os-seq-20261213T123906Z-cd6cafb4、k7-v2-board-20261213T132744Z-404e3776）。
 - 第四次實板：16 個標準案例加 HAL 全過，離線重審 k7-v2-board-reaudit-20261213T132923Z-82c887cc。
-- 選配 O01、O05、O06、O08 PASS；O02、O03 依原始碼稽核拒絕（k9-optional-capabilities-20261213T130237Z）。FINAL_REPORT 已由 owner 核准（owner-approval-20261213-rel05-optional）。
+- 選配 O01、O05、O06、O08 PASS；O02、O03 依原始碼稽核拒絕（k9-optional-capabilities-20261213T130237Z；後續：O02 於 2026-12-18 改 PASS，O04 改 REJECTED_OPTIONAL）。FINAL_REPORT 已由 owner 核准（owner-approval-20261213-rel05-optional）。
