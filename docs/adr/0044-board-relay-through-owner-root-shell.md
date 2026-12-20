@@ -22,6 +22,12 @@ terminal (already signed in, running as root) in the agent's built-in browser an
   by hash before the first case, it programs only the approved bitstreams, and the receipts and audits are the same.
   Board receipts record `"transport": "owner root shell relay (ADR 0044)"`.
 
+PUT requires one decimal `Content-Length` of at most 64 MiB. The relay returns 411 for a missing length
+(including chunked uploads), 400 for invalid or conflicting framing or a truncated body, and 413 above the limit.
+It publishes a complete upload by atomic replacement and returns 201. On storage failure it removes its own
+staging file and returns 500. The agent prints `rejected job N` and exits 2 before execution for malformed
+jobs, including those missing `n`, `cmd` or `timeout`.
+
 ## Consequences
 
 - No SSH key and no sudo rule are installed. Revoke = stop the agent, remove the runner, the bitstream copies, the

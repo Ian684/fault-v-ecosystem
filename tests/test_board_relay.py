@@ -1,15 +1,15 @@
+import ast
 import hashlib
 import hmac
-import importlib
+import http.client
 import io
 import json
-import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
-import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -50,33 +50,98 @@ class DeliveryTests(unittest.TestCase):
         self.assertIn("delivery failed for job 1", error)
 
 
-@unittest.skipUnless(shutil.which("bash"), "the agent runs jobs with bash")
-class RelayTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        # One relay for the class: a second server on the same port would fail to bind.
-        cls.folder = Path(tempfile.mkdtemp())
-        (cls.folder / "key").write_text("k" * 64, encoding="ascii")
-        os.environ.update(FV_BOARD_RELAY="http://127.0.0.1:48299", FV_BOARD_RELAY_DIR=str(cls.folder))
-        cls.relay = importlib.reload(board_relay)
-        threading.Thread(target=cls.relay.serve, args=(48299, "127.0.0.1"), daemon=True).start()
-        time.sleep(0.5)
-
-    @classmethod
-    def tearDownClass(cls):
-        for name in ("FV_BOARD_RELAY", "FV_BOARD_RELAY_DIR"):
-            os.environ.pop(name)
-
+class LocalRelay(unittest.TestCase):
     def setUp(self):
-        # Each test starts its agent at job 1, so the job counter and folders start empty.
-        for sub in ("serve", "inbox"):
-            for path in (self.folder / sub).glob("*"):
-                if path.name != "agent.py":
-                    path.unlink()
-        (self.folder / "seq").unlink(missing_ok=True)
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        (self.folder / "key").write_text("k" * 64, encoding="ascii")
+        self.relay = board_relay
+        folder = patch.object(board_relay, "FOLDER", self.folder)
+        folder.start()
+        self.addCleanup(folder.stop)
+        server = board_relay._server(0, "127.0.0.1", "http://localhost")
+        self.addCleanup(server.server_close)
+        self.address = server.server_address
+        self.url = "http://%s:%d" % self.address
+        thread = threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
 
+
+class InputTests(LocalRelay):
+    def put(self, length, data=b"", chunked=False):
+        with socket.create_connection(self.address, timeout=5) as conn:
+            headers = ["PUT /result HTTP/1.1", "Host: localhost"]
+            if length is not None:
+                headers.append("Content-Length: " + length)
+            if chunked:
+                headers.append("Transfer-Encoding: chunked")
+            conn.sendall(("\r\n".join(headers) + "\r\n\r\n").encode() + data)
+            conn.shutdown(socket.SHUT_WR)
+            with http.client.HTTPResponse(conn) as response:
+                response.begin()
+                return response.status
+
+    def test_invalid_uploads_leave_inbox_empty(self):
+        for length, expected in [(None, 411), ("", 400), ("-1", 400), ("+1", 400), ("1_0", 400),
+                                 ("abc", 400), ("9" * 5000, 413), (str(board_relay.MAX_UPLOAD_BYTES + 1), 413)]:
+            with self.subTest(length=length):
+                self.assertEqual(self.put(length), expected)
+        self.assertEqual(self.put(None, b"0\r\n\r\n", chunked=True), 411)
+        self.assertEqual(self.put("0", chunked=True), 400)
+        self.assertEqual(self.put("0\r\nContent-Length: 1"), 400)
+        self.assertEqual(list((self.folder / "inbox").iterdir()), [])
+
+    def test_complete_and_truncated_uploads(self):
+        target = self.folder / "inbox/result"
+        self.assertEqual(self.put("0"), 201)
+        self.assertEqual(target.read_bytes(), b"")
+        with patch.object(board_relay, "MAX_UPLOAD_BYTES", 3):
+            self.assertEqual(self.put("003", b"abc"), 201)
+        self.assertEqual(self.put("4", b"xyz"), 400)
+        self.assertEqual(target.read_bytes(), b"abc")
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_storage_errors_clean_only_own_staging_file(self):
+        target = self.folder / "inbox/result"
+        staged = target.with_suffix(".part")
+        target.mkdir()  # Force replace to fail after writing.
+        self.assertEqual(self.put("1", b"a"), 500)
+        self.assertFalse(staged.exists())
+        staged.write_bytes(b"other upload")
+        self.assertEqual(self.put("1", b"a"), 500)
+        self.assertEqual(staged.read_bytes(), b"other upload")
+
+    def test_agent_python36_syntax(self):
+        ast.parse(board_relay.AGENT, feature_version=(3, 6))
+
+    def test_malformed_job_stops_before_execution(self):
+        job = dict(n=7, cmd="work", timeout=30)
+        bodies = [b"\xff", b"{", b"[]", b'{"n":7,"cmd":"work","timeout":NaN}']
+        bodies.extend(json.dumps({k: v for k, v in job.items() if k != missing}).encode() for missing in job)
+        files = [b"no separator", b"\xff\n{}"]
+        for body in bodies:
+            signature = hmac.new(b"k" * 64, body, hashlib.sha256).hexdigest()
+            files.append(signature.encode() + b"\n" + body)
+        for raw in files:
+            with self.subTest(raw=raw), patch.object(sys, "argv", ["agent", self.url, "k" * 64, "7"]), \
+                    patch.object(sys, "stdout", io.StringIO()) as stdout, patch.object(subprocess, "run") as run, \
+                    patch("time.sleep", side_effect=AssertionError("unexpected retry")):
+                (self.folder / "serve/job-7.json").write_bytes(raw)
+                with self.assertRaises(SystemExit) as error:
+                    exec(board_relay.AGENT, {})
+                self.assertEqual(error.exception.code, 2)
+                self.assertEqual(stdout.getvalue(), "rejected job 7\n")
+                run.assert_not_called()
+                self.assertEqual(list((self.folder / "inbox").iterdir()), [])
+
+
+@unittest.skipUnless(shutil.which("bash"), "the agent runs jobs with bash")
+class RelayTests(LocalRelay):
     def agent(self, key):
-        return subprocess.Popen([sys.executable, str(self.folder / "serve/agent.py"), "http://127.0.0.1:48299", key],
+        return subprocess.Popen([sys.executable, str(self.folder / "serve/agent.py"), self.url, key],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
     def test_signed_jobs_run_in_order(self):
@@ -88,6 +153,7 @@ class RelayTests(unittest.TestCase):
             self.assertEqual(agent.wait(30), 0)
         finally:
             agent.kill()
+            agent.communicate()
 
     def test_agent_rejects_a_job_signed_with_another_key(self):
         agent = self.agent("x" * 64)
@@ -97,6 +163,7 @@ class RelayTests(unittest.TestCase):
             self.assertEqual(agent.wait(30), 2)
         finally:
             agent.kill()
+            agent.communicate()
 
 
 class ReceiptNameTests(unittest.TestCase):
