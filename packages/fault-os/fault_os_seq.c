@@ -48,8 +48,10 @@ static int fits(uint32_t base, uint32_t words)
     return base < end && words <= end - base;
 }
 
-static int valid_config(const uint16_t *addresses, const unsigned int *values, uint32_t count)
+int fv_os_seq_valid_config(const uint16_t *addresses, const unsigned int *values, uint32_t count)
 {
+    if (count && (!addresses || !values))
+        return 0;
     uint32_t ring[5][3], layer[8][8], rings = 0;
     uint8_t seen[8] = {0};
     for (uint32_t i = 0; i < count; ++i) {
@@ -117,7 +119,7 @@ static int valid_config(const uint16_t *addresses, const unsigned int *values, u
 fv_os_status fv_os_seq_init(fv_os_seq_manager *manager, const uint16_t *addresses, const unsigned int *values,
                             uint32_t count)
 {
-    if (!manager || (count && (!addresses || !values)) || !valid_config(addresses, values, count))
+    if (!manager || !fv_os_seq_valid_config(addresses, values, count))
         return FV_OS_INVALID;
     if (FV_SEQ_STAT(0) & FV_SEQ_BUSY)
         return FV_OS_BUSY;
@@ -137,7 +139,7 @@ fv_os_status fv_os_seq_submit(fv_os_seq_manager *manager, const fv_os *os, fv_os
                               uint32_t id, uint32_t argument, uint32_t *ticket)
 {
     if (!manager || !ticket || !runnable(os, owner) || op == FV_SEQ_OP_EPOCH || op > FV_SEQ_OP_RELEASE
-            || id > 15 || argument > 0xFFFFu)
+            || id > 15 || argument > 0xFFFFu || (op == FV_SEQ_OP_RUN && manager->kinds[id] == 0xFFu))
         return FV_OS_INVALID;
     if (manager->state != FV_OS_SEQ_FREE)
         return FV_OS_BUSY;

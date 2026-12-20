@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import shutil
 import sys
@@ -111,6 +112,21 @@ class LowerV2Test(unittest.TestCase):
                     lower_v2.bound_tools(MANIFEST)
             finally:
                 lower_v2.BOUND_SETS = original
+
+    @unittest.skipUnless(importlib.util.find_spec("numpy"), "fv2c needs numpy")
+    def test_h2t_scratch_boundary_and_packed_fields(self):
+        from v2_bound_h2t import fv2c
+        layout = fv2c.Layout(0)
+        layout.alloc("last", 1024)
+        layout.place()
+        self.assertEqual(layout.addr["last"], 4096)
+        overflow = fv2c.Layout(0)
+        overflow.alloc("crosses", 1025)
+        with self.assertRaisesRegex(fv2c.CompileError, "over capacity"):
+            overflow.place()
+        # One convolution, FC1 and FC2. Each requires f0..f7.
+        info, _ = fv2c.compile_model(lower_v2.lower(ir("flat")), 4)
+        self.assertEqual([a for a, _ in info["cfg"] if a >= 0x40], list(range(0x40, 0x58)))
 
     def test_bound_tools_pick_the_set_of_each_target(self):
         # ADR 0042: the second target binds a different fv2c.py, so its own vendored set is chosen.

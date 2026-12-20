@@ -1,5 +1,7 @@
 # Hardware handoff
 
+- 2026-12-20: [ADR 0046](../adr/0046-h2t-spec-differences.md) inventories §2 items 1–8 at 80e8693. FaultOS now preflights multiplexed tables and rejects absent RUN entries. Both CPU modes map H2T devices. Host tests and archived Spike replay passed. Engine execution remains outside the CPU comparison. No hardware request or new RTL result.
+
 - 2026-12-20: second relay board session (owner: 你自己上板阿). h2t 20/20 PASS again (k8-v2-h2t-board-20261220T052907Z-034385cb) with ADR 0044 authorization text and per-case cleanup recorded. Relay retry fix checked on the real board (k8-relay-retry-board-20261220, tests/board_relay_retry_check.py): delivery retried and the command ran once; after five failures the agent exits 3. Board cleaned, relay stopped, key deleted, archive E:/Codex/board-archive-20261220-relay. Codex declined a test-based security review twice (evidence/k5-codex-security-attempt-20261220); still no security sign-off. No hardware request.
 - 2026-12-20: Fixed the relay review items offline. The agent retries the same signed result up to five total attempts. Exit 3 signals unconfirmed delivery after execution. Check the completed job before restarting. Host receipts now separate per-case cleanup from the primary error and identify relay authorization under ADR 0044. ADR 0043 marks the candidate steps historical. Passed 13 unit tests and both offline board dry runs. No board session or change to runner 548b17b7.
 

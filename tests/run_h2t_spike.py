@@ -198,6 +198,9 @@ def effects(tokens):
             index += 2
         elif token == "mem":
             address = int(tokens[index + 1], 16)
+            # §2 items 1-8: this ISA workload has no H2T peripherals in Spike.
+            if not (DATA <= address < DATA + 64 or TOHOST <= address < TOHOST + 16):
+                raise ValueError(f"outside Spike RAM oracle: {address:#x}")
             if index + 2 < len(tokens) and tokens[index + 2].startswith("0x"):
                 memory, index = ("write", address, int(tokens[index + 2], 16)), index + 3
             else:
@@ -285,9 +288,9 @@ def main():
         "SECTIONS { .text 0x80000000 : { *(.text) } :code\n"
         "  .tohost 0x8000c000 (NOLOAD) : { tohost = .; . += 8; fromhost = .; . += 8; } }\n", encoding="ascii")
     result = {"run_id": run_id, "exit": 1, "evidence_level": "SIM", "seed": SEED,
-              "spec": "v2/spec/h2t_arch.md v0.3.1 (hardware f8e4b24), DRAFT; no H2T RTL or target exists",
+              "spec": "v2/spec/h2t_arch.md v0.3.1 (hardware f8e4b24), historical ISA subset",
               "boundary": ("H2T functional model vs Spike rv32im_zicsr_zicntr, priv mu: retirements, privilege, rd, memory, "
-                           "logged CSR values, synchronous traps; cycle/time/mip, interrupts and wfi masked; "
+                           "logged CSR values, synchronous traps; RAM only (no H2T devices); cycle/time/mip, interrupts and wfi masked; "
                            "WARL/WLRL choices (MPP 01/10, mcounteren, mcause) and fence.i not exercised")}
     try:
         launcher = []

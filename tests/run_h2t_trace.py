@@ -209,6 +209,10 @@ def effects(tokens, word):
             require(not (rmask or wmask) and (word & 127) in (3, 35), key)
             if 0x11000000 <= v < 0x11010000:
                 v -= 0x1000000
+            # Historical H2T-1 trace compares DMEM and CLINT mtimecmp only.
+            # Spike's halt-bit extension supplies no sequencer, PLIC or board I/O.
+            require(0x10000000 <= v < 0x10004000 or v in (0x02004000, 0x02004004),
+                    f'outside trace memory oracle: {v:#x}')
             addr, lane = v & ~3, v & 3
             width = 1 << ((word >> 12) & 3)
             require(width+lane <= 4, v)

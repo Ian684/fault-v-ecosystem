@@ -62,12 +62,15 @@ typedef struct {
     fv_os_seq_completion completion;
 } fv_os_seq_manager;
 
+/* Shared preflight for single-model and multiplexed installs. No MMIO. */
+int fv_os_seq_valid_config(const uint16_t *addresses, const unsigned int *values, uint32_t count);
+
 /* Write the configuration list (fv2c fv2_model.h layout: 16-bit word addresses, 32-bit values) and start a new
    epoch. Supply stable, complete records (three ring words, eight layer words) and compile the HAL with
    FV_OS_SEQ_FW_BYTES matching fv2c --fw-bytes and link.ld (default 2048). Hold exclusive ownership of the
-   idle sequencer throughout init. BUSY is sampled once, busy config stores can be acknowledged and ignored,
+   idle sequencer throughout init. BUSY is sampled once, busy config stores fail on H2T (ignored on H2),
    and f0 sets valid immediately. Never issue RUN during loading or reuse stale entries omitted from the list.
-   Check board PARAMS.SEQ_CERT for CERT support. Stores to 0x408/0x40C can succeed without effect. */
+   Check board PARAMS.SEQ_CERT for CERT support. Without it, 0x408/0x40C stores fail on H2T. */
 fv_os_status fv_os_seq_init(fv_os_seq_manager *manager, const uint16_t *addresses, const unsigned int *values,
                             uint32_t count);
 fv_os_status fv_os_seq_submit(fv_os_seq_manager *manager, const fv_os *os, fv_os_id owner, uint32_t op,

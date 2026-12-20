@@ -31,6 +31,19 @@ core   0:           tval 0x80000004
 
 
 class TraceTests(unittest.TestCase):
+    def test_spike_device_exclusions(self):
+        from run_h2t_spike import DATA, effects as isa_effects
+        from run_h2t_trace import effects as trace_effects
+        self.assertEqual(isa_effects(['mem', hex(DATA)])[2], ('read', DATA))
+        trace_effects(['x1', '0', 'mem', '0x02004000'], 0x2083)
+        for addr in (0x20001000, 0x20001400, 0x20001404, 0x20001408, 0x2000140C,
+                     0x20001410, 0x200018C0, 0x20000108, 0x20000208, 0x0C000004):
+            with self.subTest(addr=hex(addr)):
+                with self.assertRaisesRegex(ValueError, 'outside Spike'):
+                    isa_effects(['mem', hex(addr)])
+                with self.assertRaisesRegex(ValueError, 'outside trace'):
+                    trace_effects(['x1', '0', 'mem', hex(addr)], 0x2083)
+
     def test_events(self):
         a, b = parse_trace(RET+'\n'+END+'\n')
         self.assertEqual((a.rd, a.value, b.trap, b.tval), (1, 5, 1, 4))
