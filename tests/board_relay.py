@@ -18,6 +18,7 @@ from pathlib import Path
 
 RELAY = os.environ.get("FV_BOARD_RELAY", "")
 FOLDER = Path(os.environ.get("FV_BOARD_RELAY_DIR", ".")) if RELAY else None
+MAX_UPLOAD_BYTES = 64 * 1024 * 1024
 
 
 def enabled():
@@ -75,6 +76,11 @@ def upload(paths, folder):
 
 def serve(port, host, origin="http://192.168.2.99:9090"):
     """The relay: GET serve/<name>, PUT inbox/<name>; names are plain file names only."""
+    with _server(port, host, origin) as server:
+        server.serve_forever()
+
+
+def _server(port, host, origin):
     import http.server
     import re
     name = re.compile(r"[A-Za-z0-9_.-]{1,120}")
@@ -97,10 +103,36 @@ def serve(port, host, origin="http://192.168.2.99:9090"):
         def do_PUT(self):
             if not name.fullmatch(self.path.lstrip("/")):
                 return self.head(400)
-            data = self.rfile.read(int(self.headers["Content-Length"]))
-            staged = FOLDER / "inbox" / (self.path.lstrip("/") + ".part")
-            staged.write_bytes(data)
-            staged.replace(FOLDER / "inbox" / self.path.lstrip("/"))
+            lengths = self.headers.get_all("Content-Length")
+            if not lengths:
+                return self.head(411)
+            length = lengths[0].strip(" \t")
+            if len(lengths) != 1 or "Transfer-Encoding" in self.headers or not re.fullmatch("[0-9]+", length):
+                return self.head(400)
+            # Bound the conversion even for a header with thousands of digits.
+            length = length.lstrip("0") or "0"
+            if len(length) > len(str(MAX_UPLOAD_BYTES)):
+                return self.head(413)
+            size = int(length)
+            if size > MAX_UPLOAD_BYTES:
+                return self.head(413)
+            data = self.rfile.read(size)
+            if len(data) != size:
+                return self.head(400)
+            target = FOLDER / "inbox" / self.path.lstrip("/")
+            staged = target.with_name(target.name + ".part")
+            try:
+                output = staged.open("xb")
+                try:
+                    with output:
+                        if output.write(data) != size:
+                            raise OSError("short write")
+                    staged.replace(target)
+                except OSError:
+                    staged.unlink(missing_ok=True)
+                    raise
+            except OSError:
+                return self.head(500)
             self.head(201)
 
         def log_message(self, *args):
@@ -109,7 +141,7 @@ def serve(port, host, origin="http://192.168.2.99:9090"):
     for sub in ("serve", "inbox"):
         (FOLDER / sub).mkdir(parents=True, exist_ok=True)
     (FOLDER / "serve" / "agent.py").write_text(AGENT, encoding="utf-8", newline="\n")
-    http.server.ThreadingHTTPServer((host, port), Handler).serve_forever()
+    return http.server.ThreadingHTTPServer((host, port), Handler)
 
 
 AGENT = r'''# Board side of tests/board_relay.py (Python 3.6). Usage: python3 agent.py RELAY KEY [FIRST_JOB]
@@ -117,15 +149,25 @@ import hashlib, hmac, json, subprocess, sys, time, urllib.request
 relay, key = sys.argv[1], sys.argv[2].encode()
 n = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 sign = lambda body: hmac.new(key, body, hashlib.sha256).hexdigest()
+def reject_constant(value):
+    raise ValueError("invalid JSON number")
+
 while True:
     try:
         raw = urllib.request.urlopen("%s/job-%d.json" % (relay, n), timeout=10).read()
     except Exception:
         time.sleep(0.3)
         continue
-    mac, _, body = raw.partition(b"\n")
-    job = json.loads(body.decode())
-    if not hmac.compare_digest(mac.decode(), sign(body)) or job["n"] != n:
+    try:
+        mac, body = raw.split(b"\n", 1)
+        if not hmac.compare_digest(mac, sign(body).encode()):
+            raise ValueError("bad signature")
+        job = json.loads(body.decode(), parse_constant=reject_constant)
+        if (not isinstance(job, dict) or type(job.get("n")) is not int or job["n"] != n
+                or not isinstance(job.get("cmd"), str) or "\x00" in job["cmd"]
+                or type(job.get("timeout")) not in (int, float)):
+            raise ValueError("invalid job")
+    except (ValueError, RecursionError):
         print("rejected job", n, flush=True)
         sys.exit(2)
     if job["cmd"] == "__exit__":
