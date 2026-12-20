@@ -44,7 +44,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | O07 | 第三／四 dataset、100 MHz、可信 energy 等研究延伸 | 屬硬體端研究 |
 
 硬體端時程（2026-12-20 硬體 session 回覆，都是估計）：
-- INT05 PPA：硬體建議把 H2C（ROUTED）多 corner signoff 算進來，要不要算由 owner 決定。P5-3 約 12/24–12/27，P6 晚 0.5–1 天，P8 當天。SS 修正併進 P5-3，不保證在 25 MHz 通過；50 MHz 不做；各時脈 SRAM 功耗沒有排，會留在限制裡。
+- INT05 PPA：H2C（ROUTED）多 corner signoff、P6、P8 算進 INT05（owner 2026-12-20 決定「算進去」；收到後要從原始報告獨立重算，不能直接用硬體摘要）。P5-3 約 12/24–12/27，P6 晚 0.5–1 天，P8 當天。SS 修正併進 P5-3，不保證在 25 MHz 通過；50 MHz 不做；各時脈 SRAM 功耗沒有排，會留在限制裡。
 - LAB04／LAB11／O07 合成一份新前瞻登記，由硬體起草（12/21–12/23），owner 核准後凍結。內容：新 dataset（測試單位 ≥30）、新外部 core、開銷計數器（補充 SIM，約 1 天），test split 凍結前密封。舊 G10 e2cd0de 不動。
 - 新 dataset 加模型約 1 週（下載要 owner 核准，v2/models/ 是釘選路徑）；新登記 SIM 2–3 天，排在 P5-3 之後（約 12/27 以後）。
 - B3–B5、B8/B9 的 FPGA build 和 100 MHz（K4 要加 pipeline，新 bitstream 和新 target）由硬體做，排在 P5-4 之後。上板由 ecosystem 做（每次要 owner 同意）。
