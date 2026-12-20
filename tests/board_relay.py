@@ -141,7 +141,16 @@ while True:
     out = json.dumps(result).encode()
     request = urllib.request.Request("%s/out-%d.json" % (relay, n), data=sign(out).encode() + b"\n" + out,
                                      method="PUT")
-    urllib.request.urlopen(request, timeout=60).read()
+    # Retry only delivery of the signed bytes, never the command.
+    for attempt in range(5):
+        try:
+            urllib.request.urlopen(request, timeout=60).read()
+            break
+        except Exception as error:
+            if attempt == 4:
+                print("result delivery failed for job", n, "after 5 attempts:", error, file=sys.stderr)
+                sys.exit(3)
+            time.sleep(0.5)
     print("job", n, "exit", result["code"], flush=True)
     if job["cmd"] == "__exit__":
         break

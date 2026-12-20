@@ -319,7 +319,11 @@ def main():
               "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你); 2026-12-11 session: owner issued a new key and installed the revised runner; 2026-12-13 session: owner approved board runs (實版也可以), installed runner 0bb81f54 and a new agent key",
               "rtl_receipts": ([SDK_RUN, NN_RUN, OS_RUN, OS_SEQ_RUN] if target == TARGET
                                else [*H2T_RUNS.values(), H2T_INPUTS]), "runner": RUNNER, "cases": {}}
-    if target != TARGET:
+    relay = board_relay.enabled()
+    if relay:
+        report["authorization"] = ("ADR 0044: HMAC-signed relay through the owner's root Jupyter shell. "
+                                   "Nothing installed persistently. Owner approval required per session.")
+    elif target != TARGET:
         report["authorization"] = ("ADR 0043: the owner types the board credentials for install and revoke; each "
                                    "session is approved separately (2026-12-19: 直接做完INT4 O02到可以上板)")
     failures = []
@@ -336,7 +340,7 @@ def main():
         report["board"] = {"runner_sha256": lines[0].split()[0], "board_clock_utc": lines[1], "kernel": lines[2],
                            "host_utc": datetime.now(timezone.utc).isoformat(),
                            "sudo_rules": [line.strip() for line in lines if "NOPASSWD" in line],
-                           "transport": "owner root shell relay (ADR 0044)" if board_relay.enabled() else "ssh key + sudo rule"}
+                           "transport": "owner root shell relay (ADR 0044)" if relay else "ssh key + sudo rule"}
         if report["board"]["runner_sha256"] != RUNNER_SHA256:
             raise ValueError("installed board runner differs from the reviewed runner")
         for index, (case, mode, rtl, inputs, results, expect) in enumerate(
@@ -350,8 +354,9 @@ def main():
             folder = out.strip()
             if code or not REMOTE_FOLDER.fullmatch(folder):
                 raise ValueError(f"cannot create a remote folder: {err}")
+            completed = False
             try:
-                if board_relay.enabled():
+                if relay:
                     board_relay.upload([scratch / case / name for name in ("manifest.json", "load.hex", "stream.bin")],
                                        folder)
                     copied = subprocess.CompletedProcess([], 0)
@@ -369,10 +374,18 @@ def main():
                 (evidence / f"{case}.stderr").write_text(err + detail, encoding="utf-8", newline="\n")
                 if read_code:
                     raise ValueError(f"cannot retrieve {receipt_name}: {detail}")
+                completed = True
             finally:
-                cleanup, _, detail = remote(f"rm -r -- {safe(folder, REMOTE_FOLDER)}")
-                if cleanup:
-                    raise ValueError(f"board cleanup failed for {folder}: {detail}")
+                cleanup = report.setdefault("cleanup", {})
+                try:
+                    status, _, detail = remote(f"rm -r -- {safe(folder, REMOTE_FOLDER)}")
+                    if status:
+                        raise ValueError(f"board cleanup failed for {folder}: {detail}")
+                    cleanup[case] = "ok"
+                except Exception as error:
+                    cleanup[case] = str(error)
+                    if completed:
+                        raise ValueError(f"cleanup of {case} failed: {error}") from error
             events = [json.loads(line) for line in raw.splitlines() if line.strip()]
             found = audit(kind, case, events, expect, files, inputs, mode, target) if events else {"verdict": "FAIL", "error": err[-400:]}
             if target == TARGET:

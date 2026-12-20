@@ -1,5 +1,7 @@
 # Fault-V Ecosystem 開發狀態
 
+2026-12-20 中繼修正（離線驗證）。板上代理只重送已簽署的結果，最多嘗試五次。主機按個案記錄清理結果，保留原始錯誤，並依傳輸方式記載授權。ADR 0043 已標明舊候選流程。13 項單元測試及 H2T、REL01 離線演練通過，未連板，未變更已核准的 runner 或既有收據。
+
 FINAL_REPORT 已由 owner 於 2026-12-20 核准（原話「核准 FINAL_REPORT」，[核准紀錄](evidence/owner-approval-20261220-rel05-int04-rel01/receipt.json)）。重跑發行預檢時發現 REL01 的證據欄還列著 12-10 兩次失敗的執行（exit 1），預檢因此回報 FAILED_RECEIPT；這兩筆改記在限制說明，收據本身保留，現在只剩 LAB04、LAB11、INT05、REL03、REL04 和實板見證。Codex 對 runner 548b17b7 和上板中繼做了一次唯讀審查（[審查](evidence/k5-codex-review-20261220-runner-relay/REVIEW.md)）：沒有高風險問題，有 2 個中等問題（結果回傳失敗時板上代理會直接結束；清理失敗會蓋掉原本的錯誤）和 1 個低風險問題（中繼模式的授權文字仍寫 ADR 0043 的密碼流程）。Codex 沒有做安全審查，所以這不算安全簽核。
 
 上板完成（2026-12-19）。新目標 fv2-pynq-h2t-k4_62 的 20 個案例在真板上全部通過，每個案例開機兩次，包含 INT04 和 O02，之後把它設成可用（ACTIVE，ADR 0045），預設目標仍是 k4_75。INT04 改為 PASS：兩個 AI 模型共用序列器，加上一個非 AI 工作，在真板上交錯跑和單獨跑的每一筆輸出都逐位元相同；模型 B 出錯時只重啟自己的 ring。REL01 改為 PASS：從乾淨 checkout 重跑整套 profile，其中包含 k4_75 真板 17 個案例。這次上板改用 owner 開的 root Jupyter 終端（ADR 0044），沒有裝 SSH 金鑰，也沒有加 sudo 規則；做完後板上的 runner、bitstream 和收據資料夾都已移除，收據封存在 E:\Codex\board-archive-20261219-relay。途中失敗的嘗試都保留在 evidence。驗收數字 75 PASS／5 PARTIAL；FINAL_REPORT 的修改稿要等 owner 核准。

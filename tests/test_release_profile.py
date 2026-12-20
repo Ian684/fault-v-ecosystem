@@ -35,6 +35,7 @@ class ReleaseProfileTests(unittest.TestCase):
         stack.enter_context(patch.object(review, "ROOT", self.checkout))
         stack.enter_context(redirect_stdout(io.StringIO()))
         self.remote = stack.enter_context(patch.object(board, "remote"))
+        self.relay = stack.enter_context(patch.object(board.board_relay, "enabled", return_value=False))
         self.process = stack.enter_context(patch.object(subprocess, "run"))
         self.run_id = "k7-v2-board-20261217T000000Z-1234abcd"
 
@@ -107,6 +108,51 @@ class ReleaseProfileTests(unittest.TestCase):
         self.assertEqual(len(plan.call_args.args[0].cases), 17)
         self.assertIn("os_seq", plan.call_args.args[0].cases)
         self.assertEqual(self.remote.call_args.args[0], "rm -r -- " + folder)
+        self.assertEqual(self.board_receipt()["cleanup"], {"sdk": "ok"})
+
+    def board_receipt(self):
+        return json.loads(next(self.evidence.glob("*/receipt.json")).read_bytes())
+
+    def cleanup_failure(self, read_code, cleanup):
+        self.remote.side_effect = [(0, board.RUNNER_SHA256 + " runner\nclock\nkernel", ""),
+                                   (0, "/home/xilinx/fv2_run_1234abcd", ""), (0, "", ""),
+                                   (read_code, "{}", "read failed" if read_code else ""), cleanup]
+        self.process.return_value = subprocess.CompletedProcess([], 0)
+        with patch.object(sys, "argv", ["board"]), patch.object(board, "plan") as plan, \
+                patch.object(board, "bundle", return_value={"load.hex": "digest"}):
+            plan.return_value = [("sdk", "halt", None, [], 0, {"load_sha256": "digest"})]
+            self.assertEqual(board.main(), 1)
+        return self.board_receipt()
+
+    def test_retrieval_error_survives_cleanup_exception(self):
+        record = self.cleanup_failure(1, TimeoutError("cleanup timeout"))
+        self.assertIn("read failed", record["error"])
+        self.assertEqual(record["cleanup"]["sdk"], "cleanup timeout")
+
+    def test_cleanup_alone_fails_run(self):
+        record = self.cleanup_failure(0, (1, "", "permission denied"))
+        self.assertIn("permission denied", record["error"])
+        self.assertIn("permission denied", record["cleanup"]["sdk"])
+
+    def h2t_authorization(self, relay):
+        self.relay.return_value = relay
+        self.remote.return_value = 0, "wrong runner\nclock\nkernel", ""
+        with patch.object(sys, "argv", ["board", "--target", board.H2T_TARGET]), \
+                patch.object(board, "require_reviewed_runner_for_h2t"):
+            self.assertEqual(board.main(), 1)
+        record = self.board_receipt()
+        self.assertEqual("relay" in record["board"]["transport"], relay)
+        return record["authorization"]
+
+    def test_relay_authorization(self):
+        text = self.h2t_authorization(True)
+        for phrase in ("ADR 0044", "root Jupyter shell", "HMAC-signed", "Nothing installed persistently",
+                       "approval required per session"):
+            self.assertIn(phrase, text)
+        self.assertNotIn("credentials", text)
+
+    def test_ssh_authorization(self):
+        self.assertIn("ADR 0043: the owner types the board credentials", self.h2t_authorization(False))
 
     def test_extras_cannot_replace_pins_or_escape(self):
         for bad in [*review.RECEIPTS, *review.OS_SEQ_RECEIPTS, "../outside", ""]:

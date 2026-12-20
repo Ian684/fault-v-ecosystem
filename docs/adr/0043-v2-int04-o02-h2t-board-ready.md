@@ -2,7 +2,8 @@
 
 Date: 2026-12-19. Status: accepted for RTL. The runner change was approved by the owner the same day (「我核准改動」,
 `evidence/owner-approval-20261219-runner-h2t`; no independent code review) and replaced `v2_board_run.py`
-(sha256 `548b17b7…`, added to `REVIEWED_RUNNERS`). The board part waits only for the owner session.
+(sha256 `548b17b7…`, added to `REVIEWED_RUNNERS`). At that point only the owner session remained (now complete,
+see ADRs 0044 and 0045).
 
 ## Context
 
@@ -54,15 +55,19 @@ loader and judges it independently:
 
 ### Board session
 
+> Historical note. The owner approved the runner in `evidence/owner-approval-20261219-runner-h2t`.
+> The candidate and its test below were retired. ADR 0044 records the relay session and ADR 0045
+> records activation of the target, superseding the pending steps and status below.
+
 - **Runner.** The device runner accepts a bundle for either locked target and loads that target's own approved
   bitstream from its own root-owned directory. Both targets have the same identity registers.
 - **Not self-approved.** The author did not add the change to `REVIEWED_RUNNERS`; auto mode refused that, which is
-  correct. It stays a candidate, `packages/fault-sdk/v2_board_run_h2t_candidate.py`, until someone other than its
-  author reviews it. `tests/test_v2_board_runner_candidate.py` limits its diff to target selection.
+  correct. It was initially a candidate, `packages/fault-sdk/v2_board_run_h2t_candidate.py`, pending review by
+  someone other than its author. `tests/test_v2_board_runner_candidate.py` limited its diff to target selection.
 - **Board cases.** `tests/run_v2_board.py --target fv2-pynq-h2t-k4_62` runs 20 cases: SDK, 12 NN, 3 OS, OS-seq,
   INT04 interleaved and solo, and O02. Each case's bundle comes from its pinned RTL receipt. The OS-seq load lists
   were copied into `k9-h2t-board-inputs-20261219` and bound by the receipt's `load_sha256`.
-- **Refusal.** The script refuses this target until the reviewed runner supports it.
+- **Refusal.** The script refused this target until the reviewed runner supported it.
 - **Session kit.** `tests/make_board_session.py` stages one session:
   - the reviewed runner;
   - both bitstreams, checked against their locks;
@@ -104,8 +109,8 @@ loader and judges it independently:
 - **EPOCH mask.** With 4 + 4 rings on NR = 5, each model's configuration covers all of its own rings only. The mask
   is exercised and read back, but an all-rings EPOCH would behave the same here.
 - **CERT maxima.** They are saved and restored but read zero (SEQ_CERT = 0).
-- **INT04 status.** The row's pass condition asks for the real board, so INT04 stays PARTIAL until the session.
+- **INT04 status at the time.** The row's pass condition asks for the real board, so INT04 stayed PARTIAL until the session.
 - **O02 status.** It is already PASS on SIM and stays PASS. The board run adds board evidence.
-- **The board session needs two owner steps.**
+- **The original board session plan required two owner steps (historical).**
   1. Accept the candidate runner, after an independent review or by the owner's own approval.
   2. Run the session and type the board password.
