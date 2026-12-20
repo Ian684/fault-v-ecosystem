@@ -1,5 +1,23 @@
 # Local reproducibility runbook
 
+## Board session through the owner's root Jupyter shell (ADR 0044)
+
+Used on 2026-12-19 instead of the SSH key and sudo rule. The owner signs in to the board's Jupyter
+(http://192.168.2.99:9090) and opens a terminal (root on this image).
+
+1. Host: `FV_BOARD_RELAY_DIR=<scratch>/relay python -B tests/board_relay.py --host 192.168.2.1 --port 48232`
+   (writes a random `key` and serves `agent.py`). Copy the runner, both bitstreams and HWH files into `<relay>/serve`.
+2. Board root shell: download them with `curl`, check every file with `sha256sum -c` against
+   `.tooling/board-session-*/SHA256SUMS`, install the runner to `/usr/local/sbin/fv2_board_run.py` and the bitstreams to
+   `/usr/local/share/fv2-board/` and `/usr/local/share/fv2-board/h2t/`, then start
+   `nohup python3 agent.py http://192.168.2.1:48232 <key> &`.
+3. Host, with `FV_BOARD_RELAY=http://192.168.2.1:48232` and `FV_BOARD_RELAY_DIR` set:
+   `tests/run_v2_board.py --target fv2-pynq-h2t-k4_62`, then the REL01 profile with `--board` (also set
+   `FV_O05_SAMPLES` and `WSLENV` as in the REL01 section; do not pass a relative `--compiler-python`).
+4. Revoke: archive `/var/lib/fv2-board` (tar, `curl -T` to the relay), remove the runner, `/usr/local/share/fv2-board`,
+   `/var/lib/fv2-board`, `/run/fv2-board` and the install folder, send the `__exit__` job, stop the relay and delete
+   its key.
+
 ## One-step board session for both 2.0 targets (ADR 0043)
 
 `tests/make_board_session.py` stages everything for the procedure below in a fresh `.tooling/board-session-<UTC>`

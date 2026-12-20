@@ -40,7 +40,6 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 | INT05 | G9 E41–E45 都已獨立稽核（ADR 0031、0033、0035），G9 不再是阻擋原因；仍為 PARTIAL | 完整 DSE／PPA、外部 core 正式比較、主語音格以外的配對實板 |
 | LAB04 | 凍結的 G10 登記只有 Paderborn 6 個、fault9 9 個單位，語音對 B3–B5 因容量被拒，所以在這份登記下到不了 30 個配對單位（ADR 0038，2026-12-18）；另缺配對實板，外部 core 只有 out-of-context synthesis | 需要 owner／硬體端做新的前瞻登記，再加上配對實板；B10 相容的時間邊界已在模擬實作（tests/run_lab04.py） |
 | LAB11、INT05 | 登錄的開銷紀錄（L1、各區域流量、stack 高水位）、主語音格以外的實板 | 同上 |
-| INT04 | 2.0 sequencer 一次只能裝一個模型，兩個 AI 串流無法真交錯 | 需要硬體支援多模型；目前情境 C 用 v1 K4_75 證據。2026-12-18 經 owner 同意已請硬體端評估 H2T 或之後版本（多組模型設定／狀態，或切換時存回串流狀態），不改 H2。硬體端回覆（2c88c9e，ADR-0032「INT04 multi-model request」）：(b) 存回串流狀態排為 H2T-4（idle 時可寫的 ring 指標、CERT 每格最大值視窗、EPOCH ring 遮罩），(a) 小模型可共存於 5 個 ring／8 個層表項，CPU 在工作中存取 DMEM 不做（留給 H3），非 AI 工作以 job 為粒度交錯。H2T-4 定向測試通過、h2t_arch v0.4 發布後，ecosystem 要做：FaultOS 存回 HAL、兩模型交錯對單獨執行逐位元比對、錯還原一欄的 mutant 必須失敗；在那之前維持 PARTIAL 2026-12-19（ADR 0043）：新目標 h2t-k4_62 已含 H2T-4，RTL 已完成這三項（k8-v2-int04-20261219T150141Z-9d5966e7）；只差實板 |
 | O07 | 第三／四 dataset、100 MHz、可信 energy 等研究延伸 | 屬硬體端研究 |
 
 硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先看它是否動到釘選路徑（`f7272017`、`k4_75`）。
@@ -51,6 +50,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ### A3. 未來的 H2T 目標（尚未發布）
 
+- 2026-12-19 上板完成（Claude，owner 開 root Jupyter 終端，ADR 0044）：新目標 20/20 PASS（k8-v2-h2t-board-20261219T153535Z-f86e7e3a），已設 ACTIVE（ADR 0045）；INT04 改 PASS；REL01 改 PASS（k9-release-profile-20261219T170306Z-941d1fb0）。驗收 75 PASS／5 PARTIAL。可選給 Codex（12/24 後）：獨立審查 runner 改版 548b17b7（相對 0bb81f54）與 `tests/board_relay.py`。FINAL_REPORT 修改稿待 owner 核准。
 - 2026-12-19 ADR 0043 已完成（Claude）：INT04 雙模型＋非 AI 在新目標 RTL 通過（k8-v2-int04-20261219T150141Z-9d5966e7，突變 7/7）；O02 走新目標 PL wrapper 通過（o02-board-path-20261219T145639Z-396e8c52）；`run_v2_board.py --target fv2-pynq-h2t-k4_62` 20 個案例離線演練全過（`tests/dry_h2t_board.py`）；上板套件 `tests/make_board_session.py`。板上 runner 改成認得兩個目標，owner 2026-12-19 直接核准（evidence/owner-approval-20261219-runner-h2t，沒有獨立程式審查），已換上 `v2_board_run.py`（548b17b7…）。可選：Codex 12/24 後補一次獨立審查。剩下只差 owner 上板一次（`tests/make_board_session.py` → `session.ps1`）。
 - 2026-12-19 已完成：新目標 staging（ADR 0041）與各模組 RTL 移植（ADR 0042，SDK／OS／NN／序列器 OS／除錯 exit 0，突變 9/9），k4_75 回歸 exit 0。下一步：(1) 新目標上板（要 owner）後才能 ACTIVE；(2) 這個版本已有 H2T-4 context 暫存器，INT04 可在此目標先做 RTL；(3) O02 搶占核心改走新目標 PL wrapper，之後可上板。
 - 2026-12-19 硬體端核准第二個選用目標 `fv2-pynq-h2t-k4_62`（描述檔在硬體 0404403，sha256 52f4c761…，已上板 62.5 MHz 通過）。預設目標仍是 fv2-pynq-k4_75 @ f7272017。ecosystem 尚未採用，要不要採用等 owner 決定；採用時照下面兩點做，並比照 ADR 0022–0025 的 staging → 各模組 RTL → 實板 → ACTIVE 流程。
@@ -63,7 +63,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 |
 |---|---|
-| REL01 | PARTIAL。已加入 `--board`，17 個案例的離線模擬和封存重審通過（`k9-rel01-offline-20261217`）。待 Claude 複核，owner 依 [RUNBOOK](../RUNBOOK.md) 安裝 runner 和新金鑰，從乾淨 checkout 實跑，核對實板與重審收據，再撤除權限。 |
+| REL01 | 已完成：2026-12-19 PASS（k9-release-profile-20261219T170306Z-941d1fb0，含新跑 K4_75 實板 17/17）。 |
 | REL04 | 最終發行包要等其他必驗列全部 PASS 才能切 |
 | REL03 | candidate 驗證要等全部 E 列 PASS |
 

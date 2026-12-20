@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "E:\Codex\fault-v-ecosystem\.tooling\release-7add5c2-board-relay\tests\run_integration_negative.py", line 77, in <module>
+    main()
+  File "E:\Codex\fault-v-ecosystem\.tooling\release-7add5c2-board-relay\tests\run_integration_negative.py", line 55, in main
+    record("model-baseline", ["cc", "inspect", B / graph, *ASIC, "--format", "native-onnx"], interpreter=args.compiler_python)
+  File "E:\Codex\fault-v-ecosystem\.tooling\release-7add5c2-board-relay\tests\run_integration_negative.py", line 35, in record
+    result = subprocess.run(argv, cwd=ROOT, capture_output=True, timeout=30)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\anton\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\anton\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\anton\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] 系統找不到指定的檔案。
