@@ -1,6 +1,6 @@
 # 交接給 Codex 的剩餘任務
 
-最後更新：2026-12-20，分支基準 main `e8aa235`（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。
+最後更新：2026-12-20，分支基準 main（本次提交）（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。
 
 ## 現況
 
@@ -56,7 +56,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 - 2026-12-19 已完成：新目標 staging（ADR 0041）與各模組 RTL 移植（ADR 0042，SDK／OS／NN／序列器 OS／除錯 exit 0，突變 9/9），k4_75 回歸 exit 0。下一步：(1) 新目標上板（要 owner）後才能 ACTIVE；(2) 這個版本已有 H2T-4 context 暫存器，INT04 可在此目標先做 RTL；(3) O02 搶占核心改走新目標 PL wrapper，之後可上板。
 - 2026-12-19 硬體端核准第二個選用目標 `fv2-pynq-h2t-k4_62`（描述檔在硬體 0404403，sha256 52f4c761…，已上板 62.5 MHz 通過）。預設目標仍是 fv2-pynq-k4_75 @ f7272017。ecosystem 尚未採用，要不要採用等 owner 決定；採用時照下面兩點做，並比照 ADR 0022–0025 的 staging → 各模組 RTL → 實板 → ACTIVE 流程。
 - 硬體端 H2T spec v0.3.3 §2（硬體 193bdbb，owner 2026-12-17 決定）：停機模式與 H2 逐位元相同，但列出 7 種例外，t4 修正在兩種模式都生效。例外：忙碌時寫設定（#5）、非 CERT 版本的 0x408/0x40C（#10）、引擎存取 word ≥ 5120 或 RANGE 描述子（#7，bus_err 加 ENGINE 4／RANGE 2）、CERT FC2 退回時取消（#4）、CERT 失敗或 EPOCH 後的 DENSE_BUF（#6）、重置後沒寫過的層表欄位（#8）、新的 +0x8C0／+0x410。
-- （描述檔已在硬體 0404403 核准並採用；下列兩項中的模型與 HAL 檢查交給 Codex，2026-12-20 開始，見 ADR 0046 草稿）原記：等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。
+- （已完成 2026-12-20：Codex a971538 做 §2 第 1–8 項盤點與 HAL／模型修正，ADR 0046 提案；Claude 合併後重跑單元測試 123 項，RTL os_seq 兩目標 9/9、INT04 7/7 突變抓到。實板上仍是改版前的 HAL。）原記：等硬體端送出 H2T 目標描述檔時：在 contracts 加入這些欄位；Spike／模擬器模型要對這 7 種例外建模或遮蔽，不能只處理 #5、#10；HAL 初始化檢查要確認仍擋住 #7、#8。在那之前 ecosystem 維持 fv2-pynq-k4_75 @ f7272017。
 - 2026-12-18 已完成（Codex 實作、Claude 重跑後併入 main）：LAB10 在 CERT 模擬範圍 PASS（ADR 0037）；O02 在 H2T-1 RTL 模擬 PASS（ADR 0039）；trace v1 與 Spike 逐筆比對 12 個程式 170 筆一致，misa 與重置 MTIP 兩處列為發現（ADR 0040）；LAB04 維持 PARTIAL（ADR 0038）。FINAL_REPORT 已更新為 73／7，owner 當天核准（owner-approval-20261218-rel05-lab10-o02）。
 - 2026-12-17 硬體端併入 H2T-1 核心變體（38faa34..90032da，交接 09d5a63）：只新增 `v2/rtl/h2t/`、`v2/verify/h2t/`、ADR-0032 草稿；有 M-mode 例外、Zicsr、CLINT 和 retirement「trace v1」格式（範例在 `v2/verify/h2t/example/`）。這不是 A3 的目標描述檔，H2 與釘選目標都沒變（C08／B9 週期數在 h2 和 h2t 相同）。可選的後續：用 Spike 對 trace v1 做差分（硬體端留給 ecosystem）；目前沒有任何 ACCEPTANCE 列需要它。
 
@@ -74,6 +74,8 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成（給接手者參考）
 
+- 2026-12-20：Codex bafd18c 中繼輸入處理（PUT 411／400／413／500、64 MiB 上限、截斷上傳不覆寫、格式錯的工作 exit 2；ADR 0044）。Claude 重跑 37 項測試通過。板上代理程式碼已和 2026-12-20 上板時不同，下次上板前要核對新雜湊。
+- 2026-12-20：owner 核准 FINAL_REPORT 一致性修正（owner-approval-20261220-rel05-consistency）。
 - 2026-12-17：H2 DSE 歷史和原始紀錄核對（ADR 0036，k8-h2-dse-history-20261217T074905Z-f7dfccb7），第一次 22 項中 20 項一致；k5 那處是硬體端筆記寫錯（已在 dd950df 更正），1,483 那處是我的稽核漏讀進行中數字；改正後對 dd950df 重跑（k8-h2-dse-history-20261217T075717Z-983208fb）24 項全部一致；LAB12 改為 PASS。FINAL_REPORT 已更新為 72／8 並經 owner 核准（owner-approval-20261217-rel05-lab12）。
 - 2026-12-17：G9 E44 與 E45 獨立稽核通過（ADR 0035，k8-g9-e44-e45-audit-20261217T073817Z-04526e88），9 個負控制都被拒絕。
 - 2026-12-17：owner 確認後先把 scenario-a-clean 裡沒進 main 的 12/04 紀錄 f0d6acc9 複製到 `E:/Codex/fault-v-evidence-archive/`（附 sha256 清單），再刪 6 個舊工作樹（fault-v-release-289a93b、.tooling 的 release-7d2f77b／scenario-a-clean／scenario-a-stable-clean、fault-v-rel02-delta、fault-v-rel02-review），review 分支保留。

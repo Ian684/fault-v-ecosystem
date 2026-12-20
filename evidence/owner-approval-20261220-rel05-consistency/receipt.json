@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261220-rel05-consistency",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-20T08:37:21.651755+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop, Remote Control), 2026-12-20",
+  "question": "FINAL_REPORT 的 4 處修正還在工作區，沒有提交。要核准的話，回「核准 FINAL_REPORT」。（Codex 一致性檢查 evidence/k5-codex-consistency-20261220：實板範圍寫法、2.0 定序器 HAL 與 DMA 限制、REL05 日期、runner／中繼審查現況）",
+  "owner_messages": [
+    "核准"
+  ],
+  "repository_head_at_approval": "43529bd49c6057371bba95de09c3a1c9f34efd7c",
+  "source_of_changes": "Codex read-only consistency check 2026-12-20 (evidence/k5-codex-consistency-20261220); draft by Claude",
+  "rel05": {
+    "final_report_sha256_before": "1a3cf2986b0922853cb4838198a3655bdcda657bb19017a25c1c2386a1064843",
+    "final_report_sha256_approved": "f0bdd3258c79cddfa5feb8da4458120a386f0ca2edd9dee1e107c792bb3fdc1a",
+    "final_report_sha256_after_status_update": "d60a0a38f6c125bf3cff2d15c83a7832471deb667684018c5994090653c81ec6",
+    "note": "The owner approved the draft as shown (the draft was written before approval). After approval the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "1a3cf2986b0922853cb4838198a3655bdcda657bb19017a25c1c2386a1064843",
+    "FINAL_REPORT.approved.md": "f0bdd3258c79cddfa5feb8da4458120a386f0ca2edd9dee1e107c792bb3fdc1a",
+    "FINAL_REPORT.after-rel05.md": "d60a0a38f6c125bf3cff2d15c83a7832471deb667684018c5994090653c81ec6"
+  }
+}
