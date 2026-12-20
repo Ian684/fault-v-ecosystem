@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261220-rel05-int04-rel01",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-20T04:39:46.101258+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop, Remote Control), 2026-12-20",
+  "question": "FINAL_REPORT 修改稿要直接核准，還是你先看修改稿？請回「核准 FINAL_REPORT」或「我先看修改稿」。（75 PASS／5 PARTIAL；INT04、REL01 改為通過；第二個 2.0 目標 fv2-pynq-h2t-k4_62 ACTIVE；搶占式排程改寫為新目標上板通過；新增 12-19 紀錄並註明沒有獨立審查）",
+  "owner_messages": [
+    "核准 FINAL_REPORT"
+  ],
+  "repository_head_at_approval": "b8b3e2902b27bbc6728708154009c5129c1fd406",
+  "source_of_changes": "Claude board session 2026-12-19 through the owner's root Jupyter shell (ADR 0044): k8-v2-h2t-board-20261219T153535Z-f86e7e3a (20/20), activation ADR 0045, REL01 profile k9-release-profile-20261219T170306Z-941d1fb0; commits ed05047..b8b3e29",
+  "rel05": {
+    "final_report_sha256_before": "3d8d266c09d82ce46ead620dc0ac7546f970e9600afb8ce7388b626d9af1f595",
+    "final_report_sha256_approved": "bc0d882ee686e26ccafc7d6587fefd04c605ba2223d6d69dac847c71c3d74f3d",
+    "final_report_sha256_after_status_update": "1a3cf2986b0922853cb4838198a3655bdcda657bb19017a25c1c2386a1064843",
+    "note": "The owner approved the draft as shown (the draft was written before approval). After approval the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "3d8d266c09d82ce46ead620dc0ac7546f970e9600afb8ce7388b626d9af1f595",
+    "FINAL_REPORT.approved.md": "bc0d882ee686e26ccafc7d6587fefd04c605ba2223d6d69dac847c71c3d74f3d",
+    "FINAL_REPORT.after-rel05.md": "1a3cf2986b0922853cb4838198a3655bdcda657bb19017a25c1c2386a1064843"
+  }
+}

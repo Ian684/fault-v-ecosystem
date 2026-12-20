@@ -1,0 +1,14 @@
+{
+  "run_id": "k5-codex-review-20261220-runner-relay",
+  "exit": 0,
+  "evidence_level": "AI_REVIEW",
+  "recorded_utc": "2026-12-20T04:45:35.332769+00:00",
+  "reviewer": "OpenAI Codex CLI 0.177.1, gpt-6.3-astra, reasoning medium, --sandbox read-only (AI tool, not a human reviewer)",
+  "repository_head": "b8b3e29",
+  "scope": "board runner 548b17b7 (vs 0bb81f54) and tests/board_relay.py with its use in tests/run_v2_board.py",
+  "result": "0 high, 2 medium (relay agent exits on a failed result PUT; cleanup error masks the original error), 1 low (authorization text names ADR 0043 password flow in relay sessions), 1 nit (ADR 0043 superseded paragraphs). The reviewer declined the security part of the request, so this is not a security sign-off.",
+  "files_sha256": {
+    "PROMPT.md": "06d0acbcc7ee0a9083a8ebefc086940112982e38ee2e18a14f9713feb4e66d36",
+    "REVIEW.md": "5a73886bd885b7b5a8c0c301f72c444c5ab274413fbb302046a43c65e886a599"
+  }
+}
