@@ -1,0 +1,230 @@
+{
+  "run_id": "k8-lab11-overhead-audit-20261221T141803Z-cf7cb45b",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "upstream_commit": "3b79424d010361132745d44aede8c5ba88613ea3",
+  "method": "raw cells bound to the pinned raw_cells.sha256; own completeness checks and medians; speech cells compared with the frozen G10 records archived in k5-g10-audit-20261212T062506Z-794d17ec; the hardware analyze.py and summaries are not used",
+  "counts": {
+    "ecg": {
+      "cells": 720,
+      "ok_with_overhead": 720,
+      "status": {
+        "OK": 720
+      },
+      "hops": 52560
+    },
+    "speech": {
+      "cells": 15,
+      "ok_with_overhead": 15,
+      "status": {
+        "OK": 15
+      },
+      "hops": 10752
+    }
+  },
+  "report_values_compared": 63,
+  "speech_hops_equal_to_frozen_g10": 10752,
+  "recomputed_ecg": {
+    "flat_32_B10": {
+      "dmem": 22468.0,
+      "scratch": 0.0,
+      "imem": 3668.0,
+      "stack": 92,
+      "l2": 5675.0
+    },
+    "flat_32_B6": {
+      "dmem": 212500.0,
+      "scratch": 0.0,
+      "imem": 63472.0,
+      "stack": 104,
+      "l2": 106080.0
+    },
+    "flat_32_B7": {
+      "dmem": 16544.0,
+      "scratch": 6088.0,
+      "imem": 3120.0,
+      "stack": 88,
+      "l2": 4771.0
+    },
+    "flat_64_B10": {
+      "dmem": 28172.0,
+      "scratch": 0.0,
+      "imem": 4484.0,
+      "stack": 88,
+      "l2": 6578.0
+    },
+    "flat_64_B6": {
+      "dmem": 212592.0,
+      "scratch": 0.0,
+      "imem": 63544.0,
+      "stack": 108,
+      "l2": 106178.0
+    },
+    "flat_64_B7": {
+      "dmem": 16620.0,
+      "scratch": 11784.0,
+      "imem": 4344.0,
+      "stack": 84,
+      "l2": 6818.0
+    },
+    "flat_128_B10": {
+      "dmem": 39596.0,
+      "scratch": 0.0,
+      "imem": 6160.0,
+      "stack": 88,
+      "l2": 8480.0
+    },
+    "flat_128_B6": {
+      "dmem": 212848.0,
+      "scratch": 0.0,
+      "imem": 63612.0,
+      "stack": 108,
+      "l2": 106292.0
+    },
+    "flat_128_B7": {
+      "dmem": 16856.0,
+      "scratch": 23176.0,
+      "imem": 6884.0,
+      "stack": 88,
+      "l2": 11047.0
+    },
+    "flat_256_B10": {
+      "dmem": 62444.0,
+      "scratch": 0.0,
+      "imem": 9460.0,
+      "stack": 88,
+      "l2": 12186.0
+    },
+    "flat_256_B6": {
+      "dmem": 213360.0,
+      "scratch": 0.0,
+      "imem": 63700.0,
+      "stack": 108,
+      "l2": 106448.0
+    },
+    "flat_256_B7": {
+      "dmem": 17244.0,
+      "scratch": 45960.0,
+      "imem": 11864.0,
+      "stack": 88,
+      "l2": 19349.0
+    },
+    "gap_32_B10": {
+      "dmem": 8492.0,
+      "scratch": 0.0,
+      "imem": 12940.0,
+      "stack": 84,
+      "l2": 23130.0
+    },
+    "gap_32_B6": {
+      "dmem": 204324.0,
+      "scratch": 0.0,
+      "imem": 101044.0,
+      "stack": 164,
+      "l2": 172700.0
+    },
+    "gap_32_B7": {
+      "dmem": 1716.0,
+      "scratch": 7112.0,
+      "imem": 13600.0,
+      "stack": 112,
+      "l2": 24254.0
+    },
+    "gap_64_B10": {
+      "dmem": 14588.0,
+      "scratch": 0.0,
+      "imem": 14984.0,
+      "stack": 84,
+      "l2": 26332.0
+    },
+    "gap_64_B6": {
+      "dmem": 204456.0,
+      "scratch": 0.0,
+      "imem": 101128.0,
+      "stack": 168,
+      "l2": 172829.0
+    },
+    "gap_64_B7": {
+      "dmem": 2192.0,
+      "scratch": 12808.0,
+      "imem": 16008.0,
+      "stack": 112,
+      "l2": 28510.0
+    },
+    "gap_128_B10": {
+      "dmem": 26780.0,
+      "scratch": 0.0,
+      "imem": 19108.0,
+      "stack": 84,
+      "l2": 32802.0
+    },
+    "gap_128_B6": {
+      "dmem": 204712.0,
+      "scratch": 0.0,
+      "imem": 101196.0,
+      "stack": 168,
+      "l2": 172943.0
+    },
+    "gap_128_B7": {
+      "dmem": 3176.0,
+      "scratch": 24200.0,
+      "imem": 20972.0,
+      "stack": 112,
+      "l2": 37261.0
+    },
+    "gap_256_B10": {
+      "dmem": 51164.0,
+      "scratch": 0.0,
+      "imem": 27296.0,
+      "stack": 84,
+      "l2": 45632.0
+    },
+    "gap_256_B6": {
+      "dmem": 205224.0,
+      "scratch": 0.0,
+      "imem": 101284.0,
+      "stack": 168,
+      "l2": 173099.0
+    },
+    "gap_256_B7": {
+      "dmem": 5128.0,
+      "scratch": 46984.0,
+      "imem": 30716.0,
+      "stack": 112,
+      "l2": 54490.0
+    }
+  },
+  "recomputed_speech": {
+    "B10": {
+      "dmem": 35892,
+      "scratch": 73024,
+      "imem": 12744,
+      "stack": 92,
+      "l2": 18078,
+      "l2_unit_medians_all_hops": 17913.0,
+      "l2_unit_medians_warm": 17916
+    },
+    "B6": {
+      "dmem": 921508,
+      "scratch": 2131288,
+      "imem": 346136,
+      "stack": 108,
+      "l2": 615330,
+      "l2_unit_medians_all_hops": 615330.0,
+      "l2_unit_medians_warm": 615330
+    },
+    "B7": {
+      "dmem": 36212,
+      "scratch": 73200,
+      "imem": 12292,
+      "stack": 80,
+      "l2": 19556,
+      "l2_unit_medians_all_hops": 19556.0,
+      "l2_unit_medians_warm": 19556
+    }
+  },
+  "notes": [
+    "speech B10 L2 17913 in G10B_REPORT includes the 3 warm-up hops; warm value is 17916 (median of unit medians), 18078 pooled"
+  ],
+  "problems": []
+}
