@@ -1,0 +1,144 @@
+{
+  "run_id": "k5-g10b-accuracy-20261221T123512Z-29503649",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "hardware_commit": "b52a28558424e7041dd082898687d89ae43bf611",
+  "hardware_run": "v2/evidence/runs/g10b_test_accuracy_20261221T015848Z_86d6433",
+  "classes": [
+    "NORM",
+    "MI",
+    "STTC",
+    "CD",
+    "HYP"
+  ],
+  "numpy": "2.4.2",
+  "method": "Fold 10 lead II, warm 1024/512 windows. Fresh default_rng per model, sorted patient IDs, pooled window accuracy, linear percentile CI. Checked sums and consumed files only.",
+  "software_sha256": {
+    "tests/run_g10b_accuracy_audit.py": "cb8fbe2527aaa8ec36be179c0d0c8d25d201f350865d1b1e42a3ee7c3bfbb3b5",
+    "packages/fault-lab/int8_reference.py": "681c1b4c0cb5ed50197a4c88127a7ce73de4fb2ac949984880945255b3b326ad"
+  },
+  "accuracy_git_sha256": "b5c3bd07fad0657f92448f490459fd288c0f0fef2fc8b5fc62af2b8eef666de6",
+  "dataset": {
+    "version": "PTB-XL 1.0.3",
+    "zip_sha256": "2d98687a9c69c8df03dbd69e0c569b3363981a0f667861c279c747d4aec29812",
+    "sums_sha256": "b7224b92b341511ec3ceb13dc6652079b2c36a06504bcb49506f157f51dc695d"
+  },
+  "models_sha256": {
+    "ecg5_flat": "cb1cc9699ce49ab3b842a8d16582b3391928559449e55a2841c902e8a385aade",
+    "ecg5_gap": "67520164150cb76d842d3f374c7b775157f4bd7664f176fdf8512b82006c284e"
+  },
+  "accuracy_sha256": "e29d04194fa3a610d59f4d7e1f553e787ea74c4e41ca8e571252124ec8819673",
+  "records": 1650,
+  "patients": 1481,
+  "differences": {},
+  "models": {
+    "ecg5_flat": {
+      "windows": 11550,
+      "confusion_matrix": [
+        [
+          5831,
+          129,
+          269,
+          152,
+          3
+        ],
+        [
+          865,
+          546,
+          257,
+          122,
+          2
+        ],
+        [
+          720,
+          96,
+          838,
+          39,
+          1
+        ],
+        [
+          472,
+          93,
+          117,
+          601,
+          5
+        ],
+        [
+          312,
+          7,
+          46,
+          27,
+          0
+        ]
+      ],
+      "int8_acc": 0.6767099567099567,
+      "int8_macro_f1": 0.4538595707333192,
+      "bootstrap": {
+        "draws": 2000,
+        "seed": 20261203,
+        "unit": "patient"
+      },
+      "int8_acc_ci95_patient_bootstrap": [
+        0.6560665665857206,
+        0.6963963983045232
+      ],
+      "primary": true,
+      "model": "models/ptbxl/ecg5/model_flat_s1.json",
+      "fp32_acc_hardware_quote": 0.6767965367965368
+    },
+    "ecg5_gap": {
+      "windows": 11550,
+      "confusion_matrix": [
+        [
+          5758,
+          210,
+          306,
+          110,
+          0
+        ],
+        [
+          766,
+          685,
+          255,
+          86,
+          0
+        ],
+        [
+          743,
+          145,
+          775,
+          29,
+          2
+        ],
+        [
+          434,
+          111,
+          141,
+          601,
+          1
+        ],
+        [
+          297,
+          15,
+          45,
+          27,
+          8
+        ]
+      ],
+      "int8_acc": 0.6776623376623376,
+      "int8_macro_f1": 0.46939224166130733,
+      "bootstrap": {
+        "draws": 2000,
+        "seed": 20261203,
+        "unit": "patient"
+      },
+      "int8_acc_ci95_patient_bootstrap": [
+        0.6570345910147788,
+        0.6983180361314376
+      ],
+      "primary": false,
+      "model": "models/ptbxl/ecg5/model_gap_s2.json",
+      "fp32_acc_hardware_quote": 0.68
+    }
+  }
+}
