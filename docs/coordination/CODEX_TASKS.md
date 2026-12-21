@@ -82,7 +82,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成（給接手者參考）
 
-- 2026-12-21：O07／G10b 獨立重算（tests/run_g10b_audit.py，evidence/k5-g10b-audit-20261221T111136Z-1d95988b）：48 組比值與 CI、G10b-R／J 判定都和硬體一致。準確率重算也一致（Codex d71acfa，evidence/k5-g10b-accuracy-20261221T123512Z-29503649）。G10b-X 與主要格配對上板已完成（2026-12-21，evidence/k8-g10b-board-20261221，稽核 k8-g10b-board-audit-20261221T130748Z-0c4e47f1）：G10b-X 0 不一致；配對 L2 與 SIM 相同。O07 與 LAB11 已改為 PASS（2026-12-21，開銷稽核 k8-lab11-overhead-audit-20261221T141803Z-cf7cb45b）；FINAL_REPORT 修改稿待 owner 核准（REL05）。
+- 2026-12-21：O07／G10b 獨立重算（tests/run_g10b_audit.py，evidence/k5-g10b-audit-20261221T111136Z-1d95988b）：48 組比值與 CI、G10b-R／J 判定都和硬體一致。準確率重算也一致（Codex d71acfa，evidence/k5-g10b-accuracy-20261221T123512Z-29503649）。G10b-X 與主要格配對上板已完成（2026-12-21，evidence/k8-g10b-board-20261221，稽核 k8-g10b-board-audit-20261221T130748Z-0c4e47f1）：G10b-X 0 不一致；配對 L2 與 SIM 相同。O07 與 LAB11 已改為 PASS（2026-12-21，開銷稽核 k8-lab11-overhead-audit-20261221T141803Z-cf7cb45b）；FINAL_REPORT 修改已由 owner 核准（REL05，owner-approval-20261221-rel05-o07-lab11）。
 - 2026-12-20：Codex bafd18c 中繼輸入處理（PUT 411／400／413／500、64 MiB 上限、截斷上傳不覆寫、格式錯的工作 exit 2；ADR 0044）。Claude 重跑 37 項測試通過。新代理 3bb3b632 已在 2026-12-20 第三次上板使用（evidence/k8-board-session-20261220b）。
 - 2026-12-20：owner 核准 FINAL_REPORT 一致性修正（owner-approval-20261220-rel05-consistency）。
 - 2026-12-17：H2 DSE 歷史和原始紀錄核對（ADR 0036，k8-h2-dse-history-20261217T074905Z-f7dfccb7），第一次 22 項中 20 項一致；k5 那處是硬體端筆記寫錯（已在 dd950df 更正），1,483 那處是我的稽核漏讀進行中數字；改正後對 dd950df 重跑（k8-h2-dse-history-20261217T075717Z-983208fb）24 項全部一致；LAB12 改為 PASS。FINAL_REPORT 已更新為 72／8 並經 owner 核准（owner-approval-20261217-rel05-lab12）。

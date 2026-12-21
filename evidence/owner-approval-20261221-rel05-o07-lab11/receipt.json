@@ -1,0 +1,24 @@
+{
+  "run_id": "owner-approval-20261221-rel05-o07-lab11",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-21T14:20:26.041128+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop, Remote Control), 2026-12-21",
+  "question": "要核准 FINAL_REPORT 這次的修改，還是先看全文？（O07、LAB11 改為 PASS：必驗 76 PASS、4 PARTIAL，選配 6 PASS；新增 O07／G10b 段落；FaultLab 11/1/0；改寫未測清單）",
+  "owner_messages": [
+    "核准"
+  ],
+  "repository_head_at_approval": "4da0722d75d305a038737b85e3647ad03688a94c",
+  "source_of_changes": "draft by Claude after O07 (owner: 改) and LAB11 (owner: 審核完可以pass就pass; audit k8-lab11-overhead-audit-20261221T141803Z-cf7cb45b) were set to PASS in 0f725f5",
+  "rel05": {
+    "final_report_sha256_before": "d60a0a38f6c125bf3cff2d15c83a7832471deb667684018c5994090653c81ec6",
+    "final_report_sha256_approved": "79b0e92d9dd546a622287122afea0da8475c05d27e9d2602299d116ee0c07534",
+    "final_report_sha256_after_status_update": "52ad1e16560bd7e36640ff137bf80d36765e42f077a59fe852bba168828007a7",
+    "note": "The owner approved the draft as shown. After approval the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "d60a0a38f6c125bf3cff2d15c83a7832471deb667684018c5994090653c81ec6",
+    "FINAL_REPORT.approved.md": "79b0e92d9dd546a622287122afea0da8475c05d27e9d2602299d116ee0c07534",
+    "FINAL_REPORT.after-rel05.md": "52ad1e16560bd7e36640ff137bf80d36765e42f077a59fe852bba168828007a7"
+  }
+}
