@@ -2,7 +2,7 @@
 
 Target SDK and firmware tools are tracked under SDK01–SDK08.
 
-Build a local C application using the pinned v1 ASIC linker, startup and GNU RV32 toolchain. The output directory must be new. The JSON result binds the input source, ELF and firmware package to their hashes. On Windows the toolchain runs inside `Ubuntu-D`.
+Build a local C application using the pinned v1 ASIC linker, startup and GNU RV32 toolchain. The output directory must be new. The JSON result binds the input source, ELF and firmware package to their hashes. On Windows the toolchain runs inside WSL: `Ubuntu-D`, or the distribution that `FAULT_V_WSL` names.
 
 ```sh
 python -B fv.py firmware build --target fv1-asic-core --source examples/scenario-a/main.c --output-dir .tooling/scenario-a

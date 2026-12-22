@@ -1,5 +1,6 @@
 """Build the register-only C smoke with a real RV32I/ILP32 GNU toolchain."""
 
+import os
 from pathlib import Path
 import sys
 
@@ -9,9 +10,9 @@ def build(root, run_dir, execute, gcc_prefix):
     for name in ("main.c", "start.S", "asic.ld"):
         (run_dir / name).write_bytes((example / name).read_bytes())
     if sys.platform == "win32":
-        wsl_dir = execute(["wsl", "-d", "Ubuntu-D", "--", "wslpath", "-a", run_dir.as_posix()],
-                          run_dir, "wslpath").strip()
-        launcher = ["wsl", "-d", "Ubuntu-D", "--cd", wsl_dir, "--"]
+        wsl = ["wsl", "-d", os.environ.get("FAULT_V_WSL", "Ubuntu-D")]
+        wsl_dir = execute([*wsl, "--", "wslpath", "-a", run_dir.as_posix()], run_dir, "wslpath").strip()
+        launcher = [*wsl, "--cd", wsl_dir, "--"]
     else:
         launcher = []
     def call(executable, arguments, log):

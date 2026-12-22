@@ -1,4 +1,5 @@
 """Build word-aligned Fault-V v1 ELF and emit its Harvard-safe UART image."""
+import os
 import sys
 
 
@@ -25,9 +26,9 @@ def build(root, work, execute, gcc_prefix, profile, *, application=None,
     (work / "mmio.h").write_text(header, encoding="ascii")
     linux = []
     if sys.platform == "win32":
-        translated = execute(["wsl", "-d", "Ubuntu-D", "--", "wslpath", "-a", work.as_posix()],
-                             work, "wslpath").strip()
-        linux = ["wsl", "-d", "Ubuntu-D", "--cd", translated, "--"]
+        wsl = ["wsl", "-d", os.environ.get("FAULT_V_WSL", "Ubuntu-D")]
+        translated = execute([*wsl, "--", "wslpath", "-a", work.as_posix()], work, "wslpath").strip()
+        linux = [*wsl, "--cd", translated, "--"]
 
     def call(tool, args, log):
         return execute([*linux, f"{gcc_prefix}-{tool}", *args], work, log)

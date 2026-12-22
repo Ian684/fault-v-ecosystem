@@ -3,6 +3,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -214,10 +215,25 @@ class AuditTests(unittest.TestCase):
 
 class WithoutSpecificationTests(unittest.TestCase):
     def test_result_can_never_be_a_candidate(self):
-        report = preflight(Path(__file__).resolve().parents[1], None, "fv1-asic-core", sha, json.loads, external={},
-                           explained=True)
-        self.assertEqual(report["status"], "RELEASE_BLOCKED")
-        self.assertEqual(report["blockers"]["matrix"], "SPECIFICATION_NOT_CHECKED")
+        # A ledger of one passing row and no other blocker: only the unchecked matrix keeps it from being a candidate.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(Path(__file__).resolve().parents[1] / "contracts", root / "contracts")
+            folder = root / "evidence/run-a"
+            folder.mkdir(parents=True)
+            (folder / "out.txt").write_bytes(b"data")
+            receipt = json.dumps({"run_id": "run-a", "exit": 0, "files_sha256": {"out.txt": sha(b"data")}}).encode()
+            (folder / "receipt.json").write_bytes(receipt)
+            ledger = root / "docs/acceptance/ACCEPTANCE.csv"
+            ledger.parent.mkdir(parents=True)
+            fields = {**row("AA01", hashes=sha(receipt)), "pass_condition": "p"}
+            with ledger.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fields)
+                writer.writeheader()
+                writer.writerow(fields)
+            report = preflight(root, None, "fv1-asic-core", sha, json.loads, external={}, explained=True)
+        self.assertEqual((report["status"], report["blockers"]),
+                         ("RELEASE_BLOCKED", {"matrix": "SPECIFICATION_NOT_CHECKED"}))
         self.assertIn("--spec", report["explanation"]["matrix"]["waiting_on"])
 
 

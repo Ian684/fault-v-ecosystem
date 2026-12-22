@@ -1,16 +1,49 @@
 import copy
 import json
+import os
 import struct
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from run_sdk_smoke import ROOT, module_at
+import fv
 from fv import load_profile, sha
 
 ELF = ROOT/"evidence/k1-soc-20261203T101653Z-44a77565/firmware.elf"
+
+
+class WslNameTests(unittest.TestCase):
+    """On Windows the builds use the distribution that FAULT_V_WSL names, and say so when it does not answer."""
+
+    def test_sdk_builds(self):
+        for name, arguments in (("build_soc", [load_profile("fv1-asic-core")[0]]), ("build_smoke", [])):
+            module, calls = module_at(f"wsl_{name}", ROOT/f"packages/fault-sdk/{name}.py"), []
+
+            def execute(argv, *_):
+                calls.append(argv)
+                if len(calls) == 2:
+                    raise InterruptedError
+                return "/work\n"
+            with self.subTest(name), tempfile.TemporaryDirectory() as temp, self.assertRaises(InterruptedError), \
+                    patch.dict(os.environ, FAULT_V_WSL="Other"), patch.object(module.sys, "platform", "win32"):
+                module.build(ROOT, Path(temp), execute, "rv", *arguments)
+            self.assertEqual([call[:3] for call in calls], [["wsl", "-d", "Other"]] * 2)
+            self.assertEqual(calls[1][3:], ["--cd", "/work", "--", "rv-gcc", "--version"])
+
+    def test_command_line(self):
+        def probe(argv, _):
+            return {"exit": int(argv[2] == "Absent"), "stdout": "/x\n", "stderr": ""}
+        with patch.object(fv.sys, "platform", "win32"), patch.object(fv, "probe", probe):
+            with patch.object(fv, "WSL", "Other"):
+                self.assertEqual(fv.linux_tools(ROOT, ROOT), (["wsl", "-d", "Other", "--cd", "/x", "--"], ["/x"]))
+            with patch.object(fv, "WSL", "Absent"), self.assertRaisesRegex(ValueError, "Absent.*FAULT_V_WSL"):
+                fv.linux_tools(ROOT)
+        with patch.object(fv.sys, "platform", "linux"):
+            self.assertEqual(fv.linux_tools(ROOT, ROOT), ([], [str(ROOT)]))
 
 
 class FirmwareTests(unittest.TestCase):

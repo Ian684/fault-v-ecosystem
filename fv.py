@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 from itertools import zip_longest
+import os
 from pathlib import Path
 import re
 import shutil
@@ -17,6 +18,7 @@ TARGETS = {"fv1-asic-core", "fv1-fpga-demo"}
 CAPABILITIES = {"interrupt", "csr", "compressed", "hardware_m", "physical_debug",
                 "arbitrary_board_firmware", "cycle_model"}
 ADDRESS_LIMIT = 1 << 32
+WSL = os.environ.get("FAULT_V_WSL", "Ubuntu-D")  # Windows only: the distribution that has the RISC-V GCC
 
 
 def sha(data):
@@ -223,6 +225,20 @@ def staged_v2_target(target, allow):
     return entry, read_json((CONTRACTS / entry["manifest"]).read_bytes())
 
 
+def linux_tools(folder, *paths):
+    """Command prefix that runs a Linux tool in this folder, and the paths as that tool sees them (WSL on Windows)."""
+    if sys.platform != "win32":
+        return [], [str(path) for path in paths]
+
+    def translate(path):
+        done = probe(["wsl", "-d", WSL, "--", "wslpath", "-a", path.resolve().as_posix()], 60)
+        if done["exit"] != 0:
+            raise ValueError(f"WSL distribution {WSL} did not answer; FAULT_V_WSL can name another one. "
+                             + (done["stderr"] or done["stdout"]).strip())
+        return done["stdout"].strip()
+    return ["wsl", "-d", WSL, "--cd", translate(folder), "--"], [translate(path) for path in paths]
+
+
 def compile_v2(args, entry, manifest):
     use("fault-cc")
     import lower_v2
@@ -246,13 +262,8 @@ def compile_v2(args, entry, manifest):
     if proc.returncode:
         raise ValueError(f"fv2c refused the model: {proc.stdout.decode(errors='replace')[-300:]}"
                          f"{proc.stderr.decode(errors='replace')[-300:]}")
-    linux = []
-    paths = [build, out]
-    if sys.platform == "win32":
-        paths = [subprocess.check_output(["wsl", "-d", "Ubuntu-D", "--", "wslpath", "-a", path.resolve().as_posix()],
-                                         text=True, timeout=60).strip() for path in paths]
-        linux = ["wsl", "-d", "Ubuntu-D", "--"]
-    proc = subprocess.run([*linux, "bash", *map(str, paths), flags, "2048"], capture_output=True, timeout=300)
+    linux, paths = linux_tools(out, build, out)
+    proc = subprocess.run([*linux, "bash", *paths, flags, "2048"], capture_output=True, timeout=300)
     (out / "firmware.stdout").write_bytes(proc.stdout)
     (out / "firmware.stderr").write_bytes(proc.stderr)
     if proc.returncode:
@@ -313,11 +324,7 @@ def run_v2(args):
             if source.suffix != ".h":
                 names.append(source.name)
         (args.output_dir / "fault_v_isa.h").write_bytes((ROOT / "packages/fault-sdk/fault_v_isa.h").read_bytes())
-        linux = []
-        if sys.platform == "win32":
-            path = subprocess.check_output(["wsl", "-d", "Ubuntu-D", "--", "wslpath", "-a",
-                                            args.output_dir.resolve().as_posix()], text=True, timeout=60).strip()
-            linux = ["wsl", "-d", "Ubuntu-D", "--cd", path, "--"]
+        linux, _ = linux_tools(args.output_dir)
 
         def execute(argv, path, name, timeout=300):
             proc = subprocess.run(argv, cwd=path, capture_output=True, timeout=timeout)
@@ -458,7 +465,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     diagnostics = commands.add_parser("doctor")
     diagnostics.add_argument("--json", action="store_true")
-    diagnostics.add_argument("--wsl", default="Ubuntu-D")
+    diagnostics.add_argument("--wsl", default=WSL)
     diagnostics.add_argument("--vivado")
     contract = commands.add_parser("contract").add_subparsers(dest="action", required=True)
     inspect = contract.add_parser("inspect")

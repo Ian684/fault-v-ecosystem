@@ -69,10 +69,15 @@ def verified_receipt(base, run_id, digest, sha, read_json):
     receipt = read_json(raw)
     if receipt["run_id"] != run_id:
         raise ValueError(f"incorrect run ID: {run_id}")
+    inside = {}
     for key in ("files_sha256", "logs_sha256"):
         for name, expected in receipt.get(key, {}).items():
-            artifact = (folder / name).resolve(strict=True)
-            if not artifact.is_relative_to(folder) or sha(artifact.read_bytes()) != expected:
+            artifact = folder / name
+            # Each folder is resolved once: resolving every file from the drive root took longer than reading it.
+            if artifact.parent not in inside:
+                inside[artifact.parent] = artifact.parent.resolve(strict=True).is_relative_to(folder)
+            if (not inside[artifact.parent] or artifact.is_symlink()
+                    or sha(artifact.read_bytes()) != expected):
                 raise ValueError(f"artifact mismatch: {run_id}/{name}")
     return receipt
 

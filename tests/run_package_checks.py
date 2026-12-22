@@ -77,7 +77,7 @@ def main():
                                     "rom_sha256": observed["rom_sha256"], "rtl_boots": len(expected["rtl_boots"])}
         if len(model_packages) != 2:
             raise ValueError("both model-bearing packages are required")
-        proc = subprocess.run([sys.executable,"-B","-m","unittest","discover","-s","tests","-v"],
+        proc = subprocess.run([sys.executable,"-B","tests/run_unit_tests.py"],
                               cwd=ROOT,capture_output=True,timeout=300)
         (work/"tests.stdout").write_bytes(proc.stdout)
         (work/"tests.stderr").write_bytes(proc.stderr)

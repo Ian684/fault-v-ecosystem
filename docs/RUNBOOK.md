@@ -114,14 +114,14 @@ The profile copies both child evidence directories back to the source checkout. 
 and both boots. Repeat offline with `python -B tests/run_v2_board_reaudit.py --extra-run <board-run-id>`
 using the FaultCC environment. Repeat the flag for more full runs. Pinned records are always checked.
 
-Use a local checkout of the ecosystem and a sibling hardware checkout. The hardware repository is an input. Commands below write build and experiment output into the ecosystem. Windows uses the existing WSL `Ubuntu-D` adapter for GNU RISC-V and Verilator. An installed Vivado `bin` path can run supported XSim jobs. [Toolchain versions](baseline/TOOLCHAIN.md)
+Use a local checkout of the ecosystem and a sibling hardware checkout. The hardware repository is an input. Commands below write build and experiment output into the ecosystem. Windows uses the existing WSL `Ubuntu-D` adapter for GNU RISC-V and Verilator; `FAULT_V_WSL` names another distribution for the `fv` and SDK builds. An installed Vivado `bin` path can run supported XSim jobs. [Toolchain versions](baseline/TOOLCHAIN.md)
 
 ```powershell
 $hw = '../Fault_V2_Diamond/fault-v'
 $vivado = 'D:/Xilinx/Vivado/2022.2/bin'
 python -B fv.py doctor --json
 python -B fv.py contract verify --hardware $hw
-python -B -m unittest discover -s tests
+python -B tests/run_unit_tests.py
 python -B tests/run_sdk_smoke.py --help
 python -B tests/run_scenario_a.py --help
 python -B tests/run_scenario_b_gpio.py --help

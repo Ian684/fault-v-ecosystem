@@ -8,7 +8,7 @@ Run from the repository root with Python 3.11 or later.
 python fv.py doctor --json
 python fv.py contract inspect --target fv1-asic-core
 python fv.py contract verify --hardware ../Fault_V2_Diamond/fault-v
-python -m unittest discover -s tests -v
+python tests/run_unit_tests.py
 python tests/run_rtl.py --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
 ```
 
@@ -32,7 +32,7 @@ demo fixtures. The ASIC integration uses the ecosystem-built firmware via UART.
 
 ## Build a program, run it and replay the trace
 
-This needs only Python and a RISC-V GCC (`riscv64-unknown-elf-gcc`; on Windows the one in WSL `Ubuntu-D`). No Vivado, board or hardware checkout.
+This needs only Python and a RISC-V GCC (`riscv64-unknown-elf-gcc`; on Windows the one in WSL: `Ubuntu-D`, or the distribution that `FAULT_V_WSL` names). No Vivado, board or hardware checkout.
 
 ```powershell
 python -B fv.py firmware build --target fv1-asic-core --source examples/soc-dma/main.c --output-dir .tooling/demo

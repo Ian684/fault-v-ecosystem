@@ -19,8 +19,9 @@ def compile_command(argv, work, name):
     (work / f"{name}.stderr").write_bytes(result.stderr)
     (work / f"{name}.json").write_text(json.dumps({"command": argv, "exit": result.returncode}), encoding="utf-8")
     if result.returncode:
-        raise ValueError(f"{name} failed; see {work / (name + '.stderr')}\n"
-                         + result.stderr.decode("utf-8", errors="replace").strip()[-2000:])
+        raw = result.stderr or result.stdout      # wsl.exe writes its own errors to stdout, in UTF-16
+        text = raw.decode("utf-16le" if b"\0" in raw[:100] else "utf-8", errors="replace").strip()
+        raise ValueError(f"{name} failed; see {work / (name + '.stderr')}\n{text[-2000:]}")
     return result.stdout.decode("utf-8", errors="replace")
 
 
