@@ -89,9 +89,8 @@ class WordBus:
         regs.update(progress=regs["count"], status=2)
 
     def check_owner(self, addr, size):
-        for engine in ENGINES:
-            if self.jobs[engine]["status"] & 1 and any(
-                    overlaps((addr, size), span) for span in self.ranges(engine)):
+        for engine, regs in self.jobs.items():
+            if regs["status"] & 1 and any(overlaps((addr, size), span) for span in self.ranges(engine)):
                 raise BusAccessError(f"{engine} owns SRAM address 0x{addr:08x}")
 
     def read(self, addr, size=4):

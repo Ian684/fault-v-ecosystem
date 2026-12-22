@@ -1,0 +1,97 @@
+{
+ "run_id": "fuzz-simulator-20261222T083523Z-96fbc719",
+ "exit": 0,
+ "seed": 20261222,
+ "evidence_level": "SIM",
+ "spike_sha256": "629f3dda2c8782a91f9d78555b2ac58b91e0ecde92caa31ff5172ef2e1e0b1ab",
+ "boundary": "synchronous RV32I and H2T instruction semantics on RAM, limits as in run_spike.py and run_h2t_spike.py",
+ "programs": {
+  "rv32i": 24,
+  "h2t": 8
+ },
+ "retired": {
+  "rv32i": 2519880,
+  "h2t": 3335653
+ },
+ "traps": 307609,
+ "user_retired": 432997,
+ "faults": [
+  {
+   "fault": "SRA shifts in zeros",
+   "isa": "rv32i",
+   "caught": true,
+   "how": "ValueError: first difference retirement=232: expected=((2147484672, 1090900115, 1, 37303, 1), None), observed=((2147484672, 1090900115, 1, 4294939063, 1), None), machine_halt=None"
+  },
+  {
+   "fault": "SLT compares unsigned",
+   "isa": "rv32i",
+   "caught": true,
+   "how": "ValueError: first difference retirement=103: expected=((2147484068, 8563763, 24, 0, 1), None), observed=((2147484068, 8563763, 24, 1, 1), None), machine_halt=None"
+  },
+  {
+   "fault": "LH does not extend the sign",
+   "isa": "rv32i",
+   "caught": true,
+   "how": "ValueError: first difference retirement=169: expected=((2147484372, 15700611, 5, 52577, 1), ('read', 2147500046)), observed=((2147484372, 15700611, 5, 4294954337, 1), ('read', 2147500046)), machine_ha"
+  },
+  {
+   "fault": "BGE taken only when greater",
+   "isa": "rv32i",
+   "caught": true,
+   "how": "ValueError: first difference retirement=427: expected=((2147485592, 1377555, 10, 1, 1), None), observed=((2147485596, 17380403, 8, 1, 1), None), machine_halt=None"
+  },
+  {
+   "fault": "JALR keeps bit 0",
+   "isa": "rv32i",
+   "caught": true,
+   "how": "ValueError: first difference retirement=81: expected=(None, None), observed=((2147483972, 13665127, 6, 2147483976, 1), None), machine_halt=(2, 2147483972, 2147483981)"
+  },
+  {
+   "fault": "MULHSU takes both operands signed",
+   "isa": "h2t",
+   "caught": true,
+   "how": "ValueError: event 1855: Spike Retire(pc=2147486540, word=44246323, rd=10, value=2147491826, priv=0) None, model Retire(pc=2147486540, word=44246323, rd=10, value=5442, priv=0) None"
+  },
+  {
+   "fault": "REM takes the sign of the divisor",
+   "isa": "h2t",
+   "caught": true,
+   "how": "ValueError: event 3252: Spike Retire(pc=2147488764, word=59173811, rd=23, value=2147476206, priv=0) None, model Retire(pc=2147488764, word=59173811, rd=23, value=2147491090, priv=0) None"
+  },
+  {
+   "fault": "a trap does not record the value",
+   "isa": "h2t",
+   "caught": true,
+   "how": "ValueError: event 107: Spike Retire(pc=2147484168, word=875572851, rd=28, value=2147484208, priv=3) None, model Retire(pc=2147484168, word=875572851, rd=28, value=0, priv=3) None"
+  },
+  {
+   "fault": "PMP does not protect user mode",
+   "isa": "h2t",
+   "caught": true,
+   "how": "ValueError: event 5437: Spike trap (5, 2147491640, 2147516417), model Retire(pc=2147491640, word=2065667, rd=10, value=4294967217, priv=0)"
+  },
+  {
+   "fault": "a write to minstret also counts itself",
+   "isa": "h2t",
+   "caught": true,
+   "how": "ValueError: event 1332: CSR 0xb02 Spike 0x000004df, model 0x000004e0"
+  }
+ ],
+ "failures": [],
+ "seconds": 45.6,
+ "software_sha256": {
+  "packages/fault-sim/bus.py": "d0ddcc73a5c3fc1472d5e43b9187406320a1223c442d86b613a099316ef83a2a",
+  "packages/fault-sim/core.py": "9186f7bf4db0d8a21ca480c8be60f2ed1f3f09f49b8becb105436fca869987c5",
+  "packages/fault-sim/custom.py": "46fd643594dc4f6db5db0c80af38893065c4160380995e975e619652e10db681",
+  "packages/fault-sim/h2t.py": "f60cad94f74723e0c6b5a98b3c08fa83b0ef9293c0aed1185e5dafdbc7f9adb3",
+  "packages/fault-sim/soc.py": "cf53a4b48d6e59afc1068eb921762f3424ac5e89f2a119ef3a5418dca2bc3abd",
+  "packages/fault-sim/soc_v2.py": "44b7b18bd9e2dd37d441ad12abd281810f2ae575cf6aaba9cae5246a398ee685",
+  "packages/fault-sim/v1_cycles.py": "96de9fb7b6be86814fdfb0801f97bbe4349222823891075571ba28a9f8198473",
+  "tests/fuzz_simulator.py": "1f78486f7d0a4d6774a4e8ead4fd39da9efeb10b18c25f49e861784a674cc193",
+  "tests/run_h2t_spike.py": "16f255b084f270fc106178c645b1efd433215b8e6375b3aa0e59d7b72d8cb694",
+  "tests/run_spike.py": "7fff500afbf09d7c1d93b653c682ec9a78f4aed37a7f5143906ee91679b5d249"
+ },
+ "files_sha256": {
+  "programs.json": "a4490a88fa0ee728a5d17a5ce1562a4cfd09b81f0522d90ef2c11eaf4d493a0f"
+ }
+}

@@ -4,17 +4,25 @@
 Divide and remainder stay illegal. Without it the v1 decoder is unchanged."""
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from bus import BusAccessError
-from custom import MASK, dot4, execute_custom, signed
+from custom import MASK, execute_custom, signed
 
 CUSTOM = ("DOT4", "MUL16", "ADDSAT", "QNT8", "DOT4ACC", "MAC16", "ADD8SAT",
           "SUB8SAT", "RQNT8", "DOT2SAT", "DOT8", "DOT4SU")
 LOADS = {0: (1, True), 1: (2, True), 2: (4, True), 4: (1, False), 5: (2, False)}
 STORES = {0: 1, 1: 2, 2: 4}
+
+
+@lru_cache(maxsize=1 << 14)
+def fields(word):
+    """Instruction fields and the sign-extended I immediate; cached because a program repeats few words."""
+    return (word & 127, (word >> 12) & 7, word >> 25, (word >> 7) & 31, (word >> 15) & 31, (word >> 20) & 31,
+            signed(word >> 20, 12))
 
 
 def multiply(op, left, right):
@@ -94,22 +102,16 @@ class Machine:
             return None
         word = self.words[offset // 4]
         next_pc = (pc + 4) & MASK
-        rd = (word >> 7) & 31
-        rs1 = (word >> 15) & 31
-        rs2 = (word >> 20) & 31
-        opcode = word & 127
-        f3 = (word >> 12) & 7
-        f7 = word >> 25
+        opcode, f3, f7, rd, rs1, rs2, immediate = fields(word)
         left, right = self.registers[rs1], self.registers[rs2]
-        immediate = signed(word >> 20, 12)
 
         if word in (0x73, 0x100073):
             self.stop(8 if word == 0x73 else 9)
             return None
         if opcode == 0x63 and f3 in (0, 1, 4, 5, 6, 7):
-            tests = {0: left == right, 1: left != right, 4: signed(left, 32) < signed(right, 32),
-                     5: signed(left, 32) >= signed(right, 32), 6: left < right, 7: left >= right}
-            if tests[f3]:
+            # beq/bne, blt/bge, bltu/bgeu: the odd funct3 of each pair is the opposite of the even one.
+            holds = left == right if f3 < 2 else alu(2 if f3 < 6 else 3, left, right)
+            if holds != f3 & 1:
                 delta = ((word >> 31) << 12) | ((word >> 7 & 1) << 11)
                 delta |= ((word >> 25 & 63) << 5) | ((word >> 8 & 15) << 1)
                 next_pc = (pc + signed(delta, 13)) & MASK

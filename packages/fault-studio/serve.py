@@ -8,8 +8,8 @@ from secrets import compare_digest, token_urlsafe
 import subprocess
 import sys
 import re
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
-from uuid import uuid4
 
 from refresh_demo import COMPILE, DIST, INTEGRATION_B, INTEGRATION_C, ROOT, RUNTIME, WAVE, read
 from compiler import (MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, V2_NETWORK_JOB, V2_SOURCE_JOB, WORKSPACE_JOB,
@@ -18,6 +18,7 @@ from workspace import workspace_snapshot, workspace_sources
 from sweep_report import verified_sweep
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
+WORKSPACE_STEPS = 100_000
 TRANSPORT_RUN = "k8-scenario-a-v1-20261204T121247Z-724fc8bf"
 TRANSPORT_RECEIPT_HASH = "dde7c426546054ea61cfd0e56ceda82f23d8b0654f0277a1eb0fe263ec66641f"
 G8_RUN = "k8-g8-board-audit-20261207T035848Z-d94c4f0d"
@@ -330,14 +331,22 @@ def exercise_transport():
     recorded = json.loads(checked(receipt, TRANSPORT_RECEIPT_HASH))
     firmware = source / "app/firmware.fvp"
     checked(firmware, recorded["package_sha256"])
-    work = ROOT / ".tooling" / "studio-transport"
-    work.mkdir(parents=True, exist_ok=True)
-    bundle = work / uuid4().hex
-    prepare = run_cli(cli_command("board", "prepare", "--target", TARGET,
-                                  "--firmware", str(firmware), "--bundle", str(bundle)))
-    return run_cli(cli_command("board", "ingest", "--target", TARGET, "--bundle", str(bundle),
-                               "--manifest-sha256", prepare["manifest_sha256"], "--receipt", str(receipt),
-                               "--receipt-sha256", TRANSPORT_RECEIPT_HASH, "--raw-log", str(source / "rtl/xsim.stdout")))
+    with TemporaryDirectory(prefix="fault-v-transport-") as temp:
+        bundle = Path(temp) / "bundle"
+        prepare = run_cli(cli_command("board", "prepare", "--target", TARGET,
+                                      "--firmware", str(firmware), "--bundle", str(bundle)))
+        return run_cli(cli_command("board", "ingest", "--target", TARGET, "--bundle", str(bundle),
+                                   "--manifest-sha256", prepare["manifest_sha256"], "--receipt", str(receipt),
+                                   "--receipt-sha256", TRANSPORT_RECEIPT_HASH, "--raw-log", str(source / "rtl/xsim.stdout")))
+
+
+def run_workspace_package(package):
+    """FaultSim result of the user's own program. A fault is a result too; None means it was still running at the limit."""
+    done = subprocess.run(cli_command("sim", "run", str(package), "--target", TARGET, "--max-steps", str(WORKSPACE_STEPS)),
+                          capture_output=True, timeout=12)
+    if not done.stdout and b"exceeded instruction budget" in done.stderr:
+        return None
+    return json.loads(done.stdout)
 
 
 class Studio(SimpleHTTPRequestHandler):
@@ -385,61 +394,12 @@ class Studio(SimpleHTTPRequestHandler):
                 self.respond(self.server.targets[match[1]])
             else:
                 self.send_error(404)
-        elif route == "/api/archived-board-report":
+        elif route in self.server.reports:
             try:
-                self.respond(archived_board_report())
-            except (OSError, ValueError, KeyError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/physical-scenario-c":
-            try:
-                self.respond(physical_runtime_report())
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/physical-scenario-b":
-            try:
-                self.respond(physical_model_reports())
-            except (OSError, ValueError, KeyError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/physical-scenario-a":
-            try:
-                self.respond(physical_scenario_report())
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/benchmark":
-            try:
-                self.respond(benchmark_report())
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/scheduler":
-            try:
-                self.respond(scheduler_report(self.server.target))
-            except (OSError, ValueError, KeyError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/sweep":
-            try:
-                self.respond(verified_sweep())
-            except (OSError, ValueError, KeyError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/v2":
-            try:
-                self.respond(v2_report())
-            except (OSError, ValueError, KeyError, StopIteration):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/v2-profile":
-            try:
-                self.respond(v2_profile_report())
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/scenario-d":
-            try:
-                self.respond(scenario_d_report())
-            except (OSError, ValueError, KeyError):
-                self.respond({"verified": False}, status=422)
-        elif route == "/api/release":
-            try:
-                self.respond(release_report(self.server.specification))
-            except (OSError, ValueError, KeyError):
-                self.respond({"verified": False}, status=422)
+                report, status = self.server.reports[route](), 200
+            except (OSError, ValueError, KeyError, StopIteration, subprocess.SubprocessError):
+                report, status = {"verified": False}, 422
+            self.respond(report, status)
         elif match := re.fullmatch(r"/api/builds/([0-9a-f]{32})(?:/(.*))?", route):
             self.build_output(*match.groups())
         elif route in self.server.receipts:
@@ -519,8 +479,8 @@ class Studio(SimpleHTTPRequestHandler):
                 package = ROOT / "evidence" / job["receipt"] / "firmware.fvp"
                 checked(package, job["package_sha256"])
                 if job["verification_scope"] == "SDK_WORKSPACE_SOURCE":
-                    report = run_cli(cli_command("sim", "run", str(package), "--target", TARGET, "--max-steps", "100000"))
-                    self.respond({"source": "FaultSim", "package_sha256": job["package_sha256"], "result": report})
+                    self.respond({"source": "FaultSim", "package_sha256": job["package_sha256"],
+                                  "result": run_workspace_package(package), "max_steps": WORKSPACE_STEPS})
                     return
                 report = run_cli(cli_command("sim", "run", str(package), "--target", TARGET, "--max-steps", "1024"))
                 if report["output"] != {"gpio_out": 14, "uart_data": 65, "program_status": 1}:
@@ -656,6 +616,19 @@ def main():
         server.builds = BuildJobs(str(args.compiler_python.resolve()), args.compile_timeout)
         server.commands = {"/api/verify-waveform": (command, vcd, audit["actual_rtl"]["waveform_sha256"]),
                            "/api/run-simulator": (sim, package, debug["files_sha256"]["firmware.fvp"])}
+        server.reports = {
+            "/api/archived-board-report": archived_board_report,
+            "/api/physical-scenario-c": physical_runtime_report,
+            "/api/physical-scenario-b": physical_model_reports,
+            "/api/physical-scenario-a": physical_scenario_report,
+            "/api/benchmark": benchmark_report,
+            "/api/scheduler": lambda: scheduler_report(server.target),
+            "/api/sweep": verified_sweep,
+            "/api/v2": v2_report,
+            "/api/v2-profile": v2_profile_report,
+            "/api/scenario-d": scenario_d_report,
+            "/api/release": lambda: release_report(server.specification),
+        }
         server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE, INTEGRATION_B, INTEGRATION_C, V2_RECEIPTS["board"][0], G8_RUN,
                            G10_BOARD[0], G10B["board"][0], G10B["accuracy"][0])}
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)

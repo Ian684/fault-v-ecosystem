@@ -1,3 +1,4 @@
+import sys
 import unittest
 
 from fv import load_profile
@@ -57,6 +58,18 @@ class StateTests(unittest.TestCase):
         self.assertEqual(bus.read(acc+4), 0)
         self.assertFalse(bus.events)
         self.assertFalse(bus.accelerator_events)
+
+    def test_snapshot_of_a_debugged_machine_has_its_own_memory(self):
+        for package in ("fault-sdk", "fault-sim", "fault-debug"):
+            sys.path.insert(0, str(ROOT/"packages"/package))
+        from session import Session
+        machine = Session((0x00100073).to_bytes(4, "little"), 0, self.profile, {}, {}).machine
+        machine.bus.write(0x10000000, 1)
+        state = machine.snapshot()
+        machine.bus.write(0x10000000, 2)
+        machine.restore(state)
+        self.assertEqual(machine.bus.read(0x10000000), 1)
+        self.assertEqual(machine.bus.access, {"kind": "read", "address": 0x10000000, "size": 4, "value": 1})
 
     def test_run_budget(self):
         with self.assertRaisesRegex(ValueError, "instruction budget"):

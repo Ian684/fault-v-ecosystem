@@ -19,7 +19,8 @@ def compile_command(argv, work, name):
     (work / f"{name}.stderr").write_bytes(result.stderr)
     (work / f"{name}.json").write_text(json.dumps({"command": argv, "exit": result.returncode}), encoding="utf-8")
     if result.returncode:
-        raise ValueError(f"{name} failed; see {work / (name + '.stderr')}")
+        raise ValueError(f"{name} failed; see {work / (name + '.stderr')}\n"
+                         + result.stderr.decode("utf-8", errors="replace").strip()[-2000:])
     return result.stdout.decode("utf-8", errors="replace")
 
 

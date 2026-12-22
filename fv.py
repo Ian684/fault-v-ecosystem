@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import traceback
 
 ROOT = Path(__file__).resolve().parent
 CONTRACTS = ROOT / "contracts"
@@ -20,6 +21,19 @@ ADDRESS_LIMIT = 1 << 32
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def use(*packages):
+    """Make the modules of these packages importable; the first one is searched first."""
+    sys.path[:0] = [str(ROOT / "packages" / name) for name in packages]
+
+
+def hex_words(path):
+    """32-bit words of a hex text file; a larger or negative word is refused, never cut to fit."""
+    words = [int(word, 16) for word in path.read_text(encoding="ascii").split()] if path else []
+    if any(not 0 <= word < ADDRESS_LIMIT for word in words):
+        raise ValueError(f"{path.name}: every word must be a hex value of at most 32 bits")
+    return words
 
 
 def read_json(data):
@@ -210,7 +224,7 @@ def staged_v2_target(target, allow):
 
 
 def compile_v2(args, entry, manifest):
-    sys.path.insert(0, str(ROOT / "packages/fault-cc"))
+    use("fault-cc")
     import lower_v2
     if args.model.suffix == ".onnx":
         import native_onnx
@@ -277,8 +291,7 @@ def compile_v2(args, entry, manifest):
 
 def run_v2(args):
     entry, manifest = staged_v2_target(args.target, args.allow_staged_target)
-    sys.path.insert(0, str(ROOT / "packages/fault-sdk"))
-    sys.path.insert(0, str(ROOT / "packages/fault-sim"))
+    use("fault-sim", "fault-sdk")
     if args.action == "compile":
         return compile_v2(args, entry, manifest), 0
     if args.action in ("board-prepare", "board-ingest"):
@@ -286,10 +299,8 @@ def run_v2(args):
         if entry["id"] != v2_bundle.TARGET:
             raise ValueError("board bundles exist only for fv2-pynq-k4_75")
         if args.action == "board-prepare":
-            words = [int(w, 16) for w in args.input.read_text(encoding="ascii").split()] if args.input else []
-            return v2_bundle.prepare(args.image_dir, words, args.mode, args.results, args.output_dir), 0
-        expected = [int(w, 16) for w in args.expected.read_text(encoding="ascii").split()]
-        result = v2_bundle.ingest(args.bundle_dir, args.jsonl, expected)
+            return v2_bundle.prepare(args.image_dir, hex_words(args.input), args.mode, args.results, args.output_dir), 0
+        result = v2_bundle.ingest(args.bundle_dir, args.jsonl, hex_words(args.expected))
         return result, 0 if result["verdict"] == "PASS" else 1
     if args.action == "build":
         import build_v2
@@ -323,10 +334,13 @@ def run_v2(args):
     image = read_json((args.image_dir / "image.json").read_bytes())
     if (image["target"], image["contract_sha256"]) != (entry["id"], entry["contract_sha256"]):
         raise ValueError("ABI_MISMATCH: image built for a different target or contract")
+    if "entry" not in image:
+        raise ValueError("a compiled model needs the sequencer, which FaultSim does not model: "
+                         "run it on the board (fv v2 board-prepare) or in RTL")
     loads = [tuple(int(part, 16) for part in line.split()) for line in
              (args.image_dir / "load.hex").read_text(encoding="ascii").splitlines()]
     imem = [word for addr, word in loads if addr < image["dmem_base"]]
-    inputs = [int(line, 16) for line in args.input.read_text(encoding="ascii").split()] if args.input else []
+    inputs = hex_words(args.input)
 
     def machine(words, base):
         bus = V2Bus(manifest, inputs)
@@ -335,22 +349,17 @@ def run_v2(args):
         return Machine(words, bus, base, extensions={"zmmul"})
 
     if args.action == "debug":
-        sys.path.insert(0, str(ROOT / "packages/fault-debug"))
-        from session import code_listing, code_symbols, execute, tracking
+        use("fault-debug")
+        from firmware import read_bounded
+        from session import code_listing, code_symbols, execute
         raw = b"".join(word.to_bytes(4, "little") for word in imem)
         symbols = code_symbols((args.image_dir / "symbols.stdout").read_text(encoding="utf-8"))
         listing = code_listing((args.image_dir / "disassembly.stdout").read_text(encoding="utf-8"), raw,
                                image["entry"])
         profile = {"memory_map": manifest["abi"]["memory_map"]}
-        commands = read_json((args.commands).read_bytes()[:64 * 1024 + 1])
-
-        def traced(words, base):
-            built = machine(words, base)
-            tracking(built.bus)
-            return built
-
+        commands = read_json(read_bounded(args.commands, 64 * 1024))
         return {"source": "faultsim", "target": entry["id"], "target_status": entry["status"],
-                "results": execute(raw, image["entry"], profile, symbols, listing, commands, traced)}, 0
+                "results": execute(raw, image["entry"], profile, symbols, listing, commands, machine)}, 0
     if not 1 <= args.max_steps <= 2_000_000:
         raise ValueError("max steps must be between 1 and 2000000")
     built = machine(imem, image["entry"])
@@ -361,7 +370,7 @@ def run_v2(args):
 
 
 def run_firmware(args):
-    sys.path.insert(0, str(ROOT/"packages/fault-sdk"))
+    use("fault-sim", "fault-sdk")
     from firmware import MAX_ELF, MAX_PACKAGE, inspect, pack, read_bounded
 
     profile, lock = load_profile(args.target)
@@ -384,7 +393,6 @@ def run_firmware(args):
     manifest, rom = inspect(raw, profile, lock)
     if not 1 <= args.max_steps <= 2_000_000:
         raise ValueError("max steps must be between 1 and 2,000,000")
-    sys.path.insert(0, str(ROOT/"packages/fault-sim"))
     from core import run
     from soc import WordBus
 
@@ -430,8 +438,7 @@ def run_firmware(args):
 
 
 def run_debug(args):
-    for package in ("fault-sdk", "fault-sim", "fault-debug"):
-        sys.path.insert(0, str(ROOT / "packages" / package))
+    use("fault-debug", "fault-sim", "fault-sdk")
     from firmware import MAX_PACKAGE, inspect, read_bounded
     from session import code_listing, code_symbols, execute
 
@@ -620,7 +627,7 @@ def main():
         elif args.command in ("firmware", "sim"):
             result, code = run_firmware(args)
         elif args.command == "board":
-            sys.path.insert(0, str(ROOT / "packages/fault-sdk"))
+            use("fault-sdk")
             from transport import capabilities, ingest_rtl, write_bundle
             profile, lock = load_profile(args.target)
             if args.action == "capability":
@@ -631,6 +638,7 @@ def main():
                 result = ingest_rtl(args.bundle, args.manifest_sha256, args.receipt, args.receipt_sha256,
                                     args.raw_log, profile, lock, sha, read_json)
         elif args.command == "debug":
+            use("fault-debug")
             if args.action == "script":
                 result = run_debug(args)
             elif args.action == "diff":
@@ -640,31 +648,26 @@ def main():
                 result = debugger.compare(args.left, args.right, read_json)
                 code = int(not result["equal"])
             elif args.action == "waveform":
-                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from waveform import inspect
                 result = inspect(args.trace, args.signal, args.limit, args.end_fs)
             elif args.action == "board-profile":
-                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from board_profile import summarize_k4
                 result = summarize_k4(args.receipt, args.receipt_sha256)
             elif args.action == "board-profile-v2":
-                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from board_profile import summarize_v2
                 result = summarize_v2(args.receipt, args.receipt_sha256, args.rtl_evidence)
             else:
-                sys.path.insert(0, str(ROOT / "packages/fault-debug"))
                 from profiler import summarize
                 result = summarize(args.receipt)
         elif args.command == "nn":
+            use("fault-nn")
+            from kernel_plan import select
             profile, lock = load_profile(args.target)
-            spec = importlib.util.spec_from_file_location("fault_nn_kernel_plan", ROOT / "packages/fault-nn/kernel_plan.py")
-            planner = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(planner)
             receipt = read_json(args.evidence.read_bytes()) if args.evidence else None
-            result = planner.select(profile, lock, args.operator, args.shape, receipt)
+            result = select(profile, lock, args.operator, args.shape, receipt)
         elif args.command == "cc" and args.action == "export-onnx":
             import onnx
-            sys.path.insert(0, str(ROOT / "packages/fault-cc"))
+            use("fault-cc")
             from native import import_model
             from native_onnx import export_model
             ir = import_model(args.model)
@@ -676,7 +679,7 @@ def main():
             result = {"model_sha256": ir["source_sha256"], "onnx_sha256": sha(raw), "nodes": len(graph.graph.node)}
         elif args.command == "cc" and args.action in ("compile", "explain"):
             profile, lock = load_profile(args.target)
-            sys.path[:0] = [str(ROOT / "packages" / name) for name in ("fault-cc", "fault-sdk", "fault-nn")]
+            use("fault-cc", "fault-sdk", "fault-nn")
             from deploy import compile_model, explain
             if args.action == "explain":
                 result = explain(args.package, profile, lock, read_json, sha)
@@ -687,13 +690,10 @@ def main():
                 (args.out / "deployment.json").write_text(json.dumps(result, indent=2) + "\n",
                                                           encoding="utf-8", newline="\n")
         elif args.command == "cc":
+            use("fault-cc")
             profile, lock = load_profile(args.target)
-            importer = {"native": "native.py", "native-onnx": "native_onnx.py", "onnx": "importer.py"}[args.format]
-            if args.format == "native-onnx":
-                sys.path.insert(0, str(ROOT / "packages/fault-cc"))
-            spec = importlib.util.spec_from_file_location("fault_cc_importer", ROOT / "packages/fault-cc" / importer)
-            compiler = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(compiler)
+            compiler = importlib.import_module(
+                {"onnx": "importer", "native": "native", "native-onnx": "native_onnx"}[args.format])
             result = {**compiler.import_model(args.model), "target": profile["id"],
                       "contract_sha256": lock["contract_sha256"]}
             if args.action == "lower":
@@ -713,18 +713,15 @@ def main():
                         raise ValueError("--stream-head requires native lowering")
                     if args.enforce_target_memory:
                         raise ValueError("--enforce-target-memory requires native lowering")
-                    sys.path.insert(0, str(ROOT / "packages/fault-cc"))
-                    spec = importlib.util.spec_from_file_location("fault_cc_lower", ROOT / "packages/fault-cc/lower_c.py")
-                    lower = importlib.util.module_from_spec(spec)
-                    spec.loader.exec_module(lower)
-                    source, abi = lower.lower(result, args.storage, eliminate_dead=not args.keep_dead_nodes,
-                                              fold_zeros=args.fold_zero_bias)
+                    from lower_c import lower
+                    source, abi = lower(result, args.storage, eliminate_dead=not args.keep_dead_nodes,
+                                        fold_zeros=args.fold_zero_bias)
                 encoded = source.encode("ascii")
                 with args.output.open("xb") as stream:
                     stream.write(encoded)
                 result.update(lowered_c_sha256=sha(encoded), lowering=abi)
         elif args.command == "lab":
-            sys.path.insert(0, str(ROOT / "packages/fault-lab"))
+            use("fault-lab")
             if args.action == "bench":
                 from bench import compare
                 paths = (args.baseline, args.candidate)
@@ -746,25 +743,26 @@ def main():
                 result = run_sweep(ROOT, read_json(args.manifest.read_bytes()), args.vivado, args.run, sha, read_json)
                 code = result.get("exit", 0)
         elif args.command == "os" and args.action == "build":
-            spec = importlib.util.spec_from_file_location("fault_os_build", ROOT / "packages/fault-os/build_app.py")
-            app = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(app)
+            use("fault-os")
+            from build_app import build_inference
             profile, lock = load_profile(args.target)
-            result = app.build_inference(ROOT, args.models, args.output_dir, profile, lock, sha, args.policy, args.mix)
+            result = build_inference(ROOT, args.models, args.output_dir, profile, lock, sha, args.policy, args.mix)
         elif args.command == "os":
-            spec = importlib.util.spec_from_file_location("fault_os_monitor", ROOT / "packages/fault-os/monitor.py")
-            monitor = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(monitor)
+            use("fault-os")
+            from monitor import inspect
             receipt = read_json(args.receipt.read_bytes())
             profile, lock = load_profile("fv1-asic-core")
             if (not isinstance(receipt, dict) or receipt.get("hardware_commit") != profile["hardware_commit"]
                     or receipt.get("contract_sha256") != lock["contract_sha256"]):
                 raise ValueError("FaultOS receipt does not match the pinned v1 target")
-            result = monitor.inspect(receipt, args.action)
+            result = inspect(receipt, args.action)
         elif args.command == "doctor":
             result = doctor(args.wsl, args.vivado)
-        elif args.action == "inspect":
+        elif args.action == "inspect" and args.target in TARGETS:
             result, _ = load_profile(args.target)
+        elif args.action == "inspect":
+            entry, manifest = staged_v2_target(args.target, allow=True)
+            result = {**manifest, "target_status": entry["status"], "contract_sha256": entry["contract_sha256"]}
         else:
             result = {}
             for target in sorted(TARGETS):
@@ -775,7 +773,11 @@ def main():
             result["v2_targets"] = verify_v2_targets(args.hardware)
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return code
-    except (ValueError, KeyError, OSError, TypeError, StopIteration, ImportError, subprocess.SubprocessError) as exc:
+    except (KeyError, IndexError, TypeError, AttributeError, StopIteration, OverflowError, RecursionError) as exc:
+        place = traceback.extract_tb(exc.__traceback__)[-1]
+        parser.exit(1, f"an input file does not have the expected structure: {exc!r} "
+                       f"({Path(place.filename).name}:{place.lineno})\n")
+    except (ValueError, OSError, ImportError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"{exc}\n")
 
 

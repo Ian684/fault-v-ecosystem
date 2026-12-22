@@ -1,0 +1,26 @@
+{
+ "run_id": "fuzz-compiler-20261222T082914Z-f10a9bbc",
+ "exit": 1,
+ "seed": 20261222,
+ "evidence_level": "SIM",
+ "boundary": "generated C on the host with sanitizers, and as v1 firmware in FaultSim; no RTL",
+ "software_sha256": {
+  "packages/fault-cc/colink_v2.py": "da7e4f3602b9de2b288b59facf0c896d00c26407eefb344493615e289f579b4c",
+  "packages/fault-cc/deploy.py": "908ccc0da4129f55c192731015899ce942cfb1dad197553d7a45cbae1fb63c0f",
+  "packages/fault-cc/importer.py": "9d294d6b48b338a81d28b1bbe476e7a365c81b945c2d4b84d3583f153bb7faee",
+  "packages/fault-cc/lower_c.py": "2cf2f7cc345b1e234b1cd22b070394fd6615338c9a50fdc5418759f4b62184f0",
+  "packages/fault-cc/lower_v2.py": "1973f579c84b358882a231eb9d28fc7549a79f041a41b23818263f52b0c9bd1f",
+  "packages/fault-cc/native.py": "54258f27923d63f490a852c1e927c2b58cfe8d330afc4b914e867116eba5859f",
+  "packages/fault-cc/native_buffered.c": "a1047b201f0ec18e79ebae6799d2535cdde8e177ab59adac5203f11bdae60e21",
+  "packages/fault-cc/native_kernel.c": "cb2028df81a6d43637b201f3d2aff3b39f2e0865dd893a0fda844b147daf90b6",
+  "packages/fault-cc/native_onnx.py": "0ae29667d42acefd38318a3d6d958c505483658beb4c861faf3a9fe178777c21",
+  "packages/fault-cc/native_stream.c": "d360c827ff6f24539a0e42ce46a1c5ed9c21548ec2e7a86888359106015ca51a",
+  "packages/fault-cc/workspace.py": "7da67a2c8ea6aba854e664948eeff5ca327bf85a3267e0e1ee0b305162c7c6e8",
+  "packages/fault-lab/int8_reference.py": "681c1b4c0cb5ed50197a4c88127a7ce73de4fb2ac949984880945255b3b326ad",
+  "packages/fault-nn/fault_nn.c": "3235cc96e9fa2c222ef437fdf2357e965741630da52f62a1d1e6cdd5f59fb6fa",
+  "packages/fault-sdk/build_soc.py": "9f31040d566c1198a310ae3e1aafd0cb1c676e8f6d232be9cb2a407729e17cea",
+  "packages/fault-sim/core.py": "9186f7bf4db0d8a21ca480c8be60f2ed1f3f09f49b8becb105436fca869987c5",
+  "tests/fuzz_compiler.py": "09ba9c76e797b6025bb144a8d84fa2c9960f691bf5318333c0bb36a52f7db552"
+ },
+ "files_sha256": {}
+}

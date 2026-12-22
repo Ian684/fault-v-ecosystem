@@ -37,10 +37,24 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 | 收到後要做的事 |
 |---|---|---|
-| INT05 | H2C 簽核的 PPA 與 DSE；LAB04 的外部 core 正式比較 | 用硬體凍結的 meta.json 填 `tests/audit_g9_signoff.py` 的 h2c profile，從原始報告重算（不能直接用硬體摘要） |
-| LAB04 | 新的前瞻登記（至少 30 個獨立單位、時間邊界可比）、硬體跑完的原始紀錄、配對實板（ADR 0038） | owner 核准登記後填 `tests/lab04_registered.py` 的 REGISTRATION，再跑稽核 |
+| INT05 | H2C 簽核的 PPA 與 DSE；LAB04 的外部 core 正式比較 | 用硬體凍結的 meta.json 填 `tests/audit_g9_signoff.py` 的 h2c profile，從原始報告重算（不能直接用硬體摘要）。填法見下面「H2C 凍結後怎麼填」 |
+| LAB04 | 新的前瞻登記（至少 30 個獨立單位、時間邊界可比）、照登記跑完的原始紀錄（ADR 0038）。要不要配對實板由登記決定，我們的提案是寫明 NOT_RUN | 我們的提案在 [LAB04_REGISTRATION_INPUT.md](LAB04_REGISTRATION_INPUT.md)。owner 核准登記後填 `tests/lab04_registered.py` 的 REGISTRATION，再跑稽核。登記核准前不可打開 PTB-XL fold 10 |
 
 硬體端 2026-12-20 的估計：P5-3 約 12/24–12/27，P6 晚 0.5–1 天，P8 當天；整體約 2027 年 1 月上中旬。2026-12-22 已再問 H2C 的檔案格式和 LAB04 登記時程，還沒回覆。50 MHz 不做，各時脈 SRAM 功耗沒有排，會留在限制裡。
+
+**H2C 凍結後怎麼填**（`tests/audit_g9_signoff.py` 的 `PROFILES["h2c"]`，沒填完會拒絕執行）：
+
+| 欄位 | 填什麼 |
+|---|---|
+| `pin`、`so`、`tag`、`wsl` | 凍結的 commit、Git 裡的凍結資料夾、標籤、WSL 上的封存資料夾 |
+| `meta_sha` | Git 裡 meta.json 的 SHA-256 |
+| `report_sha` | 六份時序報告的 SHA-256，第一次看到時記下 |
+| `documents` | 硬體端的報告與 ADR 路徑 |
+| `large_artifacts` | `large_artifacts.sha256` 的行數 |
+| `lvs_bad`、`setup_ns`、`hold_ns`、`ir_mV`、`pvt` | 硬體端報告寫的數值，稽核會從原始報告重算並比對 |
+| `input_odb` | 凍結的輸入 ODB |
+
+填完先跑 `tests/audit_g9_signoff.py --profile h2c`，再跑 gate 稽核。`tests/audit_g9_e44_e45.py` 的功耗部分只認得 G9 的報告，要照 H2C 的格式改。`tests/audit_g9_gate.py` 和 `tests/audit_g9_e44_e45.py` 沒有參數，加 `--help` 也會直接開始跑。
 
 硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先核對 `contracts/target.lock.json` 的全部目標、兩份 2.0 描述檔和 `contracts/h2_identity.lock.json` 的釘選路徑是否被動到。若硬體端重新簽核出新的 GDS／網表，要重做稽核、更新 `contracts/h2_identity.lock.json` 並再問 owner（ADR 0032）。
 
@@ -54,9 +68,13 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 ### C. ecosystem 可以自己做的小項目（非必要）
 
 1. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
+2. 改過 `packages/fault-cc` 或 `packages/fault-sim` 之後，跑兩支隨機測試（RUNBOOK「Random tests」）。
+3. 下次修訂 `packages/fault-sdk/v2_board_run.py`（要 owner 核准新的雜湊）時一併處理：manifest 沒有 `results` 時會直接丟出 `KeyError`。
 
 ## 最近完成
 
+- 2026-12-22：八個套件掃描與修正（[ADR 0049](../adr/0049-random-tests-and-package-scan.md)）：`tests/fuzz_compiler.py`、`tests/fuzz_simulator.py`、`tests/test_cli_malformed.py`、`tests/test_studio_jobs.py`。Studio 瀏覽器檢查一次跑一組就好，三組同時跑會超時。
+- 2026-12-22：LAB04 心電圖試跑 `tests/run_lab04_ecg.py`、合成 `tests/run_lab04_synth.py`（[ADR 0048](../adr/0048-lab04-ecg-pilot.md)），INT05 稽核的 h2c profile。
 - 2026-12-22：見證清單會追到重新審核讀過的實板執行（補上 2026-12-13 那次），並列出日期、內容與同意依據；新的實板執行若收據寫法不同，要在 `tests/make_board_attestation.py` 的 `KNOWN` 加中文說明。
 - 2026-12-22：實板見證格式與檢查 `packages/fault-lab/board_attestation.py`、`tests/make_board_attestation.py`；發行演練 `tests/rehearse_release.py`（在 WSL 跑）；中繼演練 `tests/rehearse_board_relay.py`；Studio 發行進度與展示頁 2.0 結果，`tests/run_studio_release.cjs`；`ARCHITECTURE.md`；STATUS.md 精簡，舊文在 `STATUS_ARCHIVE_2026-12.md`。
 - 2026-12-22：九項整理。test_os_seq 偶發失敗修正；中繼金鑰檔只限本人可讀；換行統一成 LF；共用統計模組 `packages/fault-lab/paired_stats.py`（`tests/test_paired_stats.py` 用舊收據的原始紀錄驗證）；發行預檢 `--explain`；Studio G10b 混淆矩陣；無障礙檢查 `tests/run_studio_a11y.cjs`；操作錄影 `tests/record_studio_scenario_d.cjs`；本文件與 HANDOFF.md 歸檔。

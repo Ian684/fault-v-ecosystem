@@ -1,0 +1,130 @@
+{
+  "run_id": "k7-v2-debug-20261222T092612Z-9e2c3a7b",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-k4_75",
+  "debug_target": "faultsim",
+  "scenarios": {
+    "break_main": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "disassemble_matches_image": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "zmmul_single_step": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "watch_dmem_read": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "dmem_constants": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "run_to_halt": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "reset_and_step": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "empty_input_faults": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "regions_from_manifest": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    },
+    "active_without_flag": {
+      "exit": 0,
+      "verdict": "PASS",
+      "detail": null
+    }
+  },
+  "rejections": {
+    "reject_sequencer_memory": {
+      "exit": 1,
+      "verdict": "PASS",
+      "detail": "debug command 0: memory inspection is limited to SRAM"
+    },
+    "reject_watch_outside_sram": {
+      "exit": 1,
+      "verdict": "PASS",
+      "detail": "debug command 0: watchpoints require an SRAM range and read or write access"
+    },
+    "reject_break_outside_code": {
+      "exit": 1,
+      "verdict": "PASS",
+      "detail": "debug command 0: address is outside the firmware instruction image or unaligned"
+    },
+    "reject_abi_mismatch": {
+      "exit": 1,
+      "detail": "ABI_MISMATCH: image built for a different target or contract",
+      "verdict": "PASS"
+    }
+  },
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+  "contract_sha256": "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855",
+  "target_status": "ACTIVE",
+  "image_sha256": {
+    "imem.bin": "1657783ae7d0c77d902b2835f465845dd3b4a25108ca2617a4ab1dcb88cbbde3",
+    "load.hex": "833d622853e2ed0959deff406f807534524cb40bcd11c82a64169148a32e0c5d"
+  },
+  "files_sha256": {
+    "active_without_flag.json": "4464d65a207fb75aebc5d3b7b0707a6c984027c8ddf039e3fd71afd53aa9a8a5",
+    "active_without_flag.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "active_without_flag.stdout": "5ea351c17ee272ef62884ff41eb1500fb4bd5e9e76069afd6f5c8f109ad79de7",
+    "break_main.json": "d1eff386feb7a448c18d0dfed9d2c607a56b092957e0bcf1f6abd6a58e023c67",
+    "break_main.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "break_main.stdout": "f9a58d245b1e68deb113156335500fbec09dbfd0ad15754c1eb24991639c1639",
+    "disassemble_matches_image.json": "4790c2cbd60c1727a4ff6625b07cd1a93f3d975d67723bcd0e1597077f59a7a6",
+    "disassemble_matches_image.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "disassemble_matches_image.stdout": "c28b01875e15d1e1e39f639358c4c311142ee70b356e140087cc929427cb4854",
+    "dmem_constants.json": "d7d9f32f48bbccde8bdaf36af95c4280d897a32c53b745e594b640d145f9b6f1",
+    "dmem_constants.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dmem_constants.stdout": "40ff91372c40d119f4cd2c44f92d716d6e0bd19bd244d8234109e4eef8a03cd4",
+    "empty_input_faults.json": "1d417aa67760cfef4dc7aabe43f25226aa1026dc0a195a42aa3d0ae449a43d3e",
+    "empty_input_faults.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "empty_input_faults.stdout": "59392d3bb2df9615ca137c94fda65aae9ac2ea2dfeb41583fb48749a5cbc0e3b",
+    "input.hex": "979489151f6d79eca7134623ca1dd6be6c499e48a913eeb7f4cd6efa08d9f406",
+    "regions_from_manifest.json": "4464d65a207fb75aebc5d3b7b0707a6c984027c8ddf039e3fd71afd53aa9a8a5",
+    "regions_from_manifest.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "regions_from_manifest.stdout": "5ea351c17ee272ef62884ff41eb1500fb4bd5e9e76069afd6f5c8f109ad79de7",
+    "reject_break_outside_code.json": "ccd5bdeee07f8655bfe36d65a48fc786364360a087b6c86be35628977d101ae9",
+    "reject_break_outside_code.stderr": "066681e54011d4359832a7e069dc6c1e856ca78cba07895004f8e824842ad068",
+    "reject_break_outside_code.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reject_sequencer_memory.json": "69a9df673196f0e4ddd0afecd236cf0ffc2b6457985154840cb2cd5d8890e365",
+    "reject_sequencer_memory.stderr": "e53385a5c9a9fd4333ccef6d54160d6ae248bfb8eeb4bb23faea523523da7cc8",
+    "reject_sequencer_memory.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reject_watch_outside_sram.json": "e17490c9747723100474e49bce9f2998cebf088964827854164dd9c7956f7b31",
+    "reject_watch_outside_sram.stderr": "bfe01a274a9446f711ea92ceb295aead3901541a03a272f8b750580ee788c4a1",
+    "reject_watch_outside_sram.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reset_and_step.json": "376f2d1f1b3c54e2512ba9379936f26414a59197ae097f2ea02d194dca99ef55",
+    "reset_and_step.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reset_and_step.stdout": "fa2b3da682898267275374e7a8ee9d590d511c65f7be8a615106255fcc79d9ca",
+    "run_to_halt.json": "2cf35c875bbdd3996532c95005d491b469bad30d342c47a92bf0cdaac0a90b43",
+    "run_to_halt.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run_to_halt.stdout": "d12a4ac4637f2c287264da582117608d3b0e85f4be6baa1e772b226afcfc8d87",
+    "watch_dmem_read.json": "c8e3e76729e4a0ace86bde0d275f5c30efb466f58821a36848c7d530086b90d7",
+    "watch_dmem_read.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "watch_dmem_read.stdout": "8c62abc28b81472277f7abe72ae07c133d95948cee0c2eabd8cc08ec2a5dc0ba",
+    "zmmul_single_step.json": "e3ebc74d19be61733bd2b133729c78a1c98ce3a5986c7cda8d7c9d34685695cc",
+    "zmmul_single_step.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "zmmul_single_step.stdout": "623e5b15d598c13f4f1c6c20f24f92f0ea5be06513ced83c4f7cef9ebdb6624e"
+  }
+}

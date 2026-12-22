@@ -1,0 +1,93 @@
+{
+  "source": "faultsim",
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "package_sha256": "11d18453e592f0ccb40324aa360aa2df78b259cfae77a23f1c3e6acdf0913b2d",
+  "results": [
+    {
+      "op": "regions",
+      "regions": [
+        {
+          "name": "IMEM",
+          "base": 0,
+          "size": 16384,
+          "alignment": 4,
+          "access": "fetch",
+          "physical_bank_bytes": 2048,
+          "reset_init": "loader",
+          "loader_writable": true
+        },
+        {
+          "name": "DMEM",
+          "base": 268435456,
+          "size": 16384,
+          "alignment": 4,
+          "access": "rw",
+          "physical_bank_bytes": 2048,
+          "reset_init": "unspecified",
+          "loader_writable": false
+        },
+        {
+          "name": "scratch",
+          "base": 268500992,
+          "size": 4096,
+          "alignment": 4,
+          "access": "rw",
+          "physical_bank_bytes": 2048,
+          "reset_init": "unspecified",
+          "loader_writable": false
+        },
+        {
+          "name": "status",
+          "base": 536870912,
+          "size": 4,
+          "alignment": 4,
+          "access": "mmio",
+          "physical_bank_bytes": 2048,
+          "reset_init": "register",
+          "loader_writable": false
+        },
+        {
+          "name": "uart",
+          "base": 536871168,
+          "size": 16,
+          "alignment": 4,
+          "access": "mmio",
+          "physical_bank_bytes": 2048,
+          "reset_init": "register",
+          "loader_writable": false
+        },
+        {
+          "name": "gpio",
+          "base": 536871424,
+          "size": 16,
+          "alignment": 4,
+          "access": "mmio",
+          "physical_bank_bytes": 2048,
+          "reset_init": "register",
+          "loader_writable": false
+        },
+        {
+          "name": "dma",
+          "base": 536871680,
+          "size": 32,
+          "alignment": 4,
+          "access": "mmio",
+          "physical_bank_bytes": 2048,
+          "reset_init": "register",
+          "loader_writable": false
+        },
+        {
+          "name": "accelerator",
+          "base": 536871936,
+          "size": 32,
+          "alignment": 4,
+          "access": "mmio",
+          "physical_bank_bytes": 2048,
+          "reset_init": "register",
+          "loader_writable": false
+        }
+      ]
+    }
+  ]
+}

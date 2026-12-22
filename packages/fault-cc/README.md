@@ -2,7 +2,7 @@
 
 FaultCC imports ONNX default-domain opset 13 integer classifier graphs. The current input is signed INT8 `[1, features]`. It supports constant signed INT8 MatMulInteger weights with default zero points, INT32 Add with a constant broadcast bias, and ArgMax along the feature axis with first-index ties. The importer rejects dynamic, oversized, external or structurally unsupported data. It proves the INT32 bound before lowering an addition. [MatMulInteger](https://onnx.ai/onnx/operators/onnx__MatMulInteger.html) · [Add](https://onnx.ai/onnx/operators/onnx__Add.html) · [ArgMax](https://onnx.ai/onnx/operators/onnx__ArgMax.html)
 
-`inspect` prints the typed IR with its source and target identities. `lower` generates a freestanding C entry point using FaultNN, removes operations unreachable from graph outputs, and reports a checked workspace with a 512-byte limit for intermediate tensor arrays. It places only disjoint tensor lifetimes in the same storage. Use `--storage sequential` to reproduce the comparison and `--storage reuse` for the default layout. The entry point returns outputs in ONNX graph order as flattened INT64 values. Full Conv1D networks remain later acceptance work.
+`inspect` prints the typed IR with its source and target identities. `lower` generates a freestanding C entry point using FaultNN, removes operations unreachable from graph outputs, and reports a checked workspace with a 512-byte limit for intermediate tensor arrays. It places only disjoint tensor lifetimes in the same storage. Use `--storage sequential` to reproduce the comparison and `--storage reuse` for the default layout. The entry point returns outputs in ONNX graph order as flattened INT64 values. Full Conv1D networks use the `native` and `native-onnx` formats below.
 
 `QLinearMatMul` accepts signed INT8 features and constant weights, scalar zero points of zero and power-of-two scalar scales whose combined multiplier is `2^-shift` for `shift` from 0 through 24. The generated C rounds half values to evens and clamps to signed INT8. Its output can feed either supported matmul form or ArgMax. [ONNX operator](https://onnx.ai/onnx/operators/onnx__QLinearMatMul.html#qlinearmatmul-10) · [Operator verification](../../evidence/k3-cc-quant-20261204T092326Z-ff56075f/receipt.json) · [v1 target verification](../../evidence/k3-cc-v1-20261204T092333Z-cbf284e1/receipt.json)
 
@@ -30,7 +30,8 @@ python -B fv.py cc lower model.json --format native --target fv1-asic-core --out
 The native C host harness verifies the four frozen speech and bearing networks through the CLI with tune inputs and the pinned reference oracle. [Native lowering and evidence](../../docs/adr/0012-native-causal-conv1d-lowering.md)
 
 Native lowering reports ring offsets and sizes plus minimum target memory. Use `--enforce-target-memory` to reject an over-capacity target before writing C. The report accounts for scratch rings, staged weights where applicable, parameters, output words and the SDK stack reservation. The final SDK link checks alignment, application data and executable size.
-# Exact causal ONNX
+
+## Exact causal ONNX
 
 Export a frozen native causal Conv1D network to standard ONNX opset 13, then import or lower the validated graph through FaultCC.
 
@@ -56,3 +57,17 @@ python fv.py cc explain build/firmware.fvp --target fv1-asic-core
 The input is one exact window of raw signed INT8 bytes in model order. Use a new output directory. The SDK writes `firmware.fvp`, the UART boot frame `uart.bin`, and `gpio-input.bin` containing parameters followed by the window. The running firmware validates both CRCs and sends signed little-endian INT32 logits, a class byte and an `N` terminal marker over UART. `deployment.json` records the input identity, IR, kernel decisions, memory plan, linker segments and artifact hashes. The explain command checks the target, package identity and companion files before returning that manifest. The v1 deployment command accepts the full mode for the pinned ASIC target.
 
 Use `--backend packed` to request the v1 DOT4 and RQNT8 backend. The compiler checks those two ISA capabilities before building and records that the backend was explicitly requested. The default remains the scalar fallback when no cost evidence is supplied.
+
+## Fault-V 2.0
+
+`fv v2 compile` takes the same ONNX or native network and writes an image for the 2.0 sequencer: `model.json`, `fv2_model.h`, `load.hex` and `image.json`. The lowering and the streaming firmware are the hardware project's own files, vendored byte for byte in `v2_bound` and `v2_bound_h2t` and bound by the locked manifest: do not edit them. Variants are `state`, `fast_gap`, `epoch` and `dense`; certified heads and software state are refused because the locked target does not provide them.
+
+```sh
+python -B fv.py v2 compile model.onnx --hop 64 --variant state --output-dir build/v2 --target fv2-pynq-k4_75
+```
+
+FaultSim does not model the sequencer, so run such an image on the board (`fv v2 board-prepare`) or in RTL (`tests/run_v2_nn.py`). [Module port](../../docs/adr/0023-v2-module-port.md)
+
+## Random models
+
+`tests/fuzz_compiler.py` compiles random classifier graphs and random Conv1D networks and compares every output with references that share no code with the compiler. It also puts known faults into the generated C and fails unless each one is caught.

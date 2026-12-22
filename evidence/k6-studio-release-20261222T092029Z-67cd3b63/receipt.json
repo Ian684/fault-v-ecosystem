@@ -1,0 +1,21 @@
+{
+  "run_id": "k6-studio-release-20261222T092029Z-67cd3b63",
+  "exit": 1,
+  "evidence_level": "HOST",
+  "checked": [],
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "2177e03cfe3982d9fa89149a5d164503bd400bfee10a7ea9dd7639895bb7c3cf",
+    "packages/fault-studio/refresh_demo.py": "cabaf2cbe869d7f8c71d388dc76e869f838906b7f3d1efecc1d15905a5630d40",
+    "packages/fault-lab/release_check.py": "3f071adfb28a81d07417a5d49c012dcdab8756e1a2a739edce12524f882b8165",
+    "packages/fault-studio/dist/index.html": "33dbce30b2b74c59ff7976a42ceb9a02d46172c686f8f6dda5dfc1b2f02d5676",
+    "packages/fault-studio/dist/showcase.html": "164201931f1d57c40860af83122aaaf9897b3aef7ae8b563f09ee96357be9c6b",
+    "packages/fault-studio/dist/report.js": "a240f5fb3125639109145165223f41a62f8d00e705fedb2d6130c7f586de5467",
+    "packages/fault-studio/dist/studio.js": "82462959bcbed7ec9304cc836c11919b47dc68138249dfcdf41aa758a22d3bdb",
+    "packages/fault-studio/dist/evidence.js": "2cc0d35ef41b1fe29e1945ffe4471989971cf57dddd2aba68ac400d1b1efdecd",
+    "packages/fault-studio/dist/style.css": "94aab1edfce4304e0f4ee013dc6994912846ca65069f17e3cdcee04fd8f16c92",
+    "packages/fault-studio/dist/scenario-d.webp": "02377cf1b007e1ee0396c75e7b58bee27980e58f566285bf25bb39552c2b6675",
+    "tests/run_studio_release.cjs": "fd4e2afe0d97763e44e35a23caccd7ebd6676ed0480f1b7d090f4c8a6896f757"
+  },
+  "files_sha256": {},
+  "error": "TimeoutError: locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#release-result') to be visible\u001b[22m\n\u001b[2m    121 × locator resolved to hidden <div hidden=\"\" id=\"release-result\" class=\"release-result\">…</div>\u001b[22m\n"
+}

@@ -12,7 +12,10 @@ class Ram:
         self.partial_masks = {}
 
     def covers(self, addr, size):
-        return any(start <= addr and addr + size <= end for start, end in self.regions)
+        for start, end in self.regions:
+            if start <= addr and addr + size <= end:
+                return True
+        return False
 
     def _address(self, addr, size):
         if size not in (1, 2, 4) or addr % size or not self.covers(addr, size):

@@ -19,6 +19,18 @@ The UART-loaded job example checks idle, zero poll budget, invalid count, a hard
 
 Run `tests/run_job_hal.py --busy` with the usual hardware and Vivado options to check a one-poll timeout with live work on each engine. While busy, submit and clear return `FV_JOB_BUSY`. Further polls recover completion on the original job. [Pinned ASIC RTL receipt](../../evidence/k2-job-hal-20261203T131813Z-74a3c135/receipt.json)
 
+## Fault-V 2.0 user firmware
+
+`fv v2 build` compiles your own C for the locked 2.0 target and rejects any instruction the core does not have. `fv v2 sim` runs the image in FaultSim with an input stream of hex words, one per line. `board-prepare` packs image and input for the device runner; `board-ingest` accepts a returned record only if it names exactly that bundle, the PL identity is the locked one and both boots gave the expected words.
+
+```sh
+python -B fv.py v2 build examples/v2-zmmul/main.c --output-dir build/zmmul --target fv2-pynq-k4_75
+python -B fv.py v2 sim build/zmmul --input input.hex --target fv2-pynq-k4_75
+python -B fv.py v2 board-prepare build/zmmul --input input.hex --mode halt --results 81 --output-dir build/bundle --target fv2-pynq-k4_75
+```
+
+This example reads a count n and then n values, and writes 5n + 1 words: 81 for n = 16.
+
 ## Offline UART transport for v1 RTL
 
 `fv board capability --target fv1-asic-core` reports `BLOCKED_BOARD` for physical deployment. `fv1-fpga-demo` reports `FIXED_ROM` and rejects generated firmware. The ASIC RTL verifier prepares a packet from a validated FVP in a new directory and checks recorded XSim output offline.

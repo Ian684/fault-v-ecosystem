@@ -1,0 +1,1 @@
+Real defect, found at model conv3: the generated streaming head started its buffers with `= {0}`, GCC turned that into a call to memset, and firmware without a C library did not link. Fixed in packages/fault-cc/native.py (a loop); tests/test_o06.py checks it. Final run: fuzz-compiler-20261222T092951Z-76fb6e76.

@@ -70,7 +70,7 @@ async function main() {
       const page = await newPage({ viewport: { width: 1280, height: 900 } });
       await page.goto(services[i].url);
       await page.locator("#load-release").click();
-      await page.locator("#release-result").waitFor({ timeout: 60000 });
+      await page.locator("#release-result").waitFor({ timeout: 180000 });
       const rows = await page.locator("#release-rows tr").evaluateAll((list) => list.map((tr) => [...tr.children].map((c) => c.textContent)));
       const attested = await fs.stat(path.join(root, "contracts/board_attestation.lock.json")).then(() => true, () => false);
       const wanted = [...open.map((r) => r[0]), ...(attested ? [] : ["實板見證"]), ...(withSpec ? [] : ["驗收矩陣"])];

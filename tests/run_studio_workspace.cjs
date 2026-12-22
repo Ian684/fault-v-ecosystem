@@ -38,6 +38,19 @@ int main(void)
 }
 `;
 
+const FAULT = `int main(void)
+{
+    *(volatile unsigned *)0x30000000u = 1u;
+    return 1;
+}
+`;
+const FOREVER = `int main(void)
+{
+    for (;;)
+        ;
+}
+`;
+
 async function fixtures(folder) {
   const alpha = path.join(folder, "alpha");
   const beta = path.join(folder, "beta");
@@ -50,6 +63,8 @@ async function fixtures(folder) {
   await fs.mkdir(path.join(alpha, "folder.c"));
   await fs.writeFile(path.join(folder, "outside.c"), BLINK);
   await fs.writeFile(path.join(beta, "uart.c"), BETA);
+  await fs.writeFile(path.join(beta, "fault.c"), FAULT);
+  await fs.writeFile(path.join(beta, "forever.c"), FOREVER);
   let link = "created";
   try {
     await fs.symlink(path.join(folder, "outside.c"), path.join(alpha, "link.c"), "file");
@@ -97,16 +112,16 @@ async function main() {
 
     const listing = await (await page.request.get(service + "api/workspace")).json();
     assert.deepEqual(listing.workspaces.map((item) => [item.id, item.name, item.sources.map((source) => source.name)]),
-      [["w0", "alpha", ["blink.c", "broken.c"]], ["w1", "beta", ["uart.c"]]]);
+      [["w0", "alpha", ["blink.c", "broken.c"]], ["w1", "beta", ["fault.c", "forever.c", "uart.c"]]]);
     await fs.writeFile(path.join(output, "workspace.json"), JSON.stringify(listing.workspaces, null, 2) + "\n");
     receipt.verified.push("listing shows only regular top-level C files within the size limit; text, oversize, folder and link entries are hidden");
 
     await page.getByLabel("原始碼資料夾").waitFor();
     await page.getByText("2 個 C 原始檔可建置", { exact: false }).waitFor();
     await page.getByLabel("原始碼資料夾").selectOption("w1");
-    await page.getByText("1 個 C 原始檔可建置：uart.c", { exact: false }).waitFor();
+    await page.getByText("3 個 C 原始檔可建置：fault.c", { exact: false }).waitFor();
     const betaOptions = await page.locator("#build-model optgroup option").evaluateAll((items) => items.map((item) => item.value));
-    assert.deepEqual(betaOptions, ["workspace/w1/uart.c"]);
+    assert.deepEqual(betaOptions, ["workspace/w1/fault.c", "workspace/w1/forever.c", "workspace/w1/uart.c"]);
     await page.getByLabel("原始碼資料夾").selectOption("w0");
     const alphaOptions = await page.locator("#build-model optgroup option").evaluateAll((items) => items.map((item) => item.value));
     assert.deepEqual(alphaOptions, ["workspace/w0/blink.c", "workspace/w0/broken.c"]);
@@ -150,7 +165,28 @@ async function main() {
     await page.getByRole("button", { name: "編譯並驗證" }).click();
     await page.getByText("SDK 拒絕這份 C 原始檔", { exact: true }).waitFor({ timeout: 300000 });
     assert.equal(await page.getByRole("button", { name: "執行這份韌體" }).isVisible(), false);
-    receipt.verified.push("a C source that does not compile is reported as rejected without artifacts");
+    assert.match(await page.locator("#build-result").innerText(), /error: .*missing_symbol/);
+    receipt.verified.push("a C source that does not compile is reported as rejected without artifacts, with the compiler's own message");
+
+    await page.getByLabel("原始碼資料夾").selectOption("w1");
+    const shown = {};
+    for (const name of ["uart.c", "fault.c", "forever.c"]) {
+      await page.getByLabel("建置項目", { exact: true }).selectOption("workspace/w1/" + name);
+      await page.getByRole("button", { name: "編譯並驗證" }).click();
+      const run = page.getByRole("button", { name: "執行這份韌體" });
+      await run.waitFor({ timeout: 300000 });
+      const reply = page.waitForResponse((response) => response.url().endsWith("/simulate"));
+      await run.click();
+      assert.equal((await reply).status(), 200);
+      await page.locator("#debug-result").filter({ hasNotText: "FaultSim 執行中" }).waitFor();
+      shown[name] = await page.locator("#debug-result").innerText();
+    }
+    assert.match(shown["uart.c"], /程式狀態 1 · GPIO 未寫入 · UART B/);
+    assert.match(shown["fault.c"], /停在 PC 0x[0-9A-F]{8}：不能寫入的位址 0x30000000/);
+    assert.equal(shown["forever.c"], "執行 100000 條指令後程式還沒有結束");
+    await fs.writeFile(path.join(output, "program-ends.json"), JSON.stringify(shown, null, 2) + "\n");
+    await page.screenshot({ path: path.join(output, "program-ends.png"), fullPage: true });
+    receipt.verified.push("a program that writes no GPIO, one that faults and one that never ends are each reported as what they did");
 
     const attempts = {};
     const post = async (route, options = authorized) =>

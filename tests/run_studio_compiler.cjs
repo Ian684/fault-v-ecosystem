@@ -111,7 +111,7 @@ async function main() {
       await page.getByRole("button", { name: "編譯並驗證" }).click();
       const queued = await (await created).json();
       const prefix = new URL("api/builds/" + queued.id, service).href;
-      await page.getByText("SDK 套件已建置並核對", { exact: true }).waitFor();
+      await page.getByText("SDK 套件已建置並核對", { exact: true }).waitFor({ timeout: 120000 });
       const job = await (await page.request.get(prefix)).json();
       assert.equal(job.verification_scope, "SDK_BUILD");
       assert.ok(job.workspace.rings > 0);
@@ -142,7 +142,7 @@ async function main() {
     await page.getByRole("button", { name: "編譯並驗證" }).click();
     const sourceQueue = await (await sourceCreated).json();
     const sourcePrefix = new URL("api/builds/" + sourceQueue.id, service).href;
-    await page.getByText("SDK 套件已建置並核對", { exact: true }).waitFor();
+    await page.getByText("SDK 套件已建置並核對", { exact: true }).waitFor({ timeout: 120000 });
     const sourceJob = await (await page.request.get(sourcePrefix)).json();
     assert.equal(sourceJob.verification_scope, "SDK_SOURCE");
     const fixture = JSON.parse(await fs.readFile(path.join(root, "evidence",

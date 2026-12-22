@@ -477,7 +477,7 @@ function bindScenarioD() {
     button.addEventListener("click", async () => {
       button.disabled = true;
       result.hidden = true;
-      status.textContent = "核對驗收表與收據…";
+      status.textContent = "核對驗收表與收據，第一次可能要一分鐘…";
       try {
         const response = await fetch("/api/release");
         if (!response.ok) throw new Error("release report rejected");

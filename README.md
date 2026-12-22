@@ -30,15 +30,23 @@ The external doctor reads pinned objects from the local .tooling/cores caches. C
 the K1 report for the revisions, scope and evidence. B0–B2 execute the original FPGA
 demo fixtures. The ASIC integration uses the ecosystem-built firmware via UART.
 
-## K2 local firmware and replay
+## Build a program, run it and replay the trace
+
+This needs only Python and a RISC-V GCC (`riscv64-unknown-elf-gcc`; on Windows the one in WSL `Ubuntu-D`). No Vivado, board or hardware checkout.
+
+```powershell
+python -B fv.py firmware build --target fv1-asic-core --source examples/soc-dma/main.c --output-dir .tooling/demo
+python -B fv.py sim run .tooling/demo/firmware.fvp --target fv1-asic-core --trace .tooling/demo/run.jsonl
+python -B fv.py sim replay .tooling/demo/firmware.fvp --target fv1-asic-core --trace .tooling/demo/run.jsonl
+```
+
+`firmware build` compiles, links and packs one C file. An ELF from elsewhere goes through `firmware pack` and `firmware inspect`:
 
 ```powershell
 python -B fv.py firmware pack --target fv1-asic-core --elf firmware.elf --output firmware.fvp
 python -B fv.py firmware inspect firmware.fvp --target fv1-asic-core
-python -B fv.py sim run firmware.fvp --target fv1-asic-core --trace run.jsonl
-python -B fv.py sim replay firmware.fvp --target fv1-asic-core --trace run.jsonl
 ```
 
-The example runner builds the ISA tour with the pinned GNU compiler and checks its outputs. The directed differential and Spike commands are recorded in the K2 report. Use fresh output names for package and trace writes.
+Output folders and files must not exist yet. `tests/run_sdk_examples.py` builds the ISA tour in `examples/isa-tour` and compares it with RTL (needs Vivado). The directed differential and Spike commands are in the K2 report.
 
 [Architecture](ARCHITECTURE.md) | [Local runbook](docs/RUNBOOK.md) | [Compatibility](COMPATIBILITY.md) | [Limitations](LIMITATIONS.md) | [Release notes](RELEASE_NOTES.md)

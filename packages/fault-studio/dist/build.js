@@ -1,5 +1,9 @@
 "use strict";
 
+// FaultSim halt causes. ecall (8) and ebreak (9) are the normal ends of a program.
+const HALTS = { 1: "不合法的指令", 2: "跳到未對齊的位址", 3: "跳到程式以外的位址", 4: "讀取未對齊的位址",
+  5: "寫入未對齊的位址", 6: "不能讀取的位址", 7: "不能寫入的位址" };
+
 if (location.protocol === "http:") {
   initBuild().catch(() => {});
   initV2().catch(() => {});
@@ -108,7 +112,11 @@ async function initBuild() {
       }
       status.textContent = { passed: "FaultSim 驗證通過", timed_out: "編譯逾時", cancelled: "編譯已取消",
         failed: "編譯或驗證失敗" }[result.status];
-      if (result.status === "failed" && result.error === "The SDK rejected this C source") status.textContent = "SDK 拒絕這份 C 原始檔";
+      if (result.error === "SDK build failed") status.textContent = "SDK 拒絕這份 C 原始檔";
+      if (result.detail) {
+        summary.textContent = result.detail;
+        summary.hidden = false;
+      }
       if (result.status !== "passed") return;
       const workspaceSource = result.verification_scope === "SDK_WORKSPACE_SOURCE";
       const runtime = result.verification_scope === "FAULTOS_SIM";
@@ -212,11 +220,19 @@ async function initBuild() {
     try {
       const response = await studioPost(prefix + "/simulate");
       if (!response.ok) throw new Error();
-      const { result } = await response.json();
+      const { result, max_steps: limit } = await response.json();
+      if (result === null) {
+        detail.textContent = "執行 " + limit + " 條指令後程式還沒有結束";
+        return;
+      }
+      const hex = (value) => "0x" + value.toString(16).toUpperCase().padStart(8, "0");
+      const [cause, pc, address] = result.halt;
+      const { program_status: code = "未寫入", gpio_out: gpio = "未寫入", uart_data: uart } = result.output;
       detail.textContent = [
         "FaultSim · 這份建置的韌體",
-        "程式狀態 " + result.output.program_status + " · GPIO " + result.output.gpio_out +
-          " · UART " + String.fromCharCode(result.output.uart_data),
+        "程式狀態 " + code + " · GPIO " + gpio + " · UART " + (uart === undefined ? "未寫入"
+          : uart > 32 && uart < 127 ? String.fromCharCode(uart) : hex(uart)),
+        ...(HALTS[cause] ? ["停在 PC " + hex(pc) + "：" + HALTS[cause] + (cause > 1 ? " " + hex(address) : "")] : []),
         result.retirements + " 條退休指令 · " + result.dma_transactions.length + " 筆 DMA 交易",
       ].join("\n");
     } catch {

@@ -70,21 +70,48 @@ def stop_compiler(process):
             return
 
 
-def run_compiler(command, timeout, cancelled):
-    if cancelled.is_set():
-        return "cancelled", None, b""
-    options = {} if os.name == "nt" else {"start_new_session": True}
-    with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options) as proc:
-        deadline = monotonic() + timeout
-        while not cancelled.is_set() and monotonic() < deadline:
-            try:
-                stdout, _ = proc.communicate(timeout=max(0.001, min(0.1, deadline - monotonic())))
-            except subprocess.TimeoutExpired:
-                continue
-            return None, proc.returncode, stdout
-        stop_compiler(proc)
-        proc.communicate(timeout=5)
-        return ("cancelled" if cancelled.is_set() else "timed_out"), proc.returncode, b""
+class Unfinished(Exception):
+    """Ends a build before it passed; the fields are what the job then reports."""
+
+    def __init__(self, **fields):
+        super().__init__(fields["error"])
+        self.fields = fields
+
+
+def run_step(step, command, timeout, cancelled, verdict=False):
+    """Standard output of one command; Unfinished if it fails, the user cancels the job or the time limit passes.
+
+    With verdict, exit 1 with output is an answer (such as a FAIL report), not a failure."""
+    code = None
+    if not cancelled.is_set():
+        options = {} if os.name == "nt" else {"start_new_session": True}
+        with subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              env={**os.environ, "PYTHONIOENCODING": "utf-8"}, **options) as proc:
+            deadline = monotonic() + timeout
+            while not cancelled.is_set() and monotonic() < deadline:
+                try:
+                    stdout, stderr = proc.communicate(timeout=max(0.001, min(0.1, deadline - monotonic())))
+                except subprocess.TimeoutExpired:
+                    continue
+                if proc.returncode == 0 or (verdict and proc.returncode == 1 and stdout):
+                    return stdout
+                raise Unfinished(status="failed", error=f"{step} failed", compiler_exit=proc.returncode,
+                                 detail=(stderr.strip() or stdout.strip()).decode("utf-8", "replace")[-4000:])
+            stop_compiler(proc)
+            proc.communicate(timeout=5)
+            code = proc.returncode
+    stopped = cancelled.is_set()
+    raise Unfinished(status="cancelled" if stopped else "timed_out", compiler_exit=code,
+                     error=f"{step} cancelled" if stopped else f"{step} exceeded the configured time limit")
+
+
+def keep(run, files):
+    """Write the files of a finished build into evidence/<run> and return their hashes."""
+    output = ROOT / "evidence" / run
+    output.mkdir()
+    for name, data in files.items():
+        (output / name).write_bytes(data)
+    return {name: sha256(data).hexdigest() for name, data in files.items()}
 
 
 class BuildJobs:
@@ -135,62 +162,32 @@ class BuildJobs:
         result = {"id": job, "model": model, "status": "failed", "error": "FaultCC build or verification failed"}
         if source is not None:
             result.update(workspace=source["workspace"], source=source["name"])
+
+        def execute(step, command, **options):
+            return run_step(step, command, self.timeout, cancelled, **options)
+
         try:
             if model == WORKSPACE_JOB:
-                self.build_workspace(job, source, cancelled, result)
-                return
-            if model == SOURCE_JOB:
-                self.build_source(job, cancelled, result)
-                return
-            if model == OS_JOB:
-                self.build_runtime(job, cancelled, result)
-                return
-            if model in NETWORKS:
-                self.build_network(job, model, cancelled, result)
-                return
-            if model == V2_SOURCE_JOB:
-                self.build_v2_source(job, cancelled, result)
-                return
-            if model == V2_NETWORK_JOB:
-                self.build_v2_network(job, cancelled, result)
-                return
-            source, verified = read(MODEL_RUN)
-            filename = MODELS[model]
-            digest = verified["files_sha256"][filename]
-            checked(source / filename, digest)
-            command = [self.python, "-B", str(ROOT / "tests/run_cc_v1.py"), str(source / filename), "--sim-only"]
-            stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
-            if stopped:
-                result.update(status=stopped, error="FaultCC cancelled" if stopped == "cancelled"
-                              else "FaultCC exceeded the configured time limit", compiler_exit=exit_code)
-                return
-            if not stdout:
-                raise ValueError("compiler did not produce a receipt")
-            summary = json.loads(stdout)
-            run = summary["run_id"]
-            if not re.fullmatch(r"k3-cc-v1-\d{8}T\d{6}Z-[0-9a-f]{8}", run):
-                raise ValueError("invalid compiler receipt")
-            result["receipt"] = run
-            output = ROOT / "evidence" / run
-            receipt_raw = (output / "receipt.json").read_bytes()
-            receipt = json.loads(receipt_raw)
-            if (exit_code or receipt["exit"] or receipt["run_id"] != run
-                    or receipt["model_sha256"] != digest or receipt["verification_scope"] != "FaultSim"):
-                raise ValueError("build or functional verification failed")
-            artifacts = {name: receipt["files_sha256"][name] for name in sorted(ARTIFACTS)}
-            for name, checksum in artifacts.items():
-                checked(output / name, checksum)
-            artifacts["receipt.json"] = sha256(receipt_raw).hexdigest()
-            ir = json.loads(checked(output / "lower.stdout", receipt["files_sha256"]["lower.stdout"]))
-            result.update(status="passed", verification_scope=receipt["verification_scope"],
-                          target=ir["target"], operators=[node["op"] for node in ir["nodes"]],
-                          graph=[{key: node[key] for key in ("op", "inputs", "output")} for node in ir["nodes"]],
-                          workspace=receipt["lowering"]["workspace"], sections=receipt["elf_sections"],
-                          package_sha256=receipt["package_sha256"], retired=receipt["sim_retires"],
-                          comparisons=receipt["compare_scalar_outputs_per_boot"], artifacts=artifacts)
+                passed = self.build_workspace(job, source, execute)
+            elif model == SOURCE_JOB:
+                passed = self.build_c("studio-source-" + job, ROOT / "examples/scenario-a/main.c", SOURCE_SHA256,
+                                      "SDK_SOURCE", execute)
+            elif model == OS_JOB:
+                passed = self.build_runtime(job, execute)
+            elif model in NETWORKS:
+                passed = self.build_network(job, model, execute)
+            elif model == V2_SOURCE_JOB:
+                passed = self.build_v2_source(job, execute)
+            elif model == V2_NETWORK_JOB:
+                passed = self.build_v2_network(job, execute)
+            else:
+                passed = self.build_head(model, execute)
             result.pop("error")
-        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-            result.update(status="failed", error="FaultCC build or verification failed")
+            result.update(passed, status="passed")
+        except Unfinished as stop:
+            result.update(stop.fields)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            result.update(detail=f"{type(exc).__name__}: {exc}")
         finally:
             with self.lock:
                 if cancelled.is_set() and result["status"] == "passed":
@@ -199,122 +196,89 @@ class BuildJobs:
                 self.running = None
                 self.cancellation = None
 
-    def build_source(self, job, cancelled, result):
-        source = ROOT / "examples/scenario-a/main.c"
-        checked(source, SOURCE_SHA256)
-        run = "studio-source-" + job
-        work = ROOT / ".tooling" / run
-        command = [self.python, "-B", str(ROOT / "fv.py"), "firmware", "build", "--source", str(source),
-                   "--target", TARGET, "--output-dir", str(work)]
-        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, compiler_exit=exit_code)
-            return
-        if exit_code:
-            raise ValueError("SDK source compilation failed")
-        manifest = json.loads(stdout)
-        if manifest["source_sha256"] != SOURCE_SHA256:
-            raise ValueError("compiled C source identity differs")
-        files = ("application.c", "firmware.elf", "firmware.map", "firmware.fvp")
-        artifacts = {name: manifest["files_sha256"][name] for name in files}
-        if artifacts["firmware.fvp"] != manifest["package_sha256"]:
-            raise ValueError("built package identity differs")
-        output = ROOT / "evidence" / run
-        output.mkdir()
-        for filename, digest in artifacts.items():
-            (output / filename).write_bytes(checked(work / filename, digest))
-        (output / "build.json").write_bytes(stdout)
-        artifacts["build.json"] = sha256(stdout).hexdigest()
-        result.update(status="passed", verification_scope="SDK_SOURCE", receipt=run, target=manifest["target"],
-                      source_sha256=manifest["source_sha256"], package_sha256=manifest["package_sha256"],
-                      artifacts=artifacts)
-        result.pop("error")
+    def cli(self, *args):
+        return [self.python, "-B", str(ROOT / "fv.py"), *map(str, args)]
 
-    def build_workspace(self, job, source, cancelled, result):
+    def build_head(self, model, execute):
+        source, verified = read(MODEL_RUN)
+        filename = MODELS[model]
+        digest = verified["files_sha256"][filename]
+        checked(source / filename, digest)
+        run = json.loads(execute("FaultCC", [self.python, "-B", str(ROOT / "tests/run_cc_v1.py"),
+                                             str(source / filename), "--sim-only"]))["run_id"]
+        if not re.fullmatch(r"k3-cc-v1-\d{8}T\d{6}Z-[0-9a-f]{8}", run):
+            raise ValueError("invalid compiler receipt")
+        output = ROOT / "evidence" / run
+        receipt_raw = (output / "receipt.json").read_bytes()
+        receipt = json.loads(receipt_raw)
+        if (receipt["exit"] or receipt["run_id"] != run
+                or receipt["model_sha256"] != digest or receipt["verification_scope"] != "FaultSim"):
+            raise ValueError("build or functional verification failed")
+        artifacts = {name: receipt["files_sha256"][name] for name in sorted(ARTIFACTS)}
+        for name, checksum in artifacts.items():
+            checked(output / name, checksum)
+        artifacts["receipt.json"] = sha256(receipt_raw).hexdigest()
+        ir = json.loads(checked(output / "lower.stdout", receipt["files_sha256"]["lower.stdout"]))
+        return dict(receipt=run, verification_scope=receipt["verification_scope"],
+                    target=ir["target"], operators=[node["op"] for node in ir["nodes"]],
+                    graph=[{key: node[key] for key in ("op", "inputs", "output")} for node in ir["nodes"]],
+                    workspace=receipt["lowering"]["workspace"], sections=receipt["elf_sections"],
+                    package_sha256=receipt["package_sha256"], retired=receipt["sim_retires"],
+                    comparisons=receipt["compare_scalar_outputs_per_boot"], artifacts=artifacts)
+
+    def build_workspace(self, job, source, execute):
         """Build a snapshot of one C file read from an allowlisted workspace."""
-        digest = sha256(source["bytes"]).hexdigest()
-        if digest != source["sha256"] or not WORKSPACE_SOURCE.fullmatch(source["name"]):
+        if sha256(source["bytes"]).hexdigest() != source["sha256"] or not WORKSPACE_SOURCE.fullmatch(source["name"]):
             raise ValueError("workspace source snapshot differs")
         run = "studio-workspace-" + job
-        work = ROOT / ".tooling" / run
-        (work / "input").mkdir(parents=True)
-        snapshot = work / "input" / source["name"]
+        snapshot = ROOT / ".tooling" / run / "input" / source["name"]
+        snapshot.parent.mkdir(parents=True)
         snapshot.write_bytes(source["bytes"])
-        command = [self.python, "-B", str(ROOT / "fv.py"), "firmware", "build", "--source", str(snapshot),
-                   "--target", TARGET, "--output-dir", str(work / "out")]
-        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, compiler_exit=exit_code,
-                          error="SDK build cancelled" if stopped == "cancelled" else "SDK build exceeded the configured time limit")
-            return
-        if exit_code:
-            result.update(error="The SDK rejected this C source", compiler_exit=exit_code)
-            return
+        return self.build_c(run, snapshot, source["sha256"], "SDK_WORKSPACE_SOURCE", execute)
+
+    def build_c(self, run, source, digest, scope, execute):
+        """Build one C file with the v1 SDK."""
+        checked(source, digest)
+        work = ROOT / ".tooling" / run / "out"
+        work.parent.mkdir(parents=True, exist_ok=True)
+        stdout = execute("SDK build", self.cli("firmware", "build", "--source", source, "--target", TARGET,
+                                               "--output-dir", work))
         manifest = json.loads(stdout)
         if manifest["source_sha256"] != digest:
             raise ValueError("compiled C source identity differs")
-        files = ("application.c", "firmware.elf", "firmware.map", "firmware.fvp")
-        artifacts = {name: manifest["files_sha256"][name] for name in files}
-        if artifacts["firmware.fvp"] != manifest["package_sha256"]:
+        if manifest["files_sha256"]["firmware.fvp"] != manifest["package_sha256"]:
             raise ValueError("built package identity differs")
-        output = ROOT / "evidence" / run
-        output.mkdir()
-        for filename, file_digest in artifacts.items():
-            (output / filename).write_bytes(checked(work / "out" / filename, file_digest))
-        (output / "build.json").write_bytes(stdout)
-        artifacts["build.json"] = sha256(stdout).hexdigest()
-        result.update(status="passed", verification_scope="SDK_WORKSPACE_SOURCE", receipt=run, target=manifest["target"],
-                      source_sha256=digest, package_sha256=manifest["package_sha256"], artifacts=artifacts)
-        result.pop("error")
+        files = {name: checked(work / name, manifest["files_sha256"][name])
+                 for name in ("application.c", "firmware.elf", "firmware.map", "firmware.fvp")}
+        return dict(verification_scope=scope, receipt=run, target=manifest["target"], source_sha256=digest,
+                    package_sha256=manifest["package_sha256"], artifacts=keep(run, {**files, "build.json": stdout}))
 
-    def build_runtime(self, job, cancelled, result):
+    def build_runtime(self, job, execute):
         receipt = ROOT / "evidence" / MODEL_FIT_RUN / "receipt.json"
         checked(receipt, MODEL_FIT_SHA256)
         run = "studio-os-" + job
         work = ROOT / ".tooling" / run
-        command = [self.python, "-B", str(ROOT / "fv.py"), "os", "build", "--target", TARGET,
-                   "--models", str(receipt), "--output-dir", str(work)]
-        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, compiler_exit=exit_code,
-                          error="FaultOS build cancelled" if stopped == "cancelled" else "FaultOS build exceeded the configured time limit")
-            return
-        if exit_code:
-            raise ValueError("FaultOS application build failed")
+        stdout = execute("FaultOS build", self.cli("os", "build", "--target", TARGET, "--models", receipt,
+                                                   "--output-dir", work))
         manifest = json.loads(stdout)
-        artifacts = {name: manifest["files_sha256"][name] for name in ("models.h", "firmware.elf", "firmware.map", "firmware.fvp")}
-        if artifacts["firmware.fvp"] != manifest["package_sha256"]:
+        if manifest["files_sha256"]["firmware.fvp"] != manifest["package_sha256"]:
             raise ValueError("built package identity differs")
-        for filename, digest in artifacts.items():
-            checked(work / filename, digest)
-        simulate = [self.python, "-B", str(ROOT / "fv.py"), "sim", "run", str(work / "firmware.fvp"),
-                    "--target", TARGET, "--max-steps", str(OS_STEPS)]
-        stopped, sim_exit, sim_stdout = run_compiler(simulate, self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, simulator_exit=sim_exit,
-                          error="FaultSim cancelled" if stopped == "cancelled" else "FaultSim exceeded the configured time limit")
-            return
+        files = {name: checked(work / name, manifest["files_sha256"][name])
+                 for name in ("models.h", "firmware.elf", "firmware.map", "firmware.fvp")}
+        sim_stdout = execute("FaultSim", self.cli("sim", "run", work / "firmware.fvp", "--target", TARGET,
+                                                  "--max-steps", OS_STEPS))
         observed = json.loads(sim_stdout)
-        if (sim_exit or observed["halt"][0] != 9 or observed["output"] != manifest["completion"]
+        if (observed["halt"][0] != 9 or observed["output"] != manifest["completion"]
                 or observed["package_sha256"] != manifest["package_sha256"]):
             raise ValueError("FaultOS application did not complete in FaultSim")
-        output = ROOT / "evidence" / run
-        output.mkdir()
-        for filename, digest in artifacts.items():
-            (output / filename).write_bytes(checked(work / filename, digest))
-        (output / "build.json").write_bytes(stdout)
-        (output / "faultsim.json").write_bytes(sim_stdout)
-        artifacts["build.json"] = sha256(stdout).hexdigest()
-        artifacts["faultsim.json"] = sha256(sim_stdout).hexdigest()
-        jobs = observed["accelerator_transactions"]
-        result.update(status="passed", verification_scope="FAULTOS_SIM", receipt=run, target=manifest["target"],
-                      policy=manifest["policy"], mix=manifest["mix"], models_sha256=manifest["models_sha256"],
-                      inputs_per_model=manifest["inputs_per_model"], package_sha256=manifest["package_sha256"],
-                      retired=observed["retirements"], accelerator_events=len(jobs),
-                      uart=chr(observed["output"]["uart_data"]), artifacts=artifacts)
-        result.pop("error")
+        return dict(verification_scope="FAULTOS_SIM", receipt=run, target=manifest["target"],
+                    policy=manifest["policy"], mix=manifest["mix"], models_sha256=manifest["models_sha256"],
+                    inputs_per_model=manifest["inputs_per_model"], package_sha256=manifest["package_sha256"],
+                    retired=observed["retirements"], accelerator_events=len(observed["accelerator_transactions"]),
+                    uart=chr(observed["output"]["uart_data"]),
+                    artifacts=keep(run, {**files, "build.json": stdout, "faultsim.json": sim_stdout}))
 
-    def build_network(self, job, model, cancelled, result):
+    def build_network(self, job, model, execute):
         name = NETWORKS[model]
         folder = ROOT / "evidence" / NETWORK_RUN
         pinned = json.loads(checked(folder / "receipt.json", NETWORK_SHA256))["models"][name]
@@ -324,157 +288,97 @@ class BuildJobs:
         checked(sample, pinned["input_sha256"])
         run = "studio-native-" + job
         work = ROOT / ".tooling" / run
-        command = [self.python, "-B", str(ROOT / "fv.py"), "cc", "compile", str(graph), "--target", TARGET,
-                   "--mode", "full", "--input", str(sample), "--out", str(work)]
-        if NETWORK_BACKENDS[name] == "packed":
-            command.extend(("--backend", "packed"))
-        stopped, exit_code, stdout = run_compiler(command, self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, compiler_exit=exit_code,
-                          error="FaultCC cancelled" if stopped == "cancelled" else "FaultCC exceeded the configured time limit")
-            return
-        if exit_code:
-            raise ValueError("full-network compilation failed")
-        manifest = json.loads(stdout)
+        backend = ("--backend", "packed") if NETWORK_BACKENDS[name] == "packed" else ()
+        manifest = json.loads(execute("FaultCC", self.cli("cc", "compile", graph, "--target", TARGET, "--mode", "full",
+                                                          "--input", sample, "--out", work, *backend)))
         manifest_raw = (work / "deployment.json").read_bytes()
         if (json.loads(manifest_raw) != manifest or manifest["ir"]["source_sha256"] != pinned["onnx_sha256"]
                 or manifest["gpio"]["input_sha256"] != pinned["input_sha256"]):
             raise ValueError("full-network deployment identity differs")
-        artifacts = {name: manifest["files_sha256"][name] for name in
-                     ("model.c", "firmware.elf", "firmware.map", "firmware.fvp", "uart.bin")}
-        for filename, digest in artifacts.items():
-            checked(work / filename, digest)
-        artifacts["deployment.json"] = sha256(manifest_raw).hexdigest()
-        output = ROOT / "evidence" / run
-        output.mkdir()
-        for filename, digest in artifacts.items():
-            (output / filename).write_bytes(checked(work / filename, digest))
-        result.update(status="passed", verification_scope="SDK_BUILD", receipt=run,
-                      target=manifest["target"], workspace=manifest["memory"]["scratch"],
-                      sections={item["name"]: item["size"] for item in manifest["segments"]},
-                      package_sha256=artifacts["firmware.fvp"], artifacts=artifacts)
-        result.pop("error")
+        files = {item: checked(work / item, manifest["files_sha256"][item])
+                 for item in ("model.c", "firmware.elf", "firmware.map", "firmware.fvp", "uart.bin")}
+        artifacts = keep(run, {**files, "deployment.json": manifest_raw})
+        return dict(verification_scope="SDK_BUILD", receipt=run,
+                    target=manifest["target"], workspace=manifest["memory"]["scratch"],
+                    sections={item["name"]: item["size"] for item in manifest["segments"]},
+                    package_sha256=artifacts["firmware.fvp"], artifacts=artifacts)
 
     def staged(self, *args):
-        return [self.python, "-B", str(ROOT / "fv.py"), "v2", *args, "--target", V2_TARGET]
+        return self.cli("v2", *args, "--target", V2_TARGET)
 
     def v2_status(self):
         lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
         return next(item for item in lock["v2_targets"] if item["id"] == V2_TARGET)["status"]
 
-    def build_v2_source(self, job, cancelled, result):
+    def build_v2_source(self, job, execute):
         sdk = json.loads(checked(ROOT / "evidence" / V2_SDK_RUN / "receipt.json", V2_SDK_SHA256))
-        source = ROOT / V2_SOURCE
         run = "studio-v2-source-" + job
         work = ROOT / ".tooling" / run
-        stopped, exit_code, stdout = run_compiler(self.staged("build", str(source), "--output-dir", str(work)),
-                                                  self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, compiler_exit=exit_code)
-            return
-        if exit_code:
-            raise ValueError("2.0 SDK build failed")
-        image = json.loads(stdout)
+        image = json.loads(execute("SDK build", self.staged("build", ROOT / V2_SOURCE, "--output-dir", work)))
         if (image["target"], image["contract_sha256"]) != (V2_TARGET, sdk["contract_sha256"]):
             raise ValueError("2.0 image identity differs from the locked target")
         (work / "input.hex").write_text("".join(f"{w:08x}\n" for w in V2_SDK_INPUTS), encoding="ascii")
-        stopped, sim_exit, sim_stdout = run_compiler(
-            self.staged("sim", str(work), "--input", str(work / "input.hex")), self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, simulator_exit=sim_exit)
-            return
+        sim_stdout = execute("FaultSim", self.staged("sim", work, "--input", work / "input.hex"))
         observed = json.loads(sim_stdout)
         words = b"".join(int(w, 16).to_bytes(4, "little") for w in observed["output"])
-        if sim_exit or observed["halt"][0] != 9 or sha256(words).hexdigest() != sdk["oracle_sha256"]:
+        if observed["halt"][0] != 9 or sha256(words).hexdigest() != sdk["oracle_sha256"]:
             raise ValueError("2.0 FaultSim output differs from the RTL-verified oracle")
-        output = ROOT / "evidence" / run
-        output.mkdir()
-        artifacts = {}
-        for name in ("main.c", "firmware.elf", "firmware.map", "load.hex", "image.json"):
-            data = (work / name).read_bytes()
-            (output / name).write_bytes(data)
-            artifacts[name] = sha256(data).hexdigest()
-        (output / "faultsim.json").write_bytes(sim_stdout)
-        artifacts["faultsim.json"] = sha256(sim_stdout).hexdigest()
-        result.update(status="passed", verification_scope="V2_SDK_FAULTSIM", receipt=run, target=V2_TARGET,
-                      target_status=self.v2_status(), march=image["march"],
-                      zmmul_instructions=image["zmmul_instructions"], imem_words=image["imem_words"],
-                      dmem_words=image["dmem_words"], outputs=len(observed["output"]), retired=observed["retired"],
-                      oracle_sha256=sdk["oracle_sha256"], rtl_receipt=V2_SDK_RUN, artifacts=artifacts)
-        result.pop("error")
+        files = {name: (work / name).read_bytes()
+                 for name in ("main.c", "firmware.elf", "firmware.map", "load.hex", "image.json")}
+        return dict(verification_scope="V2_SDK_FAULTSIM", receipt=run, target=V2_TARGET,
+                    target_status=self.v2_status(), march=image["march"],
+                    zmmul_instructions=image["zmmul_instructions"], imem_words=image["imem_words"],
+                    dmem_words=image["dmem_words"], outputs=len(observed["output"]), retired=observed["retired"],
+                    oracle_sha256=sdk["oracle_sha256"], rtl_receipt=V2_SDK_RUN,
+                    artifacts=keep(run, {**files, "faultsim.json": sim_stdout}))
 
-    def build_v2_network(self, job, cancelled, result):
+    def build_v2_network(self, job, execute):
         name, hop = V2_NETWORK
         nn = json.loads(checked(ROOT / "evidence" / V2_NN_RUN / "receipt.json", V2_NN_SHA256))["models"][name]
-        folder = ROOT / "evidence" / NETWORK_RUN
-        graph = folder / name / "model.onnx"
+        graph = ROOT / "evidence" / NETWORK_RUN / name / "model.onnx"
         checked(graph, nn["onnx_sha256"])
         run = "studio-v2-network-" + job
         work = ROOT / ".tooling" / run
-        stopped, exit_code, stdout = run_compiler(
-            self.staged("compile", str(graph), "--hop", str(hop), "--variant", "state", "--hops", str(nn["hops"]),
-                        "--output-dir", str(work)),
-            self.timeout, cancelled)
-        if stopped:
-            result.update(status=stopped, compiler_exit=exit_code)
-            return
-        if exit_code:
-            raise ValueError("2.0 model compilation failed")
-        image = json.loads(stdout)
-        lowered = sha256((work / "model.json").read_bytes()).hexdigest()
+        image = json.loads(execute("FaultCC", self.staged("compile", graph, "--hop", hop, "--variant", "state",
+                                                          "--hops", nn["hops"], "--output-dir", work)))
+        files = {item: (work / item).read_bytes() for item in ("model.json", "fv2_model.h", "load.hex", "image.json")}
+        lowered = sha256(files["model.json"]).hexdigest()
         if (image["target"] != V2_TARGET or image["model_source_sha256"] != nn["ir_source_sha256"]
                 or lowered != nn["lowered_sha256"] or image["imem_words"] != nn["imem_words"]
                 # REL02 delta D10: the load list must be the one the RTL run simulated, not just the CLI's.
-                or sha256((work / "load.hex").read_bytes()).hexdigest() != nn["load_sha256"]):
+                or sha256(files["load.hex"]).hexdigest() != nn["load_sha256"]):
             raise ValueError("2.0 compile differs from the RTL-verified case")
-        board = self.v2_board_bundle(name, work, cancelled)
-        output = ROOT / "evidence" / run
-        output.mkdir()
-        artifacts = {}
-        for item in ("model.json", "fv2_model.h", "load.hex", "image.json"):
-            data = (work / item).read_bytes()
-            (output / item).write_bytes(data)
-            artifacts[item] = sha256(data).hexdigest()
-        result.update(status="passed", verification_scope="V2_COMPILE", receipt=run, target=V2_TARGET, network=name,
-                      target_status=self.v2_status(),
-                      hop=hop, variant=image["variant"], classes=image["classes"], imem_words=image["imem_words"],
-                      output_record=image["output_record"], lowered_sha256=lowered, rtl_receipt=V2_NN_RUN,
-                      rtl_hops_matching=[b["hops_matching_reference"] for b in nn["boots"]], rtl_hops=nn["hops"],
-                      board=board, artifacts=artifacts)
-        result.pop("error")
+        board = self.v2_board_bundle(name, work, execute)
+        return dict(verification_scope="V2_COMPILE", receipt=run, target=V2_TARGET, network=name,
+                    target_status=self.v2_status(),
+                    hop=hop, variant=image["variant"], classes=image["classes"], imem_words=image["imem_words"],
+                    output_record=image["output_record"], lowered_sha256=lowered, rtl_receipt=V2_NN_RUN,
+                    rtl_hops_matching=[b["hops_matching_reference"] for b in nn["boots"]], rtl_hops=nn["hops"],
+                    board=board, artifacts=keep(run, files))
 
-    def v2_board_bundle(self, name, image, cancelled):
+    def v2_board_bundle(self, name, image, execute):
         """Board prepare/ingest for the compiled image, offline: the bundle made from this compile must hash as the
         bundle the board ran, and the board's archived JSONL must pass ingest against the RTL bench's words."""
         # The input stream is recomputed by the board runner's own definition, in the compiler environment (onnx).
         code = ("import sys; sys.path.insert(0, 'tests'); import run_v2_board; "
                 "print(' '.join(f'{w:08x}' for w in run_v2_board.nn_reference(sys.argv[1])[1]))")
-        stopped, exit_code, out = run_compiler([self.python, "-B", "-c", code, name], self.timeout, cancelled)
-        if stopped or exit_code:
-            raise ValueError("2.0 input stream could not be recomputed")
-        stream = [int(word, 16) for word in out.split()]
+        stream = execute("2.0 input stream", [self.python, "-B", "-c", code, name]).decode("ascii").split()
         archived = json.loads(checked(ROOT / "evidence" / V2_BOARD_RUN / "receipt.json", V2_BOARD_SHA256))
         rtl = ROOT / "evidence" / V2_NN_RUN / name / "verilator-run.stdout"
         expected = [line.split()[4] for line in rtl.read_text(encoding="ascii").splitlines() if line.startswith("V2_OUT 0 ")]
         with TemporaryDirectory(dir=ROOT / ".tooling") as temp:
             temp = Path(temp)
-            (temp / "stream.hex").write_text("".join(f"{w:08x}\n" for w in stream), encoding="ascii")
+            (temp / "stream.hex").write_text("\n".join(stream) + "\n", encoding="ascii")
             (temp / "expected.hex").write_text("\n".join(expected) + "\n", encoding="ascii")
-            stopped, code, out = run_compiler(self.staged(
-                "board-prepare", str(image), "--input", str(temp / "stream.hex"), "--mode", "stream",
-                "--results", str(len(expected)), "--output-dir", str(temp / "bundle")), self.timeout, cancelled)
-            if stopped or code:
-                raise ValueError("2.0 board bundle preparation failed")
-            bundle = json.loads(out)["files_sha256"]
-            stopped, code, out = run_compiler(self.staged(
-                "board-ingest", str(temp / "bundle"), str(ROOT / "evidence" / V2_BOARD_RUN / f"{name}.jsonl"),
-                "--expected", str(temp / "expected.hex")), self.timeout, cancelled)
-            if stopped:
-                raise ValueError("2.0 board ingest stopped")
-            ingest = json.loads(out)
+            bundle = json.loads(execute("2.0 board bundle", self.staged(
+                "board-prepare", image, "--input", temp / "stream.hex", "--mode", "stream",
+                "--results", len(expected), "--output-dir", temp / "bundle")))["files_sha256"]
+            ingest = json.loads(execute("2.0 board ingest", self.staged(
+                "board-ingest", temp / "bundle", ROOT / "evidence" / V2_BOARD_RUN / f"{name}.jsonl",
+                "--expected", temp / "expected.hex"), verdict=True))
         return {"run": V2_BOARD_RUN, "evidence_level": "BOARD_MEASURED", "bundle_sha256": bundle,
                 "bundle_matches_board_run": bundle == archived["cases"][name]["bundle_sha256"],
-                "ingest_verdict": ingest["verdict"], "ingest_exit": code,
+                "ingest_verdict": ingest["verdict"],
                 "boots": [{k: b[k] for k in ("boot", "words", "matches_expected", "counters_agree")} for b in ingest["boots"]]}
 
     def debug(self, result):

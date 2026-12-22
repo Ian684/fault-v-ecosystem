@@ -169,6 +169,15 @@ To regenerate the bounded G3 reachability witnesses on Windows, supply the local
 python -B tests/run_rvfi_reach.py --hardware $hw --riscv-formal /home/anton/fv2_tools/riscv-formal
 ```
 
+## Random tests
+
+Run these after a change in `packages/fault-cc` or `packages/fault-sim`. Both compare with independent references, put known faults into the code and fail unless each one is noticed. Each run writes a receipt with its seed. They take one to two minutes inside WSL; the second needs the pinned Spike in `.tooling/spike-build-lf`. [ADR 0049](adr/0049-random-tests-and-package-scan.md)
+
+```powershell
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_compiler.py --seed 1
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_simulator.py --seed 1
+```
+
 ## Last release steps
 
 The order is fixed by ADR 0047. The attestation covers the board runs cited when it is signed, so it comes after the last board session.

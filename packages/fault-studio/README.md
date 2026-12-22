@@ -17,9 +17,11 @@ For compiler and PPA workflows, use `--compiler-python` with the interpreter tha
 
 The compiler panel can build the pinned complete speech and Paderborn GAP ONNX networks. It displays the memory plan and links to the verified deployment manifest, C, ELF, map, firmware package and UART boot frame. Full-network builds require the hash-matching tune windows from the [native compiler run](../../docs/acceptance/K3_REPORT.md). The panel reports SDK build verification for these networks. Its main breakpoint and FaultSim controls apply to classifier-head jobs.
 
-Pass `--workspace FOLDER` (repeatable, up to 16) to allow C sources from your own folders. The workspace panel lists each folder's top-level `.c` files of at most 64 KiB; links, subfolders and other files are not offered. Pick a folder, choose its file in **建置項目** and build: the service reads the file once, builds that snapshot with `fv firmware build` and offers **執行這份韌體** to run it in FaultSim.
+Pass `--workspace FOLDER` (repeatable, up to 16) to allow C sources from your own folders. The workspace panel lists each folder's top-level `.c` files of at most 64 KiB; links, subfolders and other files are not offered. Pick a folder, choose its file in **建置項目** and build: the service reads the file once, builds that snapshot with `fv firmware build` and offers **執行這份韌體** to run it in FaultSim. If the C does not compile, the panel shows the compiler's message. A program that faults shows where and why it stopped, and one that is still running after 100,000 instructions is reported as such.
 
 Select **情境 C 的 FaultOS 多任務韌體** to build the two-classifier and non-AI FaultOS application with `fv os build` and run it in FaultSim; the summary shows the policy, mix, package hash, retirements and the UART completion marker. Start the service with `.tooling/fault-debug-env/Scripts/python.exe`, which carries the pinned pyvcd used by the waveform check.
+
+The two **2.0** entries build the Zmmul example and the Paderborn GAP network for `fv2-pynq-k4_75` and compare them with the versions that ran in RTL and on the board.
 
 Select **情境 A 的 C 韌體** to build the pinned C example with the local SDK and download its source, ELF, map and firmware package. Select **執行這份韌體** to run the exact build in FaultSim and inspect its observed GPIO, UART and program status.
 
@@ -37,7 +39,7 @@ Select **核對情境 D 研究證據** for the G6 head-cycle medians, G7 FPGA Pa
 
 The same panel also shows G10b (O07, PTB-XL ECG): G10b-R/J verdicts and statistics, fold-10 INT8 accuracy, the K4_50 board pair, G10b-X coverage (2,198 records, 274,750 windows, 0 mismatches) and the LAB11 overhead coverage. It includes the 5x5 confusion matrices of both models with per-class recall; both almost never recognise HYP (0 and 8 of 392 windows). All values come from the four pinned audit receipts, which the service cross-checks. [G10b Chromium receipt](../../evidence/k6-studio-g10b-20261222T065511Z-bd3be377/receipt.json) (first attempt k6-studio-g10b-20261222T062416Z-fc1270c6 failed on a spacing difference and is kept)
 
-Select **核對發行進度** to recompute the release state from the ledger and evidence: how many required rows pass, and for each blocker who it waits for. Start the service with `--spec` and the frozen specification to check the acceptance matrix itself as well; without it the panel always keeps that item open. `node tests/run_studio_release.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM SPEC` checks this panel and every 2.0 number on the showcase page.
+Select **核對發行進度** to recompute the release state from the ledger and evidence: how many required rows pass, and for each blocker who it waits for. Start the service with `--spec` and the frozen specification to check the acceptance matrix itself as well; without it the panel always keeps that item open. The first check after a restart can take a minute because the evidence files have to be read from disk. `node tests/run_studio_release.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM SPEC` checks this panel and every 2.0 number on the showcase page.
 
 `node tests/run_studio_a11y.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM` checks both pages for labels, headings, table headers, contrast, keyboard focus and reflow at 320 px. These are own rules, not a full WCAG audit. [Receipt](../../evidence/k6-studio-a11y-20261222T065343Z-f8d7b5a3/receipt.json)
 

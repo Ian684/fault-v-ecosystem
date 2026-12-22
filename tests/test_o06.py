@@ -33,6 +33,8 @@ class StreamHeadTests(unittest.TestCase):
                 code, plan = self.cc.lower(ir, stream_head=True)
                 self.assertNotIn("@HEAD@", code)
                 self.assertNotIn("@INIT@", code)
+                # GCC turns "partial[...] = {0}" into a memset call, which freestanding firmware cannot link.
+                self.assertNotRegex(code, r"\bpartial\[[^\]]*\] = \{0\}")
                 self.assertEqual(plan["ring_offsets"], ir["lowering"]["ring_offsets"])
                 scratch = 368 if name.startswith("kws") else 120
                 self.assertEqual(plan["workspace_bytes"], scratch)

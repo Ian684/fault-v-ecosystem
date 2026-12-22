@@ -1,0 +1,44 @@
+{
+  "source": "faultsim",
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "package_sha256": "11d18453e592f0ccb40324aa360aa2df78b259cfae77a23f1c3e6acdf0913b2d",
+  "results": [
+    {
+      "op": "step",
+      "pc": 60,
+      "halt": null,
+      "retirements": 3,
+      "reason": "step"
+    },
+    {
+      "op": "history",
+      "commits": [
+        {
+          "pc": 0,
+          "instruction": 268452119,
+          "rd": 2,
+          "value": 268451840,
+          "write": true,
+          "index": 0
+        },
+        {
+          "pc": 4,
+          "instruction": 65811,
+          "rd": 2,
+          "value": 268451840,
+          "write": true,
+          "index": 1
+        },
+        {
+          "pc": 8,
+          "instruction": 54526191,
+          "rd": 1,
+          "value": 12,
+          "write": true,
+          "index": 2
+        }
+      ]
+    }
+  ]
+}

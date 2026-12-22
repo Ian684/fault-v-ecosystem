@@ -43,36 +43,20 @@ def code_listing(text, image, base):
     return listing
 
 
-class DebugBus(WordBus):
-    def __init__(self, profile):
-        super().__init__(profile)
-        self.access = None
-
-    def read(self, addr, size=4):
-        value = super().read(addr, size)
-        self.access = {"kind": "read", "address": addr, "size": size, "value": value}
-        return value
-
-    def write(self, addr, value, size=4):
-        super().write(addr, value, size)
-        self.access = {"kind": "write", "address": addr, "size": size, "value": value}
-
-
 def tracking(bus):
-    """Record the last data access of any bus (the 2.0 bus included) for watchpoints."""
-    read, write = bus.read, bus.write
+    """Record the last data access of a v1 or 2.0 bus for watchpoints."""
+    class Tracked(type(bus)):
+        def read(self, addr, size=4):
+            value = super().read(addr, size)
+            self.access = {"kind": "read", "address": addr, "size": size, "value": value}
+            return value
 
-    def traced_read(addr, size=4):
-        value = read(addr, size)
-        bus.access = {"kind": "read", "address": addr, "size": size, "value": value}
-        return value
+        def write(self, addr, value, size=4):
+            super().write(addr, value, size)
+            self.access = {"kind": "write", "address": addr, "size": size, "value": value}
 
-    def traced_write(addr, value, size=4):
-        write(addr, value, size)
-        bus.access = {"kind": "write", "address": addr, "size": size, "value": value}
-
-    bus.access, bus.read, bus.write = None, traced_read, traced_write
-    return bus
+    # A subclass, not functions put on the object: a copy of the bus must use the copy's own memory.
+    bus.__class__, bus.access = Tracked, None
 
 
 class Session:
@@ -88,7 +72,8 @@ class Session:
 
     def reset(self):
         self.machine = (self.factory(self.words, self.base) if self.factory
-                        else Machine(self.words, DebugBus(self.profile), self.base))
+                        else Machine(self.words, WordBus(self.profile), self.base))
+        tracking(self.machine.bus)
         self.history = deque(maxlen=64)
         self.retirements = 0
 
