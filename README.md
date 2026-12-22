@@ -41,4 +41,4 @@ python -B fv.py sim replay firmware.fvp --target fv1-asic-core --trace run.jsonl
 
 The example runner builds the ISA tour with the pinned GNU compiler and checks its outputs. The directed differential and Spike commands are recorded in the K2 report. Use fresh output names for package and trace writes.
 
-[Local runbook](docs/RUNBOOK.md) | [Compatibility](COMPATIBILITY.md) | [Limitations](LIMITATIONS.md) | [Release notes](RELEASE_NOTES.md)
+[Architecture](ARCHITECTURE.md) | [Local runbook](docs/RUNBOOK.md) | [Compatibility](COMPATIBILITY.md) | [Limitations](LIMITATIONS.md) | [Release notes](RELEASE_NOTES.md)

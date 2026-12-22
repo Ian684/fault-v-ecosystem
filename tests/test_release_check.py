@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/fault-lab"))
-from release_check import EXTERNAL_BLOCKERS, audit, decide, explain
+from release_check import EXTERNAL_BLOCKERS, audit, decide, explain, preflight
 
 
 def sha(raw):
@@ -210,6 +210,15 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(checked, {})
             self.assertEqual(result["missing_raw_evidence"], {"run-a": "out.txt"})
             self.assertEqual(decide(ledger, checked, LOCKS, {})[1], {"AA01": "MISSING_RAW_EVIDENCE"})
+
+
+class WithoutSpecificationTests(unittest.TestCase):
+    def test_result_can_never_be_a_candidate(self):
+        report = preflight(Path(__file__).resolve().parents[1], None, "fv1-asic-core", sha, json.loads, external={},
+                           explained=True)
+        self.assertEqual(report["status"], "RELEASE_BLOCKED")
+        self.assertEqual(report["blockers"]["matrix"], "SPECIFICATION_NOT_CHECKED")
+        self.assertIn("--spec", report["explanation"]["matrix"]["waiting_on"])
 
 
 if __name__ == "__main__":

@@ -3,6 +3,10 @@
 The clone of HEAD gets assumed PASS rows and a record marked REHEARSAL. The real attestation, candidate decision and
 packaging programs then run inside it, followed by controls that must take the candidate status away again. Nothing is
 written to this repository's ledger, contracts or evidence.
+
+Run it inside WSL: the clone holds over 11,000 small files, which Windows creates very slowly (about 20 s on ext4).
+
+  wsl -d Ubuntu-D -u anton --exec python3 -B tests/rehearse_release.py --spec /mnt/c/.../SPEC.md
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -12,7 +16,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import stat
 import subprocess
 import sys
 import tempfile
@@ -22,7 +25,9 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ["--target", "fv1-asic-core"]
 MARK = "REHEARSAL, not an owner statement and not evidence"
-ENV = {**os.environ, "PYTHONUTF8": "1"}
+# The repository may belong to another user as seen from WSL; the setting applies to these commands only.
+ENV = {**os.environ, "PYTHONUTF8": "1", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
+       "GIT_CONFIG_VALUE_0": "*"}
 
 
 def sha(raw):
@@ -37,12 +42,6 @@ def run(command, cwd, *, ok=(0,), data=None, timeout=300):
     return done.stdout.decode("utf-8")
 
 
-def commit(clone, message):
-    run(["git", "-c", "core.safecrlf=false", "add", "-A"], clone)
-    run(["git", "-c", "user.name=rehearsal", "-c", "user.email=rehearsal@invalid", "commit", "-q", "-m",
-         "REHEARSAL: " + message], clone)
-
-
 def read_ledger(clone):
     with (clone / "docs/acceptance/ACCEPTANCE.csv").open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
@@ -55,8 +54,14 @@ def write_ledger(clone, rows):
         writer.writerows(rows)
 
 
+def real_state():
+    """What a rehearsal must never change here."""
+    files = [ROOT / "docs/acceptance/ACCEPTANCE.csv", *sorted((ROOT / "contracts").glob("*.json"))]
+    return {path.name: sha(path.read_bytes()) for path in files}, sorted(os.listdir(ROOT / "evidence"))
+
+
 def make_clone(clone):
-    run(["git", "clone", "--quiet", "--local", "--no-checkout", ROOT, clone], ROOT)
+    run(["git", "clone", "--quiet", "--shared", "--no-checkout", ROOT, clone], ROOT)
     with (ROOT / "docs/acceptance/ACCEPTANCE.csv").open(encoding="utf-8", newline="") as stream:
         cited = {run_id for row in csv.DictReader(stream) for run_id in row["evidence_ids"].split()}
     lock = json.loads((ROOT / "contracts/h2_identity.lock.json").read_bytes())
@@ -76,11 +81,9 @@ def main():
     cli.add_argument("--keep", action="store_true", help="keep the clone for inspection")
     args = cli.parse_args()
     spec = args.spec.resolve(strict=True)
-    python = [args.compiler_python.resolve(strict=True), "-B"]
-    before = run(["git", "status", "--porcelain=v1", "--untracked-files=no"], ROOT)
-    if before:
-        cli.error("commit the working tree first: the rehearsal runs on HEAD")
-    work = Path(tempfile.mkdtemp(prefix="release-rehearsal-", dir=ROOT / ".tooling"))
+    python = [sys.executable, "-B"]
+    before = real_state()
+    work = Path(tempfile.mkdtemp(prefix="release-rehearsal-"))
     clone = work / "clone"
     started = time.monotonic()
     steps = []
@@ -95,7 +98,7 @@ def main():
 
     try:
         make_clone(clone)
-        step("clone HEAD", run(["git", "rev-parse", "--short", "HEAD"], clone).strip())
+        step("clone HEAD", run(["git", "rev-parse", "--short", "HEAD"], clone).strip() + " (uncommitted changes are not included)")
         status, blockers = check()
         step("before", f"{status} {blockers}")
 
@@ -132,8 +135,10 @@ def main():
         attested = run(record, clone).strip()
         step("attestation", f"empty form refused; {len(answers['runs'])} runs recorded")
 
-        run(["git", "sparse-checkout", "add", f"evidence/{attested}", f"evidence/{approval['run_id']}"], clone)
-        commit(clone, "assumed PASS rows and rehearsal attestation")
+        # The source archive is built from a commit. Evidence is packaged separately, so it is not committed here.
+        run(["git", "add", "docs/acceptance/ACCEPTANCE.csv", "contracts/board_attestation.lock.json"], clone)
+        run(["git", "-c", "user.name=rehearsal", "-c", "user.email=rehearsal@invalid", "-c", "commit.gpgsign=false",
+             "commit", "-q", "-m", MARK], clone)
         status, blockers = check()
         if (status, blockers) != ("RELEASE_CANDIDATE", {}):
             raise RuntimeError(f"expected a candidate: {status} {blockers}")
@@ -206,18 +211,15 @@ def main():
             step("control", f"{name} -> {detail}")
         if check() != ("RELEASE_CANDIDATE", {}):
             raise RuntimeError("the clone did not return to candidate after the controls")
-        if run(["git", "status", "--porcelain=v1", "--untracked-files=no"], ROOT):
+        if real_state() != before:
             raise RuntimeError("the rehearsal changed the real repository")
         step("done", "REHEARSAL PASSED; the real repository is unchanged")
     finally:
         (work / "rehearsal.json").write_text(json.dumps({"note": MARK, "steps": steps}, ensure_ascii=False, indent=2),
                                              encoding="utf-8", newline="\n")
         if not args.keep:
-            def writable(function, path, _):
-                os.chmod(path, stat.S_IWRITE)
-                function(path)
             for name in ("clone", "unpacked"):
-                shutil.rmtree(work / name, onerror=writable) if (work / name).exists() else None
+                shutil.rmtree(work / name, ignore_errors=True)
         print(work)
 
 

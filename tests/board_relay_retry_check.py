@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import os
+import shlex
 import sys
 import threading
 import time
@@ -23,9 +24,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import board_relay  # noqa: E402
-
-COUNT = "/root/fv2_install/retry_count"
-
 
 def _next():
     counter = board_relay.FOLDER / "seq"
@@ -38,12 +36,12 @@ def _block(number):
     return obstacle
 
 
-def retry_case():
+def retry_case(count_file):
     number = _next()
     obstacle = _block(number)
     mark = board_relay.FOLDER / "inbox" / f"mark-{number}.json"
-    cmd = (f"echo run >> {COUNT} && curl -sf -X PUT --data-binary '' {board_relay.RELAY}/mark-{number}.json && "
-           f"wc -l < {COUNT}")
+    cmd = (f"echo run >> {count_file} && curl -sf -X PUT --data-binary '' {board_relay.RELAY}/mark-{number}.json && "
+           f"wc -l < {count_file}")
     removed = {}
 
     def unblock():
@@ -63,17 +61,17 @@ def retry_case():
     code, out, err = board_relay.remote(cmd, timeout=60)
     took = time.monotonic() - start
     worker.join(5)
-    code2, count, _ = board_relay.remote(f"wc -l < {COUNT}", timeout=30)
+    code2, count, _ = board_relay.remote(f"wc -l < {count_file}", timeout=30)
     ok = "at" in removed and code == 0 and code2 == 0 and count.strip() == "1" and out.strip() == "1" and "at" in removed
     return {"job": number, "code": code, "out": out, "err": err, "runs_on_board": count.strip(),
             "seconds": round(took, 2), "verdict": "PASS" if ok else "FAIL"}
 
 
-def give_up_case():
+def give_up_case(count_file):
     number = _next()
     obstacle = _block(number)
     try:
-        board_relay.remote(f"echo run >> {COUNT}", timeout=5)
+        board_relay.remote(f"echo run >> {count_file}", timeout=5)
         outcome = "answered"
     except TimeoutError:
         outcome = "timeout"
@@ -87,11 +85,13 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("case", choices=["retry", "give-up"])
     cli.add_argument("--out", required=True, type=Path)
+    cli.add_argument("--board-folder", default="/root/fv2_install", help="the agent's folder on the board")
     args = cli.parse_args()
+    count_file = shlex.quote(args.board_folder + "/retry_count")
     if not board_relay.enabled():
         sys.exit("set FV_BOARD_RELAY and FV_BOARD_RELAY_DIR")
     agent = (board_relay.FOLDER / "serve" / "agent.py").read_bytes()
-    result = retry_case() if args.case == "retry" else give_up_case()
+    result = (retry_case if args.case == "retry" else give_up_case)(count_file)
     receipt = {"case": args.case, "utc": datetime.now(timezone.utc).isoformat(),
                "agent_sha256": hashlib.sha256(agent).hexdigest(), **result}
     args.out.mkdir(parents=True, exist_ok=True)

@@ -186,12 +186,23 @@
         <p class="secondary-text" id="scenario-d-sources"></p>
       </div>
     </section>
+    <section class="console build-panel" aria-labelledby="release-title">
+      <div class="panel-head"><div><h2 id="release-title">發行進度</h2><p class="secondary-text">每次按下都重新核對驗收表與收據，列出還擋住發行的項目，以及在等誰</p></div><span class="badge">驗收表</span></div>
+      <div class="controls"><button type="button" class="button secondary" id="load-release">核對發行進度</button></div>
+      <p id="release-status" class="secondary-text build-status" role="status"></p>
+      <div id="release-result" class="release-result" hidden>
+        <p id="release-counts"></p>
+        <div style="overflow-x: auto" tabindex="0" role="region" aria-label="擋住發行的項目，可左右捲動">
+          <table class="v2-table" aria-label="擋住發行的項目"><thead><tr><th scope="col">項目</th><th scope="col">現況</th><th scope="col">在等誰</th><th scope="col">等什麼</th></tr></thead><tbody id="release-rows"></tbody></table>
+        </div>
+      </div>
+    </section>
     <section class="metric-grid" aria-label="關聯驗證">
       <a class="metric" data-link="wave" href="#"><b data-value="boots"></b><span>SDK 韌體 RTL 開機</span><small>同一韌體影像</small></a>
       <a class="metric" data-link="runtime" href="#"><b data-value="runtime_dots"></b><span>FaultOS DOT4 作業</span><small>雙模型與非 AI 任務</small></a>
       <a class="metric" data-link="compile" href="#"><b data-value="compile_cycles"></b><span>FaultCC 軸承 GAP 推論</span><small>RTL cycles／測試視窗</small></a>
     </section>
   </main>
-  <footer class="shell footer"><span>Fault‑V Ecosystem</span><span>證據來源為本機 RTL 模擬</span></footer>
+  <footer class="shell footer"><span>Fault‑V Ecosystem</span><span>證據來源為本機模擬、RTL 與實板紀錄</span></footer>
 </body>
 </html>

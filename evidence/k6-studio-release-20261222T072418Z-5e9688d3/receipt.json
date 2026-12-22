@@ -1,0 +1,38 @@
+{
+  "run_id": "k6-studio-release-20261222T072418Z-5e9688d3",
+  "exit": 1,
+  "evidence_level": "HOST",
+  "checked": [
+    "release panel without the specification: 6 open items",
+    "release panel with the specification: 5 open items"
+  ],
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "a9e116fe2982b4c41cf87b75ae2db9449454b8c1c127f5564d6f878a2249c11b",
+    "packages/fault-studio/refresh_demo.py": "cabaf2cbe869d7f8c71d388dc76e869f838906b7f3d1efecc1d15905a5630d40",
+    "packages/fault-lab/release_check.py": "d02ef304ed6695175226ccba62f1dda58d84b91936dde03208a55d1d843d90eb",
+    "packages/fault-studio/dist/index.html": "6d0e42d3e8ab39ff8799dc65db75bc6655cba959f15b04b455db593b38d03552",
+    "packages/fault-studio/dist/showcase.html": "b21cd8da1ed966a34b9ce74cd7b577ab479b0f580da0cc14ffa9d706a7b616f0",
+    "packages/fault-studio/dist/report.js": "e1c3c1b44e46a450572350426366f6f64b50c9e3338259037e7683d374408328",
+    "packages/fault-studio/dist/studio.js": "82462959bcbed7ec9304cc836c11919b47dc68138249dfcdf41aa758a22d3bdb",
+    "packages/fault-studio/dist/evidence.js": "2cc0d35ef41b1fe29e1945ffe4471989971cf57dddd2aba68ac400d1b1efdecd",
+    "packages/fault-studio/dist/style.css": "94aab1edfce4304e0f4ee013dc6994912846ca65069f17e3cdcee04fd8f16c92",
+    "packages/fault-studio/dist/scenario-d.webp": "02377cf1b007e1ee0396c75e7b58bee27980e58f566285bf25bb39552c2b6675",
+    "tests/run_studio_release.cjs": "5cdee9f9177799c81f04cd3742302a51183c1d776801fe7c7d7fc0672db408a1"
+  },
+  "files_sha256": {
+    "release.png": "875e69eb3fb65877aac9baf6961a07f035eab5ebbd039f831d8b55d0551b5af3"
+  },
+  "showcase": {
+    "v2_cases": "16／16",
+    "g8_windows": "12,000",
+    "g8_minutes": "30",
+    "g8_mismatches": "0",
+    "g10_hops": "39,936",
+    "g10_ratio": "1.096",
+    "g10_r03": "不成立",
+    "ecg_accuracy": "67.7%",
+    "ecg_hyp": "0／392",
+    "ecg_joint": "0.841"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   1200,\n-   1280,\n    800\n  ]\n"
+}

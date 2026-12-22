@@ -219,9 +219,10 @@ EXTERNAL_BLOCKERS = {"target": "APPROVED_V2_CONTRACT_REQUIRED", "board": "PHYSIC
 
 
 EXTERNAL_WAITING = {
-    "target": "owner: approve a 2.0 target contract, or restore the locked manifest bytes",
-    "board": "owner: approve the attestation format (ADR 0047), then answer it after every required row passes",
-    "h2": "owner: decide the core H2 identity, or restore the audit receipt it is bound to",
+    "target": "owner: 核准 2.0 目標契約，或還原鎖定的契約檔",
+    "board": "owner: 先核准見證表格式（ADR 0047），等必驗列全部通過後再回答",
+    "h2": "owner: 決定核心 H2 身分，或還原它綁定的審核收據",
+    "matrix": "執行者: 啟動時沒有提供凍結規格，尚未核對驗收矩陣本身；加上 --spec 再執行",
 }
 
 
@@ -307,11 +308,18 @@ def h2_identity_issue(root, sha, read_json):
 
 
 def preflight(root, specification, target, sha, read_json, external=None, explained=False):
-    limits = read_json((root / "contracts/specs.lock.json").read_bytes())
-    raw = specification.read_bytes()
-    if sha(raw) != limits["Fault-V_Ecosystem_Codex_Development_Spec.md"]:
-        raise ValueError("specification hash mismatch")
-    rows = ledger_rows(root / "docs/acceptance/ACCEPTANCE.csv", locked_requirements(raw))
+    """Without the frozen specification (Studio's progress panel) the matrix itself cannot be checked, so the result
+    then always keeps a `matrix` blocker."""
+    ledger = root / "docs/acceptance/ACCEPTANCE.csv"
+    if specification is None:
+        with ledger.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+    else:
+        limits = read_json((root / "contracts/specs.lock.json").read_bytes())
+        raw = specification.read_bytes()
+        if sha(raw) != limits["Fault-V_Ecosystem_Codex_Development_Spec.md"]:
+            raise ValueError("specification hash mismatch")
+        rows = ledger_rows(ledger, locked_requirements(raw))
     result, receipts = audit(rows, root / "evidence", sha, read_json)
     lock = read_json((root / "contracts/target.lock.json").read_bytes())
     target_contracts = {profile["id"]: {"hardware_commit": lock["hardware_commit"],
@@ -341,6 +349,8 @@ def preflight(root, specification, target, sha, read_json, external=None, explai
             external["board"] = witness
         else:
             del external["board"]
+    if specification is None:
+        external = {**external, "matrix": "SPECIFICATION_NOT_CHECKED"}
     status, blockers = decide(rows, receipts, target_contracts, external, evidence=root / "evidence")
     report = {"status": status, "target": target, **result, "blockers": blockers}
     if explained:

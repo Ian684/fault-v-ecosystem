@@ -47,7 +47,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 ### B. 等 owner
 
 - LAB04 登記的核准。
-- 實板見證（`board`），在必驗列都通過後做。
+- 實板見證表格式的核准（ADR 0047）。核准後存成 `OWNER_RECORD` 收據，欄位 `approves_format_sha256`。真正回答要等最後一次上板之後；任何人都不可代 owner 填答案。
 - REL03（candidate 驗證）與 REL04（最終發行包）要等其他必驗列 PASS，最後一次 REL05 由 owner 核准。
 - 下一次上板的同意。新版中繼 agent 還沒在板上跑過，要用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
 
@@ -57,6 +57,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成
 
+- 2026-12-22：實板見證格式與檢查 `packages/fault-lab/board_attestation.py`、`tests/make_board_attestation.py`；發行演練 `tests/rehearse_release.py`（在 WSL 跑）；中繼演練 `tests/rehearse_board_relay.py`；Studio 發行進度與展示頁 2.0 結果，`tests/run_studio_release.cjs`；`ARCHITECTURE.md`；STATUS.md 精簡，舊文在 `STATUS_ARCHIVE_2026-12.md`。
 - 2026-12-22：九項整理。test_os_seq 偶發失敗修正；中繼金鑰檔只限本人可讀；換行統一成 LF；共用統計模組 `packages/fault-lab/paired_stats.py`（`tests/test_paired_stats.py` 用舊收據的原始紀錄驗證）；發行預檢 `--explain`；Studio G10b 混淆矩陣；無障礙檢查 `tests/run_studio_a11y.cjs`；操作錄影 `tests/record_studio_scenario_d.cjs`；本文件與 HANDOFF.md 歸檔。
 - 2026-12-22：中繼安全審查（evidence/k5-relay-security-review-20261222；測試數更正在 evidence/k5-relay-security-correction-20261222）、Studio G10b 頁、INT05／LAB04 稽核預備工具。
 - 2026-12-21：O07 與 LAB11 改為 PASS，FINAL_REPORT 已由 owner 核准（owner-approval-20261221-rel05-o07-lab11）。

@@ -135,5 +135,30 @@ window.FAULT_V_DEMO = {
   "joint_inputs": 256,
   "non_ai_dispatches": 1024,
   "runtime_cycles": 8297196,
-  "compile_cycles": 9733378
+  "compile_cycles": 9733378,
+  "v2": {
+    "receipts": {
+      "v2_board": "k7-v2-board-20261210T115444Z-447ef5c5",
+      "g8": "k8-g8-board-audit-20261207T035848Z-d94c4f0d",
+      "g10": "k8-g10-board-audit-20261212T145559Z-e9875c7f",
+      "g10b": "k8-g10b-board-audit-20261221T130748Z-0c4e47f1",
+      "g10b_accuracy": "k5-g10b-accuracy-20261221T123512Z-29503649"
+    },
+    "v2_cases": "16\uff0f16",
+    "g8_windows": 12000,
+    "g8_minutes": 30,
+    "g8_mismatches": 0,
+    "g10_hops": 39936,
+    "g10_ratio": "1.096",
+    "g10_r03": "\u4e0d\u6210\u7acb",
+    "ecg_windows": 274750,
+    "ecg_records": 2198,
+    "ecg_mismatches": 0,
+    "ecg_accuracy": "67.7%",
+    "ecg_reuse": "18.7",
+    "ecg_r": "\u6210\u7acb",
+    "ecg_joint": "0.841",
+    "ecg_j": "\u4e0d\u6210\u7acb",
+    "ecg_hyp": "0\uff0f392"
+  }
 };

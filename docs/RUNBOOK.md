@@ -57,9 +57,8 @@ afterwards as described below.
 
 ## REL01 owner procedure for a fresh 2.0 board run
 
-Without `--board` the seven steps only read archived board records. The legacy release gate still expects both
-`board` and `h2`, so it can stop after ADR 0032. The opt-in path accepts the cleared H2 identity, still requires
-the physical attestation blocker and runs the board last. Test offline with the FaultCC interpreter using
+Without `--board` the seven steps only read archived board records. The release step accepts open rows and
+unanswered owner inputs, but stops on bad, stale or missing evidence. `--board` runs the board last. Test offline with the FaultCC interpreter using
 `python -B tests/dry_release_board.py` and `python -B tests/run_v2_board_reaudit.py`.
 
 1. Use the local main checkout at the release commit. Check that Ubuntu-D has the complete host environment
@@ -169,6 +168,33 @@ To regenerate the bounded G3 reachability witnesses on Windows, supply the local
 ```powershell
 python -B tests/run_rvfi_reach.py --hardware $hw --riscv-formal /home/anton/fv2_tools/riscv-formal
 ```
+
+## Last release steps
+
+The order is fixed by ADR 0047. The attestation covers the board runs cited when it is signed, so it comes after the last board session.
+
+1. Prepare the form. It lists every cited board run and leaves every answer empty.
+
+```powershell
+python -B tests/make_board_attestation.py --spec $spec draft --out .tooling/attestation
+```
+
+2. The owner answers the questions, writes one sentence and saves the board's device record as a file. Copy the answers literally into `answers.json`, with the channel they came through. Never supply an answer.
+3. Record it. This needs the owner's earlier approval of the format as an evidence run.
+
+```powershell
+python -B tests/make_board_attestation.py --spec $spec record --folder .tooling/attestation --device-file $device --format-approval $approvalRun
+```
+
+4. When `release-check` returns `RELEASE_CANDIDATE`, build the final package with `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE`.
+
+Rehearse steps 1 to 4 on a throwaway clone of HEAD at any time (about 35 s, inside WSL; the result is a test, not evidence):
+
+```powershell
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/rehearse_release.py --spec $wslSpec
+```
+
+`python -B tests/rehearse_board_relay.py` rehearses a whole relay session with WSL in the board's place (about 90 s). It does not replace a board check.
 
 ## Local source review archive
 

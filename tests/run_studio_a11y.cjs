@@ -168,6 +168,8 @@ async function main() {
       if (name === "index.html") {
         await page.locator("#load-scenario-d").click();
         await page.getByRole("status").filter({ hasText: "情境 D 收據核對通過" }).waitFor();
+        await page.locator("#load-release").click();
+        await page.locator("#release-result").waitFor({ timeout: 60000 });
       }
       return page;
     }

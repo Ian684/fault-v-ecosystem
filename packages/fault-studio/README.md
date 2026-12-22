@@ -37,6 +37,8 @@ Select **核對情境 D 研究證據** for the G6 head-cycle medians, G7 FPGA Pa
 
 The same panel also shows G10b (O07, PTB-XL ECG): G10b-R/J verdicts and statistics, fold-10 INT8 accuracy, the K4_50 board pair, G10b-X coverage (2,198 records, 274,750 windows, 0 mismatches) and the LAB11 overhead coverage. It includes the 5x5 confusion matrices of both models with per-class recall; both almost never recognise HYP (0 and 8 of 392 windows). All values come from the four pinned audit receipts, which the service cross-checks. [G10b Chromium receipt](../../evidence/k6-studio-g10b-20261222T065511Z-bd3be377/receipt.json) (first attempt k6-studio-g10b-20261222T062416Z-fc1270c6 failed on a spacing difference and is kept)
 
+Select **核對發行進度** to recompute the release state from the ledger and evidence: how many required rows pass, and for each blocker who it waits for. Start the service with `--spec` and the frozen specification to check the acceptance matrix itself as well; without it the panel always keeps that item open. `node tests/run_studio_release.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM SPEC` checks this panel and every 2.0 number on the showcase page.
+
 `node tests/run_studio_a11y.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM` checks both pages for labels, headings, table headers, contrast, keyboard focus and reflow at 320 px. These are own rules, not a full WCAG audit. [Receipt](../../evidence/k6-studio-a11y-20261222T065343Z-f8d7b5a3/receipt.json)
 
 `node tests/record_studio_scenario_d.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM` records the Scenario D walkthrough with a timed transcript. [Recording](../../evidence/k6-studio-recording-20261222T065504Z-bf7b9d0e/scenario-d.webp)

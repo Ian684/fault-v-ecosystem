@@ -13,12 +13,13 @@ async function studioPost(route) {
 
 const data = window.FAULT_V_DEMO;
 const archive = { wave: data.wave, runtime: data.runtime_receipt, compile: data.compile_receipt,
-  models: data.model_integration_receipt, workload: data.workload_integration_receipt };
+  models: data.model_integration_receipt, workload: data.workload_integration_receipt, ...data.v2.receipts };
 for (const node of document.querySelectorAll("[data-link]")) {
   node.href = "../../../evidence/" + archive[node.dataset.link] + "/receipt.json";
 }
 for (const node of document.querySelectorAll("[data-value]")) {
-  node.textContent = new Intl.NumberFormat("zh-TW").format(data[node.dataset.value]);
+  const value = data[node.dataset.value] ?? data.v2[node.dataset.value];
+  node.textContent = typeof value === "string" ? value : new Intl.NumberFormat("zh-TW").format(value);
 }
 
 const canvas = document.getElementById("waveform");

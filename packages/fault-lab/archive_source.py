@@ -9,8 +9,8 @@ import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[2]
-SCOPE = (".gitattributes", ".gitignore", "AGENTS.md", "CHANGELOG.md", "COMPATIBILITY.md", "FINAL_REPORT.md", "LICENSE",
-         "LIMITATIONS.md", "README.md", "RELEASE_NOTES.md", "STATUS.md", "contracts", "docs", "examples",
+SCOPE = (".gitattributes", ".gitignore", "AGENTS.md", "ARCHITECTURE.md", "CHANGELOG.md", "COMPATIBILITY.md", "FINAL_REPORT.md", "LICENSE",
+         "LIMITATIONS.md", "README.md", "RELEASE_NOTES.md", "STATUS.md", "STATUS_ARCHIVE_2026-12.md", "contracts", "docs", "examples",
          "fv.py", "packages", "tests")
 
 
@@ -47,6 +47,9 @@ def build(commit):
         if mode not in (b"100644", b"100755") or kind != b"blob":
             raise ValueError(f"source entry is not a regular file: {filename!r}")
         expected[filename.decode("utf-8")] = blob.decode("ascii")
+    absent = [name for name in SCOPE if name not in expected and not any(path.startswith(name + "/") for path in expected)]
+    if absent:
+        raise ValueError(f"commit lacks files of the archive scope: {', '.join(absent)}")
     if "fv.py" not in expected or "contracts/target.lock.json" not in expected:
         raise ValueError("commit lacks required ecosystem source files")
 

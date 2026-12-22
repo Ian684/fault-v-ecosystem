@@ -465,4 +465,39 @@ function bindScenarioD() {
       button.disabled = false;
     }
   });
+
+  {
+    const button = document.getElementById("load-release");
+    const status = document.getElementById("release-status");
+    const result = document.getElementById("release-result");
+    const names = { board: "實板見證", target: "2.0 目標契約", h2: "核心 H2 身分", matrix: "驗收矩陣" };
+    const states = { PARTIAL: "部分完成", NOT_RUN: "未執行", BLOCKED: "受阻", STALE: "過期", FAIL: "失敗",
+      PHYSICAL_ATTESTATION_REQUIRED: "尚未回答", PHYSICAL_ATTESTATION_OUTDATED: "見證後又新增實板執行",
+      PHYSICAL_ATTESTATION_INVALID: "見證紀錄無效", SPECIFICATION_NOT_CHECKED: "未核對規格" };
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      result.hidden = true;
+      status.textContent = "核對驗收表與收據…";
+      try {
+        const response = await fetch("/api/release");
+        if (!response.ok) throw new Error("release report rejected");
+        const report = await response.json();
+        const { E, O } = report.status_counts;
+        const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
+        document.getElementById("release-counts").textContent =
+          `必驗 ${sum(E)} 項中 ${E.PASS ?? 0} 項通過 · 選配 ${sum(O)} 項中 ${O.PASS ?? 0} 項通過、${O.REJECTED_OPTIONAL ?? 0} 項不採用 · 核對 ${report.evidence_receipts_verified} 份收據`;
+        setRows("release-rows", Object.entries(report.explanation).map(([id, item]) => {
+          const [, who, what] = item.waiting_on.match(/^([^:]+): (.+)$/su) ?? [null, "未註明", item.waiting_on];
+          return [names[id] ?? id, states[item.blocker] ?? item.blocker, who, what];
+        }));
+        result.hidden = false;
+        status.textContent = report.status === "RELEASE_CANDIDATE" ? "可列為發行候選，等 owner 核准"
+          : `還不能發行，${Object.keys(report.explanation).length} 項未完成`;
+      } catch {
+        status.textContent = "無法核對發行進度";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
 }

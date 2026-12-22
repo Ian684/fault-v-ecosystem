@@ -30,4 +30,4 @@ The attestation covers the runs cited when it is signed, so it comes after the l
 4. `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` builds the final package.
 5. The owner approves the final report (REL05). Push and publication need a separate approval.
 
-`tests/rehearse_release.py` runs steps 2 to 4 on a throwaway clone with assumed PASS rows and a rehearsal record.
+`tests/rehearse_release.py` (inside WSL, about 35 s) runs steps 2 to 4 on a throwaway clone with assumed PASS rows and a rehearsal record.

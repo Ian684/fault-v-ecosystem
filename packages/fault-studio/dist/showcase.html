@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Fault-V 是一套面向邊緣 AI 推論的 RISC-V 自訂指令 SoC 與軟體平台。">
   <meta property="og:title" content="Fault‑V | 專案展示">
-  <meta property="og:description" content="從量化模型編譯、協作式調度，到釘選 RTL 的波形驗證。">
+  <meta property="og:description" content="從量化模型編譯、協作式調度、RTL 波形驗證，到 Fault‑V 2.0 實板量測。">
   <title>Fault‑V | 專案展示</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="evidence.js"></script>
@@ -51,7 +51,38 @@
         <a href="index.html">操作波形時間軸</a>
       </article>
     </section>
+    <section class="showcase-section" aria-labelledby="v2-title">
+      <p class="eyebrow">Fault‑V 2.0 · PYNQ‑Z2 實板</p>
+      <h2 id="v2-title">真板上量到的結果</h2>
+      <div class="story">
+        <article>
+          <h3>預設 2.0 目標</h3>
+          <p>K4_75 影像上 <span data-value="v2_cases"></span> 個案例通過，含 SDK、四個完整模型和 FaultOS。語音模型另外用 <span data-value="g8_windows"></span> 個不重複視窗輪流重放 <span data-value="g8_minutes"></span> 分鐘，不一致 <span data-value="g8_mismatches"></span> 次。</p>
+          <a data-link="v2_board" href="#">查看 2.0 實板收據</a><br><a data-link="g8" href="#">查看壓力測試審核收據</a>
+        </article>
+        <article>
+          <h3>G10 語音</h3>
+          <p>三種設定共 <span data-value="g10_hops"></span> 個 hop 在實板上全部正確。B7 是軟體管理的串流重用，B10 是軟硬體聯合設定；B7／B10 的 L2 週期比是 <span data-value="g10_ratio"></span>，沒有達到登記的門檻，R03 <span data-value="g10_r03"></span>。</p>
+          <a data-link="g10" href="#">查看 G10 實板審核收據</a>
+        </article>
+        <article>
+          <h3>G10b 心電圖</h3>
+          <p>PTB‑XL <span data-value="ecg_records"></span> 筆紀錄、<span data-value="ecg_windows"></span> 個完整視窗，不一致 <span data-value="ecg_mismatches"></span> 次。實板 B7／B10 的週期比是 <span data-value="ecg_joint"></span>，聯合設定反而較慢，G10b‑J <span data-value="ecg_j"></span>。模擬中完整重算 B6 的週期是 B10 的 <span data-value="ecg_reuse"></span> 倍，G10b‑R <span data-value="ecg_r"></span>。</p>
+          <a data-link="g10b" href="#">查看 G10b 實板審核收據</a>
+        </article>
+      </div>
+      <p class="limits">實板與參考結果一致，不代表模型本身準確。心電圖 INT8 準確率是 <span data-value="ecg_accuracy"></span>，HYP 類別只認出 <span data-value="ecg_hyp"></span> 個視窗。<a data-link="g10b_accuracy" href="#">查看準確率收據</a>。晶片設計只完成佈局簽核，沒有製造；能量也沒有實測。</p>
+    </section>
+    <section class="showcase-section" aria-labelledby="recording-title">
+      <p class="eyebrow">操作錄影</p>
+      <h2 id="recording-title">核對情境 D 研究證據</h2>
+      <details class="recording">
+        <summary>播放操作錄影（約 17 秒，無聲）</summary>
+        <img src="scenario-d.webp" loading="lazy" width="1200" height="800" alt="在 FaultStudio 按下核對情境 D 研究證據，依序顯示 G10 語音與 G10b 心電圖的核對結果">
+      </details>
+      <p class="secondary-text">收合即停止播放。文字說明：開啟波形工作台，捲到「核對情境 D 研究證據」並按下按鈕，本機服務核對固定的稽核收據。畫面接著顯示 G10 語音的五項判定、G10b 心電圖的準確率與混淆矩陣、K4_50 實板結果，最後列出收據編號。</p>
+    </section>
   </main>
-  <footer class="shell footer"><span>Fault‑V Ecosystem</span><span>本機專案展示 · RTL 模擬紀錄</span></footer>
+  <footer class="shell footer"><span>Fault‑V Ecosystem</span><span>本機專案展示 · RTL 模擬與實板紀錄</span></footer>
 </body>
 </html>

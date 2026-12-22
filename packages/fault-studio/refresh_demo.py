@@ -20,6 +20,34 @@ def read(run):
     return folder, receipt
 
 
+RECORDING = ("k6-studio-recording-20261222T065504Z-bf7b9d0e", "scenario-d.webp")
+
+
+def v2_results():
+    """2.0 numbers for the showcase, through the same cross-checked readers as the Studio panels."""
+    import serve
+    board, stress, research = serve.v2_report(), serve.archived_board_report(), serve.scenario_d_report()
+    speech, ecg = research["g10_board"], research["g10b"]
+    verdict = {"SUPPORTED": "成立", "NOT_SUPPORTED": "不成立"}
+    hyp = ecg["accuracy"]["classes"].index("HYP")
+    row = ecg["accuracy"]["confusion"]["ecg5_flat"][hyp]
+    return {
+        "receipts": {"v2_board": board["board"]["run"], "g8": stress["run_id"], "g10": speech["run"],
+                     "g10b": ecg["runs"]["board"], "g10b_accuracy": ecg["runs"]["accuracy"]},
+        "v2_cases": f"{board['board']['passed']}／{board['board']['total']}",
+        "g8_windows": stress["normal"]["distinct_windows"], "g8_minutes": int(stress["sustained"]["wall_seconds"] // 60),
+        "g8_mismatches": stress["class_mismatches"] + stress["logit_mismatches"],
+        "g10_hops": sum(speech["hops"].values()), "g10_ratio": f"{speech['pair']['median']:.3f}",
+        "g10_r03": verdict[speech["r03"]],
+        "ecg_windows": ecg["board"]["x"]["distinct_full_windows"], "ecg_records": ecg["board"]["x"]["records"],
+        "ecg_mismatches": ecg["board"]["x"]["class_mismatches"] + ecg["board"]["x"]["logit_mismatches"],
+        "ecg_accuracy": f"{100 * ecg['accuracy']['int8_acc']:.1f}%",
+        "ecg_reuse": f"{ecg['rows']['G10b-R']['pair']['median']:.1f}", "ecg_r": verdict[ecg["rows"]["G10b-R"]["verdict"]],
+        "ecg_joint": f"{ecg['board']['pair']['median']:.3f}",
+        "ecg_j": verdict[ecg["rows"]["G10b-J"]["verdict"]], "ecg_hyp": f"{row[hyp]}／{sum(row)}",
+    }
+
+
 def main():
     folder, audit = read(WAVE)
     wrapped = (folder / "actual-rtl.stdout").read_bytes()
@@ -47,9 +75,15 @@ def main():
         "joint_inputs": sum(task["joint_inputs"] for task in workload["tasks"]["classifier_tasks"]),
         "non_ai_dispatches": workload["tasks"]["non_ai_dispatches_per_boot"],
         "runtime_cycles": runtime["kernel_cycles"][0], "compile_cycles": compile_run["kernel_cycles"][0],
+        "v2": v2_results(),
     }
     payload = "window.FAULT_V_DEMO = " + json.dumps(data, ensure_ascii=True, indent=2) + ";\n"
     (DIST / "evidence.js").write_text(payload, encoding="ascii", newline="\n")
+    recording, name = RECORDING
+    movie = (ROOT / "evidence" / recording / name).read_bytes()
+    if sha256(movie).hexdigest() != read(recording)[1]["files_sha256"][name]:
+        raise ValueError("the recording does not match its receipt")
+    (DIST / name).write_bytes(movie)
     print(sha256(payload.encode("ascii")).hexdigest())
 
 

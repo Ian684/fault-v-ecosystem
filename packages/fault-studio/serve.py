@@ -159,6 +159,14 @@ def scenario_d_report():
     }
 
 
+def release_report(specification):
+    """Release progress, computed from the ledger and evidence on each request; never a stored count."""
+    sys.path.insert(0, str(ROOT / "packages/fault-lab"))
+    from release_check import preflight
+    report = preflight(ROOT, specification, TARGET, lambda raw: sha256(raw).hexdigest(), json.loads, explained=True)
+    return {key: report[key] for key in ("status", "status_counts", "evidence_receipts_verified", "explanation")}
+
+
 def archived_board_report():
     folder = ROOT / "evidence" / G8_RUN
     receipt = json.loads(checked(folder / "receipt.json", G8_RECEIPT_SHA256))
@@ -333,7 +341,8 @@ def exercise_transport():
 
 
 class Studio(SimpleHTTPRequestHandler):
-    static_routes = {"/", "/index.html", "/showcase.html", "/style.css", "/evidence.js", "/studio.js", "/build.js", "/report.js"}
+    static_routes = {"/", "/index.html", "/showcase.html", "/style.css", "/evidence.js", "/studio.js", "/build.js", "/report.js",
+                     "/scenario-d.webp"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIST, **kwargs)
@@ -424,6 +433,11 @@ class Studio(SimpleHTTPRequestHandler):
         elif route == "/api/scenario-d":
             try:
                 self.respond(scenario_d_report())
+            except (OSError, ValueError, KeyError):
+                self.respond({"verified": False}, status=422)
+        elif route == "/api/release":
+            try:
+                self.respond(release_report(self.server.specification))
             except (OSError, ValueError, KeyError):
                 self.respond({"verified": False}, status=422)
         elif match := re.fullmatch(r"/api/builds/([0-9a-f]{32})(?:/(.*))?", route):
@@ -600,6 +614,7 @@ def main():
     cli.add_argument("--port", type=int, default=8766)
     cli.add_argument("--compiler-python", type=Path, default=Path(sys.executable))
     cli.add_argument("--hardware", type=Path)
+    cli.add_argument("--spec", type=Path, help="the frozen specification, to check the acceptance matrix itself")
     cli.add_argument("--compile-timeout", type=float, default=120)
     cli.add_argument("--workspace", type=Path, action="append", default=[],
                      help="allow C sources from this folder to be listed and built (repeatable, at most 16)")
@@ -633,6 +648,7 @@ def main():
         server.session_token = token_urlsafe(32)
         server.workspaces = workspaces
         server.wave = committed_wave
+        server.specification = args.spec.resolve(strict=True) if args.spec else None
         server.hardware = args.hardware.resolve() if args.hardware else None
         server.report = (runtime, sha256(runtime.read_bytes()).hexdigest())
         server.targets = targets
@@ -640,7 +656,8 @@ def main():
         server.builds = BuildJobs(str(args.compiler_python.resolve()), args.compile_timeout)
         server.commands = {"/api/verify-waveform": (command, vcd, audit["actual_rtl"]["waveform_sha256"]),
                            "/api/run-simulator": (sim, package, debug["files_sha256"]["firmware.fvp"])}
-        server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE, INTEGRATION_B, INTEGRATION_C)}
+        server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE, INTEGRATION_B, INTEGRATION_C, V2_RECEIPTS["board"][0], G8_RUN,
+                           G10_BOARD[0], G10B["board"][0], G10B["accuracy"][0])}
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
 
