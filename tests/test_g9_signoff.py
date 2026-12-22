@@ -69,3 +69,17 @@ max fanout violation count 0
         windows[0] = windows[1]
         with self.assertRaisesRegex(ValueError, "coverage"):
             audit.density(data)
+
+
+class ProfileTests(unittest.TestCase):
+    def test_every_profile_has_every_field(self):
+        fields = set(audit.PROFILES["g9-so2"])
+        for name, profile in audit.PROFILES.items():
+            self.assertEqual(set(profile), fields, name)
+            self.assertEqual(set(profile["report_sha"]), {(c, k) for c in audit.CORNERS for k in ("max", "min")})
+
+    def test_use_switches_the_profile(self):
+        self.assertIs(audit.use("g9-so2"), audit.P)
+        with self.assertRaises(KeyError):
+            audit.use("unknown")
+

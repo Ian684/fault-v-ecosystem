@@ -1,4 +1,10 @@
-"""Recompute G9 so2 from pinned Git bytes and the matching Ubuntu-D report archive."""
+"""Recompute a frozen H2-family sign-off (G9 so2; later H2C) from pinned Git bytes and the Ubuntu-D report archive.
+
+Every run-specific value lives in one profile in PROFILES; the checks are shared. The default profile g9-so2 is the
+audit of ADR 0031 and must reproduce its receipt. A new profile is filled only from the hardware's frozen manifest
+(meta.json in Git) and its report; the numbers in "claims" are what the hardware states, and each is recomputed
+here from the raw reports before it is accepted.
+"""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -12,14 +18,11 @@ from uuid import uuid4
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "f319ccc"
 BASE = "f7272017389aeddd950f2be43f3a36c1217891fd"
-SO = "v2/evidence/g9/so2"
-WSL = "/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2"
 MACRO = "sky130_sram_2kbyte_1rw1r_32x512_8"
 CORNERS = ("max", "min", "nom")
-# First observed in the WSL archive. These supplemental reports are outside the Git manifest.
-REPORT_SHA = {
+# g9-so2: first observed in the WSL archive. These supplemental reports are outside the Git manifest.
+G9_REPORT_SHA = {
     ("max", "min"): "c1120d40ff16f4e0e5af8e69d73a1e1ab6084023e3413d8db3cd1ff6088832c5",
     ("max", "max"): "9998c53268bc61417dfd7ae6ecd3adc8341bddbe653132a5534e5fc176180bfd",
     ("min", "min"): "ff4886ff673021690244e790266053b93b177b4a9010c05cc3dc5889369d69a3",
@@ -27,7 +30,33 @@ REPORT_SHA = {
     ("nom", "min"): "5f5e585823276c60d54acbaccc3d8e7bd730e83195ae4d5918886fe4c9351f56",
     ("nom", "max"): "a798b4fc14dfe4d27cc3348696d698954d10a7200205c7ace1e6ebe9fe8996b4",
 }
-META_SHA = "bd574ff5919ab4fb880d4b27c2daa26a53c4a60121cd948bfad3f1be68d20efc"
+
+PROFILES = {
+    "g9-so2": dict(
+        pin="f319ccc", so="v2/evidence/g9/so2", tag="so2",
+        wsl="/home/anton/fv2_asic/ppa/h2/p860x590k5r/signoff/so2",
+        meta_sha="bd574ff5919ab4fb880d4b27c2daa26a53c4a60121cd948bfad3f1be68d20efc",
+        report_sha=G9_REPORT_SHA, run_prefix="k8-g9-signoff-audit-",
+        scope="Independent record review of H2 so2 TT only. No silicon or tool rerun.",
+        documents=("v2/G09_REPORT.md", "v2/docs/research/ADR/ADR-0031-g9-h2-signoff-flow.md"),
+        clock="core_clk", period_ns=40, die_um=[2644, 3607], macros=18, large_artifacts=11, beol_categories=155,
+        lvs_bad=43, setup_ns=8.40, hold_ns=.137, ir_mV=.585, slack_mutation=(b"8.398647", b"8.798647"),
+        input_odb="inputs/k5r_so2_frozen.odb", top="fault_v_asic_top",
+        sources="g9"),
+    # "h2c-so1": fill from the hardware's frozen H2C sign-off manifest once it is committed (P5-3/P6/P8).
+    # Read-only look at the run in progress on 2026-12-22 (h2c_c4j/signoff/so1), not evidence: tag "so1",
+    # top "fault_v_h2c_top", DEF DIEAREA 2904 x 3507 um, clock core_clk 40.0 ns, same LibreLane step layout.
+    # Still needed from the freeze: pin, so, meta_sha, report_sha, macro count, large-artifact count, BEOL
+    # categories, LVS negative-control count, the claimed setup/hold/IR values, input ODB and the source check
+    # (the Caravel wrapper replaces compare_sources, which is G9-specific).
+}
+P = PROFILES["g9-so2"]
+
+
+def use(name):
+    global P
+    P = PROFILES[name]
+    return P
 
 
 def require(condition, reason):
@@ -67,24 +96,24 @@ def snapshot(commit):
 def compare_sources():
     manifest = "contracts/fv2-pynq-k4_75.target.json"
     local = (ROOT / manifest).read_bytes()
-    require(show(PIN, "v2/" + manifest) == local and json.loads(local)["hardware_commit"] == BASE,
+    require(show(P["pin"], "v2/" + manifest) == local and json.loads(local)["hardware_commit"] == BASE,
             "target manifest")
-    before, after = snapshot(BASE), snapshot(PIN)
+    before, after = snapshot(BASE), snapshot(P["pin"])
     changed = sorted(p for p in before.keys() | after.keys() if before.get(p) != after.get(p))
     tool = "v2/tools/fv2c.py"
     require(changed == [tool], f"source delta {changed}")
     require(before[tool] == "2d7a1cef1a2cb78a3738ea87d474c69f1a118a5ddc5da4dfa95e55804c2e19b9"
             and after[tool] == digest(show("5b96f22", tool)) ==
             "19ca3118b423e0c3524438e6997e1addeb9a934fd3d950812ef40f9d6e4ffe97", "compiler guards")
-    delta = difflib.unified_diff(*(show(c, tool).decode().splitlines(True) for c in (BASE, PIN)),
-                                 fromfile=BASE, tofile=PIN)
+    delta = difflib.unified_diff(*(show(c, tool).decode().splitlines(True) for c in (BASE, P["pin"])),
+                                 fromfile=BASE, tofile=P["pin"])
     return {"manifest_sha256": digest(local), "baseline": BASE, "baseline_sha256": before, "changed": changed,
             "compiler_sha256": after[tool], "guards_diff": "".join(delta)}
 
 
 def inputs():
-    files = {p[len(SO)+1:]: show(PIN, p) for p in leaves(PIN, SO)}
-    require(digest(files["meta.json"]) == META_SHA, "manifest pin")
+    files = {p[len(P["so"])+1:]: show(P["pin"], p) for p in leaves(P["pin"], P["so"])}
+    require(digest(files["meta.json"]) == P["meta_sha"], "manifest pin")
     verify_files(files)
     return files
 
@@ -98,8 +127,8 @@ def verify_files(files):
 
 
 def clock(sdc):
-    periods = re.findall(r"^create_clock -name core_clk -period ([\d.]+) \[get_ports clk\]$", sdc, re.M)
-    require(len(periods) == 1 and float(periods[0]) == 40, "clock period")
+    periods = re.findall(rf"^create_clock -name {P['clock']} -period ([\d.]+) \[get_ports clk\]$", sdc, re.M)
+    require(len(periods) == 1 and float(periods[0]) == P["period_ns"], "clock period")
     return float(periods[0])
 
 
@@ -109,7 +138,7 @@ def paths(report, kind, period):
     for block in report.split("Startpoint:")[1:]:
         endpoint, = re.findall(r"^Endpoint: (\S+)", block, re.M)
         require(re.findall(r"^Path Type: (\w+)", block, re.M) == [kind], "path type")
-        edges = re.findall(r"([\d.-]+) +clock core_clk \((\w+) edge\)", block)
+        edges = re.findall(rf"([\d.-]+) +clock {P['clock']} \((\w+) edge\)", block)
         expected = (period, "rise") if kind == "max" else (0, "rise")
         require(len(edges) == 2 and (float(edges[0][0]), edges[0][1]) in
                 [(0, "rise"), (period / 2, "fall")] and
@@ -154,9 +183,10 @@ def lvs(metrics, expected):
 
 
 def density(data):
-    require(data["die_um"] == [2644, 3607] and data["window_um"] == 700 and data["step_um"] == 70
-            and data["windows_per_layer"] == 1247, "die/grid")
-    grid = {(70*x, 70*y) for x in range(29) for y in range(43)}
+    nx, ny = (-(-(d - 700) // 70) + 1 for d in P["die_um"])  # last window may overhang the die edge
+    require(data["die_um"] == P["die_um"] and data["window_um"] == 700 and data["step_um"] == 70
+            and data["windows_per_layer"] == nx * ny, "die/grid")
+    grid = {(70*x, 70*y) for x in range(nx) for y in range(ny)}
     require(set(data["layers"]) == set("FOM POLY LI MET1 MET2 MET3 MET4 MET5".split()), "layers")
     result = {}
     for name, layer in data["layers"].items():
@@ -191,21 +221,22 @@ def large(files, root):
     for line in wsl("sha256sum", "--", *expected).decode().splitlines():
         sha, name = line.split()
         actual[name] = sha
-    require(actual == expected and len(actual) == 11, "WSL hashes")
-    require(actual[str(PurePosixPath(root).parent.parent / "inputs/k5r_so2_frozen.odb")] ==
+    require(actual == expected and len(actual) == P["large_artifacts"], "WSL hashes")
+    require(actual[str(PurePosixPath(root).parent.parent / P["input_odb"])] ==
             json.loads(files["meta.json"])["input_odb_sha256"], "input ODB")
     rdb = ET.fromstring(wsl("cat", root + "/fill/reports/fill_beol.rdb"))
-    require(len(rdb.find("items")) == 0 and len(rdb.findall(".//category")) == 155, "BEOL RDB")
+    require(len(rdb.find("items")) == 0 and len(rdb.findall(".//category")) == P["beol_categories"], "BEOL RDB")
     layout = wsl("grep", "-E", "^UNITS DISTANCE|^DIEAREA| sky130_sram_",
-                 root + "/runs/so2/final/def/fault_v_asic_top.def").decode()
+                 root + f"/runs/{P['tag']}/final/def/{P['top']}.def").decode()
+    x, y = (1000 * d for d in P["die_um"])
     require("UNITS DISTANCE MICRONS 1000 ;" in layout and
-            "DIEAREA ( 0 0 ) ( 2644000 3607000 ) ;" in layout and
-            layout.count(" " + MACRO + " ") == 18, "DEF")
+            f"DIEAREA ( 0 0 ) ( {x} {y} ) ;" in layout and
+            layout.count(" " + MACRO + " ") == P["macros"], "DEF")
     return dict(sha256=actual, beol_items=0, beol_categories=155, def_extract=layout)
 
 
 def timing(files, root):
-    metrics = json.loads(files["metrics/so2_sta.json"])
+    metrics = json.loads(files[f"metrics/{P['tag']}_sta.json"])
     period = clock(files["sdc/constraints_reviewed.sdc"].decode())
     results, hashes = {}, {}
     for rc in CORNERS:
@@ -217,13 +248,13 @@ def timing(files, root):
         for label, count in counts.items():
             key = f"design__max_{label}_violation__count"
             require(metrics[key + suffix] == metrics[key] == count, key)
-        folder = f"{root}/runs/so2_sta/1-openroad-staprepnr/{corner}/"
+        folder = f"{root}/runs/{P['tag']}_sta/1-openroad-staprepnr/{corner}/"
         require(wsl("cat", folder + "checks.rpt") == raw, "WSL corner binding")
         for kind, label in (("max", "setup"), ("min", "hold")):
             name = folder + kind + ".rpt"
             data = wsl("cat", name)
             hashes[name] = digest(data)
-            require(hashes[name] == REPORT_SHA[rc, kind], "WSL report hash")
+            require(hashes[name] == P["report_sha"][rc, kind], "WSL report hash")
             report = data.decode()
             require(f" {corner} Corner " in report, "WSL corner")
             entry = row[label] = paths(report, kind, period)
@@ -234,7 +265,7 @@ def timing(files, root):
             key = f"timing__{label}_vio__count"
             require(entry["violating_endpoints"] == metrics[key + suffix] == metrics[key] == 0, key)
     worst = {}
-    for label, digits, claim in (("setup", 2, 8.40), ("hold", 3, .137)):
+    for label, digits, claim in (("setup", 2, P["setup_ns"]), ("hold", 3, P["hold_ns"])):
         worst[label] = min(row[label]["ws_ns"] for row in results.values())
         require(round(worst[label], digits) == claim and
                 abs(metrics[f"timing__{label}__ws"] - worst[label]) <= 1e-6, label + " claim")
@@ -242,37 +273,41 @@ def timing(files, root):
 
 
 def physical(files):
-    post = json.loads(files["metrics/so2.json"])
+    tag = P["tag"]
+    post = json.loads(files[f"metrics/{tag}.json"])
     counts = {k: post[k] for k in ("klayout__drc_error__count", "antenna__violating__nets",
                                    "antenna__violating__pins", "route__antenna_violation__count")}
     require(all(v == 0 for v in counts.values()), "DRC/antenna")
-    require(post["design__instance__count__macros"] == post["design__instance__count__class:macro"] == 18
-            and round(2644*3607, -1) == post["design__die__area"], "geometry")
-    ir = json.loads(files["metrics/so2_ir.json"])
+    die = P["die_um"]
+    require(post["design__instance__count__macros"] == post["design__instance__count__class:macro"] == P["macros"]
+            and round(die[0]*die[1], -1) == post["design__die__area"], "geometry")
+    ir = json.loads(files[f"metrics/{tag}_ir.json"])
     drops = {net: ir[f"design_powergrid__drop__worst__net:{net}__corner:nom_tt_025C_1v80"]
              for net in ("VPWR", "VGND")}
     require(max(drops.values()) == ir["design_powergrid__drop__worst"] and
-            round(max(drops.values())*1000, 3) == ir["ir__drop__worst"]*1000 == .585, "IR")
+            round(max(drops.values())*1000, 3) == ir["ir__drop__worst"]*1000 == P["ir_mV"], "IR")
     require(files["fill/fill_chain.log"].strip().endswith(b"FILL_END gen=0 chk=0 beol=0 reports=0 rc=0"),
             "fill chain")
-    require(files["so2_chain.log"].strip().endswith(
+    require(files[f"{tag}_chain.log"].strip().endswith(
         b"SIGNOFF_END post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=0"), "chain")
-    return dict(tool_reported=counts, tool_reported_drop_V=drops, die_um=[2644, 3607],
-                core_um2=post["design__core__area"], macros={MACRO: 18}, beol_rc=0,
-                lvs=lvs(json.loads(files["metrics/so2_lvs.json"]), 0),
-                negative=lvs(json.loads(files["metrics/so2_lvs_bad.json"]), 43),
+    return dict(tool_reported=counts, tool_reported_drop_V=drops, die_um=die,
+                core_um2=post["design__core__area"], macros={MACRO: P["macros"]}, beol_rc=0,
+                lvs=lvs(json.loads(files[f"metrics/{tag}_lvs.json"]), 0),
+                negative=lvs(json.loads(files[f"metrics/{tag}_lvs_bad.json"]), P["lvs_bad"]),
                 density=density(json.loads(files["fill/sliding_density.json"])))
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--wsl-root", default=WSL)
-    root = parser.parse_args().wsl_root
-    run = datetime.now(timezone.utc).strftime("k8-g9-signoff-audit-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
+    parser.add_argument("--profile", default="g9-so2", choices=sorted(PROFILES))
+    parser.add_argument("--wsl-root")
+    args = parser.parse_args()
+    use(args.profile)
+    root = args.wsl_root or P["wsl"]
+    run = datetime.now(timezone.utc).strftime(P["run_prefix"] + "%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     out = ROOT / "evidence" / run
     out.mkdir()
-    receipt = dict(run_id=run, exit=1, upstream_commit=PIN, evidence_level="ROUTED",
-                   scope="Independent record review of H2 so2 TT only. No silicon or tool rerun.",
+    receipt = dict(run_id=run, exit=1, upstream_commit=P["pin"], evidence_level="ROUTED", scope=P["scope"],
                    software_sha256={p.name: digest(p.read_bytes()) for p in
                                     (Path(__file__), Path(__file__).with_name("mutate_g9_signoff.py"))})
     try:
@@ -280,14 +315,13 @@ def main():
         import sys
         files = inputs()
         meta = receipt["meta"] = verify_files(files)
-        receipt["meta_sha256"] = META_SHA
+        receipt["meta_sha256"] = P["meta_sha"]
         require(root == meta["wsl_root"].replace("~", "/home/anton"), "archive root")
         receipt["reported_verdict"] = json.loads(files["verdict.json"])["verdict"]
-        receipt["documents"] = {p: digest(show(PIN, p)) for p in
-                                ("v2/G09_REPORT.md", "v2/docs/research/ADR/ADR-0031-g9-h2-signoff-flow.md")}
+        receipt["documents"] = {p: digest(show(P["pin"], p)) for p in P["documents"]}
         receipt["physical"] = physical(files)
         receipt["controls"] = controls(sys.modules[__name__], files)
-        receipt["sources"] = compare_sources()
+        receipt["sources"] = compare_sources() if P["sources"] == "g9" else P["sources"]()
         receipt["archive"] = large(files, root)
         receipt["timing"] = timing(files, root)
         receipt["exit"] = 0

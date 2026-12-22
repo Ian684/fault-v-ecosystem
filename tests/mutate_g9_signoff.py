@@ -4,12 +4,14 @@ import json
 
 def controls(audit, files):
     rejected = {}
+    P = audit.P
     report = "metrics/sta_max_checks.rpt"
     sdc = "sdc/constraints_reviewed.sdc"
-    bad = "metrics/so2_lvs_bad.json"
+    bad = f"metrics/{P['tag']}_lvs_bad.json"
     fill = "fill/sliding_density.json"
     for name, path, check, reason in (
-        ("slack", report, lambda f: audit.checks(f[report].decode(), "max_tt_025C_1v80", 40), "slack arithmetic"),
+        ("slack", report, lambda f: audit.checks(f[report].decode(), "max_tt_025C_1v80", P["period_ns"]),
+         "slack arithmetic"),
         ("LVS", bad, audit.physical, "LVS total"),
         ("density", fill, audit.physical, "density failures"),
         ("hash", report, audit.verify_files, "hash " + report),
@@ -20,9 +22,10 @@ def controls(audit, files):
         if name == "hash":
             copy[path] += b" "
         elif name == "slack":
-            copy[path] = copy[path].replace(b"8.398647", b"8.798647", 1)
+            copy[path] = copy[path].replace(*P["slack_mutation"], 1)
         elif name == "clock":
-            copy[path] = copy[path].replace(b"40.0", b"41.0", 1)
+            period = f"{P['period_ns']:.1f}".encode()
+            copy[path] = copy[path].replace(period, f"{P['period_ns'] + 1:.1f}".encode(), 1)
         else:
             data = json.loads(copy[path])
             if name == "density":

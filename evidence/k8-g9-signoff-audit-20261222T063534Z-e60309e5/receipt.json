@@ -1,0 +1,66 @@
+{
+  "run_id": "k8-g9-signoff-audit-20261222T063534Z-e60309e5",
+  "exit": 1,
+  "upstream_commit": "f319ccc",
+  "evidence_level": "ROUTED",
+  "scope": "Independent record review of H2 so2 TT only. No silicon or tool rerun.",
+  "software_sha256": {
+    "audit_g9_signoff.py": "d984271447ba681c662787965dfce096021bab2703e6ef18d4b7d425be5e24c6",
+    "mutate_g9_signoff.py": "bbaf6ce366aec3ff1e234a0934d3c40f5f6dce40d640027bc09aaf59d72787d4"
+  },
+  "meta": {
+    "name": "g9_k5r_so2",
+    "utc": "2026-12-14T01:17:25Z",
+    "evidence_class": "ROUTED (ASIC sign-off, sky130A, LibreLane/OpenROAD/KLayout/Magic/Netgen; no silicon)",
+    "commit": "0f6884dc963a82efb9ff27871ae43e74cd97519d",
+    "dirty": [
+      "?? v2/asic/h1flow_ref/",
+      "?? v2/asic/h1repro/",
+      "?? v2/asic/h2/flow/pin_order.cfg",
+      "?? v2/asic/h2/flow/scripts/",
+      "?? v2/asic/h2/run_synth.sh",
+      "?? v2/asic/h2/scripts/",
+      "?? v2/asic/h2/sources.txt",
+      "?? v2/asic/scripts/",
+      "?? v2/docs/competition/gsa27/"
+    ],
+    "command": "wsl -d Ubuntu-D -- bash /mnt/e/Codex/Fault_V2_Diamond/fault-v/v2/asic/h2/signoff/g9_k5r_so2.sh",
+    "script_commit": "db99bac",
+    "impl": "p860x590k5r",
+    "input_odb_sha256": "c90fab77e7130d6c18628de875a023bcde9a53fa37f560fcc0d8be7889ef1afb",
+    "verdict": "PASS",
+    "wsl_root": "~/fv2_asic/ppa/h2/p860x590k5r/signoff/so2",
+    "files": {
+      "fill/dummy_grid.json": "3cb7b60432670d1d84edb0e8721002b6a540b0964bbb37591c8fd2baa1ec36e3",
+      "fill/fill_chain.log": "35149c52b789a9884fae1d14be829753d9ac9c2e88dfd28390ee0c57e76df003",
+      "fill/fom_geometry.json": "fef2dd30ed8692c7da4a56c19a775240ec41150430626fb22d3f2ff59f9d5cd3",
+      "fill/fom_repair.json": "099ce52ba35b15bfd41289ebada80b9c4c3e58aaca1d019950e815ebafe6a071",
+      "fill/li_repair.json": "1332e2b9e58b847a53917abbd7302c8f3a0e9cbe1e0bba7672853195d744a99c",
+      "fill/sliding_density.json": "1b765c447be917c4a05319edf4d9ee7a41723b7b689b4415bff85f4d1c73c262",
+      "large_artifacts.sha256": "f91356d30298a63e5714270b05499762bc287c883cfcc6fb160400233273b997",
+      "metrics/so2.json": "31692e54a7da5d2ccf32c090b03ea0da964afd0076200cfd50262c0c144e2e0a",
+      "metrics/so2_ir.json": "aa550db5e37510aa9e2a95a0fcb5f53e8dd6f3a50cca04ddd49fa01913f00cc0",
+      "metrics/so2_lvs.json": "b7a875caa9a7afeff2709f1aaeb73fd4e333c77eb4a72c0b9a967a59f9e8bde4",
+      "metrics/so2_lvs_bad.json": "4a39b002ed89dc44fdf21be0e9e269caa04b932620976ab3e728f639baa35d6a",
+      "metrics/so2_sta.json": "5490e6b9bfa623b4b617c9b1cef2f9ce5e6357116be3582dc4a92b568a237ff0",
+      "metrics/sta_max_checks.rpt": "3bf977375855b1e3f109e21dde40b4d3dad3e5927953b2d7b0899d8b853b8e38",
+      "metrics/sta_min_checks.rpt": "74d463ac91fedd07a62c23501f2c42fed87133f23e4b652d97e5afa87d91b11c",
+      "metrics/sta_nom_checks.rpt": "f54ef226479fd9ee7e3e58743e063bd09a03d3ef7c560cc3b8131602ab08a9f5",
+      "sdc/constraints_reviewed.sdc": "83ff29ffe05b0e57945ed04e6d227657410f46c8d9fd89e605d9414f650dc814",
+      "sdc/endpoints.json": "611f22c7e3fce98b6933e61313fa7a77426e4bb0aa4bd80e3e90e02c4db1f69b",
+      "sdc/timing_extra.tcl": "5b95e31629e0ac3dd9f838014c8e4470aced999cfb875cb36cee4d9023f93185",
+      "so2_chain.log": "d6e391193b2ed16f2ab235085e4dc5d2a8bae0c6639326b24e1cb7a04d25c21d",
+      "verdict.json": "db98ae0fa978bb808536f1d8974b80c6e03fa7d803d090e6e2deb96c1b71035c"
+    }
+  },
+  "meta_sha256": "bd574ff5919ab4fb880d4b27c2daa26a53c4a60121cd948bfad3f1be68d20efc",
+  "reported_verdict": "PASS",
+  "documents": {
+    "v2/G09_REPORT.md": "123493f6e9c975f3749a4969b6612848a2a6b8afefbeff08b7dfe82716a5cdb6",
+    "v2/docs/research/ADR/ADR-0031-g9-h2-signoff-flow.md": "9f6467cb60d59b265cfda9964c46f19fbc9e7c40b354b9e1aa6f6fe192cc3fbd"
+  },
+  "error": "ValueError('die/grid')",
+  "files_sha256": {
+    "audit.json": "1108742a895bfe1fa8a809da4616d5d671ded79347fb2e1e8bc827616c0c198c"
+  }
+}
