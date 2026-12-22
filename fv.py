@@ -713,7 +713,8 @@ def main():
                 result = summarize_k4(args.receipt, args.receipt_sha256)
             elif args.action == "board-profile-v2":
                 from board_profile import summarize_v2
-                result = summarize_v2(args.receipt, args.receipt_sha256, args.rtl_evidence)
+                result = summarize_v2(args.receipt, args.receipt_sha256,
+                                      lambda target: staged_v2_target(target, False), args.rtl_evidence)
             else:
                 from profiler import summarize
                 result = summarize(args.receipt)

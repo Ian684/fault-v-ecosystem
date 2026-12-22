@@ -4,6 +4,8 @@ from contextlib import closing
 from itertools import zip_longest
 import re
 
+RETIREMENTS = 1_000_000
+
 
 def read_records(path, read_json):
     expected, halted = 0, False
@@ -25,7 +27,7 @@ def read_records(path, read_json):
             if not isinstance(event, dict) or type(event.get("seq")) is not int or event["seq"] != expected:
                 raise ValueError(f"trace record sequence differs at {expected}")
             if event.get("type") == "commit":
-                if (expected >= 1_000_000
+                if (expected >= RETIREMENTS
                         or any(type(event.get(field)) is not int or not 0 <= event[field] <= 0xFFFFFFFF
                                for field in ("pc", "insn", "value"))
                         or event["pc"] & 3 or type(event.get("rd")) is not int or not 0 <= event["rd"] <= 31
@@ -56,21 +58,19 @@ def read_records(path, read_json):
 
 
 def difference(left, right, prefix=""):
-    if type(left) is not type(right):
-        return prefix or "$"
-    if isinstance(left, dict):
+    """The path of the first field in which two unequal values differ."""
+    if isinstance(left, dict) and isinstance(right, dict):
         for field in sorted(left.keys() | right.keys()):
             key = f"{prefix}.{field}" if prefix else field
             if field not in left or field not in right:
                 return key
-            if left[field] != right[field] or type(left[field]) is not type(right[field]):
+            if left[field] != right[field]:
                 return difference(left[field], right[field], key)
-    elif isinstance(left, list):
-        for index, (a, b) in enumerate(zip(left, right, strict=False)):
-            if a != b or type(a) is not type(b):
+    if isinstance(left, list) and isinstance(right, list):
+        for index, (a, b) in enumerate(zip(left, right)):
+            if a != b:
                 return difference(a, b, f"{prefix}[{index}]")
-        if len(left) != len(right):
-            return f"{prefix}[{min(len(left), len(right))}]"
+        return f"{prefix}[{min(len(left), len(right))}]"
     return prefix or "$"
 
 

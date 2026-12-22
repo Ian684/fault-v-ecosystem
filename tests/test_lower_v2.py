@@ -65,7 +65,7 @@ class LowerV2Test(unittest.TestCase):
         model = ir()
         layer = model["convs"][0]
         self.assertEqual(lower_v2.lower(model)["arch"]["convs"][0]["s"], 4)
-        for taps, stride in ((8, 5), (7, 4)):
+        for taps, stride in ((8, 5), (7, 4), (2, 2)):
             with self.subTest(taps=taps, stride=stride):
                 layer.update(taps=taps, stride=stride, weights=[[1] * taps] * 4)
                 with self.assertRaisesRegex(ValueError, "^REJECTED: .*ALIGN"):
@@ -77,19 +77,26 @@ class LowerV2Test(unittest.TestCase):
 
     def test_variants_and_host_feed(self):
         self.assertEqual(lower_v2.variant(ir(), "state", 8, 3), ("", None, [(0, 24)]))
+        self.assertEqual(lower_v2.variant(ir(), "fast_gap", 8, 3), ("-DFAST_GAP", None, [(0, 24)]))
         self.assertEqual(lower_v2.variant(ir(), "epoch", 8, 4)[:2], ("-DEPOCH_AT=3", 3))
         flags, _, ranges = lower_v2.variant(ir(), "dense", 8, 3)
         self.assertEqual(flags, f"-DB6_DENSE -DB6_NCH={lower_v2.dense_chunks(ir())}")
         self.assertEqual(ranges[0], (0, 8))
 
+    def test_a_stream_that_must_be_restarted(self):
+        # The firmware counts samples in 32 bits; only software state with a power of two as stride survives the wrap.
+        for stride, kind, limit in ((4, "state", None), (6, "state", 1 << 32), (4, "fast_gap", 1 << 32), (4, "dense", 1 << 32)):
+            self.assertEqual(lower_v2.restart_before({"stride": stride}, kind), limit)
+
     def test_refusals(self):
-        for kind in ("cert", "b7", "joint"):
-            with self.assertRaises(ValueError):
+        for kind, reason in (("cert", "SEQ_CERT=0"), ("b7", "software state"), ("joint", "UNSUPPORTED: firmware variant joint")):
+            with self.assertRaisesRegex(ValueError, reason):
                 lower_v2.variant(ir(), kind, 8, 3)
         with self.assertRaises(ValueError):
             lower_v2.variant(ir("flat"), "fast_gap", 8, 3)
-        with self.assertRaises(ValueError):
-            lower_v2.variant(ir(), "state", 6, 3)
+        for hop in (6, 0, -4):
+            with self.assertRaisesRegex(ValueError, "positive multiple"):
+                lower_v2.variant(ir(), "state", hop, 3)
         with self.assertRaises(ValueError):
             lower_v2.variant(ir(), "epoch", 8, 3, epoch_at=3)
 

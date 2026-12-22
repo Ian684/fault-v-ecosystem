@@ -2,6 +2,7 @@
 from vcd.reader import TokenKind as Kind, VCDParseError, tokenize
 
 FS_PER_UNIT = {"fs": 1, "ps": 10**3, "ns": 10**6, "us": 10**9, "ms": 10**12, "s": 10**15}
+IDENTIFIERS = 100_000
 
 
 def normalize(raw, width):
@@ -46,8 +47,8 @@ def inspect(path, signals, limit, end_fs=None):
                         if isinstance(var.bit_index, int):
                             name += f"[{var.bit_index}]"
                         declared_width = widths.setdefault(var.id_code, var.size)
-                        if len(widths) > 100_000:
-                            raise ValueError("VCD identifier count exceeds 100,000")
+                        if len(widths) > IDENTIFIERS:
+                            raise ValueError(f"VCD identifier count exceeds {IDENTIFIERS:,}")
                         if declared_width != var.size:
                             raise ValueError("conflicting VCD alias widths")
                         if name in selected:

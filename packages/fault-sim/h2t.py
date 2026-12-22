@@ -93,7 +93,7 @@ class Plic:
     def meip(self):
         return bool(self.best())
 
-    def read(self, offset, claim=True):
+    def read(self, offset):
         if 4 <= offset <= 32 and offset % 4 == 0:
             return self.priority[offset // 4]
         if offset == 0:
@@ -106,7 +106,7 @@ class Plic:
             return self.threshold
         if offset == 0x200004:
             source = self.best()
-            if claim and source:
+            if source:
                 self.claimed.add(source)
             return source
         raise BusAccessError(f"PLIC offset 0x{offset:x}")
@@ -122,10 +122,10 @@ class Plic:
             self.threshold = value & 7
         elif offset == 0x200004:
             self.claimed.discard(value)
-        elif offset != 0x1000:
-            raise BusAccessError(f"PLIC offset 0x{offset:x}")
-        else:
+        elif offset == 0x1000:
             raise BusAccessError("PLIC pending is read-only")
+        else:
+            raise BusAccessError(f"PLIC offset 0x{offset:x}")
 
 
 class InterruptDevices:
@@ -319,17 +319,13 @@ def divide(op, left, right):
     if op == 4:
         if right == 0:
             return MASK
-        if signed_left == -(1 << 31) and signed_right == -1:
-            return left
-        quotient = abs(signed_left) // abs(signed_right)
+        quotient = abs(signed_left) // abs(signed_right)                # -2^31 / -1 gives the word of -2^31 again
         return (-quotient if (signed_left < 0) != (signed_right < 0) else quotient) & MASK
     if op == 5:
         return MASK if right == 0 else left // right
     if op == 6:
         if right == 0:
             return left
-        if signed_left == -(1 << 31) and signed_right == -1:
-            return 0
         remainder = abs(signed_left) % abs(signed_right)
         return (-remainder if signed_left < 0 else remainder) & MASK
     return left if right == 0 else left % right
@@ -447,7 +443,7 @@ class H2TMachine(Machine):
         low = address & ~0x80
         if self.mode == U and 0xC00 <= low <= 0xC1F:
             index = low - 0xC00
-            return index < 3 and bool(self.csr["mcounteren"] >> index & 1)
+            return bool(self.csr["mcounteren"] >> index & 1)        # it has only the bits 0 to 2
         return True
 
     def csr_write(self, address, value):
@@ -517,7 +513,7 @@ class H2TMachine(Machine):
     def exception(self, cause, pc, tval):
         if self.halting():
             # As H2 (spec §3.1): the halt tuple of core.Machine, no CSR written, no retire.
-            addr = 0 if cause in (2, 3, 8, 11) else tval
+            addr = 0 if cause in (2, 3) else tval
             self.halt = (HALT_CAUSE[cause], pc, addr)
             return None
         return self.take_trap(cause, pc, tval)
@@ -525,9 +521,9 @@ class H2TMachine(Machine):
     def pending_interrupt(self):
         if self.halting():
             return None
-        ready = self.mip() & self.csr["mie"]
-        if not ready or (self.mode == M and not self.csr["mstatus"] & MSTATUS_MIE):
+        if self.mode == M and not self.csr["mstatus"] & MSTATUS_MIE:
             return None
+        ready = self.mip() & self.csr["mie"]
         for bit, cause in ((MIP_MEIP, 11), (MIP_MSIP, 3), (MIP_MTIP, 7)):
             if ready & bit:
                 return cause
@@ -559,10 +555,9 @@ class H2TMachine(Machine):
         offset = pc - self.base
         if self.enforce_map and not (0 <= pc < IMEM_END):
             return self.exception(1, pc, pc)
-        if (not self.halting() and 0 <= offset < len(self.words) * 4 and not pc & 3
-                and not self.pmp.allows(pc, 4, "x", self.mode)):
+        word = self.words[offset // 4] if 0 <= offset < len(self.words) * 4 else None
+        if not self.halting() and not self.pmp.allows(pc, 4, "x", self.mode):
             return self.exception(1, pc, pc)
-        word = self.words[offset // 4] if 0 <= offset < len(self.words) * 4 and not pc & 3 else None
         try:
             special = self.system(word, pc) if word is not None else None
         except TrapRaised as trap:
@@ -571,11 +566,10 @@ class H2TMachine(Machine):
             return special
         commit = super().step()
         if self.halt is not None:
-            h2_cause, halt_pc, addr = self.halt
+            h2_cause, halt_pc, addr = self.halt         # never ecall or ebreak: system() raised for them
             self.halt = None
-            cause = {8: 11 if self.mode == M else 8, 9: 3}.get(h2_cause, CORE_CAUSE.get(h2_cause))
-            tval = {2: word, 3: halt_pc, 8: 0, 11: 0}.get(cause, addr)
-            return self.exception(cause, halt_pc, tval if tval is not None else 0)
+            cause = CORE_CAUSE[h2_cause]
+            return self.exception(cause, halt_pc, word if cause == 2 else addr)
         self.minstret = (self.minstret + 1) & MASK64
         return Retire(*commit[:4], self.mode)
 
@@ -632,14 +626,3 @@ class H2TMachine(Machine):
             left, right = self.registers[word >> 15 & 31], self.registers[word >> 20 & 31]
             return self.retire(pc, word, rd, divide(f3, left, right))
         return None
-
-
-def run(words, bus=None, *, base=0, max_steps=4096, halt_on_trap=True, source_level=None):
-    machine = H2TMachine(words, bus, base, halt_on_trap, source_level=source_level)
-    records = []
-    for _ in range(max_steps):
-        record = machine.step()
-        if machine.halt is not None:
-            return records, machine.halt
-        records.append(record)
-    raise ValueError("CPU exceeded instruction budget")

@@ -55,26 +55,34 @@ def hop_intervals(entries, record_words):
     return {"hops": len(stamps), "cycles_per_hop": {"min": gaps[0], "median": gaps[len(gaps) // 2], "max": gaps[-1]}}
 
 
-def summarize_v2(receipt_path, receipt_digest, rtl_root=None):
-    """Offline profile of a 2.0 board receipt (fv2-pynq-k4_75): OUT_TS cycle stamps per hop, per boot.
+def summarize_v2(receipt_path, receipt_digest, locked_target, rtl_root=None):
+    """Offline profile of a 2.0 board receipt: OUT_TS cycle stamps per hop, per boot.
 
-    Only what the board capture holds is reported: output stamps, counts and CRC. There is no retirement or MAC
-    activity in the capture, so CPI and MAC utilisation are None, and physical single-step is not supported.
-    With rtl_root (the RTL NN evidence folder), the same hop intervals from the RTL bench are shown beside them.
+    locked_target gives the locked registry entry and manifest of a target; every case must have run on the bitstream,
+    registers and clock that the manifest names. Only what the board capture holds is reported: output stamps, counts
+    and CRC. There is no retirement or MAC activity in the capture, so CPI and MAC utilisation are None, and physical
+    single-step is not supported. With rtl_root (the RTL NN evidence folder), the same hop intervals from the RTL bench
+    are shown beside them.
     """
     receipt = json.loads(verified_bytes(receipt_path, receipt_digest, limit=1 << 20))
-    if (receipt["exit"] != 0 or receipt["evidence_level"] != "BOARD_MEASURED"
-            or receipt["target"] != "fv2-pynq-k4_75"):
-        raise ValueError("not a passing BOARD_MEASURED receipt for fv2-pynq-k4_75")
-    clock, cases = None, {}
+    if receipt["exit"] != 0 or receipt["evidence_level"] != "BOARD_MEASURED":
+        raise ValueError("not a passing BOARD_MEASURED receipt")
+    entry, manifest = locked_target(receipt["target"])
+    if receipt["contract_sha256"] != entry["contract_sha256"]:
+        raise ValueError("the receipt was made with another contract of this target")
+    board = manifest["board"]
+    registers, clock = board["expected_registers"], board["fclk0_mhz"]
+    expected = {"id": int(registers["ID"], 16), "candidate": registers["CAND_ID"], "params": int(registers["PARAMS"], 16),
+                "clock_mhz": clock, "bitstream_sha256": {"fv2.bit": board["bitstream"]["sha256"],
+                                                         "fv2.hwh": board["hwh"]["sha256"]}}
+    cases = {}
     for case, audit in receipt["cases"].items():
         name = f"{case}.jsonl"
         raw = verified_bytes(receipt_path.parent / name, receipt["files_sha256"][name], limit=1 << 22)
-        events = [json.loads(line) for line in raw.splitlines() if line]
+        events = [json.loads(line) for line in raw.splitlines()]
         identity = next(e for e in events if e["event"] == "identity")
-        if (identity["id"], identity["candidate"], identity["params"]) != (0xF2B00100, 4, 0x90083128):
-            raise ValueError(f"{case}: unexpected PL identity")
-        clock = identity["clock_mhz"]
+        if {key: identity.get(key) for key in expected} != expected:
+            raise ValueError(f"{case}: registers, clock or bitstream differ from the locked {receipt['target']}")
         boots = [e for e in events if e["event"] == "boot"]
         record = 1 if "hops" not in audit["boots"][0] else len(boots[0]["entries"]) // audit["boots"][0]["hops"]
         rows = []

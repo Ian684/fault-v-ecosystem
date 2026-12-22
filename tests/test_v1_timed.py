@@ -12,7 +12,7 @@ from core import run as run_functional  # noqa: E402
 from firmware import inspect  # noqa: E402
 from soc import LabInput, WordBus  # noqa: E402
 from v1_cycles import FROZEN, VALIDATED, predict, timeline  # noqa: E402
-from v1_timed import COMPARED, Spent, TimedBus, report, run, windows  # noqa: E402
+from v1_timed import COMPARED, Spent, TimedBus, fixed_cycles, report, run, windows  # noqa: E402
 
 PROFILE, LOCK = load_profile("fv1-asic-core")
 EBREAK, FENCE, NOP = 0x00100073, 0x0000000F, 0x00000013
@@ -170,6 +170,8 @@ class TimedTests(unittest.TestCase):
         setup = job(ACC, a=0x10000000, b=0x10000021, dst=0x10000100, count=8)
         self.execute([*setup, store(8, ACC, 0), load(5, ACC, STATUS), store(8, ACC, SRC_B)])
         self.assertEqual((self.halt[0], self.values[-2], self.bus.busy_cycles["accelerator"]), (9, 6 | 2 << 8, 0))
+        self.execute([*setup, store(8, ACC, 0), *[NOP] * 12, load(5, ACC, STATUS)])     # nor later
+        self.assertEqual((self.values[-1], self.bus.busy_cycles["accelerator"]), (6 | 2 << 8, 0))
 
     def test_the_uart_holds_the_next_byte_until_the_frame_is_out(self):
         # 16 cycles per bit: a byte accepted in cycle c lets the next one in at c + 161.
@@ -200,6 +202,30 @@ class TimedTests(unittest.TestCase):
 
     def test_windows_need_a_start(self):
         self.assertEqual(windows([(2, 5), (1, 10), (8, 11), (2, 17), (2, 20), (7, 21)]), [7])
+        self.execute([store(8, IO, GPIO), store(8, IO, GPIO), addi(7, 0, 2), store(7, IO, GPIO)])
+        self.assertEqual(windows(self.bus.marks), [8 + 6 + 8])                          # the same value again is no new start
+
+    def test_cycles_are_counted_from_1_to_2_whatever_lies_between(self):
+        bus = TimedBus(PROFILE)
+        spent = Spent(bus)
+        for value, cycle, counted in ((8, 10, 0), (2, 20, 0), (1, 30, 0), (8, 40, 10), (9, 50, 20), (2, 60, 30), (8, 70, 30)):
+            bus.marks.append((value, cycle))
+            spent.retire(cycle, (0,))
+            self.assertEqual(sum(spent.cycles.values()), counted, value)
+
+    def test_custom_instructions(self):
+        for index, cycles in enumerate((8, 8, 8, 8, 9, 9, 8, 8, 9, 8, 9, 8)):           # as measured for O01
+            word = index << 12 if index < 4 else 1 << 25 | index - 4 << 12
+            self.assertEqual(fixed_cycles(word | 0x0B), cycles)
+
+    def test_the_report_names_what_the_run_used(self):
+        setup = [*job(DMA, a=0x10000000, dst=0x10010000, count=4), store(8, DMA, 0), *[NOP] * 9, load(5, DMA, STATUS)]
+        self.execute(setup)
+        self.assertEqual({key: value for key, value in report(self.bus, "x").items() if "cycles" in key}, {
+            "cycles": self.bus.now, "gpio_1_to_2_cycles": [], "engine_busy_cycles": {"dma": 24, "accelerator": 0}, "cpu_port_wait_cycles": 0})
+        for count in (0, 1, 2):
+            self.execute([store(8, IO, UART)] * count)
+            self.assertEqual(report(self.bus, "x").get("uart_frame_cycles"), 161 if count > 1 else None)
 
     def test_long_programs_keep_no_transactions(self):
         setup = job(ACC, a=0x10000000, b=0x10000020, dst=0x10000100, count=8)

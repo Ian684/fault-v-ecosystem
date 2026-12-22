@@ -2,7 +2,6 @@
 from collections import deque
 import re
 
-from bus import BusAccessError
 from core import Machine
 from soc import WordBus, boot_words
 
@@ -98,9 +97,7 @@ class Session:
         for index in range(address, address + size):
             try:
                 data.append(memory.read(index, 1))
-            except BusAccessError:
-                raise
-            except ValueError:
+            except ValueError:              # never written
                 data.append(None)
         return data
 

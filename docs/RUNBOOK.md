@@ -196,6 +196,29 @@ python -B tests/mutate_refusals.py packages/fault-lab/evidence_index.py test_evi
 python -B tests/mutate_refusals.py packages/fault-lab/run_schema.py test_evidence_index
 ```
 
+The same tool keeps the simulator, the debugger and the firmware checks covered. A line that names a number leaves that many conditions unnoticed; each of them was read and only repeats another check or skips needless work.
+
+```powershell
+python -B tests/mutate_refusals.py packages/fault-sdk/firmware.py test_firmware_refusals
+python -B tests/mutate_refusals.py packages/fault-sdk/uart_boot.py test_uart_boot
+python -B tests/mutate_refusals.py packages/fault-nn/kernel_plan.py test_nn_plan
+python -B tests/mutate_refusals.py packages/fault-cc/lower_v2.py test_lower_v2
+python -B tests/mutate_refusals.py packages/fault-debug/session.py test_debug_session test_sim_state
+python -B tests/mutate_refusals.py packages/fault-debug/board_profile.py test_board_profile
+python -B tests/mutate_refusals.py packages/fault-debug/profiler.py test_debug_offline
+python -B tests/mutate_refusals.py packages/fault-debug/trace.py test_debug_offline
+python -B tests/mutate_refusals.py packages/fault-debug/waveform.py test_debug_offline
+python -B tests/mutate_refusals.py packages/fault-sim/bus.py test_sim_bus test_sim_state
+python -B tests/mutate_refusals.py packages/fault-sim/custom.py test_custom
+python -B tests/mutate_refusals.py packages/fault-sim/core.py test_isa_replay test_sim_state test_h2t_sim test_h2t_rules test_v2_sim test_firmware_refusals   # 5
+python -B tests/mutate_refusals.py packages/fault-sim/soc.py test_sim_bus test_soc_dma test_sim_state
+python -B tests/mutate_refusals.py packages/fault-sim/soc_v2.py test_v2_sim test_sim_bus
+python -B tests/mutate_refusals.py packages/fault-sim/seq_v2.py test_seq_v2
+python -B tests/mutate_refusals.py packages/fault-sim/h2t.py test_h2t_rules test_h2t_sim test_h2t_interrupt_sources   # 1
+python -B tests/mutate_refusals.py packages/fault-sim/v1_cycles.py test_o01_cycles
+python -B tests/mutate_refusals.py packages/fault-sim/v1_timed.py test_v1_timed   # 1
+```
+
 ## LAB04 and INT05
 
 LAB04 needs the owner's approval of exactly `contracts/lab04_registration.json` first ([ADR 0052](adr/0052-lab04-registration.md)). The run then takes about 1.5 hours inside WSL and needs no board. After a crash the same command goes on with the missing simulations.

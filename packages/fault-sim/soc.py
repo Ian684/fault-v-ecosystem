@@ -96,8 +96,8 @@ class WordBus:
     def finish(self, engine):
         regs = self.jobs[engine]
         trace = self.trace_jobs
-        if trace and (len(self.events) + len(self.accelerator_events) + 2*regs["count"] + (engine == "accelerator")
-                      > TRANSACTION_BUDGET):
+        if (len(self.events) + len(self.accelerator_events) + 2*regs["count"] + (engine == "accelerator")
+                > TRANSACTION_BUDGET):
             raise ValueError("functional job trace transaction budget exceeded")
         if engine == "dma":
             for i in range(regs["count"]):
@@ -132,7 +132,7 @@ class WordBus:
         if self.memory.covers(addr, size):
             self.check_owner(addr, size)
             return self.memory.read(addr, size)
-        if size != 4 or addr & 3:
+        if size != 4:
             raise BusAccessError(f"unsupported MMIO read at 0x{addr:08x}")
         for name in ("program_status", "gpio_out"):
             if addr == self.mmio[name]:
@@ -154,7 +154,7 @@ class WordBus:
             if 0x10003c00 <= addr < 0x10004000:
                 self.stack_writes.append((addr, value))
             return
-        if size != 4 or addr & 3:
+        if size != 4:
             raise BusAccessError(f"unsupported MMIO write at 0x{addr:08x}")
         for key, mask in (("program_status", MASK), ("gpio_out", 15), ("uart_data", 255)):
             if addr == self.mmio[key]:

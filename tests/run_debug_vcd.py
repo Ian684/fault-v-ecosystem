@@ -14,6 +14,32 @@ def fixture(body, unit="1 ns", variables="$var wire 1 ! sig $end"):
     return f"$timescale {unit} $end\n$scope module top $end\n{variables}\n$upscope $end\n$enddefinitions $end\n{body}"
 
 
+# name, file, signal, expected changes
+GOOD = [
+    ("states", fixture("#0\n0!\n#2\nx!\n#3\nZ!\n"), "top.sig", [(0, "0"), (2_000_000, "x"), (3_000_000, "z")]),
+    ("units_ns", fixture("#2\n1!\n"), "top.sig", [(2_000_000, "1")]),
+    ("units_ps", fixture("#2000\n1!\n", "1 ps"), "top.sig", [(2_000_000, "1")]),
+    ("vectors", fixture("#1\nb10 %\n#2\nbx %\n#3\nbz1 %\n", variables="$var reg 4 % value [3:0] $end"),
+     "top.value", [(1_000_000, "0010"), (2_000_000, "xxxx"), (3_000_000, "zzz1")]),
+    ("dumpvars", fixture("$dumpvars\n0!\n$end\n#4\n1!\n"), "top.sig", [(0, "0"), (4_000_000, "1")]),
+    ("dump_gaps", fixture("#1\n$dumpoff\nx!\n$end\n#3\n$dumpon\n1!\n$end\n"),
+     "top.sig", [(1_000_000, "x"), (3_000_000, "1")]),
+    ("alias", fixture("#1\n1!\n", variables="$var wire 1 ! sig $end\n$var reg 1 ! alias $end"),
+     "top.alias", [(1_000_000, "1")]),
+]
+# name, file, signal, message
+BAD = [
+    ("truncated_dump", fixture("$dumpvars\n0!\n"), "top.sig", "truncated VCD"),
+    ("time_reversal", fixture("#2\n0!\n#1\n1!\n"), "top.sig", "timestamps moved backwards"),
+    ("undeclared", fixture("1%\n"), "top.sig", "undeclared VCD identifier"),
+    ("real", fixture("r1.0 !\n", variables="$var real 1 ! sig $end"), "top.sig", "unsupported or ambiguous"),
+    ("missing_signal", fixture("0!\n"), "top.missing", "selected VCD signal is missing"),
+    ("overflow_width", fixture("b11 !\n"), "top.sig", "exceeds its width"),
+    ("bad_end", fixture("#2\n1!\n"), "top.sig", "unexpected final timestamp"),
+    ("missing_scale", fixture("0!\n").split("\n", 1)[1], "top.sig", "incomplete VCD header"),
+]
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--soc", type=Path, help="Also verify an SDK RTL run with a captured VCD")
@@ -21,31 +47,9 @@ def main():
     run_id = datetime.now(timezone.utc).strftime("k5-debug-vcd-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     folder = ROOT / "evidence" / run_id
     folder.mkdir()
-    good = [
-        ("states", fixture("#0\n0!\n#2\nx!\n#3\nZ!\n"), "top.sig", [(0, "0"), (2_000_000, "x"), (3_000_000, "z")]),
-        ("units_ns", fixture("#2\n1!\n"), "top.sig", [(2_000_000, "1")]),
-        ("units_ps", fixture("#2000\n1!\n", "1 ps"), "top.sig", [(2_000_000, "1")]),
-        ("vectors", fixture("#1\nb10 %\n#2\nbx %\n#3\nbz1 %\n", variables="$var reg 4 % value [3:0] $end"),
-         "top.value", [(1_000_000, "0010"), (2_000_000, "xxxx"), (3_000_000, "zzz1")]),
-        ("dumpvars", fixture("$dumpvars\n0!\n$end\n#4\n1!\n"), "top.sig", [(0, "0"), (4_000_000, "1")]),
-        ("dump_gaps", fixture("#1\n$dumpoff\nx!\n$end\n#3\n$dumpon\n1!\n$end\n"),
-         "top.sig", [(1_000_000, "x"), (3_000_000, "1")]),
-        ("alias", fixture("#1\n1!\n", variables="$var wire 1 ! sig $end\n$var reg 1 ! alias $end"),
-         "top.alias", [(1_000_000, "1")]),
-    ]
-    bad = [
-        ("truncated_dump", fixture("$dumpvars\n0!\n"), "top.sig", "truncated VCD"),
-        ("time_reversal", fixture("#2\n0!\n#1\n1!\n"), "top.sig", "timestamps moved backwards"),
-        ("undeclared", fixture("1%\n"), "top.sig", "undeclared VCD identifier"),
-        ("real", fixture("r1.0 !\n", variables="$var real 1 ! sig $end"), "top.sig", "unsupported or ambiguous"),
-        ("missing_signal", fixture("0!\n"), "top.missing", "selected VCD signal is missing"),
-        ("overflow_width", fixture("b11 !\n"), "top.sig", "exceeds its width"),
-        ("bad_end", fixture("#2\n1!\n"), "top.sig", "unexpected final timestamp"),
-        ("missing_scale", fixture("0!\n").split("\n", 1)[1], "top.sig", "incomplete VCD header"),
-    ]
     report = {"run_id": run_id, "exit": 1, "positive": [], "rejected": []}
     try:
-        for cases, section in ((good, "positive"), (bad, "rejected")):
+        for cases, section in ((GOOD, "positive"), (BAD, "rejected")):
             for name, content, signal, expected in cases:
                 vcd = folder / f"{name}.vcd"
                 vcd.write_text(content, encoding="ascii", newline="\n")

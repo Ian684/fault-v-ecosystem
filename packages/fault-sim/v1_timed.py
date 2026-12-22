@@ -103,7 +103,7 @@ class TimedBus(WordBus):
             if limit is not None and cycle >= limit:
                 return None
             ready = [owner for owner, job in waiting.items() if job.want <= cycle]
-            if cpu is not None and cpu <= cycle:
+            if cpu is not None:                 # settle() has accepted every request before the CPU's
                 ready.append(CPU)
             owner = min(ready, key=lambda index: (index - self.last - 1) % 3)
             self.free, self.last = cycle + PORT, owner

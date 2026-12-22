@@ -107,6 +107,8 @@ class WordBusTests(unittest.TestCase):
         self.assertEqual(self.status("dma"), DONE)
         self.assertEqual(self.status("accelerator"), DONE)
         self.start("dma", src_a=DMEM + 4, dst=SCRATCH, count=1)                         # the other engine is done
+        self.start("accelerator", **job)                                                # and now the other way round
+        self.assertEqual(self.status("accelerator"), 6 | 5 << 8)
         self.assertEqual(self.status("dma"), DONE)
         self.assertEqual(self.bus.read(SCRATCH), 0x05060708)
 
@@ -135,6 +137,30 @@ class WordBusTests(unittest.TestCase):
                 with self.subTest(address=address, size=size), self.assertRaisesRegex(BusAccessError, "unsupported MMIO"):
                     access()
 
+    def test_uart(self):
+        for value in (0x141, 0x42):
+            self.bus.write(self.mmio["uart_data"], value)
+        self.bus.write(self.mmio["gpio_out"], 7)
+        self.assertEqual(self.bus.uart, [0x41, 0x42])
+        self.bus.uart_tx_idle = False
+        self.assertEqual(self.bus.read(self.mmio["uart_status"]), 2)
+
+    def test_lab_input_gives_one_bit_per_flip_of_the_request(self):
+        out, pins = self.mmio["gpio_out"], self.mmio["gpio_in"]
+
+        def ask(value):
+            self.bus.write(out, value)
+            return self.bus.read(pins)
+        self.assertEqual(ask(9), 0)                                                     # nothing on the pins
+        self.bus.gpio_input = soc.LabInput(bytes((0b10001101, 0b1)))
+        self.assertEqual([ask(8), ask(1), ask(11), ask(0)], [0] * 4)                    # no request, or not a flip
+        got = [ask(9 - i % 2) for i in range(16)]                                       # acknowledge in bit 1, data in bit 0
+        self.assertEqual([value & 1 for value in got], [1, 0, 1, 1, 0, 0, 0, 1, 1] + [0] * 7)
+        self.assertEqual([value >> 1 for value in got], [1, 0] * 8)
+        self.assertEqual([ask(9), ask(8)], [0, 0])                                      # all bits are out: no answer
+        self.bus.gpio_input = soc.LabInput(b"\x01")
+        self.assertEqual([ask(9), ask(9), ask(1), ask(8)], [3, 3, 3, 0])                 # the pins hold their value
+
     def test_stack_writes_are_the_top_kilobyte_of_dmem(self):
         for address in (0x10003BFC, 0x10003C00, 0x10003FFC, SCRATCH):
             self.bus.write(address, 1)
@@ -149,6 +175,25 @@ class WordBusTests(unittest.TestCase):
         self.start("dma", src_a=DMEM, dst=DMEM + 4096, count=1)
         with self.assertRaisesRegex(ValueError, "budget"):
             self.status("dma")
+
+    def test_without_a_trace_there_is_no_limit(self):
+        self.bus = soc.WordBus(self.profile, trace_jobs=False)
+        for index in range(1024):
+            self.bus.write(DMEM + 4 * index, index)
+        for _ in range(9):
+            self.start("dma", src_a=DMEM, dst=DMEM + 4096, count=1024)
+            self.assertEqual(self.status("dma"), DONE)
+        self.start("accelerator", src_a=DMEM, src_b=DMEM + 4096, dst=SCRATCH, count=3)
+        self.assertEqual((self.status("accelerator"), self.bus.read(SCRATCH)), (DONE, 5))
+        self.assertEqual((self.bus.events, self.bus.accelerator_events), ([], []))
+
+
+class BootTests(unittest.TestCase):
+    def test_the_boot_loader_clears_the_rest_of_the_memory(self):
+        image = bytes((1, 0, 0, 0, 2, 0, 0, 0x80))
+        for profile, zeros in (({}, 0), ({"boot_protocol": {"zero_fill_unused_imem": False, "max_words": 4}}, 0),
+                               ({"boot_protocol": {"zero_fill_unused_imem": True, "max_words": 4}}, 2)):
+            self.assertEqual(soc.boot_words(image, profile), [1, 0x80000002] + [0] * zeros)
 
 
 class V2BusTests(unittest.TestCase):
@@ -180,5 +225,7 @@ class V2BusTests(unittest.TestCase):
         self.bus.load(SCRATCH + 4096 - 8, [1, 2])
         self.bus.load(DMEM, [3])
         self.assertEqual((self.bus.read(SCRATCH + 4092), self.bus.read(DMEM, 2)), (2, 3))
+        self.bus.write(DMEM + 2, 0x1234, 2)
+        self.assertEqual(self.bus.read(DMEM), 0x12340003)
         with self.assertRaises(BusAccessError):
             self.bus.load(SCRATCH + 4096, [1])

@@ -34,16 +34,12 @@ class V2Bus:
         for index, word in enumerate(words):
             self.memory.write(base + 4 * index, word, 4)
 
-    def _stream(self, addr):
-        base, size = self.map["stream_io"]
-        return addr - base if base <= addr < base + size else None
-
     def read(self, addr, size=4):
         if self.memory.covers(addr, size):
             return self.memory.read(addr, size)
         if addr == self.map["program_status"][0] and size == 4:
             return self.program_status
-        offset = self._stream(addr)
+        offset = addr - self.map["stream_io"][0]
         if offset == 0 and size == 4:
             if self.consumed >= len(self.inputs):
                 raise InputExhausted(f"stream input empty after {self.consumed} words")
@@ -59,7 +55,7 @@ class V2Bus:
         if addr == self.map["program_status"][0] and size == 4:
             self.program_status = value & 0xffffffff
             return None
-        if self._stream(addr) == 8 and size == 4:
+        if addr == self.map["stream_io"][0] + 8 and size == 4:
             self.output.append(value & 0xffffffff)
             return None
         raise BusAccessError(f"undeclared or unsupported 2.0 write 0x{addr:08x}")

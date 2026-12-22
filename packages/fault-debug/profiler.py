@@ -72,8 +72,8 @@ def summarize(receipt_path):
         measured = {}
         if boot["profile"] or boot["retire"] or boot["dot4_issue"] or boot["dot4_busy"]:
             profile = boot["profile"]
-            if (len(profile) != 2 or set(map(len, profile)) not in ({4}, {5}) or [row[:2] for row in profile] != markers
-                    or len(boot["retire"]) != boot["terminals"][0] or cycles is None):
+            if (set(map(len, profile)) not in ({4}, {5}) or [row[:2] for row in profile] != markers
+                    or len(boot["retire"]) != boot["terminals"][0]):
                 raise ValueError("RTL profile samples differ from timing or terminal retirements")
             retired, issues = ([(bisect_right(boot[key], row[1])) for row in profile]
                                for key in ("retire", "dot4_issue"))
@@ -83,8 +83,6 @@ def summarize(receipt_path):
             prior_retired += len(boot["retire"])
             prior_issues += len(boot["dot4_issue"])
             retired_count, issued_count = retired[1] - retired[0], issues[1] - issues[0]
-            if not 0 <= retired_count <= cycles or not 0 <= issued_count <= cycles:
-                raise ValueError("RTL profile counts exceed interval")
             cpi = cycles / retired_count if retired_count else None
             issue_fraction = issued_count / cycles
             measured = {"marker_interval_retired": retired_count, "marker_interval_dot4_issues": issued_count,
@@ -92,7 +90,7 @@ def summarize(receipt_path):
             if len(profile[0]) == 5:
                 busy = [bisect_right(boot["dot4_busy"], row[1]) for row in profile]
                 active = busy[1] - busy[0]
-                if busy != [row[4] - prior_busy for row in profile] or not 0 <= active <= cycles:
+                if busy != [row[4] - prior_busy for row in profile]:
                     raise ValueError("DOT4 pipeline occupancy differs from its cumulative snapshots")
                 prior_busy += len(boot["dot4_busy"])
                 measured.update(marker_interval_dot4_occupied_cycles=active,

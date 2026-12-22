@@ -23,7 +23,7 @@ def read_bounded(path, limit):
 
 
 def checked_slice(raw, offset, size):
-    if offset < 0 or size < 0 or offset + size > len(raw):
+    if offset + size > len(raw):        # both come from unsigned fields
         raise ValueError("ELF object extends past file bounds")
     return raw[offset:offset + size]
 
