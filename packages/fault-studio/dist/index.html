@@ -145,7 +145,22 @@
           </div>
           <p id="scenario-d-g10-mac"></p>
           <p id="scenario-d-g10-board"></p>
-          <p id="scenario-d-g10-limits">B8／B9 通過憑證的 hop 只比對類別。其他 hop 比對所有 logit 與類別。主語音結果的信賴區間反映說話者之間的差異。外部基準受限於樣本數與週期量測範圍。紀錄缺少逐作業 L1、各記憶體區的讀寫量及堆疊最高用量。f9 未評估獨立測試集準確率，B8／B9 未建置 FPGA。</p>
+          <p id="scenario-d-g10-limits">B8／B9 通過憑證的 hop 只比對類別。其他 hop 比對所有 logit 與類別。主語音結果的信賴區間反映說話者之間的差異。外部基準受限於樣本數與週期量測範圍。G10 紀錄缺少逐作業 L1、各記憶體區的讀寫量及堆疊最高用量，已在 G10b 補收（見下方）。f9 未評估獨立測試集準確率，B8／B9 未建置 FPGA。</p>
+        </section>
+        <section id="scenario-d-g10b" aria-labelledby="scenario-d-g10b-title">
+          <h3 id="scenario-d-g10b-title">G10b 心電圖（第三個資料集）</h3>
+          <p id="scenario-d-g10b-source" style="overflow-wrap: anywhere"></p>
+          <p id="scenario-d-g10b-accuracy"></p>
+          <div style="overflow-x: auto">
+            <table aria-label="G10b 判定與配對統計">
+              <thead><tr><th scope="col">判定項目</th><th scope="col">結果</th><th scope="col">SIM 中位數</th><th scope="col">95% 信賴區間</th></tr></thead>
+              <tbody id="scenario-d-g10b-rows"></tbody>
+            </table>
+          </div>
+          <p id="scenario-d-g10b-board"></p>
+          <p id="scenario-d-g10b-x"></p>
+          <p id="scenario-d-g10b-overhead"></p>
+          <p id="scenario-d-g10b-limits">準確率是模型本身的性質，INT8 由生態系的參考實作從 PTB-XL 原始資料重算。G10b-J 不成立是事先登記的負面結果，照實列出。每位病人只跑一次確定性模擬，信賴區間反映病人之間的差異。沒有實測能量，也沒有第四個資料集或 100 MHz。</p>
         </section>
         <p class="secondary-text" id="scenario-d-sources"></p>
       </div>

@@ -32,7 +32,7 @@ with TemporaryDirectory(dir=sys.argv[1]) as scratch:
     source = serve.ROOT / "evidence"
     serve.ROOT = Path(scratch)
     destination = serve.ROOT / "evidence"
-    for run in sys.argv[2:]:
+    for run in sys.argv[2:] + [run for run, _ in serve.G10B.values()]:
         copytree(source / run, destination / run)
     serve.scenario_d_report()
     rejections = {}

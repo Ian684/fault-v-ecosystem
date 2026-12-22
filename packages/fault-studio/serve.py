@@ -31,6 +31,60 @@ G10_BOARD = ("k8-g10-board-audit-20261212T145559Z-e9875c7f",
 # The archived board receipt binds this build and cell in its scope and bundle identities.
 G10_BOARD_BUILD = "K4_50"
 G10_BOARD_CELL = {"model": "kws10_primary_flat", "hop": 256}
+# G10b (O07, PTB-XL ECG, hardware ADR-0037): SIM recompute, fold-10 accuracy, board audit, LAB11 overhead audit.
+G10B = {
+    "sim": ("k5-g10b-audit-20261221T111136Z-1d95988b",
+            "4742038eea8afbdb545254ad3b1dbb24f408aab1f454671ad1372db29c823ae8"),
+    "accuracy": ("k5-g10b-accuracy-20261221T123512Z-29503649",
+                 "5e9c65af2b7374fbf3216f719d99a624fdda9d88483b557d6225b7466c4061a3"),
+    "board": ("k8-g10b-board-audit-20261221T130748Z-0c4e47f1",
+              "1e10f5d4b892c55e984609d039f9b61af1940380308d2e531d9f65562d4a96cb"),
+    "overhead": ("k8-lab11-overhead-audit-20261221T141803Z-cf7cb45b",
+                 "278daca547e09b196be3ede01f45e909c060f630d3dbf4bb16d2ba45b5243a3f"),
+}
+
+
+def g10b_report():
+    receipts = {}
+    for part, (run, digest) in G10B.items():
+        folder = ROOT / "evidence" / run
+        receipt = json.loads(checked(folder / "receipt.json", digest))
+        if receipt["exit"] != 0 or receipt["run_id"] != run or receipt.get("problems"):
+            raise ValueError("G10b audit receipt did not pass")
+        for name, checksum in receipt.get("files_sha256", {}).items():
+            checked(folder / name, checksum)
+        receipts[part] = receipt
+    sim, acc, board, overhead = (receipts[k] for k in ("sim", "accuracy", "board", "overhead"))
+    primary = sim["primary"]
+    j_sim = primary["G10b-J_B7_over_B10"]
+    pair = board["pair_B7_over_B10_board"]
+    x = board["g10b_x"]
+    bundles = board["bundles"]
+    if (pair["median"] != j_sim["median"] or pair["verdict"] != sim["verdicts"]["G10b-J"]
+            or x["class_mismatches"] or x["logit_mismatches"] or x["verdict"] != "SUPPORTED"
+            or any(bundles[c]["sim_l2_differing"] for c in ("B10", "B7"))
+            or not sim["b10_primary_exact"] or not acc["models"]["ecg5_flat"]["primary"]):
+        raise ValueError("G10b results disagree across the audit receipts")
+    flat = acc["models"]["ecg5_flat"]
+    return {
+        "hardware_commit": sim["hardware_commit"], "board_commit": board["upstream_commit"],
+        "records": sim["records"], "status_counts": sim["status_counts"], "units": len(sim["registered_units"]),
+        "rows": {"G10b-R": {"pair": primary["G10b-R_B6_over_B10"], "verdict": sim["verdicts"]["G10b-R"]},
+                 "G10b-J": {"pair": j_sim, "verdict": sim["verdicts"]["G10b-J"]}},
+        "accuracy": {"dataset": acc["dataset"]["version"], "records": acc["records"], "patients": acc["patients"],
+                     "windows": flat["windows"], "int8_acc": flat["int8_acc"],
+                     "ci95": flat["int8_acc_ci95_patient_bootstrap"], "macro_f1": flat["int8_macro_f1"],
+                     "classes": acc["classes"]},
+        "board": {"bit_sha256": board["bit_sha256"], "fclk0_mhz": bundles["B10"]["fclk0_mhz"],
+                  "hops": {c: bundles[c]["hops_exact"] for c in ("B10", "B7", "B6")},
+                  "sim_l2_equal": {c: bundles[c]["sim_l2_equal"] for c in ("B10", "B7")},
+                  "pair": pair, "x": x},
+        "overhead": {"ecg_cells": overhead["counts"]["ecg"]["ok_with_overhead"],
+                     "ecg_hops": overhead["counts"]["ecg"]["hops"],
+                     "speech_cells": overhead["counts"]["speech"]["ok_with_overhead"],
+                     "report_values": overhead["report_values_compared"]},
+        "runs": {part: run for part, (run, _) in G10B.items()},
+    }
 
 
 def scenario_d_report():
@@ -94,6 +148,7 @@ def scenario_d_report():
                       "hops": {name: configs[name]["hops_exact"] for name in ("B10", "B7", "B6")},
                       "sim_l2_equal": {name: configs[name]["sim_l2_equal"] for name in ("B10", "B7")},
                       "pair": board["pair_B7_over_B10"], "r03": board["r03_on_board"]},
+        "g10b": g10b_report(),
     }
 
 

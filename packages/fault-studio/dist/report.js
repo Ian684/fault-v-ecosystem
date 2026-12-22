@@ -376,7 +376,7 @@ function bindScenarioD() {
     try {
       const response = await fetch("/api/scenario-d");
       if (!response.ok) throw new Error("Scenario D receipt check failed");
-      const { policy, fpga, g10, g10_board: board } = await response.json();
+      const { policy, fpga, g10, g10_board: board, g10b } = await response.json();
       setRows("scenario-d-policy", Object.entries(policy.schemes).map(([scheme, evidence]) => [
         scheme, evidence.head_cycles.ALWAYS_FULL, evidence.head_cycles.CERT_FULL,
         evidence.head_cycles.FIXED_CLASS, evidence.early_exits
@@ -414,8 +414,30 @@ function bindScenarioD() {
         `B10、B7、B6 各 ${board.hops.B10}、${board.hops.B7}、${board.hops.B6} 個 hop 全部正確 · ` +
         `B10、B7 實板 L2 與 SIM 相同 ${board.sim_l2_equal.B10}、${board.sim_l2_equal.B7} 個 hop · ` +
         `B7／B10 中位數 ${board.pair.median.toFixed(4)}（95% 信賴區間 ${board.pair.ci95.map((v) => v.toFixed(4)).join(" 至 ")}），R03 ${verdict[board.r03]} · B6 的 L2 受主機餵資料限制，只檢查正確性`;
+      const percent = (value) => (100 * value).toFixed(2) + "%";
+      document.getElementById("scenario-d-g10b-source").textContent =
+        `硬體提交 ${g10b.hardware_commit}（SIM）與 ${g10b.board_commit}（上板工具）· ${g10b.records} 筆紀錄全部 OK · ${g10b.units} 位配對病人 · ecg5_flat · hop 32`;
+      const acc = g10b.accuracy;
+      document.getElementById("scenario-d-g10b-accuracy").textContent =
+        `${acc.dataset} fold 10：${acc.records} 筆、${acc.patients} 位病人、${acc.windows} 個窗口 · 五類（${acc.classes.join("、")}）` +
+        `· INT8 準確率 ${percent(acc.int8_acc)}（病人 bootstrap 95% 信賴區間 ${acc.ci95.map(percent).join(" 至 ")}）· macro-F1 ${acc.macro_f1.toFixed(4)}`;
+      setRows("scenario-d-g10b-rows", ["G10b-R", "G10b-J"].map((id) => {
+        const { pair, verdict: label } = g10b.rows[id];
+        return [`${id} ${pair.key[0]}／${pair.key[1]}`, verdict[label], fixed4(pair.median), pair.ci95.map(fixed4).join(" 至 ")];
+      }));
+      const b = g10b.board;
+      document.getElementById("scenario-d-g10b-board").textContent =
+        `實板（PYNQ-Z2 K4_50，${b.fclk0_mhz} MHz）· B10、B7、B6 各 ${b.hops.B10}、${b.hops.B7}、${b.hops.B6} 個 hop 全部正確 · ` +
+        `B10、B7 實板 L2 與 SIM 相同 ${b.sim_l2_equal.B10}、${b.sim_l2_equal.B7} 個 hop · B7／B10 實板中位數 ${fixed4(b.pair.median)}，${verdict[b.pair.verdict]}`;
+      document.getElementById("scenario-d-g10b-x").textContent =
+        `G10b-X 實板正確性：fold 10 全部 ${b.x.records} 筆、${b.x.hops_checked} 個 hop、${b.x.distinct_full_windows} 個完整窗口 · ` +
+        `類別不一致 ${b.x.class_mismatches}、logit 不一致 ${b.x.logit_mismatches} · ${verdict[b.x.verdict]}`;
+      const o = g10b.overhead;
+      document.getElementById("scenario-d-g10b-overhead").textContent =
+        `LAB11 開銷紀錄：心電圖 ${o.ecg_cells} 格、${o.ecg_hops} 個 hop 與語音補充 ${o.speech_cells} 格都有逐作業 L1、各記憶體區讀寫量與堆疊高峰，報告的 ${o.report_values} 個數字重算一致`;
       document.getElementById("scenario-d-sources").textContent =
-        `G6 收據 ${policy.run} · G7 收據 ${fpga.run} · G10 收據 ${g10.run} · G10 實板收據 ${board.run}`;
+        `G6 收據 ${policy.run} · G7 收據 ${fpga.run} · G10 收據 ${g10.run} · G10 實板收據 ${board.run} · ` +
+        `G10b 收據 ${g10b.runs.sim}、${g10b.runs.accuracy}、${g10b.runs.board}、${g10b.runs.overhead}`;
       result.hidden = false;
       status.textContent = "情境 D 收據核對通過";
     } catch {
