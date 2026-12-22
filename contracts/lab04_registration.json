@@ -1,0 +1,40 @@
+{
+ "format": "fv-lab04-registration/1",
+ "document": "docs/adr/0052-lab04-registration.md",
+ "hardware": {"firmware_and_testbenches": "e2cd0debe5d5331e9da0c381e1e5ef90f566e9d1", "models_streams_and_b10": "b52a28558424e7041dd082898687d89ae43bf611"},
+ "external": {"picorv32": "ef203c2b0a3fb793280f5114941416c425c5b461", "cv32e40p": "360d272898d81806be3377193870dbf83a3ea79f"},
+ "cores": {
+  "B3": {"rtl": "v2/rtl/v1_zmmul_p", "flags": ["-march=rv32i_zmmul"]},
+  "B4": {"rtl": "picorv32", "flags": ["-march=rv32im"]},
+  "B5": {"rtl": "cv32e40p with COREV_PULP=1", "flags": ["-march=rv32im", "-DB5_XPULP"]}
+ },
+ "candidate": "B10",
+ "models": {"ecg5_flat": "cb1cc9699ce49ab3b842a8d16582b3391928559449e55a2841c902e8a385aade", "ecg5_gap": "67520164150cb76d842d3f374c7b775157f4bd7664f176fdf8512b82006c284e"},
+ "cells": [
+  ["ecg5_flat", 32, 71],
+  ["ecg5_flat", 64, 45],
+  ["ecg5_gap", 32, 156],
+  ["ecg5_gap", 64, 78]
+ ],
+ "primary": ["B5", "ecg5_flat", 32],
+ "units": ["9", "38", "40", "57", "59", "63", "65", "75", "76", "79", "93", "100", "112", "115", "116", "117", "128", "129", "157", "160", "167", "172", "175", "180", "201", "203", "208", "210", "240", "241"],
+ "units_manifest": {"path": "evidence/runs/g10b_frozen_20261221T015517Z_2f2a079/test_streams_manifest.json", "sha256": "cc4aee26fbefac54d7e12b3fc657cce729142760482f2131945e66ee55d4c050"},
+ "b10_hashes": {"path": "evidence/runs/g10b_frozen_20261221T015517Z_2f2a079/raw_cells.sha256", "sha256": "6a4da97c89508870855fa38d963f0be20f7ed0f02c886dc95a2a5658402b1565"},
+ "b10_records": {"path": "evidence/k5-g10b-audit-20261221T111136Z-1d95988b/records.tar.gz", "sha256": "c439468c7fed7b2273deb87099eef9baa6f98c30b7481247b1d7df6d2aa76c29"},
+ "statistics": {"warmup": 3, "draws": 2000, "seed": 20261203, "min_units": 30, "min_effect": 0.05},
+ "pilot": "lab04-ecg-pilot-20261222T081335Z-b7487064",
+ "synthesis": "lab04-synth-20261222T084021Z-d3a1bc31",
+ "board": "NOT_RUN",
+ "tools": ["Verilator 5.020 2024-01-01 rev (Debian 5.020-1)", "riscv64-unknown-elf-gcc (13.2.0-11ubuntu1+12) 13.2.0"],
+ "locked_files": {
+  "docs/adr/0052-lab04-registration.md": "101a237fec1aa443119fda9d9d2908ad8a4db777704b193d5ece7a0d55dd9fcc",
+  "tests/run_lab04_registered.py": "f66928e2ee1efa6afa1e4e9ba8b4709ba687b380d882e2051bc984deff83c281",
+  "tests/lab04_registered.py": "cdf4c7e262bd28f266253a85521856cf330738894897ee7303b6ac8514dbd0c9",
+  "tests/lab04_checks.py": "8c69b90dc82d6038a13e5f952185dfd0da6d167abc1333904fc61d249e52ae19",
+  "tests/run_lab04.py": "73a1f9ef3fbcabb972f385cad185120210cb1d718dd0faca37809e3d553beea3",
+  "tests/run_lab04_ecg.py": "55c05464187dd19c6716a88f250774d67de6af8d4e22010070a429bb6f1b1e1c",
+  "tests/lab04_ecg_build.sh": "7b060e7a5e95c1a66bc34065699f90980232b4e87370d651d9f74aa1a39a7f71",
+  "packages/fault-lab/int8_reference.py": "681c1b4c0cb5ed50197a4c88127a7ce73de4fb2ac949984880945255b3b326ad",
+  "packages/fault-lab/paired_stats.py": "e3a2c0d52dd46bb0383b78a666f67ddc65a96a68678db8da6e24be351a9d7d79"
+ }
+}

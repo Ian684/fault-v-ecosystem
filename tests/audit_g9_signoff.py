@@ -1,9 +1,7 @@
-"""Recompute a frozen H2-family sign-off (G9 so2; later H2C) from pinned Git bytes and the Ubuntu-D report archive.
+"""Recompute the G9 sign-off so2 from pinned Git bytes and the Ubuntu-D report archive (ADR 0031).
 
-Every run-specific value lives in one profile in PROFILES; the checks are shared. The default profile g9-so2 is the
-audit of ADR 0031 and must reproduce its receipt. A new profile is filled only from the hardware's frozen manifest
-(meta.json in Git) and its report; the numbers in "claims" are what the hardware states, and each is recomputed
-here from the raw reports before it is accepted.
+Every run-specific value lives in the profile. The numbers that the hardware states are recomputed here from the raw
+reports before they are accepted. tests/audit_h2c_signoff.py uses the report readers below for the H2C core.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +29,6 @@ G9_REPORT_SHA = {
     ("nom", "max"): "a798b4fc14dfe4d27cc3348696d698954d10a7200205c7ace1e6ebe9fe8996b4",
 }
 
-TO_FILL = "TO_FILL"
 PROFILES = {
     "g9-so2": dict(
         pin="f319ccc", so="v2/evidence/g9/so2", tag="so2",
@@ -44,27 +41,13 @@ PROFILES = {
         lvs_bad=43, setup_ns=8.40, hold_ns=.137, ir_mV=.585,
         input_odb="inputs/k5r_so2_frozen.odb", top="fault_v_asic_top",
         sources="g9", pvt=None),
-    # Caravel user area with the H2T SoC. The filled values were read on 2026-12-22 from the committed scripts and the
-    # unfrozen so1 run; the audit checks every one of them again. TO_FILL values come only from the hardware's frozen
-    # manifest and report. pvt is {(pvt, rc): (setup_ns, hold_ns)} as the hardware reports it.
-    "h2c": dict(
-        pin=TO_FILL, so=TO_FILL, tag=TO_FILL, wsl=TO_FILL, meta_sha=TO_FILL,
-        report_sha={(rc, kind): TO_FILL for rc in ("max", "min", "nom") for kind in ("min", "max")},
-        run_prefix="k8-h2c-signoff-audit-",
-        scope="Independent record review of the H2C sign-off. No silicon or tool rerun.",
-        documents=TO_FILL, clock="core_clk", period_ns=40, die_um=[2904, 3507], macros=18,
-        large_artifacts=TO_FILL, beol_categories=155, lvs_bad=TO_FILL, setup_ns=TO_FILL, hold_ns=TO_FILL,
-        ir_mV=TO_FILL, input_odb=TO_FILL, top="fault_v_h2c_top", sources="h2t", pvt=TO_FILL),
 }
 P = PROFILES["g9-so2"]
 
 
 def use(name):
     global P
-    profile = PROFILES[name]
-    missing = sorted(k for k, v in profile.items() if v == TO_FILL or k == "report_sha" and TO_FILL in v.values())
-    require(not missing, f"profile {name} waits for the hardware freeze: {', '.join(missing)}")
-    P = profile
+    P = PROFILES[name]
     return P
 
 

@@ -1,0 +1,36 @@
+{
+ "run_id": "k8-h2c-signoff-audit-20261222T175058Z-5f832206",
+ "exit": 0,
+ "evidence_level": "ROUTED",
+ "hardware_commit": "9acd9f32713d0f78acbad36c501b7dcd1b205372",
+ "signoff": "p5_h2c_signoff_so3_20261222T142706Z_782b713",
+ "scope": "Independent record review of the H2C core sign-off so3. No silicon, no tool rerun, not the final freeze.",
+ "software_sha256": {
+  "audit_h2c_signoff.py": "f845719006d84eccab4613195759abdc7826482956f9a8249a55f66cdc56b83d",
+  "audit_g9_signoff.py": "48469e05a65c00665a70f564f5851ee3722c314e4feeb6f6412af664161fe217"
+ },
+ "claims_reproduced": {
+  "setup_ns": 10.66,
+  "hold_ns": 0.196,
+  "checks": 59,
+  "cones": 12565,
+  "slew_markers_ss": 324,
+  "lvs_control": 71
+ },
+ "findings": [
+  "The report of the interlayer DRC does not name the layout it read, and the receipts in Git hold neither that hash chain (final fill, canonical fill, filled layout) nor the hash of the new DRC deck. We closed the gap from the sign-off folder in WSL.",
+  "meta.json lists the sign-off scripts as uncommitted changes and has no hash of them. They were committed two minutes later, so Git cannot show which version ran.",
+  "ir_drop_worst_v in meta.json is the drop on VPWR (0.457 mV). The worst of both nets is VGND with 0.461 mV."
+ ],
+ "open": [
+  "The layout, DEF, parasitics and full EM reports in WSL were not read by us. No DRC, LVS or timing tool was run again.",
+  "No gate-level run with delays. The gate-level run is functional, the timing is static.",
+  "The SRAM macro has timing data for the typical corner only, so its slow and fast corners are not covered by the nine corners.",
+  "324 slew markers on SRAM pins in the slow corner. The hardware reports them as well.",
+  "The user project wrapper and the official precheck. The core is not the final freeze before they pass.",
+  "No silicon."
+ ],
+ "files_sha256": {
+  "audit.json": "ff7fd4735da74910e6de0d276170903ca755825fb3615f7d6061a7caecc07713"
+ }
+}

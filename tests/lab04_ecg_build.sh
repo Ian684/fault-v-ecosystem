@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the three LAB04 simulators in the folder staged by run_lab04_ecg.py. Same flags as lab04.sh, one after another
-# to keep the memory use low.
+# to keep the memory use low. VERILATOR_FLAGS adds flags for a faster simulator (the registered run uses it).
 set -euo pipefail
 cd "$1"
 verilator --version
@@ -11,7 +11,7 @@ mapfile -t cv < <(sed 's/\r$//;s|${DESIGN_RTL_DIR}|rtl|g' cv32e40p_manifest.flis
 build() {
     local core=$1 top=$2
     shift 2
-    verilator --binary -j 4 --timing -Wno-fatal --top-module "$top" --Mdir "$core" -o sim "$@"
+    verilator --binary -j 4 --timing -Wno-fatal --top-module "$top" --Mdir "$core" -o sim ${VERILATOR_FLAGS:-} "$@"
 }
 build B3 tb_fw "$v"/{fault_v_pkg,a_stream_pkg}.sv "${rtl[@]}" model.v fv2_perf.sv tb_fw.sv
 build B4 tb_picorv32 picorv32.v tb_picorv32.v

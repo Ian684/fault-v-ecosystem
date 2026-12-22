@@ -1,6 +1,6 @@
 # Fault-V Ecosystem 開發狀態
 
-最後更新：2026-12-22。舊紀錄原文在 [STATUS_ARCHIVE_2026-12.md](STATUS_ARCHIVE_2026-12.md)；逐項條件、證據與限制以 [ACCEPTANCE.csv](docs/acceptance/ACCEPTANCE.csv) 為準。
+最後更新：2026-12-23。舊紀錄原文在 [STATUS_ARCHIVE_2026-12.md](STATUS_ARCHIVE_2026-12.md)；逐項條件、證據與限制以 [ACCEPTANCE.csv](docs/acceptance/ACCEPTANCE.csv) 為準。
 
 ## 現在的狀態
 
@@ -11,8 +11,8 @@
 
 | 還沒完成 | 在等誰 | 等什麼 |
 |---|---|---|
-| LAB04 外部核心正式比較 | 硬體端，之後 owner | 新的事前登記（至少 30 個獨立單位、量測邊界可比），owner 核准後執行，再由這邊審核。這邊已試跑過，[登記提案](docs/coordination/LAB04_REGISTRATION_INPUT.md)寫好了 |
-| INT05 完整研究流程 | 硬體端 | 凍結的 H2C 簽核（PPA）與 DSE；外部核心比較另等 LAB04。稽核程式已備好 H2C 的格式，等凍結的數值填入 |
+| LAB04 外部核心正式比較 | owner | 核准登記。[草稿](docs/adr/0052-lab04-registration.md)寫好了，開頭有中文摘要。核准後這邊跑 360 個 RTL 模擬（約 1.5 小時，不用板子），再由硬體端稽核 |
+| INT05 完整研究流程 | 硬體端 | H2C 的 wrapper 簽核、最終凍結與 DSE；外部核心比較另等 LAB04。核心簽核 so3 已由這邊重算過，數字全部相符（[ADR 0053](docs/adr/0053-h2c-core-signoff-audit.md)） |
 | REL03 發行判定 | 其他列 | LAB04、INT05 通過並完成實板見證 |
 | REL04 最後的發行包 | 其他列 | 其餘必驗列全部通過，由 owner 核准 |
 | 實板見證 | owner | 格式已核准（[ADR 0047](docs/adr/0047-board-attestation.md)）。最後一次上板後，看過清單再回答五題、寫一句陳述、附上設備紀錄 |
@@ -44,6 +44,17 @@
 
 ## 最近的變更
 
+2026-12-23（都不改任何驗收列的狀態）：
+
+- LAB04 的登記草稿（[ADR 0052](docs/adr/0052-lab04-registration.md)）：4 個格子、3 個外部核心、30 位病患。執行和稽核的程式都用雜湊鎖住，沒有 owner 核准就不會打開測試資料。用調校資料把整個流程預演了兩次，結果相同。
+- H2C 核心簽核 so3 的獨立稽核（[ADR 0053](docs/adr/0053-h2c-core-signoff-audit.md)，[收據](evidence/k8-h2c-signoff-audit-20261222T175058Z-5f832206/receipt.json)）：
+  - 25 MHz 典型角落：setup +10.663 ns、hold +0.196 ns。九個角落加上 5% 的保守係數都過，最小的 hold 只剩 0.0156 ns。
+  - RTL 和簽核網表的 12,565 個比對點全部證明相同。網表跑 4 個語音 hop，我們自己的參考程式算出一樣的 logits 和類別。
+  - 面積直接從網表重數。沒有寄生參數的 1,538 個驅動端都沒有接負載，所以沒有藏住的延遲。
+  - 層間 DRC 先失敗過（57 個標記）才通過，而且換了新的規則檔。稽核確認是版圖修好了，規則的限制值沒有變。
+  - 36 份改過的收據全部被拒絕。這還不是最終凍結，要等 wrapper 簽核。
+- `fv v2 prove`（[ADR 0051](docs/adr/0051-proof-for-every-input.md)）：證明一份編譯好的 2.0 映像對**每一種輸入**都和模型一致，不一致時給出真的會出錯的輸入。40 個隨機網路的 137 份映像和 12 份跑過 RTL 的映像都證明成功；故意改壞的沒有一份被誤判為正確（[收據](evidence/prove-v2-20261222T172639Z-f405d3ec/receipt.json)）。
+
 2026-12-22（都不改任何驗收列的狀態）：
 
 - 上一次掃描留下的五項全部完成（[ADR 0050](docs/adr/0050-gate-tests-and-sequencer-model.md)）：
@@ -62,7 +73,6 @@
   - FaultSim 快了約 1.5 倍，執行紀錄完全相同。各套件的 README 更新到現況。
 - 新增隨機對照測試：編譯器 1,280 個隨機模型、11,520 次輸出比對，0 不一致（[收據](evidence/fuzz-compiler-20261222T083616Z-bb6912b4/receipt.json)、[改完後重跑](evidence/fuzz-compiler-20261222T092951Z-76fb6e76/receipt.json)）；模擬器與 Spike 逐條比對 585 萬條指令，全部相同（[收據](evidence/fuzz-simulator-20261222T092754Z-67ae2142/receipt.json)）。兩支測試都會故意放進 10 種錯誤，全部抓得到。
 - LAB04 試跑（[ADR 0048](docs/adr/0048-lab04-ecg-pilot.md)）：兩個心電圖模型在 B3、B4、B5 上模擬 2,688 個 hop，全部正確（[收據](evidence/lab04-ecg-pilot-20261222T081335Z-b7487064/receipt.json)）；三個核心用和模擬相同的參數做了合成（[收據](evidence/lab04-synth-20261222T084021Z-d3a1bc31/receipt.json)）。只用開發資料，沒有打開測試集，沒有登記任何東西。
-- INT05 預演：三支 G9 稽核改成可以接 H2C 的簽核，重跑 G9 結果不變。
 - 改完後重跑：338 項單元測試通過（26 項跳過，其中 8 項 G10b 演練另外單獨跑過）、Studio 八項瀏覽器檢查、除錯器與模擬器的既有檢查都通過。兩項 Studio 檢查第一次因為三組同時跑而超時，已保留並註明原因，之後單獨重跑通過。
 - 實板見證：預檢以前沒有讀見證紀錄的方法，發行會永遠卡住。現在有格式、草稿產生器與檢查程式，漏列的實板執行、改過的檔案、沒有回答的題目都會被擋。owner 已核准格式（[收據](evidence/owner-approval-20261222-attestation-format/receipt.json)），但還沒有正式見證，所以這一項仍然擋著。
 - 核准後核對清單，發現少了一次：2026-12-13 的上板因為 `os_seq` 的比對規則寫錯而記為失敗，驗收表改引用它的重新審核，清單就漏掉它。現在會追到重新審核讀過的執行，一共 19 次上板、21 份收據，並加了測試防止再漏。清單也改成列出日期、內容和紀錄上的同意依據。

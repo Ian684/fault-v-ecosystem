@@ -117,11 +117,6 @@ class NextRunTests(unittest.TestCase):
 
 
 class ProfileTests(unittest.TestCase):
-    def test_h2c_waits_for_the_freeze(self):
-        with self.assertRaisesRegex(ValueError, "waits for the hardware freeze.*meta_sha.*setup_ns"):
-            audit.use("h2c")
-        self.assertIs(audit.P, audit.PROFILES["g9-so2"])
-
     def test_every_profile_has_every_field(self):
         fields = set(audit.PROFILES["g9-so2"])
         for name, profile in audit.PROFILES.items():

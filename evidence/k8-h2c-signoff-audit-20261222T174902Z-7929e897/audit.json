@@ -1,0 +1,410 @@
+{
+ "manifest": {
+  "files": 49,
+  "commit": "9acd9f32713d0f78acbad36c501b7dcd1b205372"
+ },
+ "verdict": {
+  "checks": 59,
+  "values_compared": 34,
+  "files_compared": 9
+ },
+ "timing": {
+  "period_ns": 40.0,
+  "corners": {
+   "max": {
+    "violations": {
+     "slew": 0,
+     "cap": 0,
+     "fanout": 0
+    },
+    "setup": {
+     "paths": 1000,
+     "ws_ns": 10.663225,
+     "violating_endpoints": 0
+    },
+    "hold": {
+     "paths": 1000,
+     "ws_ns": 0.199154,
+     "violating_endpoints": 0
+    }
+   },
+   "min": {
+    "violations": {
+     "slew": 0,
+     "cap": 0,
+     "fanout": 0
+    },
+    "setup": {
+     "paths": 1000,
+     "ws_ns": 11.104799,
+     "violating_endpoints": 0
+    },
+    "hold": {
+     "paths": 1000,
+     "ws_ns": 0.19646,
+     "violating_endpoints": 0
+    }
+   },
+   "nom": {
+    "violations": {
+     "slew": 0,
+     "cap": 0,
+     "fanout": 0
+    },
+    "setup": {
+     "paths": 1000,
+     "ws_ns": 10.86319,
+     "violating_endpoints": 0
+    },
+    "hold": {
+     "paths": 1000,
+     "ws_ns": 0.197832,
+     "violating_endpoints": 0
+    }
+   }
+  },
+  "worst_ns": {
+   "setup": 10.663225,
+   "hold": 0.19646
+  }
+ },
+ "exceptions": {
+  "ignored_ends": [
+   "gpio_meta[0]/D",
+   "gpio_meta[1]/D",
+   "reset_pipe[0]/SET_B",
+   "reset_pipe[1]/SET_B",
+   "reset_pipe[2]/SET_B",
+   "u_loader.u_rx.rx_meta/D",
+   "u_soc.u_io.u_rx.rx_meta/D"
+  ],
+  "timed_inputs": 8
+ },
+ "layout": {
+  "attempts": [
+   "post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=137",
+   "post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=1",
+   "post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=1",
+   "post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=1",
+   "post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=0"
+  ],
+  "die_um": [
+   2904,
+   3507
+  ],
+  "core_um2": 9170990,
+  "standard_cell_um2": 1152450,
+  "sram_um2": 5121690,
+  "flops": 11334,
+  "lvs": {
+   "device_difference": 0,
+   "net_difference": 0,
+   "property_fail": 0,
+   "unmatched_device": 0,
+   "unmatched_net": 0,
+   "unmatched_pin": 0,
+   "total": 0
+  },
+  "lvs_control": {
+   "device_difference": 0,
+   "net_difference": 18,
+   "property_fail": 0,
+   "unmatched_device": 0,
+   "unmatched_net": 1,
+   "unmatched_pin": 52,
+   "total": 71
+  },
+  "static_drop_V": {
+   "VPWR": 0.000457248,
+   "VGND": 0.000461009
+  }
+ },
+ "fill": {
+  "final_fill_sha256": "fe0d6df93bad64329a0ea7e9b185cf3bd376898c585d10b54097bde3619eb1cb",
+  "density": {
+   "FOM": {
+    "windows": 1386,
+    "limits": [
+     0.33,
+     0.57
+    ],
+    "failed": 0,
+    "minimum": 0.3850353831632653,
+    "maximum": 0.5127838241836735
+   },
+   "POLY": {
+    "windows": 1386,
+    "limits": [
+     null,
+     null
+    ],
+    "failed": null,
+    "minimum": 0.1834369438265306,
+    "maximum": 0.3882388804081633
+   },
+   "LI": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.4257904142346939,
+    "maximum": 0.5952543348979592
+   },
+   "MET1": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.4011548744387755,
+    "maximum": 0.47112337665395826
+   },
+   "MET2": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.3529526837755102,
+    "maximum": 0.4815002607653061
+   },
+   "MET3": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.37034600418367347,
+    "maximum": 0.44873502194492254
+   },
+   "MET4": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.38596482719387754,
+    "maximum": 0.4748632204173838
+   },
+   "MET5": {
+    "windows": 1386,
+    "limits": [
+     0.45,
+     0.76
+    ],
+    "failed": 0,
+    "minimum": 0.4617014244897959,
+    "maximum": 0.5371945632653061
+   }
+  },
+  "windows_failed_before_repair": {
+   "FOM": 0,
+   "POLY": 0,
+   "LI": 56,
+   "MET1": 0,
+   "MET2": 15,
+   "MET3": 0,
+   "MET4": 0,
+   "MET5": 0
+  }
+ },
+ "corners": {
+  "plain": {
+   "tt_nom": [
+    10.8632,
+    0.1978
+   ],
+   "tt_min": [
+    11.1048,
+    0.1965
+   ],
+   "tt_max": [
+    10.6632,
+    0.1992
+   ],
+   "ss_nom": [
+    2.1653,
+    0.628
+   ],
+   "ss_min": [
+    2.5758,
+    0.6145
+   ],
+   "ss_max": [
+    1.8643,
+    0.5185
+   ],
+   "ff_nom": [
+    13.9842,
+    0.0315
+   ],
+   "ff_min": [
+    14.16,
+    0.0303
+   ],
+   "ff_max": [
+    13.8212,
+    0.0331
+   ]
+  },
+  "derate_5_percent": {
+   "tt_min": [
+    10.4153,
+    0.1498
+   ],
+   "tt_nom": [
+    10.1433,
+    0.1578
+   ],
+   "tt_max": [
+    9.917,
+    0.024
+   ],
+   "ss_min": [
+    1.2805,
+    0.421
+   ],
+   "ss_nom": [
+    0.8216,
+    0.2657
+   ],
+   "ss_max": [
+    0.4812,
+    0.0288
+   ],
+   "ff_min": [
+    13.7023,
+    0.0164
+   ],
+   "ff_nom": [
+    13.5043,
+    0.0158
+   ],
+   "ff_max": [
+    13.3209,
+    0.0156
+   ]
+  }
+ },
+ "electromigration": {
+  "em": {
+   "worst_ratio": 0.1474,
+   "at": "VPWR met1->met2 (via)"
+  },
+  "em_saif": {
+   "worst_ratio": 0.152,
+   "at": "VPWR met1->met2 (via)"
+  }
+ },
+ "power": {
+  "active_max_mW": 51.107,
+  "active_min_mW": 50.15,
+  "active_nom_mW": 50.642,
+  "idle_max_mW": 49.151,
+  "idle_min_mW": 48.393,
+  "idle_nom_mW": 48.777,
+  "derived_uJ_per_hop": 43.1,
+  "note": "tool estimate at TT, not measured; the SRAM model has one value for all states"
+ },
+ "equivalence": {
+  "rtl_files": 36,
+  "synthesized_sha256": "c4f67eaa304e79d643c503b4b4871e8e4c42a8b4296c46e9b096eed2efd87fae",
+  "routed_sha256": "e688ca4dfe37cdfa27e9f5eadd47c4ebbd8dd63145086e481ce99e3b9063bcd3",
+  "cones": 12565,
+  "flops": 11334,
+  "sram_pins": 1062,
+  "output_bits": 169,
+  "controls_failed_as_expected": 2
+ },
+ "gate_level": {
+  "hops": 4,
+  "words_compared": 56,
+  "same_cycles_as_rtl": true,
+  "cycles_per_hop": [
+   21102,
+   21294,
+   21252
+  ],
+  "input_sha256": "0d3c567a36d84c70f1502ef065260353d33b0a67dd853394b7c8d775efedb9e2",
+  "model": "v2/models/speech_pilot/kws10_c/model_flat_s1.json"
+ },
+ "netlist": {
+  "instances": 409294,
+  "cells": {
+   "diode": 17177,
+   "fill": 247078,
+   "tap": 45654,
+   "logic": 88033,
+   "flop": 11334,
+   "sram": 18
+  },
+  "area_um2": {
+   "diode": 42983.7,
+   "fill": 2037367.7,
+   "tap": 57122.3,
+   "logic": 811206.8,
+   "flop": 241140.0,
+   "sram": 5121692.5
+  },
+  "standard_cell_um2": 1152452.8,
+  "drivers_without_wire_data": 1538,
+  "of_these_with_a_load": 0
+ },
+ "interlayer": {
+  "filled_sha256": "4a38270a0c3dd384386e96a9310682bff17ca970df9f07770d83741a254e8d51",
+  "deck_sha256": "2afff2abd430857f18c5f0da4ae3c30d83fc3ea42b44e4f7d0bb869646cfb3af",
+  "markers_before_the_repair": 57,
+  "markers": 0,
+  "attempts": [
+   "137",
+   "1",
+   "1",
+   "1",
+   "0"
+  ]
+ },
+ "controls_refused": [
+  "manifest: hash sdc/timing_extra.tcl",
+  "verdict: klayout__drc_error__count",
+  "verdict: the metrics say 0",
+  "verdict: not the file the verdict read",
+  "timing: clock period",
+  "timing: slew",
+  "timing: slack arithmetic",
+  "exceptions: rx_sync",
+  "exceptions: set_multicycle_path",
+  "exceptions: input delay max",
+  "corners: the derate helps",
+  "corners: timing",
+  "corners: PVT corners",
+  "layout: DRC or antenna",
+  "layout: LVS total",
+  "layout: chain",
+  "fill: do not follow each other",
+  "fill: grid",
+  "fill: density failures",
+  "fill: interlayer DRC",
+  "interlayer: the final fill",
+  "interlayer: filled layout",
+  "electromigration: limits of the PDK",
+  "electromigration: em V",
+  "power: power sum",
+  "power: another power report",
+  "equivalence: cones",
+  "equivalence: pairs",
+  "equivalence: not the signed-off one",
+  "equivalence: other RTL",
+  "equivalence: route control",
+  "equivalence: RTL control",
+  "gate_level: netlist and RTL differ",
+  "gate_level: hop 0",
+  "netlist: the netlist gives",
+  "netlist: has a load"
+ ]
+}

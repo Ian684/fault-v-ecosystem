@@ -1,6 +1,6 @@
 # LAB04: input for the registration
 
-2026-12-22, from the ecosystem session. For the hardware session, which drafts the registration, and for the owner, who approves it. Nothing here is registered and nothing here changes a status. LAB04 stays PARTIAL.
+2026-12-22, from the ecosystem session. This was the input. The registration itself is now drafted in [ADR 0052](../adr/0052-lab04-registration.md) and waits for the owner. Nothing here is registered and nothing here changes a status. LAB04 stays PARTIAL.
 
 ## Why it can be done now
 
@@ -47,7 +47,7 @@
 | Exactness gate | the tune stream before fold 10 is opened; then every class and logit | as in ADR-0037 |
 | Failures | stay in the denominator; one missing unit makes the cell INCOMPLETE | as in ADR 0038 |
 
-The audit is ready: `tests/lab04_registered.py` refuses to run until every field is filled, and applies the hop rule to both sides.
+The audit is ready: `tests/lab04_registered.py` refuses to run without the owner's approval of the contract, and applies the hop rule to both sides.
 
 ## Synthesis
 

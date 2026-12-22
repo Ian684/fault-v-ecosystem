@@ -1,6 +1,6 @@
 # 交接給 Codex 的剩餘任務
 
-最後更新：2026-12-22，分支基準 main（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。較早的完成紀錄在 [CODEX_TASKS_ARCHIVE_2026-12.md](CODEX_TASKS_ARCHIVE_2026-12.md)。
+最後更新：2026-12-23，分支基準 main（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。較早的完成紀錄在 [CODEX_TASKS_ARCHIVE_2026-12.md](CODEX_TASKS_ARCHIVE_2026-12.md)。
 
 ## 現況
 
@@ -38,24 +38,17 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 | 列 | 缺什麼 | 收到後要做的事 |
 |---|---|---|
-| INT05 | H2C 簽核的 PPA 與 DSE；LAB04 的外部 core 正式比較 | 用硬體凍結的 meta.json 填 `tests/audit_g9_signoff.py` 的 h2c profile，從原始報告重算（不能直接用硬體摘要）。填法見下面「H2C 凍結後怎麼填」 |
-| LAB04 | 新的前瞻登記（至少 30 個獨立單位、時間邊界可比）、照登記跑完的原始紀錄（ADR 0038）。要不要配對實板由登記決定，我們的提案是寫明 NOT_RUN | 我們的提案在 [LAB04_REGISTRATION_INPUT.md](LAB04_REGISTRATION_INPUT.md)。owner 核准登記後填 `tests/lab04_registered.py` 的 REGISTRATION，再跑稽核。登記核准前不可打開 PTB-XL fold 10 |
+| INT05 | H2C 的最終凍結（wrapper 簽核、precheck）與 DSE；LAB04 的外部 core 正式比較 | 核心簽核 so3 已稽核（ADR 0053）。凍結後改 `tests/audit_h2c_signoff.py` 開頭的常數再跑一次，見下面「H2C 凍結後怎麼做」 |
+| LAB04 | owner 核准登記，照登記跑完，硬體端稽核（ADR 0038、0052） | 草稿是 `contracts/lab04_registration.json`，說明在 [ADR 0052](../adr/0052-lab04-registration.md)。它鎖住 `locked_files` 裡每個檔案的雜湊：改了任何一個，就要重新產生合約、重新問 owner。owner 說「核准」後，把原話存成 `evidence/owner-approval-<date>-lab04-registration/receipt.json`（欄位照 `owner-approval-20261222-attestation-format`，另加 `approves_registration_sha256`），再到 WSL 跑 `tests/run_lab04_registered.py --run`（約 1.5 小時，中斷後可接著跑）。核准前不可打開 PTB-XL fold 10，程式也會拒絕 |
 
-硬體端 2026-12-20 的估計：P5-3 約 12/24–12/27，P6 晚 0.5–1 天，P8 當天；整體約 2027 年 1 月上中旬。2026-12-22 已再問 H2C 的檔案格式和 LAB04 登記時程，還沒回覆。50 MHz 不做，各時脈 SRAM 功耗沒有排，會留在限制裡。
+硬體端 2026-12-23 的狀態：核心簽核 so3 通過；wrapper 的 ws2 沒過（電源環沒接到核心，已修），ws3 正在跑。官方 precheck 不接受 OpenRAM 的 SRAM，owner 可能要決定要不要換。50 MHz 不做，各時脈 SRAM 功耗沒有排，會留在限制裡。大量重算等硬體端通知 wrapper 結果後再做，兩邊共用同一台電腦的記憶體。
 
-**H2C 凍結後怎麼填**（`tests/audit_g9_signoff.py` 的 `PROFILES["h2c"]`，沒填完會拒絕執行）：
+**H2C 凍結後怎麼做**（`tests/audit_h2c_signoff.py`，ADR 0053）：
 
-| 欄位 | 填什麼 |
-|---|---|
-| `pin`、`so`、`tag`、`wsl` | 凍結的 commit、Git 裡的凍結資料夾、標籤、WSL 上的封存資料夾 |
-| `meta_sha` | Git 裡 meta.json 的 SHA-256 |
-| `report_sha` | 六份時序報告的 SHA-256，第一次看到時記下 |
-| `documents` | 硬體端的報告與 ADR 路徑 |
-| `large_artifacts` | `large_artifacts.sha256` 的行數 |
-| `lvs_bad`、`setup_ns`、`hold_ns`、`ir_mV`、`pvt` | 硬體端報告寫的數值，稽核會從原始報告重算並比對 |
-| `input_odb` | 凍結的輸入 ODB |
-
-填完先跑 `tests/audit_g9_signoff.py --profile h2c`，再跑 gate 稽核。`tests/audit_g9_e44_e45.py` 的功耗部分只認得 G9 的報告，要照 H2C 的格式改。`tests/audit_g9_gate.py` 和 `tests/audit_g9_e44_e45.py` 沒有參數，加 `--help` 也會直接開始跑。
+1. 改開頭的常數：`PIN`、`SIGNOFF`、`META`、`PROOFS`、`GATE`、`GATE_RTL`、`TAG`、`CLAIMS`（硬體端宣稱的數值），以及 `DECK_CHANGE`（層間 DRC 規則檔若又改過，要先看懂差異）。
+2. `CONTROLS` 裡的舊文字要對得上新的報告，對不上時程式會說是哪一個。
+3. 跑一次。每個數字都從原始報告重算，改過的收據必須全部被拒絕。
+4. 版圖、DEF、寄生參數沒有讀。要做完整重算時，等硬體端說可以，再用 WSL 的 `~/fv2_asic/ppa/h2c/h2c_c4j/signoff/`。
 
 硬體端交接檔：`v2/asic/h2/G9_ROUTING_HANDOVER.md`（硬體 repo）。處理任何硬體提交前，先核對 `contracts/target.lock.json` 的全部目標、兩份 2.0 描述檔和 `contracts/h2_identity.lock.json` 的釘選路徑是否被動到。若硬體端重新簽核出新的 GDS／網表，要重做稽核、更新 `contracts/h2_identity.lock.json` 並再問 owner（ADR 0032）。
 
@@ -74,6 +67,8 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成
 
+- 2026-12-23：LAB04 登記草稿、鎖定的執行與稽核程式 `tests/run_lab04_registered.py`（ADR 0052）；H2C 核心簽核 so3 的稽核 `tests/audit_h2c_signoff.py`（ADR 0053），取代 `audit_g9_signoff.py` 裡預備的 h2c profile。
+- 2026-12-22：`fv v2 prove`（ADR 0051）與它的隨機測試 `tests/fuzz_prove_v2.py`。
 - 2026-12-22：八個套件掃描與修正（[ADR 0049](../adr/0049-random-tests-and-package-scan.md)）：`tests/fuzz_compiler.py`、`tests/fuzz_simulator.py`、`tests/test_cli_malformed.py`、`tests/test_studio_jobs.py`。Studio 瀏覽器檢查一次跑一組就好，三組同時跑會超時。
 - 2026-12-22：LAB04 心電圖試跑 `tests/run_lab04_ecg.py`、合成 `tests/run_lab04_synth.py`（[ADR 0048](../adr/0048-lab04-ecg-pilot.md)），INT05 稽核的 h2c profile。
 - 2026-12-22：見證清單會追到重新審核讀過的實板執行（補上 2026-12-13 那次），並列出日期、內容與同意依據；新的實板執行若收據寫法不同，要在 `tests/make_board_attestation.py` 的 `KNOWN` 加中文說明。
