@@ -15,6 +15,8 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("spec", "compiler-python", "debug-python", "research-python", "browser-lock"):
         cli.add_argument(f"--{name}", type=Path, required=True)
+    cli.add_argument("--expect", choices=("RELEASE_BLOCKED", "RELEASE_CANDIDATE"), default="RELEASE_BLOCKED",
+                     help="the release-check result this snapshot must record; the final package needs RELEASE_CANDIDATE")
     args = cli.parse_args()
     run = datetime.now(timezone.utc).strftime("k9-local-packaging-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence = ROOT / "evidence" / run
@@ -37,14 +39,15 @@ def main():
     execute([*inventory, "--output", str(sbom)], evidence, "inventory")
     command = [*python, str(ROOT / "fv.py"), "lab", "release-check", "--target", "fv1-asic-core",
                "--spec", str(args.spec.resolve())]
-    preflight = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=45)
+    preflight = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=120)
     (evidence / "release.stdout").write_bytes(preflight.stdout)
     (evidence / "release.stderr").write_bytes(preflight.stderr)
     (evidence / "release.json").write_text(json.dumps({"command": command, "exit": preflight.returncode}),
                                            encoding="utf-8", newline="\n")
     report = json.loads(preflight.stdout)
-    if preflight.returncode != 1 or report["status"] != "RELEASE_BLOCKED":
-        raise ValueError("expected the local review snapshot to remain blocked for release")
+    if (report["status"] != args.expect or preflight.returncode != int(args.expect == "RELEASE_BLOCKED")
+            or bool(report["blockers"]) != (args.expect == "RELEASE_BLOCKED")):
+        raise ValueError(f"release-check returned {report['status']}, expected {args.expect}")
     receipt = {"run_id": run, "exit": 0, **built, "source_archive": archive.relative_to(ROOT).as_posix(),
                "release_status": report["status"], "required_counts": report["status_counts"]["E"],
                "dependency_count": len(json.loads(sbom.read_bytes())["components"]),

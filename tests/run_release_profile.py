@@ -7,7 +7,7 @@ From a separate, clean local checkout at the current commit this runs:
   3. the public FaultOS build of the Scenario C application with the checkout's fv.py, run in FaultSim,
      whose package must equal the RTL-verified source build used by Studio;
   4. the cross-module negative suite (INT07) from the checkout;
-  5. `fv lab release-check` from the checkout, which must block with structured blockers and find every
+  5. `fv lab release-check` from the checkout, whose status must match its blockers and which must find every
      cited raw file (REL02 R2);
   6. the six K4 physical-record audits from the checkout, whose reports must equal the archived receipts
      apart from the run ID (REL02 R3);
@@ -196,15 +196,15 @@ def main():
         (folder / "release-check.stderr").write_bytes(release.stderr)
         report = json.loads(release.stdout)
         result["steps"]["release-check"] = {"cwd": str(checkout), "exit": release.returncode}
-        if (release.returncode != 1 or report["status"] != "RELEASE_BLOCKED" or "missing_raw_evidence" in report
-                or "board" not in report["blockers"]
-                # ADR 0032 cleared h2. Preserve the legacy seven-step gate without --board.
-                or (not args.board and "h2" not in report["blockers"])
+        blocked = bool(report["blockers"])
+        if (release.returncode != int(blocked) or "missing_raw_evidence" in report
+                or report["status"] != ("RELEASE_BLOCKED" if blocked else "RELEASE_CANDIDATE")
+                # Open rows and unanswered owner inputs are allowed (h2 cleared in ADR 0032, board in ADR 0047).
                 # Since ADR 0025 the 2.0 target is ACTIVE, so "target" is no longer an external blocker; a PASS
                 # row must never be blocked by bad provenance, a stale or unknown target, or a failed receipt.
-                or any(str(v).startswith(("INVALID", "STALE", "UNKNOWN", "FAILED", "UNSUCCESSFUL"))
+                or any("INVALID" in str(v) or str(v).startswith(("STALE", "UNKNOWN", "FAILED", "UNSUCCESSFUL"))
                        for v in report["blockers"].values())):
-            raise ValueError("clean-checkout release check did not block with every raw file present")
+            raise ValueError("the clean-checkout release check found bad evidence or contradicts itself")
         result["release_check"] = {"status": report["status"], "blockers": report["blockers"],
                                    "evidence_receipts_verified": report["evidence_receipts_verified"]}
 

@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import re
 
+from board_attestation import attestation_issue
+
 
 # Runner revisions reviewed in ADR 0024 and the REL02 delta review.
 REVIEWED_RUNNERS = (
@@ -218,7 +220,7 @@ EXTERNAL_BLOCKERS = {"target": "APPROVED_V2_CONTRACT_REQUIRED", "board": "PHYSIC
 
 EXTERNAL_WAITING = {
     "target": "owner: approve a 2.0 target contract, or restore the locked manifest bytes",
-    "board": "owner: witness and sign the physical board attestation after every required row passes",
+    "board": "owner: approve the attestation format (ADR 0047), then answer it after every required row passes",
     "h2": "owner: decide the core H2 identity, or restore the audit receipt it is bound to",
 }
 
@@ -334,6 +336,11 @@ def preflight(root, specification, target, sha, read_json, external=None, explai
             external["h2"] = h2
         else:
             del external["h2"]
+        witness = attestation_issue(root, receipts, sha, read_json, verified_receipt)
+        if witness:
+            external["board"] = witness
+        else:
+            del external["board"]
     status, blockers = decide(rows, receipts, target_contracts, external, evidence=root / "evidence")
     report = {"status": status, "target": target, **result, "blockers": blockers}
     if explained:

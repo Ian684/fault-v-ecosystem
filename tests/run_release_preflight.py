@@ -31,7 +31,8 @@ def main():
     report = read_json(actual.stdout)
     if (actual.returncode != 1 or report["status"] != "RELEASE_BLOCKED"
             or report["blockers"].get("target") not in {None, "APPROVED_V2_CONTRACT_REQUIRED"}
-            or report["blockers"]["board"] != "PHYSICAL_ATTESTATION_REQUIRED"):
+            or report["blockers"].get("board") not in {None, "PHYSICAL_ATTESTATION_REQUIRED",
+                                                         "PHYSICAL_ATTESTATION_OUTDATED"}):
         raise ValueError("the live release check did not block the incomplete release")
     wrong_target = subprocess.run([*command[:-4], "--target", "fv2-unregistered", *command[-2:]],
                                   cwd=ROOT, capture_output=True, timeout=300)
