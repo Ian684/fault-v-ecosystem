@@ -1,0 +1,20 @@
+{
+  "run_id": "owner-approval-20261222-attestation-format",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-22T07:36:02.552154+00:00",
+  "decision_record": "docs/adr/0047-board-attestation.md",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-22",
+  "question": "要核准這份實板見證表的格式，還是要改題目？",
+  "shown_to_owner": "**要你決定的見證表格式**\n\n表上會列出 20 筆實板執行，你要回答五題（是／否）：\n1. 清單上的執行都是在你本人的 PYNQ-Z2 上跑的。\n2. 每次都是你自己操作，或事先同意的。\n3. 你沒有更改原始紀錄，也沒有要求別人更改。\n4. 附上的設備紀錄是現在從這塊板子讀出來的。\n5. 你知道設備紀錄只能識別現在這塊板子，過去的執行靠你的陳述。\n\n另外要你自己寫一句陳述，並附上板子的主機名、網卡位址、SD 卡編號和核心版本。現在只需要核准格式，答案等最後一次上板之後再填。\n\n【影響 ecosystem】沒有動到硬體 repo，也沒有改任何釘選版本，硬體端不用配合。\n\n要核准這份實板見證表的格式，還是要改題目？",
+  "owner_message_utc": "2026-12-22T07:29:12.946Z",
+  "owner_messages": [
+    "核准格式"
+  ],
+  "repository_head_at_approval": "cca4aeeaacb8e3869030f007b5bf8130f2f55b7e",
+  "approves_format_sha256": "94188179a3d442673803f3669c6523a12115f07e4222b656e1901092724b37fb",
+  "note": "format.json holds the approved format exactly as format_sha256() hashes it. The message showed the five questions in the second person and slightly shorter; the format asks the same five in the first person. The approval covers the format only. It answers none of the questions.",
+  "files_sha256": {
+    "format.json": "94188179a3d442673803f3669c6523a12115f07e4222b656e1901092724b37fb"
+  }
+}

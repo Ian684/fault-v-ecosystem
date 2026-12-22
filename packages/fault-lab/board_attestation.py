@@ -2,8 +2,8 @@
 
 A hash cannot show that a run happened on a real board (specification §16.3). contracts/board_attestation.lock.json
 therefore names two owner records: one that approves this format (FORMAT, by hash) and one that answers it. release-check
-clears its `board` input only when both records verify, every question is answered yes, and every physical run cited by
-the ledger is listed with its receipt hash. Citing a new run later makes the attestation outdated.
+clears its `board` input only when both records verify, every question is answered yes, and every physical run that the
+ledger relies on is listed with its receipt hash. Relying on a new run later makes the attestation outdated.
 
 Software cannot prove who answered. tests/make_board_attestation.py therefore never fills in an answer or a statement.
 """
@@ -30,12 +30,25 @@ def format_sha256():
     return sha256(json.dumps(FORMAT, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
 
+def reviewed_runs(receipt):
+    """{run_id: receipt sha256} of the archived board runs that a re-audit read."""
+    if receipt.get("evidence_level") != "BOARD_RECORD_REVIEW":
+        return {}
+    return {run: entry["receipt_sha256"] for run, entry in receipt.get("receipts", {}).items()}
+
+
 def physical_runs(receipts):
-    """{run_id: receipt sha256} of the cited runs that touched a board. The hardware project's own G8 and G10 runs are
-    cited here through the ecosystem's audit of them, which names the board."""
-    return {run: digest for (run, digest), receipt in sorted(receipts.items())
+    """{run_id: receipt sha256} of the board runs behind the cited receipts: runs cited directly, the hardware project's
+    own G8 and G10 runs through the ecosystem's audit of them (which names the board), and archived runs that a cited
+    re-audit read."""
+    runs = {run: digest for (run, digest), receipt in receipts.items()
             if receipt.get("evidence_level") in MEASURED
             or (receipt.get("evidence_level") == "BOARD_RECORD_REVIEW" and receipt.get("board"))}
+    for receipt in receipts.values():
+        for run, digest in reviewed_runs(receipt).items():
+            if runs.setdefault(run, digest) != digest:
+                raise ValueError(f"a cited re-audit read another version of {run}")
+    return dict(sorted(runs.items()))
 
 
 def answers_issue(record, needed):
@@ -73,4 +86,11 @@ def attestation_issue(root, receipts, sha, read_json, verified_receipt):
             or approval.get("approves_format_sha256") != format_sha256()
             or not re.fullmatch(r"[0-9a-f]{64}", lock["attestation"]["sha256"])):
         return "PHYSICAL_ATTESTATION_INVALID"
-    return answers_issue(answered, physical_runs(receipts))
+    needed = physical_runs(receipts)
+    try:
+        for run, digest in needed.items():
+            if (run, digest) not in receipts:   # the ledger audit has checked the directly cited runs only
+                verified_receipt(root / "evidence", run, digest, sha, read_json)
+    except (OSError, ValueError, KeyError):
+        return "PHYSICAL_ATTESTATION_INVALID"
+    return answers_issue(answered, needed)

@@ -1,15 +1,20 @@
 """release-check's board witness gate (ADR 0047): only a complete, owner-approved, unmodified record clears it."""
+import csv
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages/fault-lab"))
-from board_attestation import FORMAT, LOCK, attestation_issue, format_sha256, physical_runs  # noqa: E402
+from board_attestation import FORMAT, LOCK, MEASURED, attestation_issue, format_sha256, physical_runs  # noqa: E402
 from release_check import verified_receipt  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tests"))
+from make_board_attestation import FORMAT_APPROVAL, board_runs  # noqa: E402
 
 
 def sha(raw):
@@ -93,6 +98,21 @@ class BoardAttestationTests(unittest.TestCase):
         changed["run-a", "9" * 64] = {"evidence_level": "BOARD_MEASURED"}
         self.assertEqual(self.issue(changed), "PHYSICAL_ATTESTATION_OUTDATED")
 
+    def test_a_run_behind_a_cited_re_audit_counts(self):
+        raw = json.dumps({"run_id": "run-r", "exit": 1, "evidence_level": "BOARD_MEASURED"}).encode()
+        folder = self.root / "evidence/run-r"
+        folder.mkdir(parents=True)
+        (folder / "receipt.json").write_bytes(raw)
+        review = {"evidence_level": "BOARD_RECORD_REVIEW", "receipts": {"run-r": {"receipt_sha256": sha(raw)}}}
+        cited = {**CITED, ("review", "e" * 64): review}
+        self.assertEqual(self.issue(cited), "PHYSICAL_ATTESTATION_OUTDATED")
+        self.record["runs"]["run-r"] = sha(raw)
+        self.assertIsNone(self.issue(cited))
+        (folder / "receipt.json").write_bytes(raw + b" ")
+        self.assertEqual(self.check(cited), "PHYSICAL_ATTESTATION_INVALID")
+        with self.assertRaisesRegex(ValueError, "another version of run-r"):
+            physical_runs({**cited, ("run-r", "f" * 64): {"evidence_level": "BOARD_MEASURED"}})
+
     def test_changed_or_missing_files_are_refused(self):
         for name in ("evidence/answers/device.txt", "evidence/answers/receipt.json", "evidence/approval/receipt.json"):
             for tamper in (lambda path: path.write_bytes(path.read_bytes() + b" "), Path.unlink):
@@ -103,6 +123,45 @@ class BoardAttestationTests(unittest.TestCase):
         self.assertIsNone(self.issue())
         (self.root / LOCK).write_text("{}")
         self.assertEqual(self.check(), "PHYSICAL_ATTESTATION_INVALID")
+
+
+class LedgerTests(unittest.TestCase):
+    """The real ledger and the owner's real approval."""
+
+    @classmethod
+    def setUpClass(cls):
+        with (ROOT / "docs/acceptance/ACCEPTANCE.csv").open(encoding="utf-8", newline="") as stream:
+            cls.rows = list(csv.DictReader(stream))
+        cls.receipts = {(run, digest): cls.load(run) for row in cls.rows if row["status"] in {"PASS", "PARTIAL"}
+                        for run, digest in zip(row["evidence_ids"].split(), row["artifact_hashes"].split())}
+
+    @staticmethod
+    def load(run):
+        return json.loads((ROOT / "evidence" / run / "receipt.json").read_bytes())
+
+    def test_the_owner_approved_the_present_format(self):
+        raw = (ROOT / "evidence" / FORMAT_APPROVAL / "receipt.json").read_bytes()
+        approval = verified_receipt(ROOT / "evidence", FORMAT_APPROVAL, sha(raw), sha, json.loads)
+        self.assertEqual(approval["approves_format_sha256"], format_sha256())
+
+    def test_no_board_run_behind_the_ledger_or_the_claims_is_missing(self):
+        """A receipt can rely on a board run by name only, as the 2.0 re-audits do with the run of 2026-12-13."""
+        def same(run):   # a later audit of the same raw record is the same board run
+            return self.load(run).get("files_sha256", {}).get("physical.jsonl") or run
+
+        listed = {same(run) for run in physical_runs(self.receipts)}
+        text = json.dumps(list(self.receipts.values())) + (ROOT / "docs/research/CLAIMS.csv").read_text(encoding="utf-8")
+        for run in sorted(set(re.findall(r"\bk\d-[A-Za-z0-9-]+", text))):
+            if (ROOT / "evidence" / run / "receipt.json").is_file() and self.load(run).get("evidence_level") in MEASURED:
+                self.assertIn(same(run), listed, f"{run} is relied on, but the owner's list does not show it")
+
+    def test_the_form_shows_every_listed_receipt_once(self):
+        shown = board_runs(ROOT, self.rows, self.receipts)
+        self.assertEqual(sorted(run for entry in shown for run in entry["receipts"]), list(physical_runs(self.receipts)))
+        for entry in shown:
+            day, what, consent = entry["text"]
+            self.assertRegex(day, r"^2026-\d\d-\d\d")
+            self.assertTrue(what and consent and entry["rows"], entry)
 
 
 if __name__ == "__main__":

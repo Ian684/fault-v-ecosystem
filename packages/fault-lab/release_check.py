@@ -220,7 +220,7 @@ EXTERNAL_BLOCKERS = {"target": "APPROVED_V2_CONTRACT_REQUIRED", "board": "PHYSIC
 
 EXTERNAL_WAITING = {
     "target": "owner: 核准 2.0 目標契約，或還原鎖定的契約檔",
-    "board": "owner: 先核准見證表格式（ADR 0047），等必驗列全部通過後再回答",
+    "board": "owner: 格式已核准。最後一次上板之後，看過執行清單再回答五題、寫一句陳述並附上設備紀錄（ADR 0047）",
     "h2": "owner: 決定核心 H2 身分，或還原它綁定的審核收據",
     "matrix": "執行者: 啟動時沒有提供凍結規格，尚未核對驗收矩陣本身；加上 --spec 再執行",
 }

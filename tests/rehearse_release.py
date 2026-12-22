@@ -1,8 +1,8 @@
 """Rehearse the last release steps (ADR 0047) on a throwaway clone. The result is a test, never release evidence.
 
-The clone of HEAD gets assumed PASS rows and a record marked REHEARSAL. The real attestation, candidate decision and
-packaging programs then run inside it, followed by controls that must take the candidate status away again. Nothing is
-written to this repository's ledger, contracts or evidence.
+The clone of HEAD gets assumed PASS rows and answers marked REHEARSAL. The owner's real approval of the form is used.
+The real attestation, candidate decision and packaging programs then run inside the clone, followed by controls that
+must take the candidate status away again. Nothing is written to this repository's ledger, contracts or evidence.
 
 Run it inside WSL: the clone holds over 11,000 small files, which Windows creates very slowly (about 20 s on ext4).
 
@@ -65,8 +65,11 @@ def make_clone(clone):
     with (ROOT / "docs/acceptance/ACCEPTANCE.csv").open(encoding="utf-8", newline="") as stream:
         cited = {run_id for row in csv.DictReader(stream) for run_id in row["evidence_ids"].split()}
     lock = json.loads((ROOT / "contracts/h2_identity.lock.json").read_bytes())
+    behind = {run_id for name in cited if name.startswith("k7-v2-board-reaudit-")   # board runs that a re-audit read
+              for run_id in json.loads((ROOT / "evidence" / name / "receipt.json").read_bytes())["receipts"]}
+    approvals = {path.name for path in (ROOT / "evidence").glob("owner-approval-*-attestation-format")}
     folders = ["contracts", "docs", "examples", "packages", "tests",
-               *(f"evidence/{name}" for name in sorted(cited | {lock["audit_run_id"]}))]
+               *(f"evidence/{name}" for name in sorted(cited | behind | approvals | {lock["audit_run_id"]}))]
     run(["git", "sparse-checkout", "set", "--cone", "--stdin"], clone, data="\n".join(folders).encode())
     run(["git", "checkout", "--quiet", "--detach", "HEAD"], clone)
 
@@ -118,14 +121,9 @@ def main():
         form = work / "form"
         run([*maker, "draft", "--out", form], clone)
         answers = json.loads((form / "answers.json").read_bytes())
-        approval = {"run_id": "rehearsal-format-approval", "exit": 0, "evidence_level": "OWNER_RECORD",
-                    "note": MARK, "approves_format_sha256": answers["format_sha256"]}
-        folder = clone / "evidence" / approval["run_id"]
-        folder.mkdir()
-        (folder / "receipt.json").write_text(json.dumps(approval), encoding="utf-8", newline="\n")
         device = work / "device.txt"
         device.write_text(MARK, encoding="utf-8")
-        record = [*maker, "record", "--folder", form, "--device-file", device, "--format-approval", approval["run_id"]]
+        record = [*maker, "record", "--folder", form, "--device-file", device]
         run(record, clone, ok=(1,))   # an unanswered form must be refused
         answers["answers"] = {name: True for name in answers["answers"]}
         answers["owner_statement"] = answers["channel"] = MARK
@@ -133,7 +131,7 @@ def main():
             answers["device_record"][field] = MARK
         (form / "answers.json").write_text(json.dumps(answers, ensure_ascii=False), encoding="utf-8", newline="\n")
         attested = run(record, clone).strip()
-        step("attestation", f"empty form refused; {len(answers['runs'])} runs recorded")
+        step("attestation", f"empty form refused; {len(answers['runs'])} board receipts recorded")
 
         # The source archive is built from a commit. Evidence is packaged separately, so it is not committed here.
         run(["git", "add", "docs/acceptance/ACCEPTANCE.csv", "contracts/board_attestation.lock.json"], clone)
@@ -172,7 +170,10 @@ def main():
         ledger = clone / "docs/acceptance/ACCEPTANCE.csv"
         lock = clone / "contracts/board_attestation.lock.json"
         answered = clone / "evidence" / attested / "receipt.json"
-        cited = clone / "evidence" / next(iter(answers["runs"])) / "receipt.json"
+        approval = clone / "evidence" / json.loads(lock.read_bytes())["format_approval"]["run_id"] / "receipt.json"
+        named = {run_id for row in rows for run_id in row["evidence_ids"].split()}
+        cited, behind = (clone / "evidence" / next(run_id for run_id in answers["runs"] if (run_id in named) is direct)
+                         / "receipt.json" for direct in (True, False))
         listed = json.loads(answered.read_bytes())
 
         def shrink():
@@ -193,12 +194,14 @@ def main():
             "a required row is removed": lambda: write_ledger(clone, read_ledger(clone)[1:]),
             "a cited raw file is deleted": cited.unlink,
             "a cited raw file is changed": lambda: cited.write_bytes(cited.read_bytes() + b" "),
+            "a board run behind a re-audit is changed": lambda: behind.write_bytes(behind.read_bytes() + b" "),
+            "the owner's approval of the form is changed": lambda: approval.write_bytes(approval.read_bytes() + b" "),
             "the attestation is changed": lambda: answered.write_bytes(answered.read_bytes() + b" "),
             "the attestation omits a cited run": shrink,
             "the attestation lock is removed": lock.unlink,
         }
         for name, tamper in controls.items():
-            saved = {path: path.read_bytes() for path in (ledger, lock, answered, cited)}
+            saved = {path: path.read_bytes() for path in (ledger, lock, answered, cited, behind, approval)}
             tamper()
             done = subprocess.run([str(part) for part in [*python, clone / "fv.py", "lab", "release-check", *TARGET,
                                                           "--spec", spec]], cwd=clone, capture_output=True, env=ENV)

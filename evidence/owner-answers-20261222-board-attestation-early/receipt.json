@@ -1,0 +1,20 @@
+{
+  "run_id": "owner-answers-20261222-board-attestation-early",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-22T07:36:02.552154+00:00",
+  "decision_record": "docs/adr/0047-board-attestation.md",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-22",
+  "owner_message_utc": "2026-12-22T07:30:17.915Z",
+  "owner_messages": [
+    "1. 清單上的執行都是在你本人的 PYNQ-Z2 上跑的。是\n2. 每次都是你自己操作，或事先同意的。是\n3. 你沒有更改原始紀錄，也沒有要求別人更改。是\n4. 附上的設備紀錄是現在從這塊板子讀出來的。是\n5. 你知道設備紀錄只能識別現在這塊板子，過去的執行靠你的陳述。是"
+  ],
+  "status": "KEPT, NOT AN ATTESTATION",
+  "why_not_an_attestation": [
+    "No device record was attached, so question 4 had nothing to refer to.",
+    "The owner had been told the number of runs (20) but had not been shown the list. The list also lacked k7-v2-board-20261213T132314Z-d81702d1, which PASS rows use through a cited re-audit.",
+    "The sentence in the owner's own words was not given.",
+    "ADR 0047 places the attestation after the last board session. LAB04, INT05 and REL01 can still add runs."
+  ],
+  "use": "The owner is asked again with the final list and the device record. These answers are not copied into that record."
+}

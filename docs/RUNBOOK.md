@@ -173,17 +173,17 @@ python -B tests/run_rvfi_reach.py --hardware $hw --riscv-formal /home/anton/fv2_
 
 The order is fixed by ADR 0047. The attestation covers the board runs cited when it is signed, so it comes after the last board session.
 
-1. Prepare the form. It lists every cited board run and leaves every answer empty.
+1. Prepare the form. It lists every board run behind the ledger, with its date, content and recorded consent, and leaves every answer empty. Show the owner the whole list.
 
 ```powershell
 python -B tests/make_board_attestation.py --spec $spec draft --out .tooling/attestation
 ```
 
 2. The owner answers the questions, writes one sentence and saves the board's device record as a file. Copy the answers literally into `answers.json`, with the channel they came through. Never supply an answer.
-3. Record it. This needs the owner's earlier approval of the format as an evidence run.
+3. Record it. The tool uses the owner's approval of the format, `owner-approval-20261222-attestation-format`, and refuses a format that the approval does not cover.
 
 ```powershell
-python -B tests/make_board_attestation.py --spec $spec record --folder .tooling/attestation --device-file $device --format-approval $approvalRun
+python -B tests/make_board_attestation.py --spec $spec record --folder .tooling/attestation --device-file $device
 ```
 
 4. When `release-check` returns `RELEASE_CANDIDATE`, build the final package with `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE`.

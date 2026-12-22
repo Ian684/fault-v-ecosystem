@@ -15,7 +15,7 @@
 | INT05 完整研究流程 | 硬體端 | 凍結的 H2C 簽核（PPA）與 DSE；外部核心比較另等 LAB04 |
 | REL03 發行判定 | 其他列 | LAB04、INT05 通過並完成實板見證 |
 | REL04 最後的發行包 | 其他列 | 其餘必驗列全部通過，由 owner 核准 |
-| 實板見證 | owner | 先核准見證表格式（[ADR 0047](docs/adr/0047-board-attestation.md)），最後一次上板後再回答 |
+| 實板見證 | owner | 格式已核准（[ADR 0047](docs/adr/0047-board-attestation.md)）。最後一次上板後，看過清單再回答五題、寫一句陳述、附上設備紀錄 |
 
 同樣的內容可以隨時重算：`python -B fv.py lab release-check --target fv1-asic-core --spec <規格檔> --explain`，或在 FaultStudio 按「核對發行進度」。
 
@@ -45,8 +45,11 @@
 
 2026-12-22（都不改任何驗收列的狀態）：
 
-- 實板見證：預檢以前沒有讀見證紀錄的方法，發行會永遠卡住。現在有格式、草稿產生器與檢查程式，漏列的實板執行、改過的檔案、沒有回答的題目都會被擋。格式還沒有 owner 核准，所以這一項仍然擋著。
-- 發行演練：`tests/rehearse_release.py` 在丟棄式複本裡假設四列通過，走完見證、候選判定、打包和從封存檔啟動，再做 7 種竄改，全部退回未通過。這只是測試，不是發行證據。
+- 實板見證：預檢以前沒有讀見證紀錄的方法，發行會永遠卡住。現在有格式、草稿產生器與檢查程式，漏列的實板執行、改過的檔案、沒有回答的題目都會被擋。owner 已核准格式（[收據](evidence/owner-approval-20261222-attestation-format/receipt.json)），但還沒有正式見證，所以這一項仍然擋著。
+- 核准後核對清單，發現少了一次：2026-12-13 的上板因為 `os_seq` 的比對規則寫錯而記為失敗，驗收表改引用它的重新審核，清單就漏掉它。現在會追到重新審核讀過的執行，一共 19 次上板、21 份收據，並加了測試防止再漏。清單也改成列出日期、內容和紀錄上的同意依據。
+- owner 同時先對五題都答「是」。原文已保存（[紀錄](evidence/owner-answers-20261222-board-attestation-early/receipt.json)），但當時沒有附設備紀錄、也還沒看過清單，所以不當成正式見證，最後會再問一次。
+- 見證清單改完後重跑：322 項單元測試通過（26 項跳過）、發行預檢的竄改控制全部拒絕（[收據](evidence/k9-release-preflight-20261222T074045Z-ee7c6ba4/receipt.json)）、發行進度頁面（[收據](evidence/k6-studio-release-20261222T074045Z-362051a0/receipt.json)）與無障礙檢查（[收據](evidence/k6-studio-a11y-20261222T074045Z-42ef8751/receipt.json)）通過。
+- 發行演練：`tests/rehearse_release.py` 在丟棄式複本裡假設四列通過，走完見證、候選判定、打包和從封存檔啟動，再做 9 種竄改，全部退回未通過。這只是測試，不是發行證據。
 - 演練時發現規格要求的 `ARCHITECTURE.md` 不存在，封存程式也不會提醒。已補上，現在缺檔會直接報錯。`COMPATIBILITY.md`、`LIMITATIONS.md`、`RELEASE_NOTES.md` 還停在「2.0 等待契約」的舊狀態，一併更新。
 - 新版中繼在 Linux（WSL）上完整演練，15 項檢查通過（[收據](evidence/k5-relay-linux-rehearsal-20261222T071954Z-8057efa0/receipt.json)）。Python 版本、PYNQ 映像與 FPGA 都和真板不同，不能取代上板。
 - 專案展示頁加入 2.0 實板結果、限制與操作錄影；Studio 加入「發行進度」。數字在瀏覽器裡和原始收據核對過（[收據](evidence/k6-studio-release-20261222T072440Z-ce3f6744/receipt.json)；第一次因錄影寬度標錯而失敗，已保留），兩頁無障礙檢查 0 問題（[收據](evidence/k6-studio-a11y-20261222T072440Z-bd5e1cf6/receipt.json)）。
