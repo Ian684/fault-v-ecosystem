@@ -35,3 +35,17 @@ jobs, including those missing `n`, `cmd` or `timeout`.
 - The agent runs as root, so for the length of the session anything holding the key can run commands on the board. The
   key lives only in the host scratch folder and the board's process list, and is discarded at revoke.
 - The ADR 0024 SSH path stays the default and is still used when `FV_BOARD_RELAY` is unset.
+
+## Addendum 2026-12-22: security review
+
+The agent-run security review (evidence/k5-relay-security-review-20261222) fixed seven findings:
+
+- The key is no longer on the agent command line. The agent reads a 0600 key file once and deletes it, and it is started with the line from `tests/board_relay.py --bootstrap`.
+- That start line checks the agent.py hash before running it.
+- Job and answer signatures are domain-separated.
+- The relay never replaces a delivered inbox file (409).
+- The relay has an inbox quota and accepts at most two concurrent upload bodies.
+- Dot names and `.part` names are refused.
+- `upload()` quotes the shell values it builds.
+
+The key still crosses the cable inside the plain-HTTP Jupyter websocket, so the private-link trust assumption above is unchanged. The new agent has not run on the board yet.

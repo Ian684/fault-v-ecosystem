@@ -9,14 +9,18 @@ Used on 2026-12-19 instead of the SSH key and sudo rule. The owner signs in to t
    (writes a random `key` and serves `agent.py`). Copy the runner, both bitstreams and HWH files into `<relay>/serve`.
 2. Board root shell: download them with `curl`, check every file with `sha256sum -c` against
    `.tooling/board-session-*/SHA256SUMS`, install the runner to `/usr/local/sbin/fv2_board_run.py` and the bitstreams to
-   `/usr/local/share/fv2-board/` and `/usr/local/share/fv2-board/h2t/`, then start
-   `nohup python3 agent.py http://192.168.2.1:48232 <key> &`.
+   `/usr/local/share/fv2-board/` and `/usr/local/share/fv2-board/h2t/`, then start the agent with the line that
+   `python -B tests/board_relay.py --bootstrap` prints (same `FV_BOARD_RELAY` and `FV_BOARD_RELAY_DIR`). The line
+   checks `agent.py` against the host's hash before running it, writes the key to a 0600 file that the agent deletes
+   after reading (the key is no longer on the agent's command line), and starts with a space so bash does not keep it
+   in the history. Since 2026-12-22 the agent takes `RELAY KEY_FILE [FIRST_JOB]`.
 3. Host, with `FV_BOARD_RELAY=http://192.168.2.1:48232` and `FV_BOARD_RELAY_DIR` set:
    `tests/run_v2_board.py --target fv2-pynq-h2t-k4_62`, then the REL01 profile with `--board` (also set
    `FV_O05_SAMPLES` and `WSLENV` as in the REL01 section; do not pass a relative `--compiler-python`).
    Start the relay with both `FV_BOARD_RELAY` and `FV_BOARD_RELAY_DIR` set (without `FV_BOARD_RELAY` the folder is
    not read). If the agent stops with exit 3 ("result delivery failed for job N"), job N ran but its result was not
-   stored: check what it did before going on, then restart the agent with `N+1` as its third argument.
+   stored: check what it did before going on, then restart the agent with the line from
+   `tests/board_relay.py --bootstrap --first N+1` (the key file is gone after the first start).
    `tests/board_relay_retry_check.py retry|give-up --out <folder>` checks this path on the board.
 4. Revoke: archive `/var/lib/fv2-board` (tar, `curl -T` to the relay), remove the runner, `/usr/local/share/fv2-board`,
    `/var/lib/fv2-board`, `/run/fv2-board` and the install folder, send the `__exit__` job, stop the relay and delete

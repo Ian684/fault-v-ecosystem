@@ -1,0 +1,28 @@
+{
+  "run_id": "k5-relay-security-review-20261222",
+  "exit": 0,
+  "evidence_level": "HOST",
+  "recorded_utc": "2026-12-22T06:21:53.563962+00:00",
+  "reviewer": "Claude Opus 5.5 (agent); not an independent human review",
+  "owner_request": "2026-12-22: 補還沒做過的檢查（安全審查，自己寫測試）",
+  "scope": [
+    "tests/board_relay.py (host relay, protocol, upload, board agent)",
+    "session key handling",
+    "hardware v2/benchmarks/g10b/board/fv2_host_g10b.py @ 4bf3529 (read only)"
+  ],
+  "findings": 7,
+  "fixed": 7,
+  "relay_sha256_before": "9d2a101bae7cb123e2dc231163351dd406ac14ea9612df3548b363c3a10bbecb",
+  "relay_sha256_after": "b933afeaa4503cc44dbaffaab2050b2f4c8cea1bc042f5c83d092f652b10aa2d",
+  "agent_sha256_after": "d538b6572be5e7a874feca28d59de8caf636950d3f467927b1f39cf969ad6548",
+  "tests": {
+    "fixed_relay": "24/24 OK (14 new security tests + 10 existing)",
+    "previous_relay": "14 security tests: 9 failures, 3 errors; only the 2 GET traversal/key-exposure tests pass"
+  },
+  "not_board_verified": "the new agent and start line have not run on the board yet",
+  "files_sha256": {
+    "REVIEW.md": "7d71ce4ec32cea41979e4f174c6ebba98f33ff3d02341db9c73d57291dc2bf79",
+    "tests-against-previous-relay.txt": "0475715a21ec1de838959e7b5c2d78b4dca1d568386af1ca6a44d9aef8117024",
+    "tests-fixed.txt": "56b897afcb0cf5c48dd8abb41f1345f71ab5e75bd53f8994c201ed126fbaa5ba"
+  }
+}

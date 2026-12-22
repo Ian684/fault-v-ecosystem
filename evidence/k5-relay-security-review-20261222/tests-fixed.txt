@@ -1,0 +1,31 @@
+test_agent_starts_and_key_file_goes (tests.test_board_relay_security.Bootstrap.test_agent_starts_and_key_file_goes) ... ok
+test_swapped_agent_is_not_run (tests.test_board_relay_security.Bootstrap.test_swapped_agent_is_not_run) ... ok
+test_delivered_receipt_is_never_replaced (tests.test_board_relay_security.FileAccess.test_delivered_receipt_is_never_replaced) ... ok
+test_get_never_leaves_serve (tests.test_board_relay_security.FileAccess.test_get_never_leaves_serve) ... ok
+test_nothing_served_holds_the_key (tests.test_board_relay_security.FileAccess.test_nothing_served_holds_the_key) ... ok
+test_put_stays_in_inbox (tests.test_board_relay_security.FileAccess.test_put_stays_in_inbox) ... ok
+test_agent_reads_and_deletes_the_key_file (tests.test_board_relay_security.KeyHandling.test_agent_reads_and_deletes_the_key_file) ... ok
+test_upload_quotes_file_names (tests.test_board_relay_security.KeyHandling.test_upload_quotes_file_names) ... ok
+test_at_most_two_bodies_in_memory (tests.test_board_relay_security.Resources.test_at_most_two_bodies_in_memory) ... ok
+test_inbox_quota (tests.test_board_relay_security.Resources.test_inbox_quota) ... ok
+test_agent_refuses_an_answer_signature_on_a_job (tests.test_board_relay_security.Signatures.test_agent_refuses_an_answer_signature_on_a_job) ... ok
+test_answer_replayed_for_another_job (tests.test_board_relay_security.Signatures.test_answer_replayed_for_another_job) ... ok
+test_answer_with_another_key (tests.test_board_relay_security.Signatures.test_answer_with_another_key) ... ok
+test_signed_job_reflected_as_answer (tests.test_board_relay_security.Signatures.test_signed_job_reflected_as_answer) ... ok
+test_exhausted_delivery (tests.test_board_relay.DeliveryTests.test_exhausted_delivery) ... ok
+test_retry_then_continue_to_exit_job (tests.test_board_relay.DeliveryTests.test_retry_then_continue_to_exit_job) ... job 1 exit 0
+job 2 exit 0
+ok
+test_agent_python36_syntax (tests.test_board_relay.InputTests.test_agent_python36_syntax) ... ok
+test_complete_and_truncated_uploads (tests.test_board_relay.InputTests.test_complete_and_truncated_uploads) ... ok
+test_invalid_uploads_leave_inbox_empty (tests.test_board_relay.InputTests.test_invalid_uploads_leave_inbox_empty) ... ok
+test_malformed_job_stops_before_execution (tests.test_board_relay.InputTests.test_malformed_job_stops_before_execution) ... ok
+test_storage_errors_clean_only_own_staging_file (tests.test_board_relay.InputTests.test_storage_errors_clean_only_own_staging_file) ... ok
+test_every_case_name_fits_the_runner_rule (tests.test_board_relay.ReceiptNameTests.test_every_case_name_fits_the_runner_rule) ... ok
+test_agent_rejects_a_job_signed_with_another_key (tests.test_board_relay.RelayTests.test_agent_rejects_a_job_signed_with_another_key) ... ok
+test_signed_jobs_run_in_order (tests.test_board_relay.RelayTests.test_signed_jobs_run_in_order) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 10.645s
+
+OK

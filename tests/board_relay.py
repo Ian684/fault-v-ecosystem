@@ -12,13 +12,18 @@ import hashlib
 import hmac
 import json
 import os
+import shlex
 import shutil
+import threading
 import time
 from pathlib import Path
 
 RELAY = os.environ.get("FV_BOARD_RELAY", "")
 FOLDER = Path(os.environ.get("FV_BOARD_RELAY_DIR", ".")) if RELAY else None
 MAX_UPLOAD_BYTES = 64 * 1024 * 1024
+MAX_INBOX_BYTES = 1024 * 1024 * 1024
+# Signatures name what they sign, so a signed answer can never be read as a signed job or the other way round.
+JOB, ANSWER = b"fv-relay-job\n", b"fv-relay-answer\n"
 
 
 def enabled():
@@ -29,8 +34,8 @@ def _key():
     return (FOLDER / "key").read_text(encoding="ascii").strip().encode()
 
 
-def _sign(body):
-    return hmac.new(_key(), body, hashlib.sha256).hexdigest()
+def _sign(kind, body):
+    return hmac.new(_key(), kind + body, hashlib.sha256).hexdigest()
 
 
 def _next_number():
@@ -44,7 +49,7 @@ def remote(command, timeout=300):
     number = _next_number()
     body = json.dumps({"n": number, "cmd": command, "timeout": timeout}).encode()
     staged = FOLDER / "serve" / f"job-{number}.tmp"
-    staged.write_bytes(_sign(body).encode() + b"\n" + body)
+    staged.write_bytes(_sign(JOB, body).encode() + b"\n" + body)
     staged.replace(FOLDER / "serve" / f"job-{number}.json")
     answer = FOLDER / "inbox" / f"out-{number}.json"
     deadline = time.monotonic() + timeout + 60
@@ -53,7 +58,7 @@ def remote(command, timeout=300):
             raise TimeoutError(f"board agent did not answer job {number}")
         time.sleep(0.3)
     mac, _, raw = answer.read_bytes().partition(b"\n")
-    if not hmac.compare_digest(mac.decode(), _sign(raw)):
+    if not hmac.compare_digest(mac, _sign(ANSWER, raw).encode()):
         raise ValueError(f"bad signature on the board's answer to job {number}")
     result = json.loads(raw)
     if result["n"] != number:
@@ -67,11 +72,23 @@ def upload(paths, folder):
     for path in paths:
         digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
         shutil.copyfile(path, FOLDER / "serve" / f"blob-{digest}")
-        target = f"{folder}/{Path(path).name}"
-        steps.append(f"curl -sf -o {target} {RELAY}/blob-{digest} && echo '{digest}  {target}' | sha256sum -c --quiet")
+        target = shlex.quote(f"{folder}/{Path(path).name}")
+        line = shlex.quote(f"{digest}  {folder}/{Path(path).name}")
+        steps.append(f"curl -sf -o {target} {shlex.quote(f'{RELAY}/blob-{digest}')} && echo {line} | sha256sum -c --quiet")
     code, out, err = remote(" && ".join(steps), timeout=300)
     if code:
         raise ValueError(f"upload failed: {out}{err}")
+
+
+def bootstrap_command(folder="/root/fv2_install", first=1):
+    """The one line to type in the owner's root shell. It checks agent.py against the hash computed here before running
+    it, and hands the key over in a 0600 file that the agent deletes after reading, so the key is not on the agent's
+    command line (visible in the board's process list) or in the shell history (the line starts with a space)."""
+    agent = hashlib.sha256(AGENT.encode()).hexdigest()
+    d, r = shlex.quote(folder), shlex.quote(RELAY)
+    return (f" umask 077; mkdir -p {d} && cd {d} && curl -sf -o agent.py {r}/agent.py && "
+            f"echo '{agent}  agent.py' | sha256sum -c --quiet && printf %s {shlex.quote(_key().decode())} > key && "
+            f"(nohup python3 agent.py {r} key {int(first)} >> agent.log 2>&1 &)")
 
 
 def serve(port, host, origin="http://192.168.2.99:9090"):
@@ -83,7 +100,8 @@ def serve(port, host, origin="http://192.168.2.99:9090"):
 def _server(port, host, origin):
     import http.server
     import re
-    name = re.compile(r"[A-Za-z0-9_.-]{1,120}")
+    name = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,119}")
+    uploads = threading.BoundedSemaphore(2)
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def head(self, code, length=0):
@@ -101,8 +119,10 @@ def _server(port, host, origin):
             self.wfile.write(data)
 
         def do_PUT(self):
-            if not name.fullmatch(self.path.lstrip("/")):
+            if not name.fullmatch(self.path.lstrip("/")) or self.path.endswith(".part"):
                 return self.head(400)
+            if (FOLDER / "inbox" / self.path.lstrip("/")).exists():
+                return self.head(409)  # never replace a delivered file
             lengths = self.headers.get_all("Content-Length")
             if not lengths:
                 return self.head(411)
@@ -114,8 +134,17 @@ def _server(port, host, origin):
             if len(length) > len(str(MAX_UPLOAD_BYTES)):
                 return self.head(413)
             size = int(length)
-            if size > MAX_UPLOAD_BYTES:
+            used = sum(f.stat().st_size for f in (FOLDER / "inbox").iterdir() if f.is_file())
+            if size > MAX_UPLOAD_BYTES or used + size > MAX_INBOX_BYTES:
                 return self.head(413)
+            if not uploads.acquire(blocking=False):
+                return self.head(503)
+            try:
+                return self.store(size)
+            finally:
+                uploads.release()
+
+        def store(self, size):
             data = self.rfile.read(size)
             if len(data) != size:
                 return self.head(400)
@@ -127,7 +156,8 @@ def _server(port, host, origin):
                     with output:
                         if output.write(data) != size:
                             raise OSError("short write")
-                    staged.replace(target)
+                    os.link(staged, target)  # fails if the name was taken meanwhile; never overwrites
+                    staged.unlink()
                 except OSError:
                     staged.unlink(missing_ok=True)
                     raise
@@ -144,11 +174,16 @@ def _server(port, host, origin):
     return http.server.ThreadingHTTPServer((host, port), Handler)
 
 
-AGENT = r'''# Board side of tests/board_relay.py (Python 3.6). Usage: python3 agent.py RELAY KEY [FIRST_JOB]
-import hashlib, hmac, json, subprocess, sys, time, urllib.request
-relay, key = sys.argv[1], sys.argv[2].encode()
+AGENT = r'''# Board side of tests/board_relay.py (Python 3.6). Usage: python3 agent.py RELAY KEY_FILE [FIRST_JOB]
+# The key file is read once and deleted, so the key is never on the command line.
+import hashlib, hmac, json, os, subprocess, sys, time, urllib.request
+relay = sys.argv[1]
+with open(sys.argv[2], "rb") as f:
+    key = f.read().strip()
+os.unlink(sys.argv[2])
 n = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-sign = lambda body: hmac.new(key, body, hashlib.sha256).hexdigest()
+JOB, ANSWER = b"fv-relay-job\n", b"fv-relay-answer\n"
+sign = lambda kind, body: hmac.new(key, kind + body, hashlib.sha256).hexdigest()
 def reject_constant(value):
     raise ValueError("invalid JSON number")
 
@@ -160,7 +195,7 @@ while True:
         continue
     try:
         mac, body = raw.split(b"\n", 1)
-        if not hmac.compare_digest(mac, sign(body).encode()):
+        if not hmac.compare_digest(mac, sign(JOB, body).encode()):
             raise ValueError("bad signature")
         job = json.loads(body.decode(), parse_constant=reject_constant)
         if (not isinstance(job, dict) or type(job.get("n")) is not int or job["n"] != n
@@ -181,7 +216,7 @@ while True:
         except subprocess.TimeoutExpired:
             result = {"n": n, "code": 124, "out": "", "err": "timeout"}
     out = json.dumps(result).encode()
-    request = urllib.request.Request("%s/out-%d.json" % (relay, n), data=sign(out).encode() + b"\n" + out,
+    request = urllib.request.Request("%s/out-%d.json" % (relay, n), data=sign(ANSWER, out).encode() + b"\n" + out,
                                      method="PUT")
     # Retry only delivery of the signed bytes, never the command.
     for attempt in range(5):
@@ -206,7 +241,13 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description="serve the relay for one board session")
     cli.add_argument("--host", default="192.168.2.1")
     cli.add_argument("--port", type=int, default=48232)
+    cli.add_argument("--bootstrap", action="store_true",
+                     help="print the line to type in the board root shell instead of serving")
+    cli.add_argument("--first", type=int, default=1, help="with --bootstrap: first job number (restart after exit 3)")
     args = cli.parse_args()
+    if args.bootstrap:
+        print(bootstrap_command(first=args.first))
+        raise SystemExit(0)
     if not (FOLDER / "key").exists():
         FOLDER.mkdir(parents=True, exist_ok=True)
         (FOLDER / "key").write_text(secrets.token_hex(32), encoding="ascii")

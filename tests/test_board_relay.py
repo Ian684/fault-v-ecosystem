@@ -22,11 +22,17 @@ class DeliveryTests(unittest.TestCase):
     def run_agent(self, failures):
         def job(n, cmd):
             body = json.dumps(dict(n=n, cmd=cmd, timeout=30)).encode()
-            return io.BytesIO(hmac.new(b"key", body, hashlib.sha256).hexdigest().encode() + b"\n" + body)
+            return io.BytesIO(hmac.new(b"key", board_relay.JOB + body, hashlib.sha256).hexdigest().encode()
+                              + b"\n" + body)
+
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        keyfile = Path(temp.name) / "key"
+        keyfile.write_bytes(b"key")
 
         replies = [job(1, "work"), *[OSError("offline") for _ in range(failures)],
                    io.BytesIO(), job(2, "__exit__"), io.BytesIO(), SystemExit(99)]
-        with patch.object(sys, "argv", ["agent", "http://mock", "key"]), \
+        with patch.object(sys, "argv", ["agent", "http://mock", str(keyfile)]), \
                 patch("urllib.request.urlopen", side_effect=replies) as http, \
                 patch("time.sleep") as sleep, patch.object(sys, "stderr", io.StringIO()) as stderr, \
                 patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 0, b"ok", b"")) as run:
@@ -96,20 +102,22 @@ class InputTests(LocalRelay):
 
     def test_complete_and_truncated_uploads(self):
         target = self.folder / "inbox/result"
-        self.assertEqual(self.put("0"), 201)
-        self.assertEqual(target.read_bytes(), b"")
+        self.assertEqual(self.put("4", b"xyz"), 400)
+        self.assertEqual(list(target.parent.iterdir()), [])
         with patch.object(board_relay, "MAX_UPLOAD_BYTES", 3):
             self.assertEqual(self.put("003", b"abc"), 201)
-        self.assertEqual(self.put("4", b"xyz"), 400)
+        self.assertEqual(target.read_bytes(), b"abc")
+        self.assertEqual(self.put("0"), 409)  # a delivered file is never replaced
         self.assertEqual(target.read_bytes(), b"abc")
         self.assertEqual(list(target.parent.iterdir()), [target])
 
     def test_storage_errors_clean_only_own_staging_file(self):
         target = self.folder / "inbox/result"
         staged = target.with_suffix(".part")
-        target.mkdir()  # Force replace to fail after writing.
-        self.assertEqual(self.put("1", b"a"), 500)
+        with patch.object(board_relay.os, "link", side_effect=OSError("taken")):  # fail after writing
+            self.assertEqual(self.put("1", b"a"), 500)
         self.assertFalse(staged.exists())
+        self.assertFalse(target.exists())
         staged.write_bytes(b"other upload")
         self.assertEqual(self.put("1", b"a"), 500)
         self.assertEqual(staged.read_bytes(), b"other upload")
@@ -123,10 +131,12 @@ class InputTests(LocalRelay):
         bodies.extend(json.dumps({k: v for k, v in job.items() if k != missing}).encode() for missing in job)
         files = [b"no separator", b"\xff\n{}"]
         for body in bodies:
-            signature = hmac.new(b"k" * 64, body, hashlib.sha256).hexdigest()
+            signature = hmac.new(b"k" * 64, board_relay.JOB + body, hashlib.sha256).hexdigest()
             files.append(signature.encode() + b"\n" + body)
         for raw in files:
-            with self.subTest(raw=raw), patch.object(sys, "argv", ["agent", self.url, "k" * 64, "7"]), \
+            keyfile = self.folder / "agent-key"
+            keyfile.write_text("k" * 64, encoding="ascii")
+            with self.subTest(raw=raw), patch.object(sys, "argv", ["agent", self.url, str(keyfile), "7"]), \
                     patch.object(sys, "stdout", io.StringIO()) as stdout, patch.object(subprocess, "run") as run, \
                     patch("time.sleep", side_effect=AssertionError("unexpected retry")):
                 (self.folder / "serve/job-7.json").write_bytes(raw)
@@ -141,7 +151,9 @@ class InputTests(LocalRelay):
 @unittest.skipUnless(shutil.which("bash"), "the agent runs jobs with bash")
 class RelayTests(LocalRelay):
     def agent(self, key):
-        return subprocess.Popen([sys.executable, str(self.folder / "serve/agent.py"), self.url, key],
+        keyfile = self.folder / "agent-key"
+        keyfile.write_text(key, encoding="ascii")
+        return subprocess.Popen([sys.executable, str(self.folder / "serve/agent.py"), self.url, str(keyfile)],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
     def test_signed_jobs_run_in_order(self):
