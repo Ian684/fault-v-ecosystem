@@ -32,13 +32,14 @@ import sys
 import tarfile
 from uuid import uuid4
 
-import numpy as np
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "packages/fault-lab"))
+import paired_stats  # noqa: E402
+from paired_stats import DRAWS, SEED, WARMUP, bootstrap  # noqa: E402
 COMMIT = "b52a285"
 RUN = "v2/evidence/runs/g10b_frozen_20261221T015517Z_2f2a079"
 REGISTRY = "v2/benchmarks/g10b/registry.json"
-WARMUP, DRAWS, SEED, UNITS = 3, 2000, 20261203, 30
+UNITS = 30
 PRIMARY = ("ecg5_flat", 32)
 
 
@@ -52,15 +53,7 @@ def git_show(repo, path, commit):
 
 
 def unit_median(record):
-    values = record["l2"][WARMUP:]
-    if not values:
-        raise ValueError(f"no warm hops in {record['config']} {record['unit']}")
-    return statistics.median(values)
-
-
-def bootstrap(values):
-    draws = np.random.default_rng(SEED).choice(values, size=(DRAWS, len(values)))
-    return [float(x) for x in np.quantile(np.median(draws, axis=1), [0.025, 0.975])]
+    return paired_stats.unit_median(record["l2"])
 
 
 def paired(records, base, cand, model, hop):
@@ -199,7 +192,8 @@ def main():
             (folder / "summary.json").write_bytes(summary_bytes)
     except (ValueError, OSError, KeyError, subprocess.CalledProcessError, StopIteration) as error:
         result["error"] = f"{type(error).__name__}: {error}"
-    result["software_sha256"] = {Path(__file__).resolve().relative_to(ROOT).as_posix(): sha(Path(__file__).read_bytes())}
+    result["software_sha256"] = {Path(p).resolve().relative_to(ROOT).as_posix(): sha(Path(p).read_bytes())
+                                 for p in (__file__, paired_stats.__file__)}
     if folder:
         result["files_sha256"] = {p.name: sha(p.read_bytes()) for p in sorted(folder.iterdir()) if p.is_file()}
         (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")

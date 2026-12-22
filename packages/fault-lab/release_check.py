@@ -216,6 +216,30 @@ EXTERNAL_BLOCKERS = {"target": "APPROVED_V2_CONTRACT_REQUIRED", "board": "PHYSIC
                      "h2": "CORE_H2_IDENTITY_REQUIRED"}
 
 
+EXTERNAL_WAITING = {
+    "target": "owner: approve a 2.0 target contract, or restore the locked manifest bytes",
+    "board": "owner: witness and sign the physical board attestation after every required row passes",
+    "h2": "owner: decide the core H2 identity, or restore the audit receipt it is bound to",
+}
+
+
+def explain(rows, blockers):
+    """What each blocker needs and who it waits for. Rows say so themselves: the ledger's limitations text ends with
+    "Waiting on: WHO: WHAT". Nothing is guessed for a row that does not say it."""
+    by_id = {row["id"]: row for row in rows}
+    result = {}
+    for ident, code in blockers.items():
+        row = by_id.get(ident)
+        if row is None:
+            result[ident] = {"blocker": code, "waiting_on": EXTERNAL_WAITING.get(ident, "not stated")}
+            continue
+        stated = re.search(r"Waiting on: ([^:]+: .+)$", row.get("limitations", "").strip())
+        waiting = (stated[1] if stated else "not stated in the ledger") if row["status"] != "PASS" else \
+            "ecosystem: the row is PASS but its evidence no longer checks out"
+        result[ident] = {"blocker": code, "requirement": row["pass_condition"], "waiting_on": waiting}
+    return result
+
+
 def v2_contract_issue(contracts, lock, sha, read_json):
     """None when the lock names an owner-approved 2.0 target whose manifest bytes still match."""
     entries = lock.get("v2_targets") or []
@@ -280,7 +304,7 @@ def h2_identity_issue(root, sha, read_json):
     return None
 
 
-def preflight(root, specification, target, sha, read_json, external=None):
+def preflight(root, specification, target, sha, read_json, external=None, explained=False):
     limits = read_json((root / "contracts/specs.lock.json").read_bytes())
     raw = specification.read_bytes()
     if sha(raw) != limits["Fault-V_Ecosystem_Codex_Development_Spec.md"]:
@@ -311,7 +335,10 @@ def preflight(root, specification, target, sha, read_json, external=None):
         else:
             del external["h2"]
     status, blockers = decide(rows, receipts, target_contracts, external, evidence=root / "evidence")
-    return {"status": status, "target": target, **result, "blockers": blockers}
+    report = {"status": status, "target": target, **result, "blockers": blockers}
+    if explained:
+        report["explanation"] = explain(rows, blockers)
+    return report
 
 
 def decide(rows, receipts, target_contracts, external, *, evidence=None):

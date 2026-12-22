@@ -89,11 +89,9 @@ class Compare(unittest.TestCase):
         self.assertEqual(a["median"], b["median"])
         self.assertNotEqual(a["ci95"], b["ci95"])
 
-    def test_bootstrap_matches_the_g10b_recompute(self):
-        # The same seed, draws and percentile rule as tests/run_g10b_audit.py, so both audits agree.
-        import run_g10b_audit as g10b
+    def test_cell_median_is_the_median_of_unit_ratios(self):
+        # The bootstrap itself is checked against archived receipts in tests/test_paired_stats.py.
         ratios = [1 + 0.013 * i for i in range(30)]
-        self.assertEqual(lab.bootstrap(ratios, 2000, 20261203), g10b.bootstrap(ratios))
         self.assertEqual(statistics.median(ratios), lab.compare(
             {u: {"status": "OK", "exact": True, "values": [0, 0, 0, r]} for u, r in zip(UNITS, ratios)},
             {u: {"status": "OK", "exact": True, "values": [0, 0, 0, 1]} for u in UNITS}, UNITS)["median"])

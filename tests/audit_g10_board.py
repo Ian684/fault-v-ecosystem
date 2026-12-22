@@ -14,7 +14,7 @@ timestamp order and accumulated span; logits and class against the ecosystem Num
 counters and final status; the B6 terminal stamp. Interior timestamps are order-checked. For B10 and B7:
 L2 = OUT_TS(class word) - OUT_TS(F3 stamp) mod 2^32 per hop, compared with the
 frozen SIM L2 hop for hop; the B7/B10 ratio of per-unit warm (hop >= 3) median L2, median over units and the
-registered paired bootstrap (ADR-0024 §6, written here from the ADR text). B6 L2 is host-limited by registration and
+registered paired bootstrap (ADR-0024 §6, packages/fault-lab/paired_stats.py). B6 L2 is host-limited by registration and
 is not compared or paired.
 """
 import argparse
@@ -24,6 +24,7 @@ import io
 import json
 from pathlib import Path
 import statistics
+import sys
 import tarfile
 from uuid import uuid4
 from zlib import crc32
@@ -32,6 +33,9 @@ import numpy as np
 
 from audit_g8_board import independently_compute, require, verify_held_out_source
 from run_rtl import ROOT, hardware_blob
+
+sys.path.insert(0, str(ROOT / "packages/fault-lab"))
+from paired_stats import WARMUP, bootstrap, unit_median  # noqa: E402
 
 PIN = "76ef32fbde99a8f33657fc7f54ef5591af8ae114"
 RUN = "v2/evidence/g10/board/20261212T102658Z/"
@@ -44,20 +48,12 @@ CONFIGS = ("B10", "B7", "B6")
 KEY, HOP, K = "kws10_primary_flat", 256, 10
 ROSTER = tuple(f"speech_test_{index:02d}" for index in range(30))
 DENSE_WINDOW = 8448  # Frozen 8192-sample head window plus 256 samples of stride-rounded convolution history.
-WARMUP = 3
-DRAWS, SEED = 2000, 20261203
 MASK = 0xFFFFFFFF
 
 
 def digest(path):
     with path.open("rb") as stream:
         return file_digest(stream, "sha256").hexdigest()
-
-
-def bootstrap(values):
-    """ADR-0024 §6: fresh generator with the seed, 2,000 whole-unit draws, 2.5/97.5 percentiles of draw medians."""
-    draws = np.random.default_rng(SEED).choice(values, size=(DRAWS, len(values)))
-    return [float(x) for x in np.quantile(np.median(draws, axis=1), [0.025, 0.975])]
 
 
 def gap(a, b):
@@ -248,7 +244,7 @@ def main():
             entry["l2_host_limited"] = True
         results[cfg] = entry
 
-    ratios = [statistics.median(l2["B7"][u][WARMUP:]) / statistics.median(l2["B10"][u][WARMUP:]) for u in ROSTER]
+    ratios = [unit_median(l2["B7"][u]) / unit_median(l2["B10"][u]) for u in ROSTER]
     own = {"median": statistics.median(ratios), "ci95": bootstrap(ratios), "n_units": len(ROSTER), "n_ok": len(ratios)}
     claimed = json.loads(committed("pair_B7_B10.json"))
     pair_match = hardware_pair_matches(claimed, own)
@@ -272,6 +268,7 @@ def main():
                "r03_on_board": verdict, "problems": problems,
                "method": "own oracle, CRC, counters and statistics; the hardware verifier and its outputs are not used",
                "software_sha256": {"tests/audit_g10_board.py": digest(Path(__file__)),
+                                   "packages/fault-lab/paired_stats.py": digest(ROOT / "packages/fault-lab/paired_stats.py"),
                                    "tests/audit_g8_board.py": digest(Path(__file__).with_name("audit_g8_board.py"))},
                "files_sha256": {}}
     (out / "audit.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8", newline="\n")

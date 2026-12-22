@@ -14,9 +14,12 @@ exist:
 
 Everything run-specific comes from REGISTRATION, which refuses to load while any field is still TO_FILL.
 """
+from pathlib import Path
 import statistics
+import sys
 
-import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/fault-lab"))
+from paired_stats import bootstrap, unit_median  # noqa: E402
 
 TO_FILL = "TO_FILL"
 REGISTRATION = {
@@ -42,18 +45,6 @@ def check_registration(reg):
     if missing:
         raise ValueError("registration incomplete: " + ", ".join(missing))
     return reg
-
-
-def unit_median(values, warmup):
-    warm = list(values)[warmup:]
-    if not warm:
-        raise ValueError("no warm values")
-    return statistics.median(warm)
-
-
-def bootstrap(ratios, draws, seed):
-    sample = np.random.default_rng(seed).choice(np.asarray(ratios, dtype=float), size=(draws, len(ratios)))
-    return [float(x) for x in np.quantile(np.median(sample, axis=1), [0.025, 0.975])]
 
 
 def compare(base, cand, unit_order, warmup=3, draws=2000, seed=20261203, min_units=30, min_effect=0.05):

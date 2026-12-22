@@ -1,4 +1,5 @@
 """Release-check decisions on synthetic ledgers (REL02 findings R2, R6 and M1)."""
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -7,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/fault-lab"))
-from release_check import EXTERNAL_BLOCKERS, audit, decide
+from release_check import EXTERNAL_BLOCKERS, audit, decide, explain
 
 
 def sha(raw):
@@ -41,6 +42,25 @@ class DecideTests(unittest.TestCase):
         status, blockers = decide([row("AA01")], {("run-a", "h"): self.good}, LOCKS, EXTERNAL_BLOCKERS)
         self.assertEqual(status, "RELEASE_BLOCKED")
         self.assertEqual(blockers, EXTERNAL_BLOCKERS)
+
+    def test_explain_reads_the_row_and_does_not_guess(self):
+        rows = [{**row("AA01", "PARTIAL"), "pass_condition": "p1", "limitations": "Old text. Waiting on: hardware: data."},
+                {**row("AA02", "PARTIAL"), "pass_condition": "p2", "limitations": "Still open."},
+                {**row("AA03"), "pass_condition": "p3", "limitations": "Waiting on: hardware: stale text."}]
+        shown = explain(rows, {"AA01": "PARTIAL", "AA02": "PARTIAL", "AA03": "FAILED_RECEIPT",
+                               "board": EXTERNAL_BLOCKERS["board"]})
+        self.assertEqual(shown["AA01"], {"blocker": "PARTIAL", "requirement": "p1", "waiting_on": "hardware: data."})
+        self.assertEqual(shown["AA02"]["waiting_on"], "not stated in the ledger")
+        self.assertIn("no longer checks out", shown["AA03"]["waiting_on"])
+        self.assertTrue(shown["board"]["waiting_on"].startswith("owner:"))
+
+    def test_every_open_required_row_of_the_real_ledger_says_what_it_waits_for(self):
+        with (Path(__file__).resolve().parents[1] / "docs/acceptance/ACCEPTANCE.csv").open(encoding="utf-8",
+                                                                                          newline="") as stream:
+            rows = [r for r in csv.DictReader(stream) if r["tier"] == "E" and r["status"] != "PASS"]
+        for ident, item in explain(rows, {r["id"]: r["status"] for r in rows}).items():
+            with self.subTest(row=ident):
+                self.assertNotEqual(item["waiting_on"], "not stated in the ledger")
 
     def test_failed_receipt_in_pass_row_blocks(self):
         failed = {**self.good, "exit": 1}

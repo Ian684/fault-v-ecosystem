@@ -27,11 +27,12 @@ import tarfile
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "packages/fault-lab"))
+import paired_stats  # noqa: E402
+from paired_stats import DRAWS, SEED, WARMUP, bootstrap  # noqa: E402
 COMMIT = "20e361e99f9f44355050eedb76a7a62f004b4a6c"
 RUN = "g10_frozen_20261210T085408Z_e2cd0de"
 PRIMARY = ("kws10_primary_flat", 256)
-WARMUP = 3
-DRAWS, SEED = 2000, 20261203
 
 
 def sha(data):
@@ -44,10 +45,7 @@ def git_show(repo, path):
 
 
 def unit_median(record, metric):
-    values = record[metric][WARMUP:]
-    if not values:
-        raise ValueError(f"no warm hops in {record['config']} {record['unit']}")
-    return statistics.median(values)
+    return paired_stats.unit_median(record[metric])
 
 
 def paired(records, base, cand, model, hop, metric):
@@ -62,14 +60,6 @@ def paired(records, base, cand, model, hop, metric):
         if a and b and a["status"] == b["status"] == "OK":
             ratios[unit] = unit_median(a, metric) / unit_median(b, metric)
     return units, ratios
-
-
-def bootstrap(values):
-    """Registered method (ADR-0024 §6): per cell a fresh generator with the seed, 2,000 whole-unit draws,
-    interpolated 2.5/97.5 percentiles of the draw medians. Written here from the ADR text, not copied from analyze.py."""
-    import numpy as np
-    draws = np.random.default_rng(SEED).choice(values, size=(DRAWS, len(values)))
-    return [float(x) for x in np.quantile(np.median(draws, axis=1), [0.025, 0.975])]
 
 
 def main():
@@ -182,7 +172,8 @@ def main():
         (folder / "pairs.json").write_text(json.dumps(pairs, indent=1) + "\n")
     except (ValueError, OSError, KeyError, subprocess.CalledProcessError, StopIteration) as error:
         result["error"] = f"{type(error).__name__}: {error}"
-    result["software_sha256"] = {Path(__file__).resolve().relative_to(ROOT).as_posix(): sha(Path(__file__).read_bytes())}
+    result["software_sha256"] = {Path(p).resolve().relative_to(ROOT).as_posix(): sha(Path(p).read_bytes())
+                                 for p in (__file__, paired_stats.__file__)}
     result["files_sha256"] = {p.name: sha(p.read_bytes()) for p in sorted(folder.iterdir()) if p.is_file()}
     (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k not in {"files_sha256", "software_sha256"}}, indent=2)[:4000])

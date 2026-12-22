@@ -572,6 +572,7 @@ def main():
     release = lab.add_parser("release-check")
     release.add_argument("--target", required=True)
     release.add_argument("--spec", type=Path, required=True)
+    release.add_argument("--explain", action="store_true", help="also say what each blocker needs and who it waits for")
     sweep = lab.add_parser("sweep")
     sweep.add_argument("--manifest", type=Path, required=True)
     sweep.add_argument("--vivado", type=Path)
@@ -735,7 +736,7 @@ def main():
                 result = verify(read_reports(args.hardware))
             elif args.action == "release-check":
                 from release_check import preflight
-                result = preflight(ROOT, args.spec, args.target, sha, read_json)
+                result = preflight(ROOT, args.spec, args.target, sha, read_json, explained=args.explain)
                 code = int(result["status"] != "RELEASE_CANDIDATE")
             elif args.action == "evidence":
                 from evidence_index import verify_claims

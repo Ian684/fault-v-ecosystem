@@ -38,6 +38,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "packages/fault-lab"))
 import run_g10b_accuracy_audit as ptbxl  # noqa: E402
 import run_g10b_audit as sim_audit  # noqa: E402
+from paired_stats import WARMUP, bootstrap, unit_median  # noqa: E402
 
 PIN = "4bf3529a658fba43091d223b549087f0bd38e31f"
 BIT_SHA = "d2ac044e3fcd87552c8289a328df2a0929aa2d54bac6524cf28ce53db7e16d92"
@@ -48,7 +49,6 @@ DENSE_WINDOW = 1088  # B6_NCH=34 chunks of 32 samples: the 1,024-sample head win
 FILES = ("fv2.bit", "fv2.hwh", "imem.hex", "dmem.hex", "scratch.hex", "stream.bin", "fv2_host_g10b.py", "job.json")
 PL_ID = 0xF2B00100
 MASK = 0xFFFFFFFF
-WARMUP = 3
 
 
 # The two functions below are copied unchanged from tests/audit_g8_board.py (G8/G10 board audits), whose module
@@ -273,8 +273,8 @@ def main():
             total = sum(len(l2[cfg][u]) for u in units)
             result["bundles"][cfg].update(sim_l2_equal=equal, sim_l2_differing=total - equal,
                                           warm_l2_median=statistics.median(v for u in units for v in l2[cfg][u][WARMUP:]))
-        ratios = [statistics.median(l2["B7"][u][WARMUP:]) / statistics.median(l2["B10"][u][WARMUP:]) for u in units]
-        pair = {"median": statistics.median(ratios), "ci95": sim_audit.bootstrap(ratios), "n_units": len(units)}
+        ratios = [unit_median(l2["B7"][u]) / unit_median(l2["B10"][u]) for u in units]
+        pair = {"median": statistics.median(ratios), "ci95": bootstrap(ratios), "n_units": len(units)}
         result["pair_B7_over_B10_board"] = dict(pair, verdict=sim_audit.verdict_j(pair))
         seen, hops, windows = [], 0, 0
         window_hops = model["arch"]["window"] // HOP
@@ -293,9 +293,9 @@ def main():
     result["exit"] = 0 if not result["problems"] else 1
     run = datetime.now(timezone.utc).strftime("k8-g10b-board-audit-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     result["run_id"] = run
-    result["software_sha256"] = {f"tests/{p}": digest((HERE / p).read_bytes()) for p in
-                                 ("audit_g10b_board.py", "run_g10b_accuracy_audit.py",
-                                  "run_g10b_audit.py")}
+    result["software_sha256"] = {p: digest((ROOT / p).read_bytes()) for p in
+                                 ("tests/audit_g10b_board.py", "tests/run_g10b_accuracy_audit.py",
+                                  "tests/run_g10b_audit.py", "packages/fault-lab/paired_stats.py")}
     if args.out:
         out = ROOT / "evidence" / run
         out.mkdir()
