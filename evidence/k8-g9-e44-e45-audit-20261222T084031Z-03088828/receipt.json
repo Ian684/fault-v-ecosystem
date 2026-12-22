@@ -1,0 +1,108 @@
+{
+  "run_id": "k8-g9-e44-e45-audit-20261222T084031Z-03088828",
+  "exit": 0,
+  "upstream_commit": "ce6283201897f871c7ed6adebef6849de6509607",
+  "evidence_level": "ROUTED + SIM activity",
+  "scope": "G9 E44 floorplan trials and E45 workload power, recomputed",
+  "software_sha256": {
+    "tests/audit_g9_e44_e45.py": "83a53634f148b086c7d9bf8305ed9f36b3b1bd868dd57f8cf1174f265253ab84",
+    "tests/g9_gate_wsl.py": "c4cbbd8f9108e7cfcc36a192652d2d17659f74961ad9b72c2933523faff01940"
+  },
+  "result": {
+    "E44": {
+      "H1": {
+        "chosen": "gap90x95",
+        "overflow": [
+          6047,
+          7637,
+          1914,
+          0
+        ],
+        "die_um2": {
+          "gap80": 7704184,
+          "gap85x88": 7827720,
+          "gap88x92": 7896132,
+          "gap90x95": 7945990
+        }
+      },
+      "H2": {
+        "chosen": "p860x590",
+        "overflow": [
+          15263,
+          1456,
+          595,
+          0
+        ],
+        "die_um2": {
+          "p800x540": 8473068,
+          "p820x555": 8799648,
+          "p840x570": 9132228,
+          "p860x590": 9536908
+        }
+      }
+    },
+    "E45": {
+      "group_sum_max_relative_gap": 4.433774932577072e-05,
+      "active_nom_mW": 42.176249999999996,
+      "idle_nom_mW": 40.589,
+      "rc_range_mW": [
+        41.81658,
+        42.51479
+      ],
+      "per_sram_mW_from_liberty": 1.398566,
+      "sram_clock_energy_pJ_per_cycle": 55.2336,
+      "macro_share": 0.5968807089297887,
+      "energy_per_hop_uJ": 35.3234529,
+      "workload_delta_mW": 1.5872499999999983,
+      "gls_words": 24,
+      "ir_drop_mV": {
+        "VPWR": 0.612,
+        "VGND": 0.49
+      },
+      "em_worst_ratio": 0.2024137931034483
+    }
+  },
+  "controls": {
+    "over-limit via current": true,
+    "changed H2 overflow": true,
+    "changed H1 raw log": true,
+    "extra config key": true,
+    "total disagrees with groups": true,
+    "changed SRAM energy": true,
+    "changed SAIF hash": true,
+    "GLS word mismatch": true,
+    "changed IR drop": true
+  },
+  "sram_lib_sha256": "8656384775f5e10b44bed97b7193dd3188ce8cd60b7c8e02a5a4ad9e35ed03ba",
+  "raw_grt_sha256": {
+    "H1/gap80": "e98d35a92614921db83070496092e976ff1503e4a9c4580964bca7ddfa7cc403",
+    "H1/gap85x88": "fa36193c19dba2e8c60acc388a6f436e3589c7480467163c9c58e01c8566ac24",
+    "H1/gap88x92": "2b2053f3c7e1b87bf3b98f926940cedd6d15f05b98905bf122c4916b76a1219c",
+    "H1/gap90x95": "1d8738974034ab9ea707dccb335a8ae8137bed3294536e4e3689ed4275216bfd",
+    "H2/p800x540": "014808751114b8f2aef813cd3e2b5608e7b001119c5311407fe568f2e7891c6d",
+    "H2/p820x555": "b48170774d783ccbcdf3b9bd950ab545bdb4fb6c4e9f5aa2e6adcf77a2c5b769",
+    "H2/p840x570": "9c3597f6777efccd1beaa50210c7114cd7ea69beaf7107142144133d50a30113",
+    "H2/p860x590": "99d21bc153713d2969f354557706c96f37e28bb2b01792044ffb12be84c7baa5"
+  },
+  "em_files_sha256": {
+    "em-VGND.rpt": "5adccc6a613ce48cc537f23fbf51992d42cd2b30a1126bee54a64da9cfdfcdc8",
+    "em-VPWR.rpt": "6a6dcaef2b5e9ff3bfc16154dc7692b17465db0177a6b3a89cd6f1d51016a2ec",
+    "em.log": "ecb007cac11baa3a4b10692dbffb6828148fb7af1bbc2c4ade894c5830ae33eb",
+    "em_screen.json": "b4d44a257e8fd48b35ae067524d5ce5355a46b8cb16fa823c1d83b61a99c2501",
+    "inputs.txt": "4e1b0fa19705b22e55a946ff3fac81277287176e9b23adec4917b7a19797d429",
+    "pdn_geometry.txt": "9ccec1a9bc1355d84542ec29e25e9ebd7f7fe04dc5b7a0b368d3173971391eb7",
+    "v-VGND.csv": "b6a159fa1de56ddb3f9883129805502a335a25e76a7104be758215e2868d616e",
+    "v-VPWR.csv": "1338c8aae2509167be2ff469ce5e7b7a4249a4141bc824672583f56dd1f3a9a5"
+  },
+  "em_resistors": {
+    "VPWR": 188251,
+    "VGND": 187955
+  },
+  "hardware_acceptance_rows": [
+    "E44,E,G9,>=3 legal placement/floorplan trials (both versions same method; tool limits stated),>=3 legal placement/floorplan trials (both versions same method; tool limits stated),PASS,EV-G9-FP,H2: bash v2/asic/h2/flow/sweep_fp.sh; H1: W24 ppa/h1/make_candidates.sh + run stages (copied to evidence/g9/floorplan_trials/h1),evidence/g9/floorplan_trials/SHA256SUMS 055f1ed9,\"ROUTED (global route). Same method for both versions: only the SRAM gaps (die/core/macro positions) change, floorplan -> place -> late repair -> global route in the same LibreLane image (sha256:02d50f25), and the smallest die with zero GRT overflow is taken; H2 configs are generated from the H1 configs (make_configs_h2.py changes only paths and geometry). H1, 4 trials (gap80/85x88/88x92/90x95): GRT total overflow 6047/7637/1914/0, chosen 90x95 (2470x3217 um). H2, 4 trials (p800x540/820x555/840x570/860x590): utilization 0.78/0.75/0.72/0.69, overflow 15263/1456/595/0, chosen 860x590. Legal detailed placement in all eight. Tool limit: OpenROAD GRT with the flow layer adjustments; overflow is not monotonic in die size (H1 gap85x88 > gap80), so the result is the smallest tried size, not a proven minimum.\",",
+    "E45,E,G9,\"Power activity mapping, logic/SRAM split, sensitivity, 40/50 MHz sweep actual status\",\"Power activity mapping, logic/SRAM split, sensitivity, 40/50 MHz sweep actual status\",PASS,EV-G9-SO2;ADR-0031;EV-G9-E45-SAIF,bash v2/asic/h2/signoff/power/run_power_h2.sh p860x590k5r so2; python v2/asic/h2/signoff/power/gls/run_gls.py; bash v2/asic/h2/signoff/power/run_power_saif_h2.sh p860x590k5r so2 <run>; bash v2/asic/h2/signoff/em/run_em_h2.sh p860x590k5r so2 <run>/active.pins.saif.gz,power.log 0a1d20b1; active.pins.saif.gz f1418946; power summary.json b123d921,\"ROUTED layout + SIM activity, TT library (tool estimate, not silicon). Workload activity: functional gate-level simulation of the final so2 netlist (xsim, no SDF) running C08 speech; 24/24 output words equal to the RTL run (checked against soc.log by Claude); SAIF mapped onto 275,773 pins, the 878 unannotated pins are disconnected. 25 MHz, nom RC: active hop 42.18 mW (SRAM 25.17 / clock 8.17 / sequential 7.31 / combinational 1.52), idle 40.59 mW; RC min/max 41.82-42.52 mW; 35.3 uJ per 837.5 us hop. Earlier: default-activity split 40.6 mW, sensitivity 46.6-101.0 mW, 40 MHz met (+0.90 ns worst), 50 MHz not (-2.11 ns). IR/EM rerun with the active SAIF: IR 0.612 mV, EM 20.2% of limit, PASS. Limits: the OpenRAM SRAM liberty gives the same clock energy for selected/deselected/read/write, so SRAM power (60%) does not depend on activity; one post-startup hop only; zero-delay simulation omits glitches; the bench injects sensor words at the SIO load (wrapper has no stream pins); activity not re-simulated at 40 MHz.\",Claude (GLS and SAIF by Codex)"
+  ],
+  "files_sha256": {
+    "audit.json": "840b898785ad6984f9d420f9c4b7ba223f1d9ee11e691199aa48160306ab09e4"
+  }
+}

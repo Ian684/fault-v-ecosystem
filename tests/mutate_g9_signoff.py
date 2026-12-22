@@ -1,5 +1,6 @@
 """Use temporary in-memory copies. Semantic controls bypass only the manifest check."""
 import json
+import re
 
 
 def controls(audit, files):
@@ -22,7 +23,7 @@ def controls(audit, files):
         if name == "hash":
             copy[path] += b" "
         elif name == "slack":
-            copy[path] = copy[path].replace(*P["slack_mutation"], 1)
+            copy[path] = re.sub(rb"([-\d.]+)( +slack)", lambda m: b"%.6f" % (float(m[1]) + .4) + m[2], copy[path], count=1)
         elif name == "clock":
             period = f"{P['period_ns']:.1f}".encode()
             copy[path] = copy[path].replace(period, f"{P['period_ns'] + 1:.1f}".encode(), 1)

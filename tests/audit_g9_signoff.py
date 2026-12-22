@@ -31,6 +31,7 @@ G9_REPORT_SHA = {
     ("nom", "max"): "a798b4fc14dfe4d27cc3348696d698954d10a7200205c7ace1e6ebe9fe8996b4",
 }
 
+TO_FILL = "TO_FILL"
 PROFILES = {
     "g9-so2": dict(
         pin="f319ccc", so="v2/evidence/g9/so2", tag="so2",
@@ -40,22 +41,30 @@ PROFILES = {
         scope="Independent record review of H2 so2 TT only. No silicon or tool rerun.",
         documents=("v2/G09_REPORT.md", "v2/docs/research/ADR/ADR-0031-g9-h2-signoff-flow.md"),
         clock="core_clk", period_ns=40, die_um=[2644, 3607], macros=18, large_artifacts=11, beol_categories=155,
-        lvs_bad=43, setup_ns=8.40, hold_ns=.137, ir_mV=.585, slack_mutation=(b"8.398647", b"8.798647"),
+        lvs_bad=43, setup_ns=8.40, hold_ns=.137, ir_mV=.585,
         input_odb="inputs/k5r_so2_frozen.odb", top="fault_v_asic_top",
-        sources="g9"),
-    # "h2c-so1": fill from the hardware's frozen H2C sign-off manifest once it is committed (P5-3/P6/P8).
-    # Read-only look at the run in progress on 2026-12-22 (h2c_c4j/signoff/so1), not evidence: tag "so1",
-    # top "fault_v_h2c_top", DEF DIEAREA 2904 x 3507 um, clock core_clk 40.0 ns, same LibreLane step layout.
-    # Still needed from the freeze: pin, so, meta_sha, report_sha, macro count, large-artifact count, BEOL
-    # categories, LVS negative-control count, the claimed setup/hold/IR values, input ODB and the source check
-    # (the Caravel wrapper replaces compare_sources, which is G9-specific).
+        sources="g9", pvt=None),
+    # Caravel user area with the H2T SoC. The filled values were read on 2026-12-22 from the committed scripts and the
+    # unfrozen so1 run; the audit checks every one of them again. TO_FILL values come only from the hardware's frozen
+    # manifest and report. pvt is {(pvt, rc): (setup_ns, hold_ns)} as the hardware reports it.
+    "h2c": dict(
+        pin=TO_FILL, so=TO_FILL, tag=TO_FILL, wsl=TO_FILL, meta_sha=TO_FILL,
+        report_sha={(rc, kind): TO_FILL for rc in ("max", "min", "nom") for kind in ("min", "max")},
+        run_prefix="k8-h2c-signoff-audit-",
+        scope="Independent record review of the H2C sign-off. No silicon or tool rerun.",
+        documents=TO_FILL, clock="core_clk", period_ns=40, die_um=[2904, 3507], macros=18,
+        large_artifacts=TO_FILL, beol_categories=155, lvs_bad=TO_FILL, setup_ns=TO_FILL, hold_ns=TO_FILL,
+        ir_mV=TO_FILL, input_odb=TO_FILL, top="fault_v_h2c_top", sources="h2t", pvt=TO_FILL),
 }
 P = PROFILES["g9-so2"]
 
 
 def use(name):
     global P
-    P = PROFILES[name]
+    profile = PROFILES[name]
+    missing = sorted(k for k, v in profile.items() if v == TO_FILL or k == "report_sha" and TO_FILL in v.values())
+    require(not missing, f"profile {name} waits for the hardware freeze: {', '.join(missing)}")
+    P = profile
     return P
 
 
@@ -109,6 +118,19 @@ def compare_sources():
                                  fromfile=BASE, tofile=P["pin"])
     return {"manifest_sha256": digest(local), "baseline": BASE, "baseline_sha256": before, "changed": changed,
             "compiler_sha256": after[tool], "guards_diff": "".join(delta)}
+
+
+def h2t_sources(pin=None):
+    """The H2C chip must be built from the RTL that the ecosystem's H2T target pins, file by file."""
+    contract = json.loads((ROOT / "contracts/fv2-pynq-h2t-k4_62.target.json").read_bytes())
+    base, pin = contract["hardware_commit"], pin or P["pin"]
+    names = show(pin, "v2/asic/h2c/synth/sources.txt").decode().split()
+    require(len(names) == len(set(names)) and "asic/h2c/rtl/fault_v_h2c_top.sv" in names, "source list")
+    with ThreadPoolExecutor(4) as pool:
+        before, after = (list(pool.map(lambda n: digest(show(c, "v2/" + n)), names)) for c in (base, pin))
+    changed = [n for n, a, b in zip(names, before, after) if a != b]
+    require(not changed, f"H2C RTL differs from the pinned H2T target: {changed}")
+    return {"target": contract["id"], "baseline": base, "sha256": dict(zip(names, after))}
 
 
 def inputs():
@@ -232,7 +254,7 @@ def large(files, root):
     require("UNITS DISTANCE MICRONS 1000 ;" in layout and
             f"DIEAREA ( 0 0 ) ( {x} {y} ) ;" in layout and
             layout.count(" " + MACRO + " ") == P["macros"], "DEF")
-    return dict(sha256=actual, beol_items=0, beol_categories=155, def_extract=layout)
+    return dict(sha256=actual, beol_items=0, beol_categories=P["beol_categories"], def_extract=layout)
 
 
 def timing(files, root):
@@ -272,6 +294,35 @@ def timing(files, root):
     return dict(period_ns=period, MHz=1000/period, corners=results, worst_ns=worst, wsl_sha256=hashes)
 
 
+def pvt(log):
+    """Nine corners from pvt_sta_h2.tcl: {(pvt, rc): figures}. The SRAM macro has only a TT liberty and stays TT."""
+    rows = {}
+    for line in re.findall(r"^PV (.+)$", log, re.M):
+        row = dict(item.split("=") for item in line.split())
+        key = row.pop("pvt"), row.pop("rc")
+        require(key not in rows, f"corner {key} repeated")
+        rows[key] = {k: float(v) for k, v in row.items()}
+    require(log.rstrip().endswith("PV_DONE") and set(rows) == {(p, r) for p in ("tt", "ss", "ff") for r in CORNERS},
+            "PVT corners")
+    for key, row in rows.items():
+        for kind in ("setup", "hold"):
+            slack, total = row[kind + "_ws"], row[kind + "_tns"]
+            require((total == 0) == (slack >= 0) and total <= min(slack, 0), f"PVT {key} {kind} totals")
+        row["timing_met"] = row["setup_ws"] >= 0 and row["hold_ws"] >= 0
+    return rows
+
+
+def ir_drop(ir):
+    """Worst static drop per net in V. The claim is the worse net: VPWR in G9 so2, VGND in H2C so1."""
+    drops = {net: ir[f"design_powergrid__drop__worst__net:{net}__corner:nom_tt_025C_1v80"]
+             for net in ("VPWR", "VGND")}
+    # ir__drop__worst is LibreLane's rounded VPWR figure, not the worst of both nets.
+    require(max(drops.values()) == ir["design_powergrid__drop__worst"] and
+            round(drops["VPWR"], 6) == ir["ir__drop__worst"] and
+            round(max(drops.values())*1000, 3) == P["ir_mV"], "IR")
+    return drops
+
+
 def physical(files):
     tag = P["tag"]
     post = json.loads(files[f"metrics/{tag}.json"])
@@ -281,11 +332,7 @@ def physical(files):
     die = P["die_um"]
     require(post["design__instance__count__macros"] == post["design__instance__count__class:macro"] == P["macros"]
             and round(die[0]*die[1], -1) == post["design__die__area"], "geometry")
-    ir = json.loads(files[f"metrics/{tag}_ir.json"])
-    drops = {net: ir[f"design_powergrid__drop__worst__net:{net}__corner:nom_tt_025C_1v80"]
-             for net in ("VPWR", "VGND")}
-    require(max(drops.values()) == ir["design_powergrid__drop__worst"] and
-            round(max(drops.values())*1000, 3) == ir["ir__drop__worst"]*1000 == P["ir_mV"], "IR")
+    drops = ir_drop(json.loads(files[f"metrics/{tag}_ir.json"]))
     require(files["fill/fill_chain.log"].strip().endswith(b"FILL_END gen=0 chk=0 beol=0 reports=0 rc=0"),
             "fill chain")
     require(files[f"{tag}_chain.log"].strip().endswith(
@@ -321,9 +368,13 @@ def main():
         receipt["documents"] = {p: digest(show(P["pin"], p)) for p in P["documents"]}
         receipt["physical"] = physical(files)
         receipt["controls"] = controls(sys.modules[__name__], files)
-        receipt["sources"] = compare_sources() if P["sources"] == "g9" else P["sources"]()
+        receipt["sources"] = {"g9": compare_sources, "h2t": h2t_sources}[P["sources"]]()
         receipt["archive"] = large(files, root)
         receipt["timing"] = timing(files, root)
+        if P["pvt"]:
+            corners = pvt(files["pvt/pvt.log"].decode())
+            require({k: (v["setup_ws"], v["hold_ws"]) for k, v in corners.items()} == P["pvt"], "PVT claim")
+            receipt["pvt"] = {"_".join(k): v for k, v in corners.items()}
         receipt["exit"] = 0
     except Exception as exc:
         receipt["error"] = repr(exc)

@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 import audit_g9_signoff as audit
 
@@ -71,7 +72,56 @@ max fanout violation count 0
             audit.density(data)
 
 
+class NextRunTests(unittest.TestCase):
+    """Parts that the H2C sign-off needs beyond G9 so2."""
+
+    def test_ir_drop_accepts_either_net_as_the_worst(self):
+        def metrics(vpwr, vgnd, tool):
+            corner = "__corner:nom_tt_025C_1v80"
+            return {"design_powergrid__drop__worst__net:VPWR" + corner: vpwr,
+                    "design_powergrid__drop__worst__net:VGND" + corner: vgnd,
+                    "design_powergrid__drop__worst": max(vpwr, vgnd), "ir__drop__worst": tool}
+        audit.ir_drop(metrics(.000584615, .00048292, .000585))                       # G9 so2, VPWR worst
+        h2c = metrics(.000575548, .000580942, .000576)                               # H2C so1, VGND worst
+        with mock.patch.dict(audit.P, ir_mV=.581):
+            self.assertEqual(audit.ir_drop(h2c)["VGND"], .000580942)
+            with self.assertRaisesRegex(ValueError, "IR"):
+                audit.ir_drop(h2c | {"ir__drop__worst": .000581})
+        with mock.patch.dict(audit.P, ir_mV=.576), self.assertRaisesRegex(ValueError, "IR"):
+            audit.ir_drop(h2c)                                                       # VPWR alone understates the claim
+
+    def test_pvt(self):
+        line = "PV pvt={} rc={} setup_ws={} setup_tns={} hold_ws=0.1000 hold_tns=0.0000 slew_vio=0 cap_vio=0\n"
+        log = "".join(line.format(p, r, *(("-1.5", "-9.0") if p == "ss" else ("8.0", "0.0")))
+                      for p in ("tt", "ss", "ff") for r in audit.CORNERS) + "PV_DONE\n"
+        rows = audit.pvt(log)
+        self.assertEqual({p for (p, _), row in rows.items() if not row["timing_met"]}, {"ss"})
+        first = log.splitlines(True)[0]
+        for bad in (log.replace(first, ""), log + first, first + log, log.replace("PV_DONE", ""),
+                    log.replace("setup_ws=-1.5", "setup_ws=1.5"), log.replace("setup_tns=-9.0", "setup_tns=0.0")):
+            with self.assertRaises(ValueError):
+                audit.pvt(bad)
+
+    def test_h2c_sources_must_match_the_h2t_target(self):
+        names = "rtl/h2t/fv2_soc.sv\nasic/h2c/rtl/fault_v_h2c_top.sv\n"
+
+        def show(commit, path, changed=None):
+            if path.endswith("sources.txt"):
+                return names.encode()
+            return (path + (" changed" if commit == "chip" and changed and path.endswith(changed) else "")).encode()
+        with mock.patch.object(audit, "show", show):
+            self.assertEqual(len(audit.h2t_sources("chip")["sha256"]), 2)
+        with mock.patch.object(audit, "show", lambda c, p: show(c, p, "fv2_soc.sv")), \
+                self.assertRaisesRegex(ValueError, "fv2_soc.sv"):
+            audit.h2t_sources("chip")
+
+
 class ProfileTests(unittest.TestCase):
+    def test_h2c_waits_for_the_freeze(self):
+        with self.assertRaisesRegex(ValueError, "waits for the hardware freeze.*meta_sha.*setup_ns"):
+            audit.use("h2c")
+        self.assertIs(audit.P, audit.PROFILES["g9-so2"])
+
     def test_every_profile_has_every_field(self):
         fields = set(audit.PROFILES["g9-so2"])
         for name, profile in audit.PROFILES.items():

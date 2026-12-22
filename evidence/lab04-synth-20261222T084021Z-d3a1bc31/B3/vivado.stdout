@@ -1,0 +1,494 @@
+
+****** Vivado v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source synth.tcl
+# set_param general.maxThreads 2
+# read_verilog -sv [list {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_pkg.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/a_stream_pkg.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/alu.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/branch_compare.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/control_fsm.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/custom_exec.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/decoder.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_accelerator.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_asic_top.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_cpu.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_dma.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_io.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_job_regs.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_loader.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_memory.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_soc.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/imm_gen.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/load_extract.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/pc_reg.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/regfile.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/store_align.sv} {E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/uart_tx.sv}]
+read_verilog: Time (s): cpu = 00:00:04 ; elapsed = 00:00:06 . Memory (MB): peak = 383.930 ; gain = 64.547
+# read_xdc core.xdc
+# synth_design -top fault_v_cpu -part xc7z020clg400-1 -mode out_of_context
+Command: synth_design -top fault_v_cpu -part xc7z020clg400-1 -mode out_of_context
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 2 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 20060
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [D:/Xilinx/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:04 ; elapsed = 00:00:05 . Memory (MB): peak = 1218.891 ; gain = 407.266
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'fault_v_cpu' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_cpu.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'decoder' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/decoder.sv:2]
+INFO: [Synth 8-226] default block is never used [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/decoder.sv:82]
+INFO: [Synth 8-6155] done synthesizing module 'decoder' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/decoder.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'control_fsm' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/control_fsm.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'control_fsm' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/control_fsm.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'custom_exec' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/custom_exec.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'fault_v_mul16' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/custom_exec.sv:137]
+INFO: [Synth 8-6155] done synthesizing module 'fault_v_mul16' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/custom_exec.sv:137]
+INFO: [Synth 8-6155] done synthesizing module 'custom_exec' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/custom_exec.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'regfile' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/regfile.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'regfile' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/regfile.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'imm_gen' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/imm_gen.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'imm_gen' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/imm_gen.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'alu' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/alu.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'alu' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/alu.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'pc_reg' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/pc_reg.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'pc_reg' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/pc_reg.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'branch_compare' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/branch_compare.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'branch_compare' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/branch_compare.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'load_extract' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/load_extract.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'load_extract' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/load_extract.sv:2]
+INFO: [Synth 8-6157] synthesizing module 'store_align' [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/store_align.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'store_align' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/store_align.sv:2]
+INFO: [Synth 8-6155] done synthesizing module 'fault_v_cpu' (0#1) [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_cpu.sv:2]
+WARNING: [Synth 8-3936] Found unconnected internal register 'shifted_reg' and it is trimmed from '32' to '16' bits. [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/load_extract.sv:12]
+WARNING: [Synth 8-7129] Port instruction[6] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[5] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[4] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[3] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[2] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[1] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[0] in module imm_gen is either unconnected or has no load
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:05 ; elapsed = 00:00:08 . Memory (MB): peak = 1325.273 ; gain = 513.648
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:05 ; elapsed = 00:00:08 . Memory (MB): peak = 1325.273 ; gain = 513.648
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:05 ; elapsed = 00:00:08 . Memory (MB): peak = 1325.273 ; gain = 513.648
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.033 . Memory (MB): peak = 1325.273 ; gain = 0.000
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/B3/core.xdc]
+Finished Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/B3/core.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1431.312 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.076 . Memory (MB): peak = 1431.312 ; gain = 0.000
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [D:/Xilinx/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:11 ; elapsed = 00:00:15 . Memory (MB): peak = 1431.312 ; gain = 619.688
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z020clg400-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:11 ; elapsed = 00:00:15 . Memory (MB): peak = 1431.312 ; gain = 619.688
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:11 ; elapsed = 00:00:15 . Memory (MB): peak = 1431.312 ; gain = 619.688
+---------------------------------------------------------------------------------
+INFO: [Synth 8-802] inferred FSM for state register 'state_reg' in module 'custom_exec'
+WARNING: [Synth 8-3936] Found unconnected internal register 'mul_p2_reg' and it is trimmed from '66' to '64' bits. [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_cpu.sv:67]
+WARNING: [Synth 8-3936] Found unconnected internal register 'mul_p1_reg' and it is trimmed from '66' to '64' bits. [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/fault_v_cpu.sv:67]
+---------------------------------------------------------------------------------------------------
+                   State |                     New Encoding |                Previous Encoding 
+---------------------------------------------------------------------------------------------------
+                 EU_IDLE |                        000100000 |                             0000
+                  EU_MUL |                        001000000 |                             0001
+                 EU_EXEC |                        000001000 |                             0010
+                 EU_MUL2 |                        000000001 |                             0011
+          EU_DOT8_SECOND |                        000000010 |                             0100
+               EU_RQ_MAG |                        000010000 |                             0101
+               EU_RQ_RND |                        100000000 |                             0110
+              EU_REQUANT |                        010000000 |                             0111
+             EU_RESPONSE |                        000000100 |                             1000
+---------------------------------------------------------------------------------------------------
+INFO: [Synth 8-3354] encoded FSM with state register 'state_reg' using encoding 'one-hot' in module 'custom_exec'
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:12 ; elapsed = 00:00:18 . Memory (MB): peak = 1431.312 ; gain = 619.688
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   49 Bit       Adders := 2     
+	   3 Input   49 Bit       Adders := 1     
+	   3 Input   48 Bit       Adders := 1     
+	   2 Input   33 Bit       Adders := 2     
+	   2 Input   32 Bit       Adders := 3     
+	   3 Input   32 Bit       Adders := 1     
+	   4 Input   18 Bit       Adders := 1     
+	   3 Input    9 Bit       Adders := 4     
+	   2 Input    5 Bit       Adders := 1     
+	   2 Input    4 Bit       Adders := 1     
++---XORs : 
+	   2 Input     32 Bit         XORs := 1     
++---Registers : 
+	               64 Bit    Registers := 2     
+	               49 Bit    Registers := 2     
+	               48 Bit    Registers := 1     
+	               33 Bit    Registers := 2     
+	               32 Bit    Registers := 51    
+	               18 Bit    Registers := 1     
+	                5 Bit    Registers := 1     
+	                4 Bit    Registers := 2     
+	                1 Bit    Registers := 3     
++---Multipliers : 
+	              33x33  Multipliers := 1     
++---Muxes : 
+	   2 Input   49 Bit        Muxes := 3     
+	   2 Input   48 Bit        Muxes := 1     
+	   2 Input   32 Bit        Muxes := 39    
+	   6 Input   32 Bit        Muxes := 1     
+	  11 Input   32 Bit        Muxes := 2     
+	  33 Input   32 Bit        Muxes := 2     
+	   4 Input   32 Bit        Muxes := 3     
+	   9 Input   18 Bit        Muxes := 1     
+	   2 Input   16 Bit        Muxes := 13    
+	   9 Input    9 Bit        Muxes := 1     
+	  11 Input    9 Bit        Muxes := 1     
+	   2 Input    9 Bit        Muxes := 8     
+	   2 Input    8 Bit        Muxes := 6     
+	  11 Input    5 Bit        Muxes := 1     
+	   2 Input    5 Bit        Muxes := 2     
+	   3 Input    4 Bit        Muxes := 2     
+	   2 Input    4 Bit        Muxes := 10    
+	  13 Input    4 Bit        Muxes := 3     
+	  15 Input    4 Bit        Muxes := 1     
+	   8 Input    4 Bit        Muxes := 2     
+	  10 Input    4 Bit        Muxes := 1     
+	   4 Input    4 Bit        Muxes := 1     
+	   9 Input    4 Bit        Muxes := 1     
+	   5 Input    4 Bit        Muxes := 1     
+	   2 Input    3 Bit        Muxes := 9     
+	   3 Input    3 Bit        Muxes := 1     
+	  13 Input    3 Bit        Muxes := 2     
+	   7 Input    3 Bit        Muxes := 1     
+	  22 Input    3 Bit        Muxes := 4     
+	   5 Input    3 Bit        Muxes := 1     
+	   3 Input    2 Bit        Muxes := 3     
+	   2 Input    2 Bit        Muxes := 7     
+	   4 Input    2 Bit        Muxes := 2     
+	  13 Input    2 Bit        Muxes := 3     
+	   6 Input    2 Bit        Muxes := 1     
+	   2 Input    1 Bit        Muxes := 48    
+	  10 Input    1 Bit        Muxes := 2     
+	   7 Input    1 Bit        Muxes := 1     
+	   6 Input    1 Bit        Muxes := 3     
+	   4 Input    1 Bit        Muxes := 2     
+	  13 Input    1 Bit        Muxes := 3     
+	  14 Input    1 Bit        Muxes := 1     
+	   3 Input    1 Bit        Muxes := 2     
+	  22 Input    1 Bit        Muxes := 17    
+	   5 Input    1 Bit        Muxes := 1     
+	   8 Input    1 Bit        Muxes := 1     
+	   9 Input    1 Bit        Muxes := 7     
+	  11 Input    1 Bit        Muxes := 3     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 220 (col length:60)
+BRAMs: 280 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+WARNING: [Synth 8-3936] Found unconnected internal register 'product_reg[2]' and it is trimmed from '32' to '18' bits. [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/custom_exec.sv:84]
+WARNING: [Synth 8-3936] Found unconnected internal register 'product_reg[3]' and it is trimmed from '32' to '18' bits. [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/v2/rtl/v1_zmmul_p/custom_exec.sv:84]
+DSP Report: Generating DSP product_reg[0], operation Mode is: (A*B)'.
+DSP Report: register product_reg[0] is absorbed into DSP product_reg[0].
+DSP Report: operator multipliers[0].u_multiplier/product is absorbed into DSP product_reg[0].
+DSP Report: Generating DSP partial_dot0, operation Mode is: C+(A*B)'.
+DSP Report: register product_reg[3] is absorbed into DSP partial_dot0.
+DSP Report: operator multipliers[3].u_multiplier/product is absorbed into DSP partial_dot0.
+DSP Report: operator partial_dot0 is absorbed into DSP partial_dot0.
+DSP Report: Generating DSP partial_dot0, operation Mode is: PCIN+(A*B)'.
+DSP Report: register product_reg[2] is absorbed into DSP partial_dot0.
+DSP Report: operator multipliers[2].u_multiplier/product is absorbed into DSP partial_dot0.
+DSP Report: operator partial_dot0 is absorbed into DSP partial_dot0.
+DSP Report: Generating DSP partial_dot0, operation Mode is: PCIN+(A*B)'.
+DSP Report: register product_reg[1] is absorbed into DSP partial_dot0.
+DSP Report: operator multipliers[1].u_multiplier/product is absorbed into DSP partial_dot0.
+DSP Report: operator partial_dot0 is absorbed into DSP partial_dot0.
+DSP Report: Generating DSP rsp_result2, operation Mode is: PCIN+(A*B)'.
+DSP Report: register product_reg[1] is absorbed into DSP rsp_result2.
+DSP Report: operator multipliers[1].u_multiplier/product is absorbed into DSP rsp_result2.
+DSP Report: operator rsp_result2 is absorbed into DSP rsp_result2.
+DSP Report: Generating DSP product_reg[1], operation Mode is: (A*B)'.
+DSP Report: register product_reg[1] is absorbed into DSP product_reg[1].
+DSP Report: operator multipliers[1].u_multiplier/product is absorbed into DSP product_reg[1].
+DSP Report: Generating DSP mul_p10, operation Mode is: A2*B.
+DSP Report: register mul_p10 is absorbed into DSP mul_p10.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p10.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p10.
+DSP Report: Generating DSP mul_p1_reg, operation Mode is: (PCIN>>17)+A*B.
+DSP Report: register mul_p1_reg is absorbed into DSP mul_p1_reg.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p1_reg.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p1_reg.
+DSP Report: Generating DSP mul_p10, operation Mode is: A2*B2.
+DSP Report: register mul_p10 is absorbed into DSP mul_p10.
+DSP Report: register mul_p10 is absorbed into DSP mul_p10.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p10.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p10.
+DSP Report: Generating DSP mul_p1_reg, operation Mode is: (PCIN>>17)+A2*B.
+DSP Report: register mul_p1_reg is absorbed into DSP mul_p1_reg.
+DSP Report: register mul_p1_reg is absorbed into DSP mul_p1_reg.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p1_reg.
+DSP Report: operator mul_p10 is absorbed into DSP mul_p1_reg.
+WARNING: [Synth 8-7129] Port instruction[6] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[5] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[4] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[3] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[2] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[1] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-7129] Port instruction[0] in module imm_gen is either unconnected or has no load
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[47]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[46]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[45]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[44]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[43]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[42]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[41]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[40]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[39]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[38]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[37]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[36]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[35]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[34]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[33]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[32]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[31]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[30]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[29]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[28]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[27]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[26]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[25]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[24]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[23]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[22]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[21]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[20]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[19]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[18]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[17]) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[47]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[46]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[45]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[44]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[43]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[42]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[41]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[40]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[39]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[38]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[37]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[36]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[35]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[34]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[33]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[32]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[31]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[30]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[29]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[28]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[27]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[26]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[25]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[24]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[23]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[22]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[21]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[20]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[19]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[18]__0) is unused and will be removed from module fault_v_cpu.
+WARNING: [Synth 8-3332] Sequential element (mul_p1_reg[17]__0) is unused and will be removed from module fault_v_cpu.
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:24 ; elapsed = 00:00:31 . Memory (MB): peak = 1431.312 ; gain = 619.688
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+DSP: Preliminary Mapping Report (see note below. The ' indicates corresponding REG is set)
++------------+-----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name | DSP Mapping     | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------+-----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|custom_exec | (A*B)'          | 16     | 16     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|custom_exec | C+(A*B)'        | 16     | 9      | 18     | -      | 18     | 0    | 0    | 0    | -    | -     | 1    | 0    | 
+|custom_exec | PCIN+(A*B)'     | 16     | 9      | -      | -      | 18     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|custom_exec | PCIN+(A*B)'     | 16     | 16     | -      | -      | 18     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|custom_exec | PCIN+(A*B)'     | 16     | 16     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|custom_exec | (A*B)'          | 16     | 16     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|fault_v_cpu | A2*B            | 18     | 16     | -      | -      | 48     | 1    | 0    | -    | -    | -     | 0    | 0    | 
+|fault_v_cpu | (PCIN>>17)+A*B  | 16     | 16     | -      | -      | 48     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|fault_v_cpu | A2*B2           | 18     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|fault_v_cpu | (PCIN>>17)+A2*B | 18     | 16     | -      | -      | 48     | 1    | 0    | -    | -    | -     | 0    | 1    | 
++------------+-----------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:29 ; elapsed = 00:00:37 . Memory (MB): peak = 1431.312 ; gain = 619.688
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:34 ; elapsed = 00:00:41 . Memory (MB): peak = 1472.883 ; gain = 661.258
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:36 ; elapsed = 00:00:43 . Memory (MB): peak = 1490.988 ; gain = 679.363
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:39 ; elapsed = 00:00:47 . Memory (MB): peak = 1496.043 ; gain = 684.418
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:39 ; elapsed = 00:00:47 . Memory (MB): peak = 1496.043 ; gain = 684.418
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:40 ; elapsed = 00:00:47 . Memory (MB): peak = 1496.043 ; gain = 684.418
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:40 ; elapsed = 00:00:47 . Memory (MB): peak = 1496.043 ; gain = 684.418
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:40 ; elapsed = 00:00:47 . Memory (MB): peak = 1496.043 ; gain = 684.418
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:40 ; elapsed = 00:00:47 . Memory (MB): peak = 1496.043 ; gain = 684.418
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+DSP Final Report (the ' indicates corresponding REG is set)
++------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name | DSP Mapping       | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|fault_v_cpu | A'*B'             | 17     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|fault_v_cpu | (PCIN>>17+A'*B')' | 30     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|fault_v_cpu | A'*B'             | 17     | 17     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 0    | 
+|fault_v_cpu | (PCIN>>17+A'*B')' | 17     | 18     | -      | -      | 48     | 1    | 1    | -    | -    | -     | 0    | 1    | 
+|custom_exec | (A*B)'            | 30     | 18     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 0    | 1    | 
+|custom_exec | C+(A*B)'          | 30     | 18     | 48     | -      | 18     | 0    | 0    | 0    | -    | -     | 1    | 0    | 
+|custom_exec | PCIN+(A*B)'       | 30     | 18     | -      | -      | 18     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|custom_exec | PCIN+(A*B)'       | 30     | 18     | -      | -      | 18     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|custom_exec | PCIN+(A*B)'       | 30     | 18     | -      | -      | 33     | 0    | 0    | -    | -    | -     | 1    | 0    | 
+|custom_exec | (A*B)'            | 30     | 18     | -      | -      | 32     | 0    | 0    | -    | -    | -     | 0    | 1    | 
++------------+-------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+--------+------+
+|      |Cell    |Count |
++------+--------+------+
+|1     |CARRY4  |   158|
+|2     |DSP48E1 |    10|
+|7     |LUT1    |    63|
+|8     |LUT2    |   421|
+|9     |LUT3    |   231|
+|10    |LUT4    |   350|
+|11    |LUT5    |   587|
+|12    |LUT6    |  1505|
+|13    |MUXF7   |   284|
+|14    |FDRE    |  1760|
+|15    |FDSE    |     1|
++------+--------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:40 ; elapsed = 00:00:47 . Memory (MB): peak = 1496.043 ; gain = 684.418
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 74 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:33 ; elapsed = 00:00:45 . Memory (MB): peak = 1496.043 ; gain = 578.379
+Synthesis Optimization Complete : Time (s): cpu = 00:00:40 ; elapsed = 00:00:48 . Memory (MB): peak = 1496.043 ; gain = 684.418
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.028 . Memory (MB): peak = 1508.098 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 452 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/B3/core.xdc]
+Finished Parsing XDC File [E:/Codex/fault-v-ecosystem/.tooling/lab04-synth-20261222T084021Z-d3a1bc31/B3/core.xdc]
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1511.844 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Synth Design complete, checksum: 8acf39e3
+INFO: [Common 17-83] Releasing license: Synthesis
+43 Infos, 82 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:45 ; elapsed = 00:01:03 . Memory (MB): peak = 1511.844 ; gain = 1127.914
+# report_utilization -file utilization.txt
+# report_timing_summary -file timing.txt
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-191] Multithreading enabled for timing update using a maximum of 2 CPUs
+WARNING: [Timing 38-242] The property HD.CLK_SRC of clock port "clk" is not set. In out-of-context mode, this prevents timing estimation for clock delay/skew
+Resolution: Set the HD.CLK_SRC property of the out-of-context port to the location of the clock buffer instance in the top-level design
+# puts FV_SYNTH_COMPLETE
+FV_SYNTH_COMPLETE
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 22 16:41:52 2026...

@@ -1,0 +1,150 @@
+{
+  "run_id": "k8-g9-gate-audit-20261222T093224Z-570a1840",
+  "exit": 0,
+  "upstream_commit": "f5dcd0b9f661d893f9da77eb464d48d4bcf0b26e",
+  "evidence_level": "ROUTED",
+  "scope": "G9 E41 identities and E43 average EM, recomputed",
+  "software_sha256": {
+    "tests/audit_g9_gate.py": "7b0201c56377dd7e58b77e87168b446e66f3ef8d1ba4e3df64e9025ab6236f0a",
+    "tests/g9_gate_wsl.py": "c4cbbd8f9108e7cfcc36a192652d2d17659f74961ad9b72c2933523faff01940"
+  },
+  "e43": {
+    "worst_ratio": 0.20034482758620692,
+    "limits_from": "/home/anton/fv2_asic/pdk/ciel/sky130/versions/8afc8346a57fe1ab7934ba5a6056ea8b43078e71/sky130A/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef",
+    "tlef_sha256": "5de46c6f7c2cf82599b93d30a6459465f770f63c85b36182c672782219938519",
+    "def_sha256": "7da7751052b9433c454c0c27bcd5e019b8c627e412f717b3f8ef8d5b9949b655",
+    "strap_min_width_um": {
+      "VGND/met4": 3.0,
+      "VGND/met1": 0.48,
+      "VGND/met5": 3.0,
+      "VGND/met3": 0.33,
+      "VGND/met2": 0.37,
+      "VPWR/met4": 3.0,
+      "VPWR/met1": 0.48,
+      "VPWR/met5": 3.0,
+      "VPWR/met3": 0.33,
+      "VPWR/met2": 0.37
+    },
+    "resistors": {
+      "VPWR": 188251,
+      "VGND": 187955
+    },
+    "worst": {
+      "VPWR": {
+        "met1": {
+          "current_mA": 0.042379999999999994,
+          "allowed_mA": 1.3439999999999999,
+          "ratio": 0.03153273809523809
+        },
+        "met1->met2": {
+          "current_mA": 0.058100000000000006,
+          "allowed_mA": 0.29,
+          "ratio": 0.20034482758620692
+        },
+        "met2->met3": {
+          "current_mA": 0.058100000000000006,
+          "allowed_mA": 0.48,
+          "ratio": 0.12104166666666669
+        },
+        "met3->met4": {
+          "current_mA": 0.058100000000000006,
+          "allowed_mA": 0.48,
+          "ratio": 0.12104166666666669
+        },
+        "met4": {
+          "current_mA": 0.3344,
+          "allowed_mA": 20.4,
+          "ratio": 0.0163921568627451
+        },
+        "met4->met5": {
+          "current_mA": 0.308,
+          "allowed_mA": 2.49,
+          "ratio": 0.12369477911646586
+        },
+        "met5": {
+          "current_mA": 1.254e-11,
+          "allowed_mA": 30.509999999999998,
+          "ratio": 4.1101278269419866e-13
+        }
+      },
+      "VGND": {
+        "met1": {
+          "current_mA": 0.04413,
+          "allowed_mA": 1.3439999999999999,
+          "ratio": 0.032834821428571435
+        },
+        "met1->met2": {
+          "current_mA": 0.04583,
+          "allowed_mA": 0.29,
+          "ratio": 0.1580344827586207
+        },
+        "met2->met3": {
+          "current_mA": 0.04583,
+          "allowed_mA": 0.48,
+          "ratio": 0.09547916666666667
+        },
+        "met3->met4": {
+          "current_mA": 0.04583,
+          "allowed_mA": 0.48,
+          "ratio": 0.09547916666666667
+        },
+        "met4": {
+          "current_mA": 0.3476,
+          "allowed_mA": 20.4,
+          "ratio": 0.017039215686274513
+        },
+        "met4->met5": {
+          "current_mA": 0.3202,
+          "allowed_mA": 2.49,
+          "ratio": 0.12859437751004013
+        },
+        "met5": {
+          "current_mA": 1.735e-15,
+          "allowed_mA": 30.509999999999998,
+          "ratio": 5.686660111438873e-17
+        }
+      }
+    }
+  },
+  "e41": {
+    "tool_image": "ghcr.io/librelane/librelane@sha256:02d50f259d483979e126ef188a50f5b61e1d285b9d538312f280b087439b0302",
+    "ciel_revision": "8afc8346a57fe1ab7934ba5a6056ea8b43078e71",
+    "tt_lib_sha256": "8e78e14442062dba34d414fca6490b2f6b96038d4510d1438ca44fee31487135",
+    "macros_sha256": {
+      "sky130_sram_2kbyte_1rw1r_32x512_8.antenna.lef": "ef451670a7501ba7a37d62c187952800240b92f7c4ebaaba0d2d32ba1a800acc",
+      "sky130_sram_2kbyte_1rw1r_32x512_8.orphan_trim_dedup.gds": "555bf037e24b33637a6cd23d38b4d5c98c2363ece43cd86f110a442c669eb81d",
+      "sky130_sram_2kbyte_1rw1r_32x512_8_TT_1p8V_25C.lib": "8656384775f5e10b44bed97b7193dd3188ce8cd60b7c8e02a5a4ad9e35ed03ba"
+    },
+    "sram_instances": {
+      "H1": 18,
+      "H2": 18
+    },
+    "h1_netlist_sha256": "5c11b7c518a443dcfc83f3b71356c808ff66a67c2fbfc49760cff0723f00b8f0",
+    "h2_netlist_sha256": "da1173e0ee49f369bce04445b8b6a7a19ff5c80cef998ef4dd7ce0bee63d4c0c"
+  },
+  "em_files_sha256": {
+    "em-VGND.rpt": "60e59b6cf0657c511d0d46ab520ae8bc07d715cd77d3bf141c5648f85091ab62",
+    "em-VPWR.rpt": "317ddc73bc343921fa8f4bb5aa147fd58d8c2b54d2393253285855819e371c03",
+    "em.log": "7a46249e5c680ec03ecde7b2bb683aa8417996dc170a7f6be74b93f55531df60",
+    "em_screen.json": "ae5120772a787645a2d8f0dc7f5e9cb99df2c271518327329321f00804a0256e",
+    "env.tcl": "c6027ebcad3e3c4b1f58136324eaed0f1e365230cf6d226ff77fa788f59418af",
+    "inputs.txt": "4e1b0fa19705b22e55a946ff3fac81277287176e9b23adec4917b7a19797d429",
+    "pdn_geometry.txt": "9ccec1a9bc1355d84542ec29e25e9ebd7f7fe04dc5b7a0b368d3173971391eb7",
+    "v-VGND.csv": "f7c576bbf9e178ba17127da7acc91e49615e434a8eff706446f26e82b53d62e9",
+    "v-VPWR.csv": "b8a5229e530ee63451dcada821a457298aebf51c98951d9e33d4ad29b68cd89c"
+  },
+  "controls": {
+    "over-limit via current": true,
+    "changed EM report hash": true,
+    "changed macro hash": true,
+    "changed SRAM count": true,
+    "changed strap width": true
+  },
+  "hardware_acceptance_rows": [
+    "E41,E,G9,H2 same capacity as H1; tool/PDK/macro/SDC/netlist identities; 25 MHz baseline,H2 same capacity as H1; tool/PDK/macro/SDC/netlist identities; 25 MHz baseline,PASS,EV-G9-SO2;ADR-0031,python v2/asic/h2/signoff/identity_manifest.py (so2) + resolved.json PDK hashing; see v2/asic/h2/E41_IDENTITY.md,identity_manifest.json f18c88cb; pdk_identity.json,\"ROUTED. Capacity read as memory capacity (owner decision 2026-12-17): equal, 18 x 2 KiB banks of the same macro, 36 KiB; H2 additionally contains the 2.0 descriptor engine, which is the design difference under comparison, not a capacity difference. Identities equal H1/H2: SRAM macro, tools, PDK (Ciel 8afc8346, tt lib 8e78e144), SDC exception set; 25 MHz TT baseline met on both (3 RC corners). Audit by Codex, PDK identity and checks by Claude. v2/asic/h2/E41_IDENTITY.md\",Codex gpt-6.3-astra; checked Claude",
+    "E43,E,G9,\"density/fill/connectivity/static IR/average EM and applicable original checks, limits, negative controls\",\"density/fill/connectivity/static IR/average EM and applicable original checks, limits, negative controls\",PASS,EV-G9-SO2;ADR-0031,wsl -d Ubuntu-D -- bash v2/asic/h2/signoff/g9_k5r_so2.sh; bash v2/asic/h2/signoff/em/run_em_h2.sh p860x590k5r so2,evidence/g9/so2/meta.json; em/em_screen.json; em/em_reports.sha256,\"ROUTED: sliding density 0 failed windows on FOM/POLY/LI/MET1-5 (limits unchanged; decap cells in FillInsertion), FOM geometry 24/24, dummy grid pass, BEOL fill DRC 0/155, LVS connectivity 0 with negative control 43, static IR worst 0.585 mV. Average EM 2026-12-17: psm -enable_em on VPWR/VGND, every resistor checked against tech LEF DCCURRENTDENSITY AVERAGE assuming the narrowest special wire per layer and single-cut vias (worst cases): worst 20.0% of limit (met1->met2 via); checker negative controls fail as required (test_check_em_h2.py). Limits: power from OpenSTA default activity (same as IR); rerun if E45 activity mapping gives higher power; std-cell li1/mcon not in the psm grid; TT only.\","
+  ],
+  "files_sha256": {
+    "audit.json": "d888cc4d383a5f7838c1def2409727b8114b046c8149005312e0ec3943a506d5"
+  }
+}

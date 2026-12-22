@@ -1,8 +1,9 @@
 """WSL side of tests/audit_g9_gate.py (stdlib only, read-only). Prints one JSON object.
 
-Reads the so2 sign-off tree, recomputes the average-EM screen from the raw psm resistor reports with limits read from the
-PDK tech LEF and power-strap widths read from the final DEF, hashes the PDK/macro/netlist identities and counts SRAM
-macro instances. With --em-dir NAME it screens <so2>/NAME instead of <so2>/em (em_saif = the workload-activity rerun)
+Reads one sign-off tree. The run is <tree>/runs/<name of the tree> and the top module comes from its resolved.json, so
+H2 so2 and later H2C runs need no change here. Recomputes the average-EM screen from the raw psm resistor reports with
+limits read from the PDK tech LEF and power-strap widths read from the final DEF, hashes the PDK/macro/netlist
+identities and counts SRAM macro instances. With --em-dir NAME it screens <so2>/NAME instead of <so2>/em (em_saif = the workload-activity rerun)
 and reports the worst static IR drop from the v-<net>.csv node voltages.
 Usage: python3 g9_gate_wsl.py <so2 dir> <fv2_asic root> [--inject-current MA] [--em-dir NAME]
 """
@@ -120,12 +121,14 @@ def main(argv):
     so2, root = Path(argv[0]), Path(argv[1])
     inject = float(argv[argv.index("--inject-current") + 1]) if "--inject-current" in argv else None
     emdir = so2 / (argv[argv.index("--em-dir") + 1] if "--em-dir" in argv else "em")
-    resolved = json.loads((so2 / "runs/so2/resolved.json").read_text())
+    run = so2 / "runs" / so2.name
+    resolved = json.loads((run / "resolved.json").read_text())
+    final, top = run / "final", resolved["DESIGN_NAME"]
     pdk_root = Path(str(resolved["PDK_ROOT"]).replace("/work", str(root), 1))
     tlef = pdk_root / resolved["PDK"] / "libs.ref" / resolved["STD_CELL_LIBRARY"] / "techlef" / (
         resolved["STD_CELL_LIBRARY"] + "__nom.tlef")
     limits = lef_limits(tlef.read_text())
-    deffile = so2 / "runs/so2/final/def/fault_v_asic_top.def"
+    deffile = final / f"def/{top}.def"
     widths = def_strap_widths(deffile)
     em = {}
     for net in ("VPWR", "VGND"):
@@ -134,14 +137,14 @@ def main(argv):
         em[net] = {"resistors": rows, "worst": worst, "ir_drop_mV": drop, "ir_nodes": nodes}
     ratios = [v["ratio"] for n in em.values() for v in n["worst"].values()]
     out = {
-        "resolved_json_sha256": digest(so2 / "runs/so2/resolved.json"),
+        "resolved_json_sha256": digest(run / "resolved.json"),
         "pdk_root": resolved["PDK_ROOT"], "pdk": resolved["PDK"], "std_cell_library": resolved["STD_CELL_LIBRARY"],
         "tlef": str(tlef), "tlef_sha256": digest(tlef), "limits": limits,
         "def_sha256": digest(deffile), "strap_min_width_um": widths,
         "em_files_sha256": {p.name: digest(p) for p in sorted(emdir.iterdir()) if p.is_file()},
         "em_dir": emdir.name, "em": em, "worst_ratio": max(ratios), "em_pass": max(ratios) <= 1.0,
-        "netlist_sha256": digest(so2 / "runs/so2/final/nl/fault_v_asic_top.nl.v"),
-        "h2_sram_instances": count_macros(so2 / "runs/so2/final/nl/fault_v_asic_top.nl.v"),
+        "netlist_sha256": digest(final / f"nl/{top}.nl.v"),
+        "h2_sram_instances": count_macros(final / f"nl/{top}.nl.v"),
         "macros_sha256": {p.name: digest(p) for p in sorted((root / "macros").glob(MACRO + "*")) if p.is_file()},
     }
     print(json.dumps(out))
