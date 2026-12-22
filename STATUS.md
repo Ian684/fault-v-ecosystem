@@ -50,6 +50,7 @@
 - 演練時發現規格要求的 `ARCHITECTURE.md` 不存在，封存程式也不會提醒。已補上，現在缺檔會直接報錯。`COMPATIBILITY.md`、`LIMITATIONS.md`、`RELEASE_NOTES.md` 還停在「2.0 等待契約」的舊狀態，一併更新。
 - 新版中繼在 Linux（WSL）上完整演練，15 項檢查通過（[收據](evidence/k5-relay-linux-rehearsal-20261222T071954Z-8057efa0/receipt.json)）。Python 版本、PYNQ 映像與 FPGA 都和真板不同，不能取代上板。
 - 專案展示頁加入 2.0 實板結果、限制與操作錄影；Studio 加入「發行進度」。數字在瀏覽器裡和原始收據核對過（[收據](evidence/k6-studio-release-20261222T072440Z-ce3f6744/receipt.json)；第一次因錄影寬度標錯而失敗，已保留），兩頁無障礙檢查 0 問題（[收據](evidence/k6-studio-a11y-20261222T072440Z-bd5e1cf6/receipt.json)）。
+- 改完後重跑：318 項單元測試通過（26 項跳過，其中 8 項 G10b 演練另外單獨跑過）；發行預檢的竄改控制全部拒絕（[收據](evidence/k9-release-preflight-20261222T072732Z-dc9d5589/receipt.json)）；其餘 Studio 瀏覽器檢查通過，只有編譯器那支沒有重跑。
 - 同日稍早：中繼安全審查與修正、共用統計模組、G10b 混淆矩陣、無障礙檢查、操作錄影（細節在封存檔）。
 
 2026-12-21：G10b 上板與重算完成，O07、LAB11 改為 PASS，FINAL_REPORT 經 owner 核准。
