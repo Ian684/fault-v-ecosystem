@@ -8,11 +8,43 @@ fv_nn_status fv_native_run_stream(size_t, int8_t *, size_t, int32_t *, size_t, s
 #if defined(FV_K4_FIFO)
 static uint32_t input_word;
 static unsigned remaining_bytes;
-#else
+#elif !defined(FV_GPIO_FAST)
 static unsigned phase;
 #endif
 static uint32_t crc;
 
+#if defined(FV_GPIO_FAST)
+/* The protocol and the CRC of read_byte below, with the eight bits of a byte in a row and four CRC bits at a time. */
+int fv_native_read_block(uint8_t *target, size_t size)
+{
+    static const uint32_t steps[16] = {
+        0x00000000, 0x1db71064, 0x3b6e20c8, 0x26d930ac, 0x76dc4190, 0x6b6b51f4, 0x4db26158, 0x5005713c,
+        0xedb88320, 0xf00f9344, 0xd6d6a3e8, 0xcb61b38c, 0x9b64c2b0, 0x86d3d2d4, 0xa00ae278, 0xbdbdf21c};
+    const uint32_t *step = steps;
+    uint32_t sum = crc, pins = GPIO_OUT, one = 1, eight = 8, nine = 9;
+    __asm__("" : "+r"(step), "+r"(pins), "+r"(one), "+r"(eight), "+r"(nine));   /* or GCC builds them for each bit */
+    for (const uint8_t *end = target + size; target != end; ++target) {
+        uint32_t value = 0, input;
+        unsigned polls = 2047;
+/* The answer to request 9 is 2 | data, and to request 8 it is the data. */
+#define TAKE(bit, request, early) \
+        for (REG32(pins) = (request); (input = REG32(pins + (GPIO_IN - GPIO_OUT))) early one;) \
+            if (!--polls) \
+                return 0; \
+        value += input << (bit)
+        TAKE(0, nine, <=); TAKE(1, eight, >); TAKE(2, nine, <=); TAKE(3, eight, >);
+        TAKE(4, nine, <=); TAKE(5, eight, >); TAKE(6, nine, <=); TAKE(7, eight, >);
+#undef TAKE
+        value -= 2u << 0 | 2u << 2 | 2u << 4 | 2u << 6;
+        sum ^= value;
+        sum = sum >> 4 ^ step[sum & 15];
+        sum = sum >> 4 ^ step[sum & 15];
+        *target = (uint8_t)value;
+    }
+    crc = sum;
+    return 1;
+}
+#else
 static int read_byte(uint8_t *byte)
 {
 #if defined(FV_K4_FIFO)
@@ -57,6 +89,7 @@ int fv_native_read_sample(int8_t *sample)
 {
     return read_byte((uint8_t *)sample);
 }
+#endif
 
 int main(void)
 {

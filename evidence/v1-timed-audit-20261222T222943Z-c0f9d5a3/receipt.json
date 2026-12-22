@@ -1,0 +1,103 @@
+{
+  "run_id": "v1-timed-audit-20261222T222943Z-c0f9d5a3",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "boundary": "FaultSim with a clock against archived logs of the pinned v1 RTL; no new RTL run",
+  "logs": 85,
+  "logs_with_engine_jobs": 46,
+  "images": 64,
+  "retirements": 158574806,
+  "retirement_edges": 174428,
+  "retirement_edges_with_engine_jobs": 174428,
+  "engine_requests": 109554,
+  "skipped": {
+    "no image with an RTL log": 73,
+    "the simulation did not finish": 5
+  },
+  "uart_bytes": 386,
+  "logs_that_differ": [],
+  "planted_errors": [
+    {
+      "error": "one DMA word takes a cycle more",
+      "logs": 36,
+      "logs_that_disagree": 24
+    },
+    {
+      "error": "one DOT4 word takes a cycle less",
+      "logs": 36,
+      "logs_that_disagree": 20
+    },
+    {
+      "error": "the DOT4 sum is written a cycle early",
+      "logs": 36,
+      "logs_that_disagree": 0
+    },
+    {
+      "error": "the CPU always goes first",
+      "logs": 36,
+      "logs_that_disagree": 0
+    },
+    {
+      "error": "the engines never wait for the CPU",
+      "logs": 36,
+      "logs_that_disagree": 14
+    },
+    {
+      "error": "a job ends at the first look at its status",
+      "logs": 36,
+      "logs_that_disagree": 20
+    },
+    {
+      "error": "STATUS reads done a cycle late",
+      "logs": 36,
+      "logs_that_disagree": 0
+    },
+    {
+      "error": "PROGRESS counts a word a cycle early",
+      "logs": 36,
+      "logs_that_disagree": 0
+    },
+    {
+      "error": "a job starts a cycle late",
+      "logs": 36,
+      "logs_that_disagree": 18
+    },
+    {
+      "error": "the status word does not use the port",
+      "logs": 36,
+      "logs_that_disagree": 10
+    },
+    {
+      "error": "a UART frame is one bit shorter",
+      "logs": 36,
+      "logs_that_disagree": 0
+    },
+    {
+      "error": "RQNT8 takes eight cycles",
+      "logs": 36,
+      "logs_that_disagree": 0
+    }
+  ],
+  "planted_errors_these_logs_cannot_show": [
+    "the DOT4 sum is written a cycle early",
+    "the CPU always goes first",
+    "STATUS reads done a cycle late",
+    "PROGRESS counts a word a cycle early",
+    "a UART frame is one bit shorter",
+    "RQNT8 takes eight cycles"
+  ],
+  "software_sha256": {
+    "tests/audit_v1_timed.py": "31f5bd9e19b7126c06eb9a9846da451ebc78698b08b155b2d6d3a9539b18e150",
+    "packages/fault-sim/v1_timed.py": "7cac07e70383602b7290d419e0941c69232868854dfff6716003886dc705601d",
+    "packages/fault-sim/v1_cycles.py": "96de9fb7b6be86814fdfb0801f97bbe4349222823891075571ba28a9f8198473",
+    "packages/fault-sim/soc.py": "c29aec3bf62393f4e51683413e96917ca641ae09f116cca2c8d7b11b892cd1c1",
+    "packages/fault-sim/core.py": "509c355307aabb484bafefa523bdd8f13c97e72976593a9665115b781afe4aa0",
+    "packages/fault-sim/bus.py": "913aa7d3f752d462c83bab7ae3c7ee800d479b4fcd7799d0d8f1464f4b1ab3bb",
+    "packages/fault-sim/custom.py": "46fd643594dc4f6db5db0c80af38893065c4160380995e975e619652e10db681"
+  },
+  "files_sha256": {
+    "logs.json": "cb4105b40f68cba4fd15ed5f1b78d657ea06ebc6c177041e5691de9e52c861fa"
+  }
+}

@@ -174,18 +174,20 @@ python -B tests/run_rvfi_reach.py --hardware $hw --riscv-formal /home/anton/fv2_
 
 ## Random tests
 
-Run these after a change in `packages/fault-cc` or `packages/fault-sim`. All compare with independent references, put known faults into the code and fail unless each one is noticed. Each run writes a receipt with its seed. They take one to two minutes inside WSL; the second needs the pinned Spike in `.tooling/spike-build-lf`. The third runs compiled 2.0 models and is also the check to run when `v2_bound` or `v2_bound_h2t` is replaced. The fourth tests the prover behind `fv v2 prove`: this line is the one-minute trial without a receipt, and without its options it checks 40 networks, the 12 recorded images, planted faults and changed bits in about four minutes. [ADR 0049](adr/0049-random-tests-and-package-scan.md), [ADR 0050](adr/0050-gate-tests-and-sequencer-model.md), [ADR 0051](adr/0051-proof-for-every-input.md)
+Run these after a change in `packages/fault-cc` or `packages/fault-sim`. All compare with independent references, put known faults into the code and fail unless each one is noticed. Each run writes a receipt with its seed. They take one to two minutes inside WSL; the second needs the pinned Spike in `.tooling/spike-build-lf`. The third runs compiled 2.0 models and is also the check to run when `v2_bound` or `v2_bound_h2t` is replaced. The fourth tests the prover behind `fv v2 prove`: this line is the one-minute trial without a receipt, and without its options it checks 40 networks, the 12 recorded images, planted faults and changed bits in about four minutes. The fifth compares the clock of FaultSim with the pinned v1 RTL, cycle by cycle; with `--networks` it runs the four networks of the engine backend instead (two minutes). The last one repeats every archived v1 RTL log and needs no RTL tool. [ADR 0049](adr/0049-random-tests-and-package-scan.md), [ADR 0050](adr/0050-gate-tests-and-sequencer-model.md), [ADR 0051](adr/0051-proof-for-every-input.md), [ADR 0054](adr/0054-engine-backend-and-clocked-faultsim.md)
 
 ```powershell
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_compiler.py --seed 1
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_simulator.py --seed 1
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_v2_bound.py --seed 1
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_prove_v2.py --trial --models 5 --flips 2 --records "pu3_flat*"
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_v1_timed.py
+python -X utf8 -B tests/audit_v1_timed.py
 ```
 
 ## After a change of a gate
 
-`tests/mutate_refusals.py` takes each condition out of a checking module in turn, without changing the file, and fails unless a unit test notices every one. Run the line of the module that changed (at most 40 s). `release_check.py` needs both systems: Windows accounts usually may not create the links that one test needs, and Linux does not read `\` as a path separator, so each system names the condition that only the other can test.
+`tests/mutate_refusals.py` takes each condition out of a checking module in turn, without changing the file, and fails unless a unit test notices every one. Run the line of the module that changed (at most 40 s). Tests are given by module name, not by path. Every process has a memory limit (`--memory`, 1.5 GiB) and a time limit, because a changed program may never stop. `release_check.py` needs both systems: Windows accounts usually may not create the links that one test needs, and Linux does not read `\` as a path separator, so each system names the condition that only the other can test.
 
 ```powershell
 python -B tests/mutate_refusals.py packages/fault-lab/release_check.py test_release_refusals test_release_check test_h2_identity test_board_attestation
@@ -193,6 +195,17 @@ python -B tests/mutate_refusals.py packages/fault-lab/board_attestation.py test_
 python -B tests/mutate_refusals.py packages/fault-lab/evidence_index.py test_evidence_index test_evidence_v2_linkage
 python -B tests/mutate_refusals.py packages/fault-lab/run_schema.py test_evidence_index
 ```
+
+## LAB04 and INT05
+
+LAB04 needs the owner's approval of exactly `contracts/lab04_registration.json` first ([ADR 0052](adr/0052-lab04-registration.md)). The run then takes about 1.5 hours inside WSL and needs no board. After a crash the same command goes on with the missing simulations.
+
+```powershell
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_lab04_registered.py --run
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_lab04_registered.py --verify evidence/$runId
+```
+
+INT05 waits for the final freeze of the H2C core. `python -B tests/audit_h2c_signoff.py` checks its sign-off in under a minute; the names of the receipts are at the top of the file. [ADR 0053](adr/0053-h2c-core-signoff-audit.md)
 
 ## Last release steps
 

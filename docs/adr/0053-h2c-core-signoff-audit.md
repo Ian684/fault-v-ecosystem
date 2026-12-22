@@ -31,7 +31,8 @@ The interlayer DRC failed with 57 markers before it passed, and so3 uses a new v
 
 ## Evidence
 
-- `k8-h2c-signoff-audit-20261222T174902Z-7929e897`: passed.
+- `k8-h2c-signoff-audit-20261222T175058Z-5f832206`: passed, the final version of the audit.
+- `k8-h2c-signoff-audit-20261222T174902Z-7929e897`: passed, the version before.
 - `k8-h2c-signoff-audit-20261222T174701Z-db029fec`: failed development run, kept. One control was accepted because it changed an earlier line of the log. Looking at that log led to the check of the DRC deck.
 
 ## Findings for the hardware side

@@ -21,6 +21,8 @@ The full-model verification uses the public Conv1D, clamp, dense, dot and INT32 
 
 On the pinned v1 ASIC, `FAULT_NN_V1_PACKED` enables inline DOT4 and RQNT8 in the same kernel source. Inputs can start at any byte alignment. The implementation packs full groups of four in the kernel, then accumulates remaining lanes in scalar code. The measured report covers three shapes each for dot, dense and Conv1D. The planner uses exact matches and returns scalar with unknown latency for unmeasured shapes or target identities. Selection applies to the compilation unit. The cycle counts describe the benchmark input and marker interval.
 
+`fault_nn_v1.h` has the fastest kernel for the v1 ASIC. `fv_nn_v1_filters` computes a dense layer, or one frame of a convolution, with one job of the DOT4 streaming engine per filter; the CPU finishes a filter while the engine sums the next one. The results equal those of `fault_nn.c` bit for bit. The caller owns the engine during the call. Operands that are not word-aligned in SRAM, and jobs that the engine refuses, run on the CPU. `fv cc compile --backend engine` uses it. [ADR 0054](../../docs/adr/0054-engine-backend-and-clocked-faultsim.md)
+
 On the v1 ASIC, include `fault_nn_dma.h` with the SDK job HAL to stage a dot input from application DMEM into scratch SRAM. The source, destination and length must be word-aligned. Callers hold exclusive ownership of the DMA engine and buffers, including while draining a timed-out transfer. The planner exposes eligible length and scratch requirements. Automatic selection remains scalar or packed until a comparable DMA benchmark supports a decision.
 
 ```sh

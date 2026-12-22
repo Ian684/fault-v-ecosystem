@@ -4,7 +4,7 @@ import re
 
 from bus import BusAccessError
 from core import Machine
-from soc import WordBus
+from soc import WordBus, boot_words
 
 
 def bounded(value, low, high):
@@ -63,7 +63,7 @@ class Session:
     def __init__(self, image, base, profile, symbols, listing, factory=None):
         """factory(words, base) -> Machine replaces the v1 machine (the 2.0 target passes its own bus)."""
         self.factory = factory
-        self.words = [int.from_bytes(image[i:i + 4], "little") for i in range(0, len(image), 4)]
+        self.size, self.words = len(image), boot_words(image, profile)
         self.profile, self.base, self.symbols = profile, base, symbols
         self.listing = listing
         self.breakpoints, self.watchpoints = set(), set()
@@ -86,7 +86,7 @@ class Session:
 
     def code_address(self, value):
         address = self.address(value)
-        if address & 3 or not self.base <= address < self.base + len(self.words) * 4:
+        if address & 3 or not self.base <= address < self.base + self.size:
             raise ValueError("address is outside the firmware instruction image or unaligned")
         return address
 

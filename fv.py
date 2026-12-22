@@ -437,23 +437,27 @@ def run_firmware(args):
     manifest, rom = inspect(raw, profile, lock)
     if not 1 <= args.max_steps <= 2_000_000:
         raise ValueError("max steps must be between 1 and 2,000,000")
-    from core import run
-    from soc import WordBus
-
-    words = [int.from_bytes(rom[i:i+4], "little") for i in range(0, len(rom), 4)]
-    bus = WordBus(profile)
-    commits, halt = run(words, bus, base=manifest["entry"], max_steps=args.max_steps)
+    from soc import WordBus, boot_words
+    words = boot_words(rom, profile)
     header = {"type": "header", "schema": "fault-v-trace/1", "target": args.target,
               "contract_sha256": lock["contract_sha256"], "package_sha256": sha(raw)}
-    result = {**header, "type": "halt", "seq": len(commits), "halt": list(halt),
-              "output": bus.output, "retirements": len(commits),
-              "dma_transactions": bus.events, "accelerator_transactions": bus.accelerator_events,
-              "timing": {"model": "functional", "cycles": None}}
+    timing = {"model": "functional", "cycles": None}
     if args.cycles == "accurate":
         if args.target != "fv1-asic-core":
             raise ValueError("cycle model requires fv1-asic-core")
-        from v1_cycles import predict
-        result["timing"] = predict(commits, bus.mmio, header["package_sha256"])
+        from v1_timed import TimedBus, report, run
+        bus, commits = TimedBus(profile), []
+        _, halt = run(words, bus, base=manifest["entry"], max_steps=args.max_steps,
+                      retire=lambda _, commit: commits.append(commit))
+        timing = report(bus, header["package_sha256"])
+    else:
+        from core import run
+        bus = WordBus(profile)
+        commits, halt = run(words, bus, base=manifest["entry"], max_steps=args.max_steps)
+    result = {**header, "type": "halt", "seq": len(commits), "halt": list(halt),
+              "output": bus.output, "retirements": len(commits),
+              "dma_transactions": bus.events, "accelerator_transactions": bus.accelerator_events,
+              "timing": timing}
 
     def records():
         yield header
@@ -562,6 +566,8 @@ def main():
     lower_cc.add_argument("--storage", choices=("sequential", "reuse"), default="reuse")
     lower_cc.add_argument("--stream-head", action="store_true",
                           help="consume native final-window frames incrementally in FC1")
+    lower_cc.add_argument("--engine", action="store_true",
+                          help="native C for the v1 DOT4 engine; build it with fault_nn_v1.c")
     lower_cc.add_argument("--keep-dead-nodes", action="store_true",
                           help="disable dead-node elimination for integer classifier ONNX graphs")
     lower_cc.add_argument("--fold-zero-bias", action="store_true",
@@ -577,10 +583,13 @@ def main():
     compile_cc.add_argument("--mode", choices=("full", "reuse", "certified", "joint", "adaptive"), required=True)
     compile_cc.add_argument("--input", required=True, type=Path)
     compile_cc.add_argument("--out", required=True, type=Path)
-    compile_cc.add_argument("--backend", choices=("scalar", "packed"), default="scalar")
-    explain_cc = cc.add_parser("explain")
-    explain_cc.add_argument("package", type=Path)
-    explain_cc.add_argument("--target", required=True)
+    compile_cc.add_argument("--backend", choices=("scalar", "packed", "engine"), default="scalar",
+                            help="packed: DOT4 and RQNT8 instructions; engine: also the DOT4 streaming engine")
+    for action, text in (("explain", "check a compiled network and print its manifest"),
+                         ("run", "run a compiled network on its input in FaultSim: logits, class, cycles")):
+        compiled = cc.add_parser(action, help=text)
+        compiled.add_argument("package", type=Path)
+        compiled.add_argument("--target", required=True)
     os_commands = commands.add_parser("os").add_subparsers(dest="action", required=True)
     for view in ("status", "tasks", "memory"):
         os_commands.add_parser(view).add_argument("receipt", type=Path)
@@ -726,12 +735,14 @@ def main():
             with args.output.open("xb") as stream:
                 stream.write(raw)
             result = {"model_sha256": ir["source_sha256"], "onnx_sha256": sha(raw), "nodes": len(graph.graph.node)}
-        elif args.command == "cc" and args.action in ("compile", "explain"):
+        elif args.command == "cc" and args.action in ("compile", "explain", "run"):
             profile, lock = load_profile(args.target)
-            use("fault-cc", "fault-sdk", "fault-nn")
-            from deploy import compile_model, explain
-            if args.action == "explain":
+            use("fault-cc", "fault-sdk", "fault-nn", "fault-sim")
+            from deploy import compile_model, explain, run_model
+            if args.action != "compile":
                 result = explain(args.package, profile, lock, read_json, sha)
+                if args.action == "run":
+                    result = run_model(args.package, result, profile, lock, sha)
             else:
                 if args.mode != "full":
                     raise ValueError(f"unsupported compiler deployment mode for v1: {args.mode}")
@@ -753,13 +764,13 @@ def main():
                         raise ValueError("classifier graph pass options require integer classifier ONNX lowering")
                     if args.storage != "reuse":
                         raise ValueError("native models require ring storage")
-                    source, abi = compiler.lower(result, stream_head=args.stream_head)
+                    source, abi = compiler.lower(result, stream_head=args.stream_head, engine=args.engine)
                     capacity = {region["name"]: region["size"] for region in profile["memory_map"]}
                     abi["target_memory"] = compiler.check_target_memory(
                         abi, capacity["scratch"], capacity["DMEM"], strict=args.enforce_target_memory)
                 else:
-                    if args.stream_head:
-                        raise ValueError("--stream-head requires native lowering")
+                    if args.stream_head or args.engine:
+                        raise ValueError("--stream-head and --engine require native lowering")
                     if args.enforce_target_memory:
                         raise ValueError("--enforce-target-memory requires native lowering")
                     from lower_c import lower

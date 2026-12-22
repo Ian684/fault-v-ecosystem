@@ -1,5 +1,6 @@
-"""Compile a canonical exact ONNX network into a v1 GPIO lab firmware package."""
+"""Compile a canonical exact ONNX network into a v1 GPIO lab firmware package, and run that package."""
 from pathlib import Path
+from struct import unpack
 from zlib import crc32
 
 from build_local import compile_command
@@ -32,12 +33,41 @@ def explain(package_path, profile, lock, read_json, sha):
     return manifest
 
 
+def run_model(package_path, manifest, profile, lock, sha):
+    """The compiled package on FaultSim with clock cycles: UART results, and where the time goes."""
+    from soc import LabInput, boot_words
+    from v1_timed import Spent, TimedBus, report, run
+
+    raw = read_bounded(package_path, MAX_PACKAGE)
+    package, rom = inspect(raw, profile, lock)
+    bus = TimedBus(profile, trace_jobs=False)
+    bus.gpio_input = LabInput((package_path.parent / "gpio-input.bin").read_bytes())
+    spent = Spent(bus)
+    # The longest archived network (packed, 0.5 s of audio) retires 22 million instructions.
+    retired, halt = run(boot_words(rom, profile), bus, base=package["entry"], max_steps=1 << 27, retire=spent.retire)
+    classes, sent = manifest["ir"]["classes"], bytes(bus.uart)
+    if halt[0] != 9 or bus.output.get("program_status") != 1 or len(sent) != manifest["uart"]["bytes"] or sent[-1:] != b"N":
+        raise ValueError(f"the package did not finish: halt {halt}, output {bus.output}")
+    *logits, winner = unpack(f"<{len(classes)}iB", sent[:-1])
+    functions = spent.by_function({name: address for name, address in manifest["symbols"].items() if address < len(rom)})
+    timing = report(bus, sha(raw))
+    lab = sum(functions.get(name, 0) for name in ("read_byte", "fv_native_read_block", "fv_native_read_sample"))
+    return {"target": profile["id"], "package_sha256": sha(raw), "backend": manifest["kernel"]["backend"],
+            "logits": logits, "class": classes[winner], "retirements": retired,
+            "network_cycles": sum(functions.values()) - lab, "lab_input_cycles": lab,
+            "cycles_by_function": functions, "timing": timing}
+
+
 def applied_kernels(widths, backend):
     """Describe the code path fault_nn.c takes for each dot width under the chosen build flag."""
     if backend != "packed":
         return {"requantize": "scalar", "dot": {str(w): {"dot4_issues": 0, "scalar_lanes": w} for w in sorted(widths)}}
     return {"requantize": "RQNT8",
             "dot": {str(w): {"dot4_issues": w // 4, "scalar_lanes": w % 4} for w in sorted(widths)}}
+
+
+REQUIRED = {"scalar": set(), "packed": {"DOT4", "RQNT8"},
+            "engine": {"DOT4", "DOT4ACC", "MUL16", "MAC16", "ADDSAT", "RQNT8"}}
 
 
 def compile_model(root, model, input_path, work, profile, lock, sha, backend):
@@ -49,18 +79,27 @@ def compile_model(root, model, input_path, work, profile, lock, sha, backend):
     if len(sample) != count:
         raise ValueError(f"one fixed window requires exactly {count} signed INT8 bytes")
     limits = {item["name"]: item["size"] for item in profile["memory_map"]}
-    source, lowering, parameters = lower_external(ir, limits["scratch"])
+    engine = backend == "engine"
+    source, lowering, parameters = lower_external(ir, limits["scratch"], engine=engine)
     memory = check_target_memory(lowering, limits["scratch"], limits["DMEM"])
-    # The dot kernel may receive either side of a ring split as well as a whole ring.
-    widths = {tap * layer["input_channels"] for layer in ir["convs"] for tap in range(1, layer["taps"] + 1)}
-    widths.add(len(ir["fc1"]["bias"]))
-    kernel = {str(width): select(profile, lock, "dot", (width,)) for width in sorted(widths)}
-    custom = {item["name"] for item in profile["isa"]["custom"]}
-    if backend == "packed" and not {"DOT4", "RQNT8"} <= custom:
-        raise ValueError("packed deployment requires DOT4 and RQNT8")
+    missing = REQUIRED[backend] - {item["name"] for item in profile["isa"]["custom"]}
+    if missing:
+        raise ValueError(f"{backend} deployment requires {', '.join(sorted(missing))}")
+    kernel = {"backend": backend}
+    if engine:
+        kernel.update(selection="explicit engine request", applied={"requantize": "RQNT8", "layers": lowering["engine"]})
+    else:
+        # The dot kernel may receive either side of a ring split as well as a whole ring.
+        widths = {tap * layer["input_channels"] for layer in ir["convs"] for tap in range(1, layer["taps"] + 1)}
+        widths.add(len(ir["fc1"]["bias"]))
+        kernel.update(dot_width_decisions={str(width): select(profile, lock, "dot", (width,)) for width in sorted(widths)},
+                      selection="explicit packed request" if backend == "packed" else "scalar fallback",
+                      applied=applied_kernels(widths, backend))
     cflags = ("-save-temps=obj",)
-    if backend == "packed":
+    if backend != "scalar":
         cflags += ("-DFAULT_NN_V1_PACKED",)
+    if engine:
+        cflags += ("-DFV_GPIO_FAST",)
     work = work.resolve()
     try:
         work.mkdir()
@@ -80,6 +119,7 @@ def compile_model(root, model, input_path, work, profile, lock, sha, backend):
     rom, symbols = build(root, work, compile_command, "riscv64-unknown-elf", profile,
                          application=root / "examples/scenario-b/gpio_model.c",
                          extra_sources=(generated, header, nn / "fault_nn.c", nn / "fault_nn.h",
+                                        *((nn / "fault_nn_v1.c", nn / "fault_nn_v1.h") if engine else ()),
                                         root / "packages/fault-sdk/fault_v_isa.h"),
                          compiler_runtime=True, cflags=cflags)
     package = pack(read_bounded(work / "firmware.elf", MAX_ELF), profile, lock)
@@ -91,9 +131,7 @@ def compile_model(root, model, input_path, work, profile, lock, sha, backend):
         (work / filename).write_bytes(payload)
     result = {"target": profile["id"], "contract_sha256": lock["contract_sha256"],
               "hardware_commit": profile["hardware_commit"], "ir": ir, "lowering": lowering, "memory": memory,
-              "kernel": {"backend": backend, "dot_width_decisions": kernel,
-                         "selection": "explicit packed request" if backend == "packed" else "scalar fallback",
-                         "applied": applied_kernels(widths, backend)},
+              "kernel": kernel,
               "gpio": {"parameter_bytes": len(parameters), "sample_bytes": count, "input_sha256": sha(sample)},
               "uart": {"encoding": "little-endian int32 logits, uint8 class, N terminal marker",
                        "bytes": 4 * len(ir["classes"]) + 2},

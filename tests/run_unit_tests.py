@@ -43,6 +43,9 @@ def main():
         print(f"FAILED {row['module']}\n{row['text']}\n")
     print("slowest: " + ", ".join(f"{row['module']} {row['seconds']:.0f} s"
                                   for row in sorted(rows, key=lambda row: -row["seconds"])[:3]))
+    skipped = [f"{row['module']} {row['skipped']}" for row in rows if row["skipped"]]
+    if skipped:
+        print("skipped: " + ", ".join(skipped))
     print(f"Ran {sum(row['tests'] for row in rows)} tests in {len(rows)} modules, "
           f"{time.perf_counter() - start:.0f} s, skipped {sum(row['skipped'] for row in rows)}")
     print("FAILED: " + ", ".join(row["module"] for row in failed) if failed else "OK")

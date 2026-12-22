@@ -58,6 +58,14 @@ The input is one exact window of raw signed INT8 bytes in model order. Use a new
 
 Use `--backend packed` to request the v1 DOT4 and RQNT8 backend. The compiler checks those two ISA capabilities before building and records that the backend was explicitly requested. The default remains the scalar fallback when no cost evidence is supplied.
 
+Use `--backend engine` for the fastest code: every filter is one job of the DOT4 streaming engine. On the pinned RTL the speech network needs 8.1 million cycles for a window of 0.512 s, input included. That is 0.325 s at 25 MHz; `packed` needs 5.2 s. The network owns the engine while it runs, and its ring buffers need more scratch memory. [ADR 0054](../../docs/adr/0054-engine-backend-and-clocked-faultsim.md)
+
+`cc run` runs a compiled package on FaultSim with a clock. It prints the logits, the class, the cycles of the window and the cycles of each function:
+
+```text
+python fv.py cc run build/firmware.fvp --target fv1-asic-core
+```
+
 ## Fault-V 2.0
 
 `fv v2 compile` takes the same ONNX or native network and writes an image for the 2.0 sequencer: `model.json`, `fv2_model.h`, `load.hex` and `image.json`. The lowering and the streaming firmware are the hardware project's own files, vendored byte for byte in `v2_bound` and `v2_bound_h2t` and bound by the locked manifest: do not edit them. Variants are `state`, `fast_gap`, `epoch` and `dense`; certified heads and software state are refused because the locked target does not provide them.
@@ -88,4 +96,4 @@ Without `--hops` the stream is long enough that every ring buffer was filled fro
 
 ## Random models
 
-`tests/fuzz_compiler.py` compiles random classifier graphs and random Conv1D networks and compares every output with references that share no code with the compiler. It also puts known faults into the generated C and fails unless each one is caught. `tests/fuzz_v2_bound.py` does the same for `fv v2 compile`: random networks in every variant, faults in copies of the bound compiler and firmware, and streams across 2^32 samples.
+`tests/fuzz_compiler.py` compiles random classifier graphs and random Conv1D networks, for the engine backend too, and compares every output with references that share no code with the compiler. It also puts known faults into the generated C and fails unless each one is caught. `tests/fuzz_v2_bound.py` does the same for `fv v2 compile`: random networks in every variant, faults in copies of the bound compiler and firmware, and streams across 2^32 samples.

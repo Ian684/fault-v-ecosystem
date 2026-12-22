@@ -2,7 +2,7 @@
 
 A successful job completes on the first read of its status. Requests to
 owned memory and writes to busy job registers receive access errors. Cycles
-and hardware arbitration are outside this functional model.
+and hardware arbitration are outside this functional model; v1_timed adds them.
 """
 from bus import BusAccessError, Ram
 from custom import MASK, dot4
@@ -15,11 +15,36 @@ def overlaps(a, b):
     return max(a[0], b[0]) < min(a[0] + a[1], b[0] + b[1])
 
 
+def boot_words(image, profile):
+    """Instruction memory after the boot: the image, and zeros where the loader clears the rest of the memory."""
+    words = [int.from_bytes(image[i:i + 4], "little") for i in range(0, len(image), 4)]
+    boot = profile.get("boot_protocol", {})
+    if boot.get("zero_fill_unused_imem"):
+        words += [0] * (boot["max_words"] - len(words))
+    return words
+
+
+class LabInput:
+    """Bytes for the GPIO lab harness: one bit, lowest first, whenever the firmware flips its request line (8 | phase)."""
+
+    def __init__(self, payload):
+        self.payload, self.bits, self.pins = payload, 0, 0
+
+    def read(self, gpio_out):
+        if gpio_out in (8, 9) and gpio_out & 1 != self.pins >> 1 and self.bits < 8 * len(self.payload):
+            byte, bit = divmod(self.bits, 8)
+            self.pins = (gpio_out & 1) << 1 | self.payload[byte] >> bit & 1
+            self.bits += 1
+        return self.pins
+
+
 class WordBus:
     uart_tx_idle = True  # Functional TX writes complete immediately.
+    gpio_input = None    # a LabInput, or nothing on the pins
 
-    def __init__(self, profile):
+    def __init__(self, profile, trace_jobs=True):
         self.mmio = profile["mmio"]
+        self.trace_jobs = trace_jobs  # False: long programs, no list of the engines' transactions
         regions = [(r["base"], r["base"] + r["size"]) for r in profile["memory_map"]
                    if r["name"] in {"DMEM", "scratch"}]
         self.memory = Ram(regions)
@@ -31,6 +56,7 @@ class WordBus:
         self.events = []
         self.accelerator_events = []
         self.output = {}
+        self.uart = []          # every byte sent
         self.stack_writes = []
 
     def job_register(self, addr):
@@ -69,24 +95,33 @@ class WordBus:
 
     def finish(self, engine):
         regs = self.jobs[engine]
-        if len(self.events) + len(self.accelerator_events) + 2*regs["count"] + (engine == "accelerator") > TRANSACTION_BUDGET:
+        trace = self.trace_jobs
+        if trace and (len(self.events) + len(self.accelerator_events) + 2*regs["count"] + (engine == "accelerator")
+                      > TRANSACTION_BUDGET):
             raise ValueError("functional job trace transaction budget exceeded")
         if engine == "dma":
             for i in range(regs["count"]):
                 src, dst = regs["src_a"] + 4*i, regs["dst"] + 4*i
                 value = self.memory.read(src)
                 self.memory.write(dst, value)
-                self.events.extend([("read", src, value), ("write", dst, value)])
+                if trace:
+                    self.events.extend([("read", src, value), ("write", dst, value)])
         else:
             total = 0
             for i in range(regs["count"]):
                 a, b = regs["src_a"] + 4*i, regs["src_b"] + 4*i
                 left, right = self.memory.read(a), self.memory.read(b)
-                self.accelerator_events.extend([("read", a, left), ("read", b, right)])
+                if trace:
+                    self.accelerator_events.extend([("read", a, left), ("read", b, right)])
                 total = (total + dot4(left, right)) & MASK
             self.memory.write(regs["dst"], total)
-            self.accelerator_events.append(("write", regs["dst"], total))
+            if trace:
+                self.accelerator_events.append(("write", regs["dst"], total))
         regs.update(progress=regs["count"], status=2)
+
+    def poll(self, engine):
+        """The first look at a busy job. Without a clock the job is then complete."""
+        self.finish(engine)
 
     def check_owner(self, addr, size):
         for engine, regs in self.jobs.items():
@@ -103,13 +138,13 @@ class WordBus:
             if addr == self.mmio[name]:
                 return self.output.get(name, 0)
         if addr == self.mmio["gpio_in"]:
-            return 0
+            return self.gpio_input.read(self.output.get("gpio_out", 0)) if self.gpio_input else 0
         if addr == self.mmio["uart_status"]:
-            return int(self.uart_tx_idle)
+            return 1 if self.uart_tx_idle else 2
         engine, name = self.job_register(addr)
         regs = self.jobs[engine]
         if name == "status" and regs["status"] & 1:
-            self.finish(engine)
+            self.poll(engine)
         return regs[name]
 
     def write(self, addr, value, size=4):
@@ -124,6 +159,8 @@ class WordBus:
         for key, mask in (("program_status", MASK), ("gpio_out", 15), ("uart_data", 255)):
             if addr == self.mmio[key]:
                 self.output[key] = value & mask
+                if key == "uart_data":
+                    self.uart.append(value & mask)
                 return
         engine, name = self.job_register(addr)
         regs = self.jobs[engine]

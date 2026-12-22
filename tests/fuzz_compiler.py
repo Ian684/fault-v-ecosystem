@@ -5,9 +5,12 @@ head  ONNX opset 13 integer classifier graphs (MatMulInteger, QLinearMatMul, Add
       agree with the ONNX reference evaluator on every input where that evaluator does not wrap.
 conv  Three-layer causal INT8 Conv1D networks of random shape through native.py, buffered and streaming heads.
       Reference: packages/fault-lab/int8_reference.py, written from the numeric contract.
+engine  The same kind of networks for the DOT4 streaming engine (cc lower --engine, fault_nn_v1.c), with the same
+      reference. The number of engine jobs must be the number of windows that start on a word.
 
 Every model is compiled for the host with AddressSanitizer and UndefinedBehaviorSanitizer and run on several inputs.
-A part of them is also built by the SDK as v1 firmware and executed in FaultSim. Then known faults are put into the
+A part of them is also built by the SDK as v1 firmware and executed in FaultSim, the engine networks with its clock:
+there the CPU must not touch what a running job owns. Then known faults are put into the
 generated C; the run fails unless each of them is caught.
 
   wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_compiler.py [--seed N]
@@ -42,11 +45,12 @@ from run_sdk_smoke import module_at  # noqa: E402
 build_soc = module_at("fuzz_sdk", ROOT / "packages/fault-sdk/build_soc.py")
 soc = module_at("fuzz_soc", ROOT / "packages/fault-sim/soc.py")
 core = module_at("fuzz_core", ROOT / "packages/fault-sim/core.py")
+timed = module_at("fuzz_timed", ROOT / "packages/fault-sim/v1_timed.py")
 
 SANITIZE = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
 STRICT = ["-Wall", "-Wextra", "-Werror"]
 FAULT_NN = ROOT / "packages/fault-nn"
-JOBS = 4
+HOST_V1 = ROOT / "tests/host_v1"    # the custom instructions and the engine on the host
 STEPS = 20_000_000       # FaultSim instruction budget of one firmware run
 # Faults for the self-test: (family, name, pattern in the generated C, replacement)
 FAULTS = [
@@ -60,6 +64,12 @@ FAULTS = [
     ("conv", "no ReLU", r"return value > 0 \? value : 0;", "return value;"),
     ("conv", "hidden bias lost", r"int32_t sum = fc1_bias\[unit\];", "int32_t sum = 0;"),
     ("conv", "stride phase kept", r"phase\[j\] = 0;", "phase[j] = 1 % layer->stride;"),
+    ("engine", "samples not repeated", r"repeat\(samples \+ slot0, HOP, TAPS0\);", ";"),
+    ("engine", "frames repeated one frame too near", r"TAPS1 \* LANES1\);\n", "(TAPS1 - 1) * LANES1);\n"),
+    ("engine", "window ends one frame early", r"&layers\[2\], second \+ slot2", "&layers[2], second + (slot2 ? slot2 - LANES2 : 0)"),
+    ("engine", "no ReLU", r"(conv\d_weight, .*), 0 \}", r"\1, -128 }"),
+    ("engine", "a final window inside the ring starts at 0", r"!slot3", "1"),
+    ("engine", "shorter first block of a hidden unit", r"weight, newer\)", "weight, newer - 1)"),
 ]
 
 
@@ -225,11 +235,28 @@ def random_conv(rng, unit=1):
                           convs=[{k: c[k] for k in ("cin", "cout", "k", "s")} for c in convs]))
 
 
-def conv_case(rng, index, folder):
-    model = random_conv(rng)
+def engine_jobs(ir, count, skew=0):
+    """Windows on a word, counted one by one, times their filters. A window starts at the ring's oldest frame, the
+    rings start on a word of a workspace that itself starts `skew` bytes behind a word."""
+    jobs, frames = 0, count
+    for layer in ir["convs"]:
+        frames //= layer["stride"]
+        lanes = layer["taps"] * layer["input_channels"]
+        starts = [skew + step * layer["stride"] * layer["input_channels"] % lanes for step in range(1, frames + 1)]
+        jobs += layer["channels"] * sum(lanes % 4 == 0 and start % 4 == 0 for start in starts)
+    whole = ir["head"] == "flat" and frames % ir["frames"] == 0 and skew == 0
+    return jobs + len(ir["fc1"]["bias"]) * (whole and ir["frames"] * ir["convs"][-1]["channels"] % 4 == 0)
+
+
+def engine_case(rng, index, folder):
+    return conv_case(rng, index, folder, engine=True)
+
+
+def conv_case(rng, index, folder, engine=False):
+    model = random_conv(rng, rng.choice((1, 2, 4, 4)) if engine else 1)
     ir = native.parse(json.loads(json.dumps(model)), "0" * 64)
-    stream_head = rng.random() < .5
-    code, plan = native.lower(ir, stream_head=stream_head)
+    stream_head = not engine and rng.random() < .5
+    code, plan = native.lower(ir, stream_head=stream_head, engine=engine)
     window, stride, classes = ir["input_window"], ir["stride"], len(ir["classes"])
     counts = [window, window + stride, window + rng.randint(2, 5) * stride]
     longest = max(counts)
@@ -240,18 +267,34 @@ def conv_case(rng, index, folder):
             frames = ref.integer_layers(model, np.array([row[:count]]))
             logits, cls, _ = ref.integer_head(model, ref.windows_at(model, frames, [count - 1])[0])
             expected.append([int(v) for v in logits[0]] + [int(cls[0])])
+    skew = rng.choice((0, 0, 0, 1, 2)) if engine else 0
+    jobs = [engine_jobs(ir, count, skew) for count in counts]
+    if engine and engine_jobs(ir, window) != sum(layer["engine_jobs"] for layer in plan["engine"].values()):
+        raise ValueError(f"the lowering manifest counts other engine jobs: {plan['engine']}")
     check = ('#include "fault_nn.h"\nfv_nn_status fv_native_run(const int8_t *, size_t, int8_t *, size_t, int32_t *, size_t, size_t *);\n'
              + rows("inputs", "int8_t", inputs) + rows("expected", "int32_t", expected) + f"""
 static const size_t counts[{len(counts)}] = {{{', '.join(map(str, counts))}}};
+#ifdef HOST_V1
+extern unsigned host_jobs, host_polls;
+static const unsigned jobs[{len(counts)}] = {{{', '.join(map(str, jobs))}}};
+#endif
 int fv_case(void)
 {{
-    static int8_t scratch[{plan['workspace_bytes']}];
+    static _Alignas(4) int8_t scratch[{plan['workspace_bytes'] + skew}];
     int32_t logits[{classes}];
     size_t best;
     for (size_t run = 0; run < {len(expected)}; ++run) {{
-        if (fv_native_run(inputs[run / {len(counts)}], counts[run % {len(counts)}], scratch, sizeof scratch,
+#ifdef HOST_V1
+        host_jobs = 0;
+        host_polls = (unsigned)run % 3;
+#endif
+        if (fv_native_run(inputs[run / {len(counts)}], counts[run % {len(counts)}], scratch + {skew}, {plan['workspace_bytes']},
                           logits, {classes}, &best) != FV_NN_OK)
             return 100 + (int)run;
+#ifdef HOST_V1
+        if (host_jobs != jobs[run % {len(counts)}])
+            return 400 + (int)run;
+#endif
         for (size_t i = 0; i < {classes}; ++i)
             if (logits[i] != expected[run][i])
                 return 200 + (int)run;
@@ -264,14 +307,17 @@ int fv_case(void)
     active = [float(np.mean(ref.integer_layers(model, np.array([inputs[1]])) > 0))]
     return code, check, dict(head=ir["head"], stream_head=stream_head, window=window, stride=stride, inputs=len(expected),
                              kernels=[[c["taps"], c["stride"], c["channels"]] for c in ir["convs"]],
-                             workspace=plan["workspace_bytes"], active_last_layer=round(active[0], 3))
+                             workspace=plan["workspace_bytes"], active_last_layer=round(active[0], 3),
+                             **({"engine_jobs": sum(jobs) * len(inputs)} if engine else {}))
 
 
 def host_build(folder, name, code, check, warnings=STRICT):
     (folder / f"{name}.c").write_text(code)
     (folder / f"{name}_check.c").write_text(check)
+    engine = ["-DHOST_V1", "-I", str(HOST_V1), "engine.o", "fault_nn_v1.o"] if "fault_nn_v1.h" in code else []
     done = subprocess.run(["gcc", "-O1", "-g0", *SANITIZE, *warnings, "-I", str(FAULT_NN), f"{name}.c",
-                           f"{name}_check.c", "host_main.o", "fault_nn.o", "-o", name], cwd=folder, capture_output=True, text=True)
+                           f"{name}_check.c", "host_main.o", "fault_nn.o", *engine, "-o", name],
+                          cwd=folder, capture_output=True, text=True)
     if done.returncode:
         raise ValueError(f"{name}: host compiler rejected generated C: {done.stderr[-600:]}")
 
@@ -294,24 +340,32 @@ def target_run(folder, name, code, check):
     build = work / "build"
     build.mkdir()
     profile, _ = load_profile("fv1-asic-core")
+    engine = "fault_nn_v1.h" in code
+    fast = (FAULT_NN / "fault_nn_v1.c", FAULT_NN / "fault_nn_v1.h", ROOT / "packages/fault-sdk/fault_v_isa.h") if engine else ()
     try:
         rom, symbols = build_soc.build(ROOT, build, execute, "riscv64-unknown-elf", profile, application=work / "app.c",
                                        extra_sources=(work / "model.c", work / "check.c", FAULT_NN / "fault_nn.c",
-                                                      FAULT_NN / "fault_nn.h"), compiler_runtime=True)
+                                                      FAULT_NN / "fault_nn.h", *fast), compiler_runtime=True)
     except RuntimeError as error:
         text = "".join(p.read_text(errors="replace") for p in build.glob("link-*.stderr"))
         if "overflowed" in text or "exceeds static budget" in text or "will not fit" in text:
             return name, None, None
         return name, 0, f"{error}: {text[-400:]}"
-    bus = soc.WordBus(profile)
-    machine = core.Machine([int.from_bytes(rom[i:i + 4], "little") for i in range(0, len(rom), 4)], bus)
-    steps = 0
-    while machine.halt is None and steps < STEPS:
-        machine.step()
-        steps += 1
+    words = [int.from_bytes(rom[i:i + 4], "little") for i in range(0, len(rom), 4)]
+    if engine:
+        bus = timed.TimedBus(profile, trace_jobs=False)
+        steps, halt = timed.run(words, bus, max_steps=STEPS)
+    else:
+        bus = soc.WordBus(profile)
+        machine = core.Machine(words, bus)
+        steps = 0
+        while machine.halt is None and steps < STEPS:
+            machine.step()
+            steps += 1
+        halt = machine.halt
     status = bus.output.get("program_status")
-    good = machine.halt == (9, symbols["halt"], 0) and status == 1
-    return name, steps, None if good else f"halt {machine.halt}, status {status} after {steps} instructions"
+    good = halt == (9, symbols["halt"], 0) and status == 1
+    return name, steps, None if good else f"halt {halt}, status {status} after {steps} instructions"
 
 
 def main():
@@ -319,21 +373,32 @@ def main():
     parser.add_argument("--seed", type=int, default=20261222)
     parser.add_argument("--heads", type=int, default=160)
     parser.add_argument("--convs", type=int, default=120)
+    parser.add_argument("--engines", type=int, default=120)
     parser.add_argument("--target", type=int, default=16, help="models per family that also run as v1 firmware in FaultSim")
     parser.add_argument("--fault-models", type=int, default=30, help="models per family used to catch each injected fault")
+    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--trial", action="store_true", help="keep no receipt")
     args = parser.parse_args()
-    folder = ROOT / "evidence" / datetime.now(timezone.utc).strftime(f"fuzz-compiler-%Y%m%dT%H%M%SZ-{uuid4().hex[:8]}")
-    folder.mkdir()
+    with tempfile.TemporaryDirectory(prefix="fuzz-cc-trial-") as trial:
+        parent = Path(trial) if args.trial else ROOT / "evidence"
+        folder = parent / datetime.now(timezone.utc).strftime(f"fuzz-compiler-%Y%m%dT%H%M%SZ-{uuid4().hex[:8]}")
+        folder.mkdir()
+        return compare(args, folder)
+
+
+def compare(args, folder):
     result = dict(run_id=folder.name, exit=1, seed=args.seed, evidence_level="SIM",
                   boundary="generated C on the host with sanitizers, and as v1 firmware in FaultSim; no RTL")
     failures, cases = [], []
     try:
-        with tempfile.TemporaryDirectory(prefix="fuzz-cc-") as tmp, ThreadPoolExecutor(JOBS) as pool:
+        with tempfile.TemporaryDirectory(prefix="fuzz-cc-") as tmp, ThreadPoolExecutor(args.jobs) as pool:
             work = Path(tmp)
             (work / "host_main.c").write_text('#include <stdio.h>\nint fv_case(void);\nint main(void)\n{\n    int status = fv_case();\n'
                                               '    if (status != 1)\n        printf("status %d\\n", status);\n    return status != 1;\n}\n')
-            subprocess.run(["gcc", "-O1", *SANITIZE, "-c", "host_main.c", str(FAULT_NN / "fault_nn.c")], cwd=work, check=True)
-            for family, count, make in (("head", args.heads, head_case), ("conv", args.convs, conv_case)):
+            subprocess.run(["gcc", "-O1", *SANITIZE, "-I", str(HOST_V1), "-I", str(FAULT_NN), "-c", "host_main.c",
+                            str(HOST_V1 / "engine.c"), str(FAULT_NN / "fault_nn.c"), str(FAULT_NN / "fault_nn_v1.c")], cwd=work, check=True)
+            for family, count, make in (("head", args.heads, head_case), ("conv", args.convs, conv_case),
+                                        ("engine", args.engines, engine_case)):
                 for index in range(count):
                     rng = random.Random(f"{args.seed}/{family}/{index}")
                     cases.append((family, f"{family}{index}", *make(rng, index, work)))
@@ -346,12 +411,13 @@ def main():
             failures += [f"{name} on the host: {why}" for name, why in pool.map(both, cases) if why]
             print(f"host runs done, {len(failures)} failures", flush=True)
 
-            chosen = [c for f in ("head", "conv") for c in [c for c in cases if c[0] == f][:args.target]]
-            with ProcessPoolExecutor(JOBS) as processes:
+            chosen = [c for f in ("head", "conv", "engine") for c in [c for c in cases if c[0] == f][:args.target]]
+            with ProcessPoolExecutor(args.jobs) as processes:
                 verdicts = list(processes.map(target_run, *zip(*((work, *c[1:4]) for c in chosen))))
             failures += [f"{name} in FaultSim: {why}" for name, _, why in verdicts if why]
             steps = [count for _, count, _ in verdicts if count]
-            firmware = dict(executed=len(steps), does_not_fit=len(verdicts) - len(steps), instructions=sum(steps), longest=max(steps))
+            firmware = dict(executed=len(steps), does_not_fit=len(verdicts) - len(steps), instructions=sum(steps),
+                            longest=max(steps, default=0))
             print(f"FaultSim runs done: {firmware}", flush=True)
 
             def caught(fault):
@@ -373,6 +439,7 @@ def main():
         result.update(models=dict(Counter(c[0] for c in cases)), comparisons=sum(c[4]["inputs"] for c in cases),
                       operators=dict(operators), storage=dict(Counter(c[4]["storage"] for c in cases if c[0] == "head")),
                       heads=dict(Counter(f"{c[4]['head']}{' stream' if c[4]['stream_head'] else ''}" for c in cases if c[0] == "conv")),
+                      engine_jobs=sum(c[4]["engine_jobs"] for c in cases if c[0] == "engine"),
                       firmware=firmware, faults=faults, failures=failures)
         (folder / "models.json").write_text(json.dumps({c[1]: c[4] for c in cases}, indent=0) + "\n")
         missed = [f["fault"] for f in faults if not f["caught_by"]]
@@ -383,9 +450,9 @@ def main():
         result["error"] = f"{type(error).__name__}: {error}"
         raise
     finally:
-        sources = [Path(__file__).resolve(), *(ROOT / "packages/fault-cc").glob("*.[pc]*"), FAULT_NN / "fault_nn.c",
-                   ROOT / "packages/fault-lab/int8_reference.py", ROOT / "packages/fault-sdk/build_soc.py",
-                   ROOT / "packages/fault-sim/core.py"]
+        sources = [Path(__file__).resolve(), *(ROOT / "packages/fault-cc").glob("*.[pc]*"), *FAULT_NN.glob("*.[ch]"),
+                   *HOST_V1.iterdir(), ROOT / "packages/fault-lab/int8_reference.py", ROOT / "packages/fault-sdk/build_soc.py",
+                   *(ROOT / "packages/fault-sim" / name for name in ("core.py", "soc.py", "v1_timed.py"))]
         result["software_sha256"] = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sorted(sources) if p.is_file()}
         result["files_sha256"] = {p.name: sha(p.read_bytes()) for p in folder.iterdir()}
         (folder / "receipt.json").write_text(json.dumps(result, indent=1) + "\n")
