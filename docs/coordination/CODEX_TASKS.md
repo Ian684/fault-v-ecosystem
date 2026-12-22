@@ -80,3 +80,19 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 - 2026-12-22：九項整理。test_os_seq 偶發失敗修正；中繼金鑰檔只限本人可讀；換行統一成 LF；共用統計模組 `packages/fault-lab/paired_stats.py`（`tests/test_paired_stats.py` 用舊收據的原始紀錄驗證）；發行預檢 `--explain`；Studio G10b 混淆矩陣；無障礙檢查 `tests/run_studio_a11y.cjs`；操作錄影 `tests/record_studio_scenario_d.cjs`；本文件與 HANDOFF.md 歸檔。
 - 2026-12-22：中繼安全審查（evidence/k5-relay-security-review-20261222；測試數更正在 evidence/k5-relay-security-correction-20261222）、Studio G10b 頁、INT05／LAB04 稽核預備工具。
 - 2026-12-21：O07 與 LAB11 改為 PASS，FINAL_REPORT 已由 owner 核准（owner-approval-20261221-rel05-o07-lab11）。
+
+## Found on 2026-12-22 after the package scan
+
+Fixed: `release_check.py` could not be loaded by its path since f435625 (missing `board_attestation`), so
+`tests/make_board_session.py` and the second target in `tests/run_v2_board.py` stopped before any board step. The full
+suite hid it, because another test module had already added the folder. `run_package_checks.py` allowed the whole suite
+60 s while it needs 56 to 95 s; the limit is now 300 s.
+
+Not started, in this order:
+1. One command that runs every `tests/test_*.py` module in its own process, several at a time: about 20 to 27 s instead
+   of 95 s, and it finds modules that pass only because another one ran first. Use it in RUNBOOK and README.
+2. `release-check` takes about a minute when the evidence files are not in the Windows cache (3 s when they are).
+   Measure whether reading them in several threads helps before changing it.
+3. The WSL name `Ubuntu-D` is fixed in `fv.py`, `build_soc.py` and `build_smoke.py`; another PC cannot build with them.
+4. Remove single refusals from `release_check.py` in a scratch copy and see whether a unit test fails for each.
+5. `v2_bound*` and `fault_v_job.h` (copied from the hardware repository) have not been reviewed.

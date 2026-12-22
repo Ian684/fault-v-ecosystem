@@ -5,8 +5,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import sys
 
-from board_attestation import attestation_issue
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # the board tools load this file by its path
+from board_attestation import attestation_issue  # noqa: E402
 
 
 # Runner revisions reviewed in ADR 0024 and the REL02 delta review.
