@@ -10,7 +10,7 @@ A compiled 2.0 image was checked with streams: RTL runs, board runs and random m
 
 `fv v2 prove IMAGE_DIR MODEL` checks one image against its model for all inputs (translation validation). It runs the image once in FaultSim. Next to each register and byte that depends on the input it keeps the exact term: which samples, weights and roundings. `stream_v2.py` runs unchanged on symbols and gives the terms that the outputs must have. Equal terms mean equal outputs for every stream.
 
-- Rounding is a named function of an exact sum. The 64-bit rounding that the firmware does in software is recognised, then compared with the rule for every accumulator that the weights allow (5,228,955 for `pu3_gap`).
+- Rounding is a named function of an exact sum. The 64-bit rounding that the firmware does in software is recognised, then compared with the rule for every value that its sum can have with these weights. A recognised rounding stays usable as a function of its sum, because the compiler removes comparisons whose result is always the same.
 - The class is checked for every possible order of the logits, ties included.
 - An address, command or device register that depends on the input is refused. So is every operation without an exact rule.
 - A difference is shown with a real stream that was run again in FaultSim. Thousands of random streams are evaluated on the two terms at once, which finds differences in one rounding step.
@@ -19,9 +19,14 @@ A compiled 2.0 image was checked with streams: RTL runs, board runs and random m
 
 - All 12 images of `k7-v2-nn-20261210T144949Z-8bcd8c50` (the ones that ran on the RTL) are proven: 35 to 96 hops, 1 to 40 seconds each.
 - Each rule agrees with the CPU model on at least 1,000 random cases (`tests/test_prove_v2.py`).
-- Random single-bit faults in the images: no image with a different output was proven, and most got a stream that shows the fault.
+- `tests/fuzz_prove_v2.py`, evidence `prove-v2-20261222T172639Z-f405d3ec`:
+  - 40 random networks, 137 images from the real compiler and GCC: all proven. The first version proved only 2 of the first 8 networks. The images showed machine code that the recorded ones do not have: two classes compared without a branch, stores between two output words, roundings with one side of a comparison removed.
+  - 12 planted compiler and firmware faults: each one is refused, with a stream that shows it.
+  - 160 images with one random bit changed: 126 got a stream that shows the fault, 22 got neither a proof nor a stream, 12 were proven. The 12 also agree with the reference on random streams. No image with a different output was proven.
+- Two of the random images are kept as unit tests (`tests/data/prove_v2_images.json`).
 
 ## Limits
 
+- `NOT_PROVEN` means that no proof was found, not that the image is wrong.
 - One image and one stream length. The hop counter and the 16-bit frame numbers of longer streams are not covered.
 - Trusted: `core.py` (compared with Spike), `seq_v2.py` (compared with recorded RTL runs), `stream_v2.py` and the prover. The RTL is not part of the proof.

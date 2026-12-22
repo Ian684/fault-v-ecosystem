@@ -122,6 +122,7 @@ class Terms:
         self.variables, self.numbered = [], {}              # (Linear, low, high) of each function variable
         self.nodes, self.node_number, self.factors = [("variable",)], {}, [{1}]
         self.samples, self.matches, self.checked = {}, {}, {}
+        self.origin = {}                                    # symbol -> (variable, node) of the function it was found to be
 
     # ----- symbols
     def symbol(self, definition, low, high, value):
@@ -168,6 +169,8 @@ class Terms:
         up, down = np.maximum(factors, 0), np.minimum(factors, 0)
         totals = int(up @ low + down @ high), int(up @ high + down @ low), int(factors @ value)
         ends = [signed(execute_custom("RQNT8", total + constant & MASK, scale, 0), 8) for total in totals]
+        if not relu and min(ends) >= 0:                     # ReLU changes nothing: one symbol for both
+            return self.requantized(key, scale, 1)
         *ends, result = (max(end, 0) for end in ends) if relu else ends
         if ends[0] == ends[1]:                              # RQNT8 only rises or only falls with its accumulator
             return False, result
@@ -385,7 +388,11 @@ class Terms:
         return self.recognised(variable, self.node("if", condition, a, b))
 
     def variable(self, term):
-        """The variable behind a term: its symbols and constant divided by their common factor."""
+        """The variable behind a term: its symbols and constant divided by their common factor. A rounding that was found
+        in a function counts as that function, so that both can be used together."""
+        for symbol in term.terms:
+            if symbol in self.origin:
+                return self.origin[symbol][0]
         while all(symbol in self.floors for symbol in term.terms):
             term = self.floors[next(iter(term.terms))]
         data = {s: c for s, c in term.terms.items() if s not in self.floors}
@@ -405,8 +412,9 @@ class Terms:
             if x.variable != variable:
                 raise Unsupported("an operation on functions of two different sums")
             return x.node
-        base, constant, parts = self.variables[variable][0], x.constant, []
-        data = {s: c for s, c in x.terms.items() if s not in self.floors}
+        base, constant = self.variables[variable][0], x.constant
+        parts = [(c, self.origin[s][1]) for s, c in sorted(x.terms.items()) if self.origin.get(s, (None,))[0] == variable]
+        data = {s: c for s, c in x.terms.items() if s not in self.floors and self.origin.get(s, (None,))[0] != variable}
         if data:
             symbol = next(iter(data))
             factor, rest = divmod(data[symbol], base.terms.get(symbol, 0) or MASK)
@@ -458,47 +466,57 @@ class Terms:
     def recognised(self, variable, node):
         """A function that is a requantization of its variable becomes that symbol; others stay functions."""
         base, low, high = self.variables[variable]
-        if len(base.terms) == 1 and base.key()[1:] == (UNIT, 0):
-            definition = self.definition[next(iter(base.terms))]
-            if definition is not None and len(definition) == 5 and not definition[4]:       # RQNT8 without ReLU
-                points = np.arange(low, high + 1, dtype=np.int64)
-                if (_signed(self.table(node, points)) == np.maximum(points, 0)).all():
-                    *key, scale, _ = definition
-                    return Linear({self.requantized(key, scale, 1)[1]: 1})
-        largest = self.reach // max(-low, high, 1)          # factor that keeps every value of the variable within reach
-        if (node, largest) not in self.matches:
-            self.matches[node, largest] = self.match(node, largest)
-        if not self.matches[node, largest]:
+        if len(base.terms) == 1 and base.key()[1:] == (UNIT, 0) and high - low < 256:
+            points = np.arange(low, high + 1, dtype=np.int64)
+            results, definition = _signed(self.table(node, points)), self.definition[next(iter(base.terms))]
+            if (results == points).all():
+                return base
+            if (results == np.maximum(points, 0)).all() and definition is not None and len(definition) == 5:
+                *key, scale, _ = definition
+                return self.found(variable, node, key, scale, 1)
+        if (node, low, high) not in self.matches:
+            self.matches[node, low, high] = self.match(node, low, high)
+        if not self.matches[node, low, high]:
             return Function(variable, node)
-        factor, scale, relu = self.matches[node, largest]
-        is_symbol, number = self.requantized(base.times(factor).key(), scale, relu)
-        return Linear({number: 1}) if is_symbol else number & MASK
+        factor, scale, relu = self.matches[node, low, high]
+        return self.found(variable, node, base.times(factor).key(), scale, relu)
 
-    def match(self, node, largest):
-        """(factor, scale, relu) if the node is RQNT8 of factor * variable for every accumulator within reach, else ()."""
+    def found(self, variable, node, key, scale, relu):
+        symbolic, number = self.requantized(key, scale, relu)
+        if not symbolic:
+            return number & MASK
+        self.origin[number] = variable, node
+        return Linear({number: 1})
+
+    def match(self, node, low, high):
+        """(factor, scale, relu) if the node is RQNT8 of factor * variable wherever the variable can be, else ()."""
         done = self.samples
         if not done:
             spread = np.random.default_rng(0).integers(-self.reach, self.reach + 1, 400)
-            done[0] = np.unique(np.concatenate([spread, np.arange(-200, 201), [-self.reach, self.reach]])).astype(np.int64)
+            done[0] = np.unique(np.concatenate([spread, spread >> 4, spread >> 8, np.arange(-200, 201)])).astype(np.int64)
         sampled = _signed(self.table(node, done[0], done))
+        inside = (done[0] >= low) & (done[0] <= high)
         for multiplier, shift in self.roundings:
             factors = {f for f in self.factors[node] if f > 0}
             factors |= {f // multiplier for f in factors if f % multiplier == 0}
-            for factor in sorted(f for f in factors if f <= largest):
-                inside = np.abs(done[0]) * factor <= self.reach
+            for factor in sorted(f for f in factors if f * max(-low, high) <= self.reach):
                 for relu in (1, 0):
                     if (sampled == contract(done[0] * factor, multiplier, shift, relu))[inside].all():
-                        if self.everywhere(node, factor, multiplier, shift, relu):
+                        if self.everywhere(low, high + 1, node, factor, multiplier, shift, relu):
                             return factor, multiplier & 0xFFFF | shift << 16, relu
         return ()
 
-    def everywhere(self, node, factor, multiplier, shift, relu, chunk=1 << 18):
-        if (node, factor, multiplier, shift, relu) in self.checked:
-            return True
-        reach = self.reach // factor
-        for start in range(-reach, reach + 1, chunk):
-            points = np.arange(start, min(start + chunk, reach + 1), dtype=np.int64)
-            if (_signed(self.table(node, points)) != contract(points * factor, multiplier, shift, relu)).any():
-                return False
-        self.checked[node, factor, multiplier, shift, relu] = 2 * reach + 1
+    def everywhere(self, start, stop, node, *rounding, chunk=1 << 18):
+        """Is the node this rounding for every start <= variable < stop? Parts that were compared before are not repeated."""
+        factor, multiplier, shift, relu = rounding
+        done, at = self.checked.setdefault((node, *rounding), []), start
+        for first, last in sorted(done) + [(stop, stop)]:
+            for low in range(at, min(first, stop), chunk):
+                points = np.arange(low, min(low + chunk, first, stop), dtype=np.int64)
+                if (_signed(self.table(node, points)) != contract(points * factor, multiplier, shift, relu)).any():
+                    return False
+            at = max(at, last)
+        apart = [part for part in done if part[1] < start or part[0] > stop]
+        touching = [part for part in done if part not in apart] + [(start, stop)]
+        done[:] = [*apart, (min(first for first, _ in touching), max(last for _, last in touching))]
         return True

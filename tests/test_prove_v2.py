@@ -18,6 +18,7 @@ sys.path[:0] = [str(ROOT), *(str(ROOT / "packages" / name) for name in ("fault-c
 import fv  # noqa: E402
 from core import alu  # noqa: E402
 from custom import MASK, execute_custom, signed  # noqa: E402
+import native  # noqa: E402
 import proof_terms  # noqa: E402
 import prove_v2  # noqa: E402
 import stream_v2  # noqa: E402
@@ -154,7 +155,29 @@ class ImageTests(unittest.TestCase):
                 self.assertEqual(report["hops"], hops or 35)
                 self.assertEqual(report["class_orders"], 4 * report["hops"])
                 rounding = [(row["multiplier"], row["shift"], row["accumulators_checked"]) for row in report["software_rounding"]]
-                self.assertEqual(rounding, [(21370, 24, 5228955)] if variant in ("state", "epoch") and "gap" in case else [])
+                software = variant in ("state", "epoch") and "gap" in case
+                self.assertEqual({row[:2] for row in rounding}, {(21370, 24)} if software else set())
+                self.assertGreater(sum(row[2] for row in rounding), 10**6 if software else -1)
+
+    def test_random_networks_with_other_machine_code(self):
+        for name, case in json.loads((ROOT / "tests/data/prove_v2_images.json").read_text()).items():
+            with self.subTest(case=name, why=case["why"]):
+                words = {int(addr, 16): int(word, 16) for addr, word in (item.split(":") for item in case["loads"].split())}
+                spaces = {"imem": 4096, "dmem": 4096, "scratchpad": 1024}
+                bases = {space: int(self.manifest["abi"]["memory_map"][space][0], 16) for space in spaces}
+                loads = [(base + 4 * i, words.pop(base + 4 * i, 0)) for space, base in bases.items() for i in range(spaces[space])]
+                self.assertEqual((len(loads), words), (case["words"], {}))
+                self.assertEqual(fv.sha("".join(f"{a:08x} {w:08x}\n" for a, w in loads).encode()), case["image"]["load_sha256"])
+                ir = native.parse(case["model"], "0" * 64)
+                report, _ = prove_v2.prove(ir, case["image"], loads, self.manifest, case["hops"])
+                self.assertEqual((report["result"], report["software_rounding"] != []), ("PROVEN", ir["head"] == "gap"), report)
+                hop, hops = case["image"]["hop"], case["hops"]          # a neuron that is not zero for a random stream
+                values = [row for *_, row in stream_v2.stream(ir, random.Random(1).choices(range(-128, 128), k=hop * hops), hop)]
+                hidden = max(range(len(values[0])), key=lambda i: sum(row[i] > 0 for row in values))
+                worse = json.loads(json.dumps(case["model"]))           # the same image for a model with another weight
+                worse["fc2"]["weight"][0][hidden] += 1 if worse["fc2"]["weight"][0][hidden] < 0 else -1
+                report, stream = prove_v2.prove(native.parse(worse, "0" * 64), case["image"], loads, self.manifest, hops)
+                self.assertEqual((report["result"], stream is None), ("DIFFERS", False), report)
 
     def test_faults_in_the_image_are_never_proven_harmless(self):
         ir, image, loads = self.recorded("pu3_gap-fast_gap", "fast_gap")

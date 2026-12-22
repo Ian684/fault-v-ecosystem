@@ -35,9 +35,9 @@ BLOCK = 64                                                 # hops whose referenc
 NAMES = ("add", "sll", "slt", "sltu", "xor", "srl", "or", "and")
 FIRST, SECOND = {0x03, 0x0B, 0x13, 0x23, 0x33, 0x63, 0x67}, {0x0B, 0x23, 0x33, 0x63}       # opcodes that read rs1, rs2
 LOAD, STORE, BRANCH, JUMP, CALL = 0x03, 0x23, 0x63, 0x67, 0x6F
-POISON = object()                                          # differs between the orders of the logits; must not be used
+POISON = object()                                          # differs between the ways to this place; must not be used
 Choice = namedtuple("Choice", "f3 x y target after")
-State = namedtuple("State", "pc registers shadow words traces facts live")
+State = namedtuple("State", "pc registers shadow words traces stores facts live")
 
 
 class Differs(Exception):
@@ -181,6 +181,19 @@ class ShadowRam(Ram):
         at = self.place(addr)
         self.symbols[at:at + size] = 0
 
+    def before(self, addr):
+        """What `restore` needs to undo a store to this word."""
+        word, at = addr & ~3, self.place(addr & ~3)
+        return word, self.words.get(word), self.partial_masks.get(word), self.symbols[at:at + 4].copy(), self.sums.get(word)
+
+    def restore(self, word, value, mask, symbols, term):
+        at = self.place(word)
+        self.symbols[at:at + 4] = symbols
+        for table, item in ((self.words, value), (self.partial_masks, mask), (self.sums, term)):
+            table.pop(word, None)
+            if item is not None:
+                table[word] = item
+
     def keep(self, addr, size, term, byte):
         """The term of the value that was just stored; byte: the symbol, if the term is one symbol that fits a byte."""
         at = self.place(addr)
@@ -288,6 +301,7 @@ class Tracer:
         self.hops, self.size = hops, len(ir["classes"]) + 2
         self.expected, self.records, self.marks = [], 0, [1, 1]
         self.facts, self.inside, self.meetings = None, 0, {}
+        self.stores, self.undo = [], []                     # inside an output record: every store and how to undo it
         self.steps = self.orders = self.joined = 0
         self.limit = self.deadline = limit
         self.doubt, self.searches = None, 12                # the first difference without a stream that shows it
@@ -306,7 +320,7 @@ class Tracer:
         x = shadow[rs1] if opcode in FIRST else None
         y = shadow[rs2] if opcode in SECOND else None
         if x is POISON or y is POISON:
-            raise Unsupported("a value that depends on the order of the logits is used after the class")
+            raise Unsupported("a value is used that differs between two ways through the program")
         if opcode == LOAD:
             if x is not None:
                 raise Unsupported("a load address depends on the input")
@@ -385,15 +399,19 @@ class Tracer:
         if self.inside:
             raise Unsupported("a store on one side of a decision")
         bus, written = self.bus, len(self.bus.output)
+        in_memory, value = bus.memory.covers(addr, size), self.machine.registers[self.machine.words[self.machine.pc >> 2] >> 20 & 31]
+        if self.facts is not None and in_memory:
+            self.stores.append((addr, size, value, term))
+            self.undo.append(bus.memory.before(addr))
         self.machine.step()
         if self.machine.halt is not None:
             return
         if len(bus.output) > written:
             self.output.append(term)
-        elif self.facts is not None:
-            raise Unsupported("a store inside the output record")
+        elif self.facts is not None and not in_memory:
+            raise Unsupported("a command inside the output record")
         elif term is not None:
-            if not bus.memory.covers(addr, size):
+            if not in_memory:
                 raise Unsupported("a command or device register depends on the input")
             bus.memory.keep(addr, size, self.terms.lanes(term), self.terms.byte(term))
 
@@ -542,7 +560,7 @@ class Tracer:
                     self.facts = learned(facts, *((b, a, True) if less else (a, b, False)))
                     self.machine.pc = choice.target if less != choice.f3 & 1 else choice.after
                     new = self.suspended(base, state.live and live == less)
-                    key = new.pc, new.registers, new.words, *(name(term) for term in new.shadow + new.traces)
+                    key = new.pc, new.registers, new.words, *(name(term) for term in new.shadow + new.traces), *written(new)
                     old = ready.get(key)
                     if old is not None:                     # the same state by another way: only common facts remain
                         both = {pair: strict and new.facts[pair] for pair, strict in old.facts.items() if pair in new.facts}
@@ -550,29 +568,54 @@ class Tracer:
                     ready[key] = new
         self.check(done)
         self.resume(base, next(state for state in done if state.live))
-        if any(state.pc != self.machine.pc for state in done):
-            raise Unsupported("the program goes different ways after the class")
+        if any(state.pc != self.machine.pc or written(state) != written(done[0]) for state in done):
+            raise Unsupported("the order of the logits changes the memory or the way after the class")
         for i in range(32):
             if any(state.registers[i] != self.machine.registers[i] or not same(state.shadow[i], self.shadow[i]) for state in done):
                 self.shadow[i] = POISON
-        self.facts = None
+        self.facts, self.stores, self.undo = None, [], []
         self.orders += len(done)
         self.records += 1
         self.deadline = self.steps + self.limit
 
     def suspended(self, base, live):
         return State(self.machine.pc, tuple(self.machine.registers), tuple(self.shadow), tuple(self.bus.output[base:]),
-                     tuple(self.output[base:]), self.facts, live)
+                     tuple(self.output[base:]), tuple(self.stores), self.facts, live)
 
     def resume(self, base, state):
         self.machine.pc, self.machine.registers[:], self.shadow[:] = state.pc, state.registers, state.shadow
         self.bus.output[base:], self.output[base:], self.facts = state.words, state.traces, state.facts
+        memory = self.bus.memory
+        while self.undo:                                    # the stores of the path before this one
+            memory.restore(*self.undo.pop())
+        self.stores = list(state.stores)
+        for addr, size, value, term in state.stores:
+            self.undo.append(memory.before(addr))
+            memory.write(addr, value & (1 << 8 * size) - 1, size)
+            if term is not None:
+                memory.keep(addr, size, self.terms.lanes(term), self.terms.byte(term))
+
+    def split(self, state, numbers):
+        """A class word that is computed with one comparison of two logits instead of a branch: one state for each result."""
+        last = state.traces[-1]
+        number = next(iter(last.terms)) if type(last) is Linear and len(last.terms) == 1 else None
+        if number not in self.terms.floors or (self.terms.low[number], self.terms.high[number]) != (-1, 0):
+            return [state]
+        keys = [term.key() for term in numbers]
+        pair = next(((a, b) for a, x in zip(keys, numbers) for b, y in zip(keys, numbers)
+                     if x.plus(y, -1).key() == self.terms.floors[number].key()), None)
+        if pair is None:
+            return [state]
+        return [state._replace(words=(*state.words[:-1], last.constant + result * last.terms[number] & MASK),
+                               traces=(*state.traces[:-1], None), live=state.live and self.terms.value[number] == result,
+                               facts=learned(state.facts, *((*pair, False) if result == 0 else (*reversed(pair), True))))
+                for result in (0, -1)]                      # the floor of (a - b) / 2^32 is -1 when a < b
 
     def check(self, done):
         """Every order of the logits must give the header, the logits and the class of the reference."""
         logits, best = self.expected[self.records]
         numbers = [self.terms.linear(x) for x in logits]
-        for state in done:
+        for state in chain.from_iterable(self.split(state, numbers) for state in done):
             (header, *words, chosen), (first, *traces, last) = state.words, state.traces
             if header >> 24 == 0xEE:
                 raise Differs(f"sequencer error {CAUSES[self.bus.sequencer.cause]}")
@@ -633,6 +676,10 @@ def name(term):
     """Something hashable that is equal for equal terms."""
     return (term.key() if type(term) is Linear else (term.variable, term.node) if type(term) is Function
             else (term.symbols, term.known) if type(term) is Lanes else term)
+
+
+def written(state):
+    return tuple((addr, size, value, name(term)) for addr, size, value, term in state.stores)
 
 
 def same(a, b):
@@ -737,13 +784,14 @@ def prove(ir, image, loads, manifest, hops=None, limit=LIMIT):
         if not rounding_agrees(ir):
             raise Unsupported("RQNT8 and the rounding rule of the contract differ for a reachable accumulator")
         tracer.run()
-    except (Differs, Unsupported) as error:
+    except (Differs, Unsupported, OverflowError) as error:
         report.update(result="NOT_PROVEN", reason=str(error), stopped={"hop": tracer.records, "pc": f"0x{tracer.machine.pc:x}"})
         told = getattr(error, "stream", None)
     report.update(instructions=tracer.steps, engine_jobs=tracer.bus.sequencer.jobs, terms=len(tracer.terms.low) - 1,
                   decisions_joined=tracer.joined, class_orders=tracer.orders, software_rounding=[
-                      {"multiplier": multiplier, "shift": shift, "relu": relu, "factor": factor, "accumulators_checked": count}
-                      for (_, factor, multiplier, shift, relu), count in tracer.terms.checked.items()])
+                      {"multiplier": multiplier, "shift": shift, "relu": relu, "factor": factor,
+                       "accumulators_checked": sum(last - first for first, last in parts)}
+                      for (_, factor, multiplier, shift, relu), parts in tracer.terms.checked.items() if parts])
     if report["result"] == "PROVEN":
         report["claim"] = (f"For each of the 2^{8 * hops * hop} input streams of {hops} hops, every output word equals the "
                            "reference (fault-nn/stream_v2.py), the sequencer reports no error and no weight or bias changes.")

@@ -174,12 +174,13 @@ python -B tests/run_rvfi_reach.py --hardware $hw --riscv-formal /home/anton/fv2_
 
 ## Random tests
 
-Run these after a change in `packages/fault-cc` or `packages/fault-sim`. All compare with independent references, put known faults into the code and fail unless each one is noticed. Each run writes a receipt with its seed. They take one to two minutes inside WSL; the second needs the pinned Spike in `.tooling/spike-build-lf`. The third runs compiled 2.0 models and is also the check to run when `v2_bound` or `v2_bound_h2t` is replaced. [ADR 0049](adr/0049-random-tests-and-package-scan.md), [ADR 0050](adr/0050-gate-tests-and-sequencer-model.md)
+Run these after a change in `packages/fault-cc` or `packages/fault-sim`. All compare with independent references, put known faults into the code and fail unless each one is noticed. Each run writes a receipt with its seed. They take one to two minutes inside WSL; the second needs the pinned Spike in `.tooling/spike-build-lf`. The third runs compiled 2.0 models and is also the check to run when `v2_bound` or `v2_bound_h2t` is replaced. The fourth tests the prover behind `fv v2 prove`: this line is the one-minute trial without a receipt, and without its options it checks 40 networks, the 12 recorded images, planted faults and changed bits in about four minutes. [ADR 0049](adr/0049-random-tests-and-package-scan.md), [ADR 0050](adr/0050-gate-tests-and-sequencer-model.md), [ADR 0051](adr/0051-proof-for-every-input.md)
 
 ```powershell
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_compiler.py --seed 1
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_simulator.py --seed 1
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_v2_bound.py --seed 1
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_prove_v2.py --trial --models 5 --flips 2 --records "pu3_flat*"
 ```
 
 ## After a change of a gate
