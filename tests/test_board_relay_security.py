@@ -176,6 +176,29 @@ class KeyHandling(Relay):
             agent.kill()
             agent.communicate()
 
+    def test_key_file_is_for_the_current_user_only(self):
+        path = self.folder / "key"
+        path.unlink()
+        board_relay.ensure_key()
+        key = path.read_text(encoding="ascii")
+        self.assertRegex(key, "^[0-9a-f]{64}$")
+        if sys.platform == "win32":
+            entries = subprocess.run(["icacls", str(path)], capture_output=True, check=True).stdout
+            entries = [line for line in entries.splitlines() if b":(" in line]
+            self.assertEqual(len(entries), 1, entries)
+            self.assertNotIn(b"(I)", entries[0])  # nothing inherited from the folder
+        else:
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        board_relay.ensure_key()  # a second start keeps the session key
+        self.assertEqual(path.read_text(encoding="ascii"), key)
+
+    def test_no_key_is_written_when_the_file_cannot_be_restricted(self):
+        path = self.folder / "key"
+        path.unlink()
+        with patch.object(board_relay, "_restrict", side_effect=OSError("no ACL")), self.assertRaises(OSError):
+            board_relay.ensure_key()
+        self.assertEqual(path.read_bytes(), b"")
+
     def test_upload_quotes_file_names(self):
         temp = Path(tempfile.mkdtemp(dir=self.folder))
         evil = temp / "a; touch PWNED; $(id)"

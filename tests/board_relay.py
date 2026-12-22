@@ -12,8 +12,10 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import shlex
 import shutil
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -32,6 +34,27 @@ def enabled():
 
 def _key():
     return (FOLDER / "key").read_text(encoding="ascii").strip().encode()
+
+
+def _restrict(path):
+    """Leave only the current user on the file: 0600, or on Windows an ACL without inherited entries."""
+    if os.name != "nt":
+        os.chmod(path, 0o600)
+        return
+    # Bytes, because the account name before the SID may be in any code page.
+    row = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"], check=True, capture_output=True).stdout
+    sid = row.strip().rsplit(b",", 1)[1].strip(b'"').decode("ascii")
+    subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r", f"*{sid}:F"], check=True, capture_output=True)
+
+
+def ensure_key():
+    """Create the session key, or keep the existing one. The file is restricted before the key is written to it."""
+    path = FOLDER / "key"
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    path.touch(mode=0o600)
+    _restrict(path)
+    if not path.stat().st_size:
+        path.write_text(secrets.token_hex(32), encoding="ascii")
 
 
 def _sign(kind, body):
@@ -237,7 +260,6 @@ while True:
 
 if __name__ == "__main__":
     import argparse
-    import secrets
     cli = argparse.ArgumentParser(description="serve the relay for one board session")
     cli.add_argument("--host", default="192.168.2.1")
     cli.add_argument("--port", type=int, default=48232)
@@ -248,7 +270,5 @@ if __name__ == "__main__":
     if args.bootstrap:
         print(bootstrap_command(first=args.first))
         raise SystemExit(0)
-    if not (FOLDER / "key").exists():
-        FOLDER.mkdir(parents=True, exist_ok=True)
-        (FOLDER / "key").write_text(secrets.token_hex(32), encoding="ascii")
+    ensure_key()
     serve(args.port, args.host)
