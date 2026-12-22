@@ -23,7 +23,11 @@ async function initV2() {
     const body = document.getElementById("v2-cases");
     const row = (cells) => {
       const tr = document.createElement("tr");
-      for (const value of cells) { const td = document.createElement("td"); td.textContent = value; tr.append(td); }
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = cells[0];
+      tr.append(heading);
+      for (const value of cells.slice(1)) tr.insertCell().textContent = value;
       body.append(tr);
     };
     row(["SDK 使用者 C", "—", report.sdk.boots.map((ok) => ok ? "符合" : "不符").join(" / "), boardText("sdk")]);

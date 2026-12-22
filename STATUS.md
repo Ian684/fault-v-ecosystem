@@ -10,7 +10,7 @@
 - 拒收以點開頭的名稱與 .part 名稱；
 - 上傳指令加上引號。
 
-新加 14 項測試，舊版中繼跑這組測試有 12 項失敗或出錯。G10b 上板腳本唯讀審查，沒有發現問題。新版 agent 還沒上板跑過（[審查](evidence/k5-relay-security-review-20261222/REVIEW.md)）。
+新加 14 項測試，舊版中繼跑這組測試有 9 項失敗或出錯、5 項通過（原本寫 12 項，是把子測試重複算進去，[更正](evidence/k5-relay-security-correction-20261222/NOTE.md)）。G10b 上板腳本唯讀審查，沒有發現問題。新版 agent 還沒上板跑過（[審查](evidence/k5-relay-security-review-20261222/REVIEW.md)）。
 
 Studio 情境 D 新增 G10b 心電圖區塊，數字都來自四份固定的稽核收據，服務端會互相交叉核對，Chromium 自動檢查通過（[收據](evidence/k6-studio-g10b-20261222T062456Z-4b53285a/receipt.json)）。已刪除打包用 clone 與第一次上板的 bundle。
 
@@ -18,6 +18,16 @@ Studio 情境 D 新增 G10b 心電圖區塊，數字都來自四份固定的稽�
 - INT05：簽核稽核改成可以換 profile，等 H2C 簽核凍結就能用同一套檢查重算；用 G9 profile 重跑，和 12-17 的稽核完全相同（[重跑](evidence/k8-g9-signoff-audit-20261222T063625Z-203e1f31/receipt.json)；第一次重跑因窗口格數公式錯而失敗，已保留）。INT05 列記上 G10b 的實板配對進度。
 - LAB04：配對稽核架構 `tests/lab04_registered.py`（≥30 單位、失敗留在分母、5% 門檻、bootstrap 與 G10b 相同），登記欄位未填前拒絕執行；11 項測試通過。
 - 已問硬體端 H2C PPA 的檔案格式與 LAB04 登記的時程。
+
+同日整理工具、展示與文件（不改任何列的狀態）：
+- 測試：`test_os_seq` 偶發失敗是 Windows 還鎖著剛跑完的執行檔，改成每個模型各用一個檔名。
+- 中繼：金鑰檔先限制成只有本人可讀，再寫入金鑰；限制失敗就不寫。
+- 統計：G10、G10b、LAB04 稽核共用 `packages/fault-lab/paired_stats.py`。用舊收據封存的原始紀錄重算，全部數字一致；兩支實板稽核重跑，除執行編號與程式雜湊外完全相同（[G10](evidence/k8-g10-board-audit-20261222T065048Z-fcc0f95d/receipt.json)、[G10b](evidence/k8-g10b-board-audit-20261222T065201Z-027f1780/receipt.json)）。
+- 發行預檢加 `--explain`，列出每個阻擋項在等誰、等什麼。
+- Studio 加上 G10b 兩個模型的混淆矩陣（[收據](evidence/k6-studio-g10b-20261222T065511Z-bd3be377/receipt.json)）。**兩個模型幾乎認不出 HYP：392 個窗口，主模型答對 0 個，對照模型答對 8 個。整體準確率 67.67% 看不出這個弱點。**
+- 無障礙檢查：兩頁在 1440 與 320 px 寬都沒有問題，15 種故意弄壞的反例全部抓到（[收據](evidence/k6-studio-a11y-20261222T065343Z-f8d7b5a3/receipt.json)）。前三次執行找到的缺口（表格標題、鍵盤無法捲動的表格、手機寬度破版）已修正，紀錄保留。這是自寫規則，不是完整 WCAG 稽核，也沒有用螢幕閱讀器實測。
+- 操作錄影：情境 D 16.75 秒，附文字稿（[影片](evidence/k6-studio-recording-20261222T065504Z-bf7b9d0e/scenario-d.webp)）。
+- 協作文件：HANDOFF.md 與 CODEX_TASKS.md 只留目前狀態，舊內容原文移到同資料夾的 ARCHIVE 檔。
 
 
 2026-12-20 [ADR 0046 提案](docs/adr/0046-h2t-spec-differences.md) 逐項核對 H2T §2 第 1–8 項。FaultOS 在切換模型前檢查引擎位址與層表完整性。74 項單元測試及既有 Spike 紀錄重播通過。Claude 合併後在 WSL 重跑 RTL：os_seq 在 k4_75（k7-v2-os-seq-20261220T083346Z-2db1c886）和 h2t（k7-v2-os-seq-20261220T083507Z-2aa6cb7e）都 exit 0、9/9 突變抓到；INT04 在 h2t（k8-v2-int04-20261220T083619Z-fbb79bd4）exit 0、7/7 突變抓到。驗收列不變。同日上板（owner：「直接上版啊」，ADR 0044 中繼，新代理 3bb3b632）：h2t 20/20（k8-v2-h2t-board-20261220T084949Z-7871b5d0）、k4_75 17/17（k7-v2-board-20261220T085233Z-2cad8eb1），新版 HAL 的 os_seq 與 INT04 在實板通過；板子已清除、中繼停止、金鑰刪除（[紀錄](evidence/k8-board-session-20261220b/receipt.json)）。

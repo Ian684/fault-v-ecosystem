@@ -66,6 +66,11 @@ def g10b_report():
             or not sim["b10_primary_exact"] or not acc["models"]["ecg5_flat"]["primary"]):
         raise ValueError("G10b results disagree across the audit receipts")
     flat = acc["models"]["ecg5_flat"]
+    for model in acc["models"].values():
+        matrix = model["confusion_matrix"]
+        if (sum(map(sum, matrix)) != model["windows"]
+                or sum(row[i] for i, row in enumerate(matrix)) != round(model["int8_acc"] * model["windows"])):
+            raise ValueError("G10b confusion matrix disagrees with its accuracy")
     return {
         "hardware_commit": sim["hardware_commit"], "board_commit": board["upstream_commit"],
         "records": sim["records"], "status_counts": sim["status_counts"], "units": len(sim["registered_units"]),
@@ -74,7 +79,9 @@ def g10b_report():
         "accuracy": {"dataset": acc["dataset"]["version"], "records": acc["records"], "patients": acc["patients"],
                      "windows": flat["windows"], "int8_acc": flat["int8_acc"],
                      "ci95": flat["int8_acc_ci95_patient_bootstrap"], "macro_f1": flat["int8_macro_f1"],
-                     "classes": acc["classes"]},
+                     "classes": acc["classes"],
+                     # Rows are the labelled class, columns the predicted class.
+                     "confusion": {name: model["confusion_matrix"] for name, model in acc["models"].items()}},
         "board": {"bit_sha256": board["bit_sha256"], "fclk0_mhz": bundles["B10"]["fclk0_mhz"],
                   "hops": {c: bundles[c]["hops_exact"] for c in ("B10", "B7", "B6")},
                   "sim_l2_equal": {c: bundles[c]["sim_l2_equal"] for c in ("B10", "B7")},

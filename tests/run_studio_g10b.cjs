@@ -23,7 +23,7 @@ const server = "packages/fault-studio/serve.py";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 // Disposable copies only. Each edit must be rejected; the last case keeps every digest valid but makes the board
-// pair disagree with the SIM pair.
+// pair disagree with the SIM pair, or one confusion matrix disagree with its accuracy.
 const negativeControl = `
 import json
 from hashlib import sha256
@@ -66,6 +66,20 @@ with TemporaryDirectory(dir=sys.argv[1]) as scratch:
         serve.g10b_report()
     except ValueError as error:
         rejections["valid receipts that disagree"] = str(error)
+    serve.G10B = {**serve.G10B, "board": (run, sha256((source / run / "receipt.json").read_bytes()).hexdigest())}
+    copy.write_bytes((source / run / "receipt.json").read_bytes())
+    run = serve.G10B["accuracy"][0]
+    copy = destination / run / "receipt.json"
+    accuracy = json.loads(copy.read_bytes())
+    matrix = accuracy["models"]["ecg5_gap"]["confusion_matrix"]
+    matrix[0][0], matrix[0][1] = matrix[0][0] - 1, matrix[0][1] + 1
+    raw = json.dumps(accuracy).encode()
+    copy.write_bytes(raw)
+    serve.G10B = {**serve.G10B, "accuracy": (run, sha256(raw).hexdigest())}
+    try:
+        serve.g10b_report()
+    except ValueError as error:
+        rejections["matrix that disagrees with its accuracy"] = str(error)
     print(json.dumps(rejections))
 `;
 
@@ -96,7 +110,8 @@ async function main() {
       { cwd: root, encoding: "utf8" }));
     const mismatch = "artifact digest mismatch";
     assert.deepEqual(rejections, { sim: mismatch, accuracy: mismatch, board: mismatch, overhead: mismatch,
-      "sim summary.json": mismatch, "valid receipts that disagree": "G10b results disagree across the audit receipts" });
+      "sim summary.json": mismatch, "valid receipts that disagree": "G10b results disagree across the audit receipts",
+      "matrix that disagrees with its accuracy": "G10b confusion matrix disagrees with its accuracy" });
     await writeJson("rejections.json", rejections);
 
     child = spawn(python, ["-B", server, "--port", "0"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
@@ -128,6 +143,22 @@ async function main() {
     assert.equal(await read("accuracy"), `${acc.dataset.version} fold 10：${acc.records} 筆、${acc.patients} 位病人、` +
       `${flat.windows} 個窗口 · 五類（${acc.classes.join("、")}）· INT8 準確率 ${pct(flat.int8_acc)}` +
       `（病人 bootstrap 95% 信賴區間 ${flat.int8_acc_ci95_patient_bootstrap.map(pct).join(" 至 ")}）· macro-F1 ${flat.int8_macro_f1.toFixed(4)}`);
+    const lowest = [];
+    for (const [name, model] of Object.entries(acc.models)) {
+      const matrix = model.confusion_matrix;
+      const table = page.locator(`#scenario-d-g10b-confusion-${name}`);
+      assert.deepEqual(await page.locator(`#scenario-d-g10b-confusion-${name}-head th`).allTextContents(),
+        ["實際＼預測", ...acc.classes, "召回率"]);
+      const recalls = matrix.map((row, i) => row[i] / row.reduce((a, c) => a + c, 0));
+      assert.deepEqual(await table.locator(":is(th, td)").allTextContents(),
+        matrix.flatMap((row, i) => [acc.classes[i], ...row.map(String), pct(recalls[i])]));
+      const shown = (await table.locator("td").allTextContents()).filter((_, i) => i % 6 < 5).map(Number);
+      assert.equal(shown.reduce((a, c) => a + c, 0), model.windows);
+      assert.equal(shown.filter((_, i) => i % 6 === 0).reduce((a, c) => a + c, 0) / model.windows, model.int8_acc);
+      const worst = recalls.indexOf(Math.min(...recalls));
+      lowest.push(`${name} 是 ${acc.classes[worst]}（${matrix[worst].reduce((a, c) => a + c, 0)} 個窗口答對 ${matrix[worst][worst]} 個）`);
+    }
+    assert.equal(await read("recall"), `列是標註類別，欄是預測類別，單位為窗口。召回率最低的類別：${lowest.join("，")}。整體準確率看不出這個弱點。`);
     const expectedRows = [];
     for (const [rule, key] of [["G10b-R", "G10b-R_B6_over_B10"], ["G10b-J", "G10b-J_B7_over_B10"]]) {
       const pair = sim.primary[key];
@@ -162,6 +193,7 @@ async function main() {
     receipt.checked = [
       "Rendered G10b identity, record and unit counts, G10b-R/J verdicts and statistics from the pinned SIM audit",
       "Rendered fold-10 INT8 accuracy, CI and macro-F1 from the accuracy audit",
+      "Rendered both 5x5 confusion matrices; the shown counts sum to the windows and give the receipt's accuracy",
       "Rendered the board pair, paired hops and G10b-X coverage and mismatch counts from the board audit",
       "Rendered the LAB11 overhead coverage from the overhead audit",
       "Service rejected each modified receipt, a modified SIM summary, and valid receipts that disagree",

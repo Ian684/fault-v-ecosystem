@@ -1,0 +1,36 @@
+{
+  "run_id": "k6-studio-g10-20261222T065511Z-4ed93303",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "audit": "k5-g10-audit-20261212T062506Z-794d17ec",
+  "command": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "E:\\Codex\\fault-v-ecosystem\\tests\\run_studio_g10.cjs",
+    "E:/Codex/fault-v-ecosystem/.tooling/fault-cc-env/Scripts/python.exe",
+    "E:/Codex/fault-v-ecosystem/.tooling/studio-browser/node_modules/playwright-core",
+    "E:/Codex/fault-v-ecosystem/.tooling/browser-extracted/chrome-win/headless_shell.exe"
+  ],
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "9f6b9a4f639f4e333e655e2d45d9670cc282c310284ad274f971ce6d42237f75",
+    "packages/fault-studio/dist/index.html": "efb64c0b9fd08a4911a6f62d3224ba46f847f6e4da48f312b50712b1d33a91f5",
+    "packages/fault-studio/dist/report.js": "c0c02b5b95eca17b21f3d58071526598d207c7b16d1ece7b535b91a38eb5012e",
+    "packages/fault-studio/dist/style.css": "51ef461cc9b0adeee5cf59338a375ea5409b624a222b4443f54d0d9be654901e",
+    "tests/run_studio_g10.cjs": "40f0bcf2166518b6fa2476d07025808af95a27e1cfabeceeaffd6eb933252d28"
+  },
+  "files_sha256": {
+    "g10.png": "d1d8bce2b679a09e60644e951057514115de0c451c93ce6b449c8be4ee2fed0c",
+    "rejections.json": "f9ea86d9fe52cbc725a00485dd35ee8cf5eb410b26e86a062d6606c3e8e2368a",
+    "scenario-d.json": "7f2fe180001a9ab005dbe91878ae6d2e0f935c6bf6117ff1714baa13c5839776",
+    "scenario-d.png": "1b4a420200369ae99989c6de8f28f04a101582a535b6318e93300a0a191c7611",
+    "service.log": "3cb3996f715e52b7a1baac54b064a4cc91cd02d101143be4f01ee568c635a96a"
+  },
+  "audit_receipt_sha256": "cefb477364b424eb951256655509dd03a13443d0e5b2ac9337a123db3a02bb6a",
+  "browser": "Playwright Chromium 134.0.6998.35 (E:/Codex/fault-v-ecosystem/.tooling/browser-extracted/chrome-win/headless_shell.exe)",
+  "board_audit_receipt_sha256": "889eb3d51313783f896913e297e1f300da168efc2c35ccef6f17cc6706684960",
+  "checked": [
+    "Rendered G10 identity, record and pair counts, R01–R05 verdicts and statistics and class-only/SIM scope",
+    "Rendered the G10 board recompute (hops exact, board L2 equal to SIM, B7/B10 pair, R03) from its pinned receipt",
+    "Rendered an indeterminate R03 and the board build and cell from a test response",
+    "Scenario D rejected modified inputs and individually valid receipts with different SIM run IDs"
+  ]
+}

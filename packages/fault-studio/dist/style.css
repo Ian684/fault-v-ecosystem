@@ -17,7 +17,7 @@
 body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 64% -18%, #182e44 0, transparent 58%); }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
 .shell { width: min(100% - 72px, 1280px); margin-inline: auto; }
 .bar { min-height: 74px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); gap: 24px; }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 1.2rem; font-weight: 750; }
@@ -62,7 +62,7 @@ input[type="range"] { width: 100%; min-width: 50px; accent-color: var(--accent);
 .simulation { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; }
 .build-panel { margin-top: 14px; }
 .build-panel .controls { flex-wrap: wrap; padding-inline: 20px; }
-.build-panel select { background: var(--panel-dark); color: var(--ink); padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.build-panel select { max-width: 100%; background: var(--panel-dark); color: var(--ink); padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 .build-panel pre { background: var(--panel-dark); border-radius: 6px; margin: 0 20px 14px; padding: 12px; overflow: auto; line-height: 1.55; }
 .build-status { margin: 0 20px 10px; }
 .build-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 20px 14px; }
@@ -99,6 +99,8 @@ input[type="range"] { width: 100%; min-width: 50px; accent-color: var(--accent);
   .bar nav { order: 3; width: 100%; gap: 20px; }
   .page-head { display: grid; padding-top: 28px; }
   .page-head .button { justify-self: start; }
+  .panel-head { flex-wrap: wrap; }
+  .panel-head .badge { white-space: normal; overflow-wrap: anywhere; }
   .controls { flex-wrap: wrap; }
   .cursor-label { margin-left: auto; }
   canvas { height: 215px; }
@@ -110,5 +112,10 @@ input[type="range"] { width: 100%; min-width: 50px; accent-color: var(--accent);
 }
 #scenario-d-result table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
 #scenario-d-result th, #scenario-d-result td { padding: .55em .35em; border-bottom: 1px solid currentColor; }
+.confusion :is(tr:nth-child(1) td:nth-child(2), tr:nth-child(2) td:nth-child(3), tr:nth-child(3) td:nth-child(4),
+  tr:nth-child(4) td:nth-child(5), tr:nth-child(5) td:nth-child(6)) { color: var(--accent); border-bottom-color: var(--ink); font-weight: 700; }
+#scenario-d-result { padding: 0 20px 14px; overflow-wrap: anywhere; }
+#scenario-d-result table { overflow-wrap: normal; }
+#scenario-d-result p { margin-block: 10px; line-height: 1.7; }
 .v2-table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; margin: 12px 0; }
 .v2-table th, .v2-table td { padding: 6px 8px; border-bottom: 1px solid var(--line, #d8dde3); }

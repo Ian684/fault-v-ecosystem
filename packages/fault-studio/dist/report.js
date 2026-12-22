@@ -421,6 +421,25 @@ function bindScenarioD() {
       document.getElementById("scenario-d-g10b-accuracy").textContent =
         `${acc.dataset} fold 10：${acc.records} 筆、${acc.patients} 位病人、${acc.windows} 個窗口 · 五類（${acc.classes.join("、")}）` +
         `· INT8 準確率 ${percent(acc.int8_acc)}（病人 bootstrap 95% 信賴區間 ${acc.ci95.map(percent).join(" 至 ")}）· macro-F1 ${acc.macro_f1.toFixed(4)}`;
+      const lowest = Object.entries(acc.confusion).map(([model, matrix]) => {
+        const head = document.getElementById(`scenario-d-g10b-confusion-${model}-head`);
+        const titles = document.createElement("tr");
+        for (const title of ["實際＼預測", ...acc.classes, "召回率"]) {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          cell.textContent = title;
+          titles.append(cell);
+        }
+        head.replaceChildren(titles);
+        const totals = matrix.map((row) => row.reduce((sum, count) => sum + count, 0));
+        const recall = matrix.map((row, i) => row[i] / totals[i]);
+        setRows(`scenario-d-g10b-confusion-${model}`,
+          matrix.map((row, i) => [acc.classes[i], ...row, percent(recall[i])]));
+        const worst = recall.indexOf(Math.min(...recall));
+        return `${model} 是 ${acc.classes[worst]}（${totals[worst]} 個窗口答對 ${matrix[worst][worst]} 個）`;
+      });
+      document.getElementById("scenario-d-g10b-recall").textContent =
+        `列是標註類別，欄是預測類別，單位為窗口。召回率最低的類別：${lowest.join("，")}。整體準確率看不出這個弱點。`;
       setRows("scenario-d-g10b-rows", ["G10b-R", "G10b-J"].map((id) => {
         const { pair, verdict: label } = g10b.rows[id];
         return [`${id} ${pair.key[0]}／${pair.key[1]}`, verdict[label], fixed4(pair.median), pair.ci95.map(fixed4).join(" 至 ")];

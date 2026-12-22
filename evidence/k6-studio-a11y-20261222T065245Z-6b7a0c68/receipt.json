@@ -1,0 +1,33 @@
+{
+  "run_id": "k6-studio-a11y-20261222T065245Z-6b7a0c68",
+  "exit": 1,
+  "evidence_level": "HOST_TESTS",
+  "command": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "E:\\Codex\\fault-v-ecosystem\\tests\\run_studio_a11y.cjs",
+    "E:/Codex/fault-v-ecosystem/.tooling/fault-cc-env/Scripts/python.exe",
+    "E:/Codex/fault-v-ecosystem/.tooling/studio-browser/node_modules/playwright-core",
+    "E:/Codex/fault-v-ecosystem/.tooling/browser-extracted/chrome-win/headless_shell.exe"
+  ],
+  "scope": "own rules on both Studio pages with Scenario D loaded; not a full WCAG audit, no screen reader run",
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "9f6b9a4f639f4e333e655e2d45d9670cc282c310284ad274f971ce6d42237f75",
+    "packages/fault-studio/dist/index.html": "cf7aa6fc1490cfa0ab4f1b7abd0111ff7d149e79f0e7e15ec4a8d3300e0b3f5d",
+    "packages/fault-studio/dist/showcase.html": "fbc9972126483fd06a36b38c0a23c60c2492b9d5de140134ac13b0cab85477a9",
+    "packages/fault-studio/dist/report.js": "c0c02b5b95eca17b21f3d58071526598d207c7b16d1ece7b535b91a38eb5012e",
+    "packages/fault-studio/dist/studio.js": "bc1cd4347a806a52d47e106fae2d5f7adef3a3565a00169247947b7a1985b76b",
+    "packages/fault-studio/dist/build.js": "aef961faca0a254c2db9e7edb87870bc6eb43f0ade461752a223c5f526effcb0",
+    "packages/fault-studio/dist/style.css": "ac6dda02d9a9a5264aeca05826d704be5dcb2b91446211a0b03e376a067022d6",
+    "tests/run_studio_a11y.cjs": "147bb1fa252700662128ac7f1504b3fdbf2b794ea35d2cfb0b9562e89a83014e"
+  },
+  "files_sha256": {
+    "report.json": "771f603de919194aebe25ed5708becf90f3204d5c18b3399b7464d0ea7b1e50a"
+  },
+  "browser": "Playwright Chromium 134.0.6998.35",
+  "summary": {
+    "problems": 2,
+    "controls_caught": 15,
+    "controls": 15
+  },
+  "error": "AssertionError [ERR_ASSERTION]: accessibility problems found\n\n2 !== 0\n"
+}

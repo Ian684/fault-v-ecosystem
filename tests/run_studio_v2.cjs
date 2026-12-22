@@ -98,7 +98,7 @@ async function main() {
       assert.deepEqual(item.matching, [item.hops, item.hops]);
       assert.deepEqual(report.board.cases[item.case], { boots: [item.hops, item.hops], verdict: "PASS" });
     }
-    const pu3 = page.locator("#v2-cases tr").filter({ has: page.locator("td:first-child", { hasText: /^pu3_gap$/ }) });
+    const pu3 = page.locator("#v2-cases tr").filter({ has: page.locator(":first-child", { hasText: /^pu3_gap$/ }) });
     assert.match(await pu3.innerText(), /40 \/ 40（PASS）/);
     await page.getByText("RTL 突變 9/9 被抓到", { exact: false }).waitFor();
     await fs.writeFile(path.join(output, "v2-report.json"), JSON.stringify(report, null, 2) + "\n");

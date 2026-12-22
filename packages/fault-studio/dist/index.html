@@ -82,7 +82,9 @@
         <div><h2>Fault-V 2.0 目標</h2><p class="secondary-text" id="v2-summary"></p></div>
         <span class="badge" id="v2-status">fv2-pynq-k4_75</span>
       </div>
-      <table class="v2-table" aria-label="2.0 RTL 驗證"><thead><tr><th>項目</th><th>韌體變體</th><th>RTL 符合的 hop（兩次開機）</th><th>實板（兩次開機）</th></tr></thead><tbody id="v2-cases"></tbody></table>
+      <div style="overflow-x: auto" tabindex="0" role="region" aria-label="2.0 RTL 驗證，可左右捲動">
+        <table class="v2-table" aria-label="2.0 RTL 驗證"><thead><tr><th scope="col">項目</th><th scope="col">韌體變體</th><th scope="col">RTL 符合的 hop（兩次開機）</th><th scope="col">實板（兩次開機）</th></tr></thead><tbody id="v2-cases"></tbody></table>
+      </div>
       <p class="secondary-text" id="v2-notes"></p>
     </section>
     <section class="console build-panel" id="report-panel" hidden aria-label="RTL 任務與效能報表">
@@ -127,17 +129,21 @@
       <div id="scenario-d-result" hidden>
         <h3>語音 RTL 頭部週期中位數</h3>
         <p>兩種憑證各有 68 筆 class-only 視窗。各策略使用不同視窗，整個 hop 的週期為推算。正式配對消融見下方 G10。</p>
-        <table aria-label="G6 推論策略週期"><thead><tr><th scope="col">憑證</th><th scope="col">完整推論</th><th scope="col">憑證完整輸出</th><th scope="col">憑證類別輸出</th><th scope="col">提前退出</th></tr></thead><tbody id="scenario-d-policy"></tbody></table>
+        <div style="overflow-x: auto" tabindex="0" role="region" aria-label="G6 推論策略週期，可左右捲動">
+          <table aria-label="G6 推論策略週期"><thead><tr><th scope="col">憑證</th><th scope="col">完整推論</th><th scope="col">憑證完整輸出</th><th scope="col">憑證類別輸出</th><th scope="col">提前退出</th></tr></thead><tbody id="scenario-d-policy"></tbody></table>
+        </div>
         <h3>FPGA 設計比較</h3>
         <p id="scenario-d-fpga-note"></p>
-        <table aria-label="G7 FPGA Pareto 前緣"><thead><tr><th scope="col">前緣候選</th><th scope="col">LUT</th><th scope="col">估算語音延遲（µs）</th></tr></thead><tbody id="scenario-d-frontier"></tbody></table>
+        <div style="overflow-x: auto" tabindex="0" role="region" aria-label="G7 FPGA Pareto 前緣，可左右捲動">
+          <table aria-label="G7 FPGA Pareto 前緣"><thead><tr><th scope="col">前緣候選</th><th scope="col">LUT</th><th scope="col">估算語音延遲（µs）</th></tr></thead><tbody id="scenario-d-frontier"></tbody></table>
+        </div>
         <section id="scenario-d-g10" aria-labelledby="scenario-d-g10-title">
           <h3 id="scenario-d-g10-title">G10 配對實驗重算</h3>
           <p id="scenario-d-g10-source" style="overflow-wrap: anywhere"></p>
           <p id="scenario-d-g10-counts"></p>
           <p id="scenario-d-g10-pairs"></p>
           <p id="scenario-d-g10-cell"></p>
-          <div style="overflow-x: auto">
+          <div style="overflow-x: auto" tabindex="0" role="region" aria-label="G10 判定與配對統計，可左右捲動">
             <table aria-label="G10 判定與配對統計">
               <thead><tr><th scope="col">判定項目</th><th scope="col">結果</th><th scope="col">中位數／指標</th><th scope="col">95% 信賴區間</th></tr></thead>
               <tbody id="scenario-d-g10-rows"></tbody>
@@ -151,7 +157,22 @@
           <h3 id="scenario-d-g10b-title">G10b 心電圖（第三個資料集）</h3>
           <p id="scenario-d-g10b-source" style="overflow-wrap: anywhere"></p>
           <p id="scenario-d-g10b-accuracy"></p>
-          <div style="overflow-x: auto">
+          <h4 id="scenario-d-g10b-confusion-ecg5_flat-title">混淆矩陣：ecg5_flat（主模型）</h4>
+          <div style="overflow-x: auto" tabindex="0" role="region" aria-label="ecg5_flat 混淆矩陣，可左右捲動">
+            <table class="confusion" aria-labelledby="scenario-d-g10b-confusion-ecg5_flat-title">
+              <thead id="scenario-d-g10b-confusion-ecg5_flat-head"></thead>
+              <tbody id="scenario-d-g10b-confusion-ecg5_flat"></tbody>
+            </table>
+          </div>
+          <h4 id="scenario-d-g10b-confusion-ecg5_gap-title">混淆矩陣：ecg5_gap（對照模型）</h4>
+          <div style="overflow-x: auto" tabindex="0" role="region" aria-label="ecg5_gap 混淆矩陣，可左右捲動">
+            <table class="confusion" aria-labelledby="scenario-d-g10b-confusion-ecg5_gap-title">
+              <thead id="scenario-d-g10b-confusion-ecg5_gap-head"></thead>
+              <tbody id="scenario-d-g10b-confusion-ecg5_gap"></tbody>
+            </table>
+          </div>
+          <p id="scenario-d-g10b-recall"></p>
+          <div style="overflow-x: auto" tabindex="0" role="region" aria-label="G10b 判定與配對統計，可左右捲動">
             <table aria-label="G10b 判定與配對統計">
               <thead><tr><th scope="col">判定項目</th><th scope="col">結果</th><th scope="col">SIM 中位數</th><th scope="col">95% 信賴區間</th></tr></thead>
               <tbody id="scenario-d-g10b-rows"></tbody>
