@@ -1,0 +1,22 @@
+{
+  "run_id": "k6-studio-workspace-20261222T135000Z-c160bc21",
+  "exit": 0,
+  "symlink_fixture": "not created: EPERM",
+  "verified": [
+    "listing shows only regular top-level C files within the size limit; text, oversize, folder and link entries are hidden",
+    "switching folders replaces the selectable sources",
+    "built a user C file from the selected workspace, ran it in FaultSim and matched an independent CLI build and run",
+    "a C source that does not compile is reported as rejected without artifacts, with the compiler's own message",
+    "a program that writes no GPIO, one that faults and one that never ends are each reported as what they did",
+    "rejected oversize, link, folder, outside, unknown-workspace, non-C, encoded traversal, query, missing-token and foreign-origin requests"
+  ],
+  "files_sha256": {
+    "program-ends.json": "cbaa643f913773ed77d73f8210c783e0c6d42fac6f555baf5fb4f93618ae6d83",
+    "program-ends.png": "d4624976cc79c41cc8c911f49232c1381e69e3ab87329767ff2f563887882478",
+    "rejections.json": "fbe8f1542fc49bb3c42ae9ee0a33e88bfbe5ba76e88ccbc2e9d888e88473c83b",
+    "service.log": "b2e4606cd6561b390d845bd5d4590440c712aa0da51d331edfa32f2471bce144",
+    "workspace-build.json": "fbd464567d27ffdb584b8d80d772857f37a2838419d651f589c259bd9d6f8ede",
+    "workspace-build.png": "6304831b9c33fcdeec7179067d35ad10cdba8bdc1551cf339edf917cba78eb0c",
+    "workspace.json": "bc7a20f9d323ecb93540bf056c8082a56fb9bcc61eb71a321fbc19d86c8fd81c"
+  }
+}

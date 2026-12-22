@@ -23,7 +23,8 @@
 
 ```
 PY=.tooling/fault-cc-env/Scripts/python.exe
-$PY -B -m unittest discover -s tests -p "test_*.py"
+$PY -B tests/run_unit_tests.py                      # 每個模組一個行程，約 17 秒
+$PY -I -B tests/test_g10b_board_audit.py            # 上面會跳過的 8 項 G10b 演練，約 1 分鐘
 $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md"
 ../Fault_V2_Diamond/venv/Scripts/python.exe -B tests/audit_g10_board.py ...   # 需 scipy 的稽核用硬體 venv
 ```
@@ -68,7 +69,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 ### C. ecosystem 可以自己做的小項目（非必要）
 
 1. 每次硬體端有新提交，重跑發行預檢，確認沒有 `UNKNOWN_TARGET_RECEIPT` 或 hash 錯誤。
-2. 改過 `packages/fault-cc` 或 `packages/fault-sim` 之後，跑兩支隨機測試（RUNBOOK「Random tests」）。
+2. 改過 `packages/fault-cc` 或 `packages/fault-sim` 之後，跑三支隨機測試（RUNBOOK「Random tests」）。改過發行關卡之後，跑 `tests/mutate_refusals.py`（RUNBOOK「After a change of a gate」）。
 3. 下次修訂 `packages/fault-sdk/v2_board_run.py`（要 owner 核准新的雜湊）時一併處理：manifest 沒有 `results` 時會直接丟出 `KeyError`。
 
 ## 最近完成
@@ -88,11 +89,7 @@ Fixed: `release_check.py` could not be loaded by its path since f435625 (missing
 suite hid it, because another test module had already added the folder. `run_package_checks.py` allowed the whole suite
 60 s while it needs 56 to 95 s; the limit is now 300 s.
 
-Not started, in this order:
-1. One command that runs every `tests/test_*.py` module in its own process, several at a time: about 20 to 27 s instead
-   of 95 s, and it finds modules that pass only because another one ran first. Use it in RUNBOOK and README.
-2. `release-check` takes about a minute when the evidence files are not in the Windows cache (3 s when they are).
-   Measure whether reading them in several threads helps before changing it.
-3. The WSL name `Ubuntu-D` is fixed in `fv.py`, `build_soc.py` and `build_smoke.py`; another PC cannot build with them.
-4. Remove single refusals from `release_check.py` in a scratch copy and see whether a unit test fails for each.
-5. `v2_bound*` and `fault_v_job.h` (copied from the hardware repository) have not been reviewed.
+The five items that were listed here are done, see [ADR 0050](../adr/0050-gate-tests-and-sequencer-model.md): one command
+for the unit suite, a faster `release-check`, `FAULT_V_WSL`, a unit test for every refusal of the release gate, and the
+review of `v2_bound*` (by execution, `tests/fuzz_v2_bound.py`) and `fault_v_job.h` (our own file, not a copy from the
+hardware repository; one defect fixed).

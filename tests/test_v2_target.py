@@ -78,7 +78,10 @@ class V2TargetTests(unittest.TestCase):
         result = verify_v2_targets(None, self.dir)
         self.assertEqual(result["fv2-pynq-h2t-k4_62"]["status"], "ACTIVE")
         self.assertEqual(result["fv2-pynq-k4_75"]["status"], "ACTIVE")
-        self.assertEqual(staged_v2_target("fv2-pynq-h2t-k4_62", False)[1]["isa"]["march"], "rv32im_zicsr")
+        h2t = staged_v2_target("fv2-pynq-h2t-k4_62", False)[1]
+        self.assertEqual(h2t["isa"]["march"], "rv32im_zicsr")
+        # Its manifest leaves the stream format to the first target; v2 compile needs it for both.
+        self.assertEqual(h2t["stream"], staged_v2_target("fv2-pynq-k4_75", False)[1]["stream"])
 
     def test_tampered_second_manifest_rejected(self):
         path = self.dir / "fv2-pynq-h2t-k4_62.target.json"

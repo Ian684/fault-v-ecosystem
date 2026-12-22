@@ -13,7 +13,7 @@ The example initializes data, moves two words with DMA, computes two custom DOT4
 
 `fault_v_isa.h` provides the twelve Fault-V 1.0 custom instructions for RV32 C. Packed vector and accumulating results are raw register words. DOT4ACC and MAC16 take the incoming destination value as their first argument and use modulo-32-bit accumulation. Use these wrappers only for a target with the matching pinned custom ISA.
 
-`fault_v_job.h` provides submit, bounded wait and clear for the v1 ASIC DMA and DOT4 engines. The SDK build generates `mmio.h` from the checked target profile. Use zero for the unused second DMA source. The caller owns the engine and buffers through completion. A wait budget counts register polls and a timeout leaves the job active. Retain buffer ownership until completion or an authorized reset.
+`fault_v_job.h` provides submit, bounded wait and clear for the v1 ASIC DMA and DOT4 engines. The SDK build generates `mmio.h` from the checked target profile. Use zero for the unused second DMA source. The caller owns the engine and buffers through completion. A wait budget counts register polls and a timeout leaves the job active. Retain buffer ownership until completion or an authorized reset. The buffers may be ordinary variables: submit and wait stop the compiler from moving or reusing accesses across the job, so `volatile` is not needed.
 
 The UART-loaded job example checks idle, zero poll budget, invalid count, a hardware overlap error, completion status, progress, copied words and the DOT4 result. [FaultSim and pinned ASIC RTL receipt](../../evidence/k2-job-hal-20261203T131121Z-21919347/receipt.json)
 
@@ -29,7 +29,7 @@ python -B fv.py v2 sim build/zmmul --input input.hex --target fv2-pynq-k4_75
 python -B fv.py v2 board-prepare build/zmmul --input input.hex --mode halt --results 81 --output-dir build/bundle --target fv2-pynq-k4_75
 ```
 
-This example reads a count n and then n values, and writes 5n + 1 words: 81 for n = 16.
+This example reads a count n and then n values, and writes 5n + 1 words: 81 for n = 16. `fv v2 sim` also runs a model from `fv v2 compile`, and its `output` is what `board-ingest --expected` needs.
 
 ## Offline UART transport for v1 RTL
 

@@ -10,10 +10,11 @@ By default the CLI reports `timing.model = functional` and `timing.cycles = null
 | --- | --- |
 | `core.py`, `custom.py` | RV32I with the twelve custom instructions; Zmmul when the 2.0 target asks for it |
 | `bus.py`, `soc.py` | v1 memories, DMA and DOT4 jobs, GPIO, UART |
-| `soc_v2.py` | 2.0 memories and stream I/O for user firmware (`fv v2 sim`); the sequencer is not modelled and its addresses fault |
+| `soc_v2.py` | 2.0 memories and stream I/O for user firmware (`fv v2 sim`); the sequencer's addresses fault |
+| `seq_v2.py` | the 2.0 sequencer and its dot engine for compiled models (`fv v2 sim` on an image from `fv v2 compile`): same words and error causes as the RTL, no cycles |
 | `h2t.py` | the trap-capable H2T core: M and U mode, CSRs, PMP, timer and interrupts ([scope](../../docs/adr/0026-h2t-functional-model.md)) |
 | `v1_cycles.py` | the retirement-edge timing used by `--cycles accurate` |
 
 A run ends with a halt cause: 1 illegal instruction, 2 misaligned jump target, 3 jump outside the program, 4 and 5 misaligned load and store, 6 and 7 load and store access fault, 8 `ecall`, 9 `ebreak`. `sim run` exits 0 only for the last two.
 
-`tests/fuzz_simulator.py` compares random programs with the pinned Spike, for the v1 core and for H2T.
+`tests/fuzz_simulator.py` compares random programs with the pinned Spike, for the v1 core and for H2T. `tests/fuzz_v2_bound.py` repeats every recorded RTL run of a compiled 2.0 model with `seq_v2.py`; all output words must be equal.

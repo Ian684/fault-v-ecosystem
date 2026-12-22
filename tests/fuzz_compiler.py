@@ -184,9 +184,14 @@ def head_case(rng, index, folder):
                              saturated_inputs=sum(s for _, s in results), inputs=len(vectors))
 
 
-def random_conv(rng):
-    """A network inside the native format's limits, scaled so that outputs saturate, vanish and spread."""
+def random_conv(rng, unit=1):
+    """A network inside the native format's limits, scaled so that outputs saturate, vanish and spread.
+
+    unit = 4 keeps it inside the 2.0 sequencer's limits: channels, hidden units and first-layer steps in whole words.
+    """
     convs, cin, frames = [], 1, rng.randint(1, 9)
+    if unit > 1 and rng.random() < .3:
+        frames *= 4                                             # long windows, up to the size of the frozen networks
     signal = np.array([rng.choices(range(-128, 128), k=512)])
 
     def quantized(acc):
@@ -199,8 +204,8 @@ def random_conv(rng):
         return np.array([rng.randint(-limit, limit) for _ in range(int(np.prod(shape)))]).reshape(shape)
     x = signal[:, None, :]
     for _ in range(3):
-        stride = rng.randint(1, 4)
-        taps, cout = rng.randint(stride, stride + 6), rng.randint(1, 7)
+        step, stride = 1 if convs else unit, rng.randint(1, 4)
+        taps, stride, cout = step * rng.randint(stride, stride + 6), step * stride, unit * rng.randint(1, 7)
         weight = matrix(cout, cin, taps)
         bias = [rng.randint(-2000, 2000) for _ in range(cout)]
         acc = ref._conv(x, weight, np.array(bias), stride)
@@ -208,7 +213,7 @@ def random_conv(rng):
         x = ref.relu_rqnt8(acc, layer["M"], layer["shift"])
         convs.append(layer)
         cin = cout
-    head, hidden, classes = rng.choice(("flat", "gap")), rng.randint(1, 12), rng.randint(1, 6)
+    head, hidden, classes = rng.choice(("flat", "gap")), unit * rng.randint(1, 12), rng.randint(1, 6)
     window = frames * int(np.prod([c["s"] for c in convs]))
     features = cin if head == "gap" else frames * cin
     w1 = matrix(hidden, features)

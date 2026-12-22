@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
-from itertools import zip_longest
+from itertools import islice, zip_longest
 import os
 from pathlib import Path
 import re
@@ -19,6 +19,7 @@ CAPABILITIES = {"interrupt", "csr", "compressed", "hardware_m", "physical_debug"
                 "arbitrary_board_firmware", "cycle_model"}
 ADDRESS_LIMIT = 1 << 32
 WSL = os.environ.get("FAULT_V_WSL", "Ubuntu-D")  # Windows only: the distribution that has the RISC-V GCC
+V2_STEPS = 100_000_000                           # longest v2 sim run, a few minutes
 
 
 def sha(data):
@@ -213,6 +214,17 @@ def doctor(wsl, vivado):
     return {"host": sys.platform, "python": sys.version, "tools": tools, "blockers": blockers}
 
 
+def v2_manifest(registry, entry):
+    """A 2.0 target's manifest, with the sections that it leaves to fv2-pynq-k4_75 filled in, and their names."""
+    manifest = read_json((CONTRACTS / entry["manifest"]).read_bytes())
+    missing = [section for section in ("stream", "counters") if section not in manifest]
+    if missing:
+        default = next(item for item in registry["v2_targets"] if item["id"] == "fv2-pynq-k4_75")
+        shared = read_json((CONTRACTS / default["manifest"]).read_bytes())
+        manifest.update({section: shared[section] for section in missing})
+    return manifest, missing
+
+
 def staged_v2_target(target, allow):
     """The locked 2.0 manifest; while not ACTIVE it is served only on explicit request (spec 144)."""
     registry = read_json((CONTRACTS / "target.lock.json").read_bytes())
@@ -222,7 +234,7 @@ def staged_v2_target(target, allow):
     verify_v2_targets(None)
     if entry["status"] != "ACTIVE" and not allow:
         raise ValueError(f"UNSUPPORTED_TARGET: {target} is {entry['status']}; pass --allow-staged-target")
-    return entry, read_json((CONTRACTS / entry["manifest"]).read_bytes())
+    return entry, v2_manifest(registry, entry)[0]
 
 
 def linux_tools(folder, *paths):
@@ -294,6 +306,7 @@ def compile_v2(args, entry, manifest):
     image = {"target": entry["id"], "contract_sha256": entry["contract_sha256"], "target_status": entry["status"],
              "model_source_sha256": ir["source_sha256"], "variant": args.variant, "firmware_flags": flags,
              "hop": args.hop, "epoch_at": epoch_at, "classes": ir["classes"], "imem_words": program_words,
+             "restart_before_samples": lower_v2.restart_before(ir, args.variant),
              "output_record": manifest["stream"]["output_record"],
              "host_feed": [list(item) for item in ranges], "load_sha256": sha((out / "load.hex").read_bytes())}
     (out / "image.json").write_text(json.dumps(image, indent=2) + "\n", encoding="ascii")
@@ -336,21 +349,24 @@ def run_v2(args):
 
         image, *_ = build_v2.build(args.output_dir, names, execute, manifest, entry, linux=linux)
         return image, 0
-    from core import Machine, run
+    from core import Machine
+    from seq_v2 import CAUSES, ModelBus, hop_records
     from soc_v2 import V2Bus
     image = read_json((args.image_dir / "image.json").read_bytes())
     if (image["target"], image["contract_sha256"]) != (entry["id"], entry["contract_sha256"]):
         raise ValueError("ABI_MISMATCH: image built for a different target or contract")
-    if "entry" not in image:
-        raise ValueError("a compiled model needs the sequencer, which FaultSim does not model: "
-                         "run it on the board (fv v2 board-prepare) or in RTL")
+    model = "entry" not in image                        # written by v2 compile: the bound firmware, started at reset
+    if model and args.action == "debug":
+        raise ValueError("v2 debug needs firmware from v2 build; run a compiled model with v2 sim")
+    start = image.get("entry", 0)
     loads = [tuple(int(part, 16) for part in line.split()) for line in
              (args.image_dir / "load.hex").read_text(encoding="ascii").splitlines()]
-    imem = [word for addr, word in loads if addr < image["dmem_base"]]
+    data = int(manifest["abi"]["memory_map"]["dmem"][0], 16)
+    imem = [word for addr, word in loads if addr < data]
     inputs = hex_words(args.input)
 
     def machine(words, base):
-        bus = V2Bus(manifest, inputs)
+        bus = (ModelBus if model else V2Bus)(manifest, inputs)
         for addr, word in loads[len(imem):]:
             bus.memory.write(addr, word, 4)
         return Machine(words, bus, base, extensions={"zmmul"})
@@ -361,19 +377,27 @@ def run_v2(args):
         from session import code_listing, code_symbols, execute
         raw = b"".join(word.to_bytes(4, "little") for word in imem)
         symbols = code_symbols((args.image_dir / "symbols.stdout").read_text(encoding="utf-8"))
-        listing = code_listing((args.image_dir / "disassembly.stdout").read_text(encoding="utf-8"), raw,
-                               image["entry"])
+        listing = code_listing((args.image_dir / "disassembly.stdout").read_text(encoding="utf-8"), raw, start)
         profile = {"memory_map": manifest["abi"]["memory_map"]}
         commands = read_json(read_bounded(args.commands, 64 * 1024))
         return {"source": "faultsim", "target": entry["id"], "target_status": entry["status"],
-                "results": execute(raw, image["entry"], profile, symbols, listing, commands, machine)}, 0
-    if not 1 <= args.max_steps <= 2_000_000:
-        raise ValueError("max steps must be between 1 and 2000000")
-    built = machine(imem, image["entry"])
+                "results": execute(raw, start, profile, symbols, listing, commands, machine)}, 0
+    limit = args.max_steps if args.max_steps is not None else V2_STEPS if model else 200_000
+    if not 1 <= limit <= V2_STEPS:
+        raise ValueError(f"max steps must be between 1 and {V2_STEPS}")
+    built = machine(imem, start)
     bus = built.bus
-    commits, halt = run(imem, bus, base=image["entry"], max_steps=args.max_steps, extensions={"zmmul"})
-    return {"target": entry["id"], "halt": list(halt), "retired": len(commits), "program_status": bus.program_status,
-            "consumed": bus.consumed, "output": [f"{word:08x}" for word in bus.output]}, int(halt[0] != 9)
+    retired = sum(1 for _ in islice(iter(built.step, None), limit))
+    if built.halt is None:
+        raise ValueError(f"the program did not stop within {limit} instructions; --max-steps sets the limit")
+    result = {"target": entry["id"], "halt": list(built.halt), "retired": retired, "program_status": bus.program_status,
+              "consumed": bus.consumed, "output": [f"{word:08x}" for word in bus.output]}
+    if not model:
+        return result, int(built.halt[0] != 9)
+    # A model's firmware never ends. Here it stops when it waits for more input than was given.
+    waiting = built.halt[0] == 6 and built.halt[2] == bus.map["stream_io"][0]
+    result.update(sequencer_error=CAUSES[bus.sequencer.cause], hops=hop_records(bus.output, image["classes"]))
+    return result, int(not waiting)
 
 
 def run_firmware(args):
@@ -602,7 +626,7 @@ def main():
     v2_sim = staged.add_parser("sim")
     v2_sim.add_argument("image_dir", type=Path)
     v2_sim.add_argument("--input", type=Path, help="hex words, one per line, for the stream input FIFO")
-    v2_sim.add_argument("--max-steps", type=int, default=200000)
+    v2_sim.add_argument("--max-steps", type=int, help="instruction limit (200000; a compiled model may use the maximum)")
     v2_compile = staged.add_parser("compile", help="ONNX/native model -> bound fv2c + fw2 images and load list")
     v2_compile.add_argument("model", type=Path)
     v2_compile.add_argument("--hop", required=True, type=int)

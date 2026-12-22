@@ -39,7 +39,9 @@ def main():
         left, right = symbols["left"], symbols["right"]
         scratch = next(region["base"] for region in profile["memory_map"] if region["name"] == "scratch")
         dma = [["read", left], ["write", scratch, 0x01020304],
-               ["read", left + 4], ["write", scratch + 4, 0xff01fe02]]
+               ["read", left + 4], ["write", scratch + 4, 0xff01fe02],
+               ["read", symbols["samples"]], ["write", symbols["copied"], 1 << 16],
+               ["read", symbols["samples"]], ["write", symbols["copied"], 2 << 16]]
         accelerator = [["read", left], ["read", right], ["read", left + 4], ["read", right + 4],
                        ["write", scratch + 16, 6]]
         stack_writes = None

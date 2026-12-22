@@ -1,0 +1,188 @@
+{
+ "run_id": "fuzz-v2-bound-20261222T132049Z-6ac0657f",
+ "exit": 0,
+ "seed": 20261222,
+ "evidence_level": "SIM",
+ "boundary": "FaultSim with the functional sequencer; only the recorded runs were also executed by the RTL",
+ "records": {
+  "runs": 24,
+  "words": 4560,
+  "equal": 24
+ },
+ "models": {
+  "heads": {
+   "flat": 51,
+   "gap": 49
+  },
+  "hops": 2967,
+  "redrawn_too_large": 6,
+  "largest_bytes": 17124,
+  "runs": 349
+ },
+ "stack": {
+  "used": 216,
+  "free": 1672
+ },
+ "faults": [
+  {
+   "fault": "taps not reversed",
+   "file": "fv2c.py",
+   "caught_by": "model 0, state",
+   "how": "output word 1 of 25 differs, halt (6, 320, 536879104)"
+  },
+  {
+   "fault": "input ring one word short",
+   "file": "fv2c.py",
+   "caught_by": "model 0, state",
+   "how": "sequencer error OVERWRITE"
+  },
+  {
+   "fault": "stride and taps exchanged",
+   "file": "fv2c.py",
+   "caught_by": "model 0, state",
+   "how": "sequencer error STALE"
+  },
+  {
+   "fault": "wrong step between filters",
+   "file": "fv2c.py",
+   "caught_by": "model 0, state",
+   "how": "output word 1 of 25 differs, halt (6, 320, 536879104)"
+  },
+  {
+   "fault": "hidden bias lost",
+   "file": "fv2c.py",
+   "caught_by": "model 0, state",
+   "how": "output word 1 of 25 differs, halt (6, 320, 536879104)"
+  },
+  {
+   "fault": "head window one frame late",
+   "file": "fv2c.py",
+   "caught_by": "model 0, state",
+   "how": "output word 2 of 25 differs, halt (6, 320, 536879104)"
+  },
+  {
+   "fault": "samples not announced",
+   "file": "fw2/fv2_main.c",
+   "caught_by": "model 0, state",
+   "how": "sequencer error STALE"
+  },
+  {
+   "fault": "ring position kept at an epoch",
+   "file": "fw2/fv2_main.c",
+   "caught_by": "model 1, epoch",
+   "how": "output word 33 of 56 differs, halt (6, 296, 536879104)"
+  },
+  {
+   "fault": "oldest frame counted twice",
+   "file": "fw2/fv2_main.c",
+   "caught_by": "model 2, fast_gap",
+   "how": "output word 8 of 28 differs, halt (6, 336, 536879104)"
+  },
+  {
+   "fault": "software rounding dropped",
+   "file": "fw2/fv2_main.c",
+   "caught_by": "model 2, state",
+   "how": "output word 1 of 28 differs, halt (6, 352, 536879104)"
+  },
+  {
+   "fault": "no ReLU in software",
+   "file": "fw2/fv2_main.c",
+   "caught_by": "model 2, state",
+   "how": "output word 1 of 28 differs, halt (6, 352, 536879104)"
+  },
+  {
+   "fault": "last of equal classes",
+   "file": "fw2/fv2_main.c",
+   "caught_by": "model 9, state",
+   "how": "output word 3 of 52 differs, halt (6, 376, 536879104)"
+  }
+ ],
+ "long": [
+  {
+   "case": "gap",
+   "variant": "state",
+   "head": "gap",
+   "total_stride": 4,
+   "hop": 256,
+   "start_sample": 4294705152,
+   "hops": 1029,
+   "wrap_in_hop": 1023,
+   "distinct_answers": 35,
+   "result": "exact",
+   "restart_before_samples": null,
+   "as_documented": true
+  },
+  {
+   "case": "flat",
+   "variant": "state",
+   "head": "flat",
+   "total_stride": 4,
+   "hop": 256,
+   "start_sample": 4294705152,
+   "hops": 1029,
+   "wrap_in_hop": 1023,
+   "distinct_answers": 47,
+   "result": "exact",
+   "restart_before_samples": null,
+   "as_documented": true
+  },
+  {
+   "case": "running sum",
+   "variant": "fast_gap",
+   "head": "gap",
+   "total_stride": 4,
+   "hop": 256,
+   "start_sample": 4294705152,
+   "hops": 1029,
+   "wrap_in_hop": 1023,
+   "distinct_answers": 25,
+   "result": "wrong without an error",
+   "restart_before_samples": 4294967296,
+   "as_documented": true
+  },
+  {
+   "case": "stride 12",
+   "variant": "state",
+   "head": "gap",
+   "total_stride": 12,
+   "hop": 192,
+   "start_sample": 4294705152,
+   "hops": 1371,
+   "wrap_in_hop": 1365,
+   "distinct_answers": 33,
+   "result": "stops with BADCMD",
+   "restart_before_samples": 4294967296,
+   "as_documented": true
+  }
+ ],
+ "failures": [],
+ "software_sha256": {
+  "fv.py": "094c8a6ef1b6b8f0961ba9dc241978dc4d0055f6d6521017005c041917e95089",
+  "packages/fault-cc/lower_v2.py": "9eaa3f7c0d9c5f792fc7b4a0fabbe7709b27f4d5794d6b9570d9d9b69baaf9af",
+  "packages/fault-cc/native.py": "54258f27923d63f490a852c1e927c2b58cfe8d330afc4b914e867116eba5859f",
+  "packages/fault-cc/v2_bound/README.md": "f317af3106ff97b16e8fb43b0d6297265e68db301da0cca4a74cf19922bde42c",
+  "packages/fault-cc/v2_bound/fv2c.py": "2d7a1cef1a2cb78a3738ea87d474c69f1a118a5ddc5da4dfa95e55804c2e19b9",
+  "packages/fault-cc/v2_bound/fw2/build.sh": "a0aee68343b6c83a705f775416ea2d6cab29f2ce7573b9f6bc5afa950665f9bd",
+  "packages/fault-cc/v2_bound/fw2/crt0.S": "957c6e1a4e7fd60a6faafb5e6ac45be2a7c1afcd9281ee91625739b52c3f0c40",
+  "packages/fault-cc/v2_bound/fw2/fv2_main.c": "124680d1d7f755e314637937aaf45e8426b3d8a92b67536655a77379b67f6a53",
+  "packages/fault-cc/v2_bound/fw2/link.ld": "5f062b39acf00c0cdeaa51e0cd88bb525f46bdb69e7764bf16fa2bcf5ca3e6da",
+  "packages/fault-cc/v2_bound_h2t/README.md": "8a667f94eb85ed35d0c3afb7e1c9b06597c5f41804924a204257e592118e5b48",
+  "packages/fault-cc/v2_bound_h2t/fv2c.py": "19ca3118b423e0c3524438e6997e1addeb9a934fd3d950812ef40f9d6e4ffe97",
+  "packages/fault-cc/v2_bound_h2t/fw2/build.sh": "a0aee68343b6c83a705f775416ea2d6cab29f2ce7573b9f6bc5afa950665f9bd",
+  "packages/fault-cc/v2_bound_h2t/fw2/crt0.S": "957c6e1a4e7fd60a6faafb5e6ac45be2a7c1afcd9281ee91625739b52c3f0c40",
+  "packages/fault-cc/v2_bound_h2t/fw2/fv2_main.c": "124680d1d7f755e314637937aaf45e8426b3d8a92b67536655a77379b67f6a53",
+  "packages/fault-cc/v2_bound_h2t/fw2/link.ld": "5f062b39acf00c0cdeaa51e0cd88bb525f46bdb69e7764bf16fa2bcf5ca3e6da",
+  "packages/fault-nn/stream_v2.py": "6867203c6a4d5330f5d5346f185be4e232b5bc73b9400ce766cd38aafbc1b70f",
+  "packages/fault-sim/bus.py": "913aa7d3f752d462c83bab7ae3c7ee800d479b4fcd7799d0d8f1464f4b1ab3bb",
+  "packages/fault-sim/core.py": "509c355307aabb484bafefa523bdd8f13c97e72976593a9665115b781afe4aa0",
+  "packages/fault-sim/custom.py": "46fd643594dc4f6db5db0c80af38893065c4160380995e975e619652e10db681",
+  "packages/fault-sim/seq_v2.py": "d6fad2a3c2ec9b1fb3bcbb038cb835b2efe943058a0b15b201e3dc05d5ff2de7",
+  "packages/fault-sim/soc_v2.py": "44b7b18bd9e2dd37d441ad12abd281810f2ae575cf6aaba9cae5246a398ee685",
+  "tests/fuzz_compiler.py": "038be5065b994f732e1d7fe65c907a68deb7dc87ffa037503d985b13459f0e66",
+  "tests/fuzz_v2_bound.py": "d84cc778f56de20dc44379dfbd171bd3843aae85e81f88706dfd8bcb82000ac5"
+ },
+ "files_sha256": {
+  "models.json": "5e858195d6f639b46c3f8adc7c644ef29cff79927dd688deb6d2dcbe6dab1d95",
+  "records.json": "6d6b97036ec812c580680b192f15ee33bcc2c9f573c7d6aa5864aac8dc7664a4"
+ }
+}

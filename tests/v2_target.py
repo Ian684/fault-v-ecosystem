@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from fv import CONTRACTS, read_json, verify_v2_targets  # noqa: E402
+from fv import CONTRACTS, read_json, v2_manifest, verify_v2_targets  # noqa: E402
 
 DEFAULT = "fv2-pynq-k4_75"
 SECOND = "fv2-pynq-h2t-k4_62"
@@ -16,8 +16,6 @@ RTL_TAIL = {
     SECOND: ["v2/rtl/h2t/fv2_seq.sv", "v2/rtl/h2t/fv2_soc.sv", "v2/rtl/h2t/h2t_csr.sv", "v2/rtl/h2t/h2t_clint.sv",
              "v2/rtl/fpga/sky130_sram_fpga.sv", "v2/rtl/board/fv2_board_impl.sv"],
 }
-# Sections the H2T manifest does not repeat: its boot is "as fv2-pynq-k4_75" (same PL wrapper and protocol).
-INHERITED = ("stream", "counters")
 
 
 def add_argument(cli):
@@ -26,18 +24,11 @@ def add_argument(cli):
 
 
 def load(target, hardware):
-    """(entry, manifest, status, inherited) for a locked 2.0 target; manifest gets INHERITED sections from the default."""
+    """(entry, manifest, status, inherited) for a locked 2.0 target; inherited: sections taken from the default."""
     status = verify_v2_targets(hardware)[target]
-    entries = {item["id"]: item for item in read_json((CONTRACTS / "target.lock.json").read_bytes())["v2_targets"]}
-    entry = entries[target]
-    manifest = read_json((CONTRACTS / entry["manifest"]).read_bytes())
-    inherited = []
-    if target != DEFAULT:
-        base = read_json((CONTRACTS / entries[DEFAULT]["manifest"]).read_bytes())
-        for key in INHERITED:
-            if key not in manifest:
-                manifest[key] = base[key]
-                inherited.append(key)
+    registry = read_json((CONTRACTS / "target.lock.json").read_bytes())
+    entry = next(item for item in registry["v2_targets"] if item["id"] == target)
+    manifest, inherited = v2_manifest(registry, entry)
     return entry, manifest, status, inherited
 
 

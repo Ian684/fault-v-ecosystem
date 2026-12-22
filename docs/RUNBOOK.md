@@ -122,11 +122,14 @@ $vivado = 'D:/Xilinx/Vivado/2022.2/bin'
 python -B fv.py doctor --json
 python -B fv.py contract verify --hardware $hw
 python -B tests/run_unit_tests.py
+python -I -B tests/test_g10b_board_audit.py
 python -B tests/run_sdk_smoke.py --help
 python -B tests/run_scenario_a.py --help
 python -B tests/run_scenario_b_gpio.py --help
 python -B tests/run_os_v1.py --help
 ```
+
+The second test command runs the eight G10b rehearsal tests that the suite skips, because they need an isolated interpreter (one minute).
 
 Open `packages/fault-studio/dist/showcase.html` or `packages/fault-studio/dist/index.html` directly for offline playback. Set up the pinned FaultDebug dependencies for the loopback waveform service. Supply a separate interpreter with the pinned FaultCC requirements for the model panel. The service and browser checks use localhost. [FaultStudio instructions](../packages/fault-studio/README.md)
 
@@ -171,11 +174,12 @@ python -B tests/run_rvfi_reach.py --hardware $hw --riscv-formal /home/anton/fv2_
 
 ## Random tests
 
-Run these after a change in `packages/fault-cc` or `packages/fault-sim`. Both compare with independent references, put known faults into the code and fail unless each one is noticed. Each run writes a receipt with its seed. They take one to two minutes inside WSL; the second needs the pinned Spike in `.tooling/spike-build-lf`. [ADR 0049](adr/0049-random-tests-and-package-scan.md)
+Run these after a change in `packages/fault-cc` or `packages/fault-sim`. All compare with independent references, put known faults into the code and fail unless each one is noticed. Each run writes a receipt with its seed. They take one to two minutes inside WSL; the second needs the pinned Spike in `.tooling/spike-build-lf`. The third runs compiled 2.0 models and is also the check to run when `v2_bound` or `v2_bound_h2t` is replaced. [ADR 0049](adr/0049-random-tests-and-package-scan.md), [ADR 0050](adr/0050-gate-tests-and-sequencer-model.md)
 
 ```powershell
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_compiler.py --seed 1
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_simulator.py --seed 1
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_v2_bound.py --seed 1
 ```
 
 ## After a change of a gate

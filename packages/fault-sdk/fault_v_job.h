@@ -24,6 +24,14 @@ static inline uint32_t fv_job_base(fv_job_engine engine)
     return 0;
 }
 
+/* An engine reads and writes the buffers without the compiler knowing it. This keeps the caller's stores before the
+ * start and its loads after the end, so ordinary buffers work and need not be volatile. It adds no instruction: the
+ * core does loads and stores in program order. */
+static inline void fv_job_sync_buffers(void)
+{
+    __asm__ volatile("" ::: "memory");
+}
+
 /* Caller exclusively manages the engine and buffers until wait returns done.
  * A timeout leaves the hardware running. */
 static inline fv_job_result fv_job_submit(fv_job_engine engine, uint32_t src_a, uint32_t src_b,
@@ -39,6 +47,7 @@ static inline fv_job_result fv_job_submit(fv_job_engine engine, uint32_t src_a, 
         REG32(base + JOB_SRC_B) = src_b;
     REG32(base + JOB_DST) = destination;
     REG32(base + JOB_COUNT) = count;
+    fv_job_sync_buffers();
     REG32(base + JOB_CONTROL) = JOB_START;
     return FV_JOB_OK;
 }
@@ -53,6 +62,7 @@ static inline fv_job_result fv_job_wait(fv_job_engine engine, uint32_t max_polls
     for (uint32_t i = 0; i < max_polls; ++i) {
         uint32_t status = REG32(base + JOB_STATUS);
         if (status & JOB_DONE) {
+            fv_job_sync_buffers();
             observed->status = status;
             observed->progress = REG32(base + JOB_PROGRESS);
             observed->fault_address = REG32(base + JOB_FAULT_ADDR);

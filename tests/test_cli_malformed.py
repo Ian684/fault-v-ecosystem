@@ -108,10 +108,10 @@ class MalformedInputTests(unittest.TestCase):
                 self.refused("v2", "board-ingest", bundle, record, "--expected", expected, *V2)
 
     def test_messages_say_what_is_wrong(self):
-        self.write_image({**self.identity, "entry": 0})
-        self.assertIn("'dmem_base'", self.refused("v2", "sim", self.image, *V2))
-        self.write_image(self.identity)
-        self.assertIn("needs the sequencer", self.refused("v2", "sim", self.image, *V2))
+        self.write_image({"target": V2[1], "entry": 0})
+        self.assertIn("'contract_sha256'", self.refused("v2", "sim", self.image, *V2))
+        self.write_image(self.identity)                                    # no entry: an image from v2 compile
+        self.assertIn("needs firmware from v2 build", self.refused("v2", "debug", self.image, self.image / "none", *V2))
 
     def test_contract_inspect_covers_every_target(self):
         for target in ("fv1-asic-core", "fv1-fpga-demo", "fv2-pynq-k4_75", "fv2-pynq-h2t-k4_62"):

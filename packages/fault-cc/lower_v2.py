@@ -73,6 +73,16 @@ def dense_chunks(ir):
     return ir["frames"] + max(0, -(-(field - total) // total))
 
 
+def restart_before(ir, kind):
+    """Samples before which the host must restart the stream, or None if it may run for ever.
+
+    The bound firmware counts samples in 32 bits. When the count wraps, FAST_GAP skips one update of its running sum
+    and every later class is wrong without an error, and a total stride that is not a power of two ends in BADCMD
+    (tests/fuzz_v2_bound.py runs both). The other two variants are for comparisons and get the same limit.
+    """
+    return None if kind == "state" and ir["stride"].bit_count() == 1 else 1 << 32
+
+
 def variant(ir, kind, hop, hops, epoch_at=None):
     """(firmware flags, epoch hop or None, per-hop sample ranges the host feeds to the input FIFO)."""
     if kind in REFUSED:
