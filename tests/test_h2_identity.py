@@ -57,19 +57,25 @@ class H2IdentityTests(unittest.TestCase):
         self.write(self.receipt, LOCK, fix_hash=False)
         self.assertEqual(self.issue(), "CORE_H2_AUDIT_HASH_MISMATCH")
 
-    def test_failed_audit_blocks(self):
-        self.write(dict(self.receipt, exit=1), LOCK)
-        self.assertEqual(self.issue(), "CORE_H2_AUDIT_FAILED")
+    def test_missing_audit_blocks(self):
+        (self.tmp / "evidence" / LOCK["audit_run_id"] / "receipt.json").unlink()
+        self.assertEqual(self.issue(), "CORE_H2_AUDIT_MISSING")
+
+    def test_failed_or_other_audit_blocks(self):
+        for change in ({"exit": 1}, {"run_id": "another-run"}):
+            self.write({**self.receipt, **change}, LOCK)
+            self.assertEqual(self.issue(), "CORE_H2_AUDIT_FAILED")
 
     def test_other_commit_blocks(self):
         self.write(self.receipt, dict(LOCK, hardware_commit="0f6884d"))
         self.assertEqual(self.issue(), "CORE_H2_COMMIT_MISMATCH")
 
-    def test_other_gds_blocks(self):
-        artifacts = dict(LOCK["artifacts_sha256"])
-        artifacts["runs/so2/final/gds/fault_v_asic_top.gds"] = "0" * 64
-        self.write(self.receipt, dict(LOCK, artifacts_sha256=artifacts))
-        self.assertEqual(self.issue(), "CORE_H2_ARTIFACT_MISMATCH")
+    def test_other_artifacts_block(self):
+        good = LOCK["artifacts_sha256"]
+        exchanged = dict(zip(good, reversed(good.values())))      # the right hashes under the wrong names
+        for artifacts in ({**good, "runs/so2/final/gds/fault_v_asic_top.gds": "0" * 64}, exchanged, {}):
+            self.write(self.receipt, dict(LOCK, artifacts_sha256=artifacts))
+            self.assertEqual(self.issue(), "CORE_H2_ARTIFACT_MISMATCH")
 
 
 if __name__ == "__main__":

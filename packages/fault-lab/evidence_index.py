@@ -48,18 +48,18 @@ def verify_claims(root, index, sha, read_json):
     claims = {}
     for row in rows:
         ident = row["claim_id"]
-        if (not ident or re.fullmatch(r"[A-Z][A-Z0-9-]+", ident) is None or ident in claims
+        if (re.fullmatch(r"[A-Z][A-Z0-9-]+", ident) is None or ident in claims
                 or row["evidence_level"] not in LEVELS or not all(row[k] and row[k].strip() for k in
                                                                  ("scope", "statement", "limitation"))):
             raise ValueError(f"invalid or repeated claim: {ident}")
         receipt = read_receipt(root, row["run_id"], row["receipt_sha256"], sha, read_json)
+        if (type(receipt.get("exit")) is not int or receipt["exit"] != 0
+                or receipt_level(receipt) != row["evidence_level"]):
+            raise ValueError(f"failed or incompatible evidence: {ident}")
         # LAB09 / REL02 delta D18: a claim may only cite a run that conforms to the run schema.
         from run_schema import classify
         if not classify(root / "evidence" / row["run_id"]).get("claim_citable"):
             raise ValueError(f"claim cites a run that does not conform to the run schema: {ident}")
-        if (type(receipt.get("exit")) is not int or receipt["exit"] != 0
-                or receipt_level(receipt) != row["evidence_level"]):
-            raise ValueError(f"failed or incompatible evidence: {ident}")
         for candidate in receipt.get("candidates", []):
             ref = candidate["receipt"]
             child = read_receipt(root, ref["id"], ref["sha256"], sha, read_json)

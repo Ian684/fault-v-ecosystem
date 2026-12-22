@@ -24,7 +24,10 @@ def sha(raw):
 CITED = {("run-a", "a" * 64): {"evidence_level": "BOARD_MEASURED"},
          ("run-b", "b" * 64): {"evidence_level": "BOARD_RECORD_REVIEW", "board": "PYNQ-Z2"},
          ("run-c", "c" * 64): {"evidence_level": "BOARD_RECORD_REVIEW"},
-         ("run-d", "d" * 64): {"evidence_level": "RTL"}}
+         ("run-d", "d" * 64): {"evidence_level": "RTL"},
+         # A release profile names the board run that it started; that run is cited by itself.
+         ("run-p", "f" * 64): {"evidence_level": "RTL", "board": {"run_id": "run-a"},
+                               "receipts": {"run-x": {"receipt_sha256": "x"}}}}
 
 
 class BoardAttestationTests(unittest.TestCase):
@@ -78,6 +81,7 @@ class BoardAttestationTests(unittest.TestCase):
         good = self.record
         for change in ({"owner_statement": "  "}, {"channel": ""}, {"evidence_level": "HOST"}, {"exit": 1},
                        {"format_sha256": "0" * 64}, {"device_record": {}}, {"runs": None},
+                       {"owner_statement": 5}, {"channel": None}, {"device_record": "x"},
                        {"device_record": {**good["device_record"], "sd_cid": ""}},
                        {"device_record": {**good["device_record"], "raw_file": "other.txt"}}):
             with self.subTest(change=change):

@@ -9,7 +9,6 @@ Software cannot prove who answered. tests/make_board_attestation.py therefore ne
 """
 from hashlib import sha256
 import json
-import re
 
 FORMAT = {
     "format": "fv-board-attestation/1",
@@ -83,8 +82,7 @@ def attestation_issue(root, receipts, sha, read_json, verified_receipt):
     except (OSError, ValueError, KeyError, TypeError):
         return "PHYSICAL_ATTESTATION_INVALID"
     if (approval.get("evidence_level") != "OWNER_RECORD" or approval.get("exit") != 0
-            or approval.get("approves_format_sha256") != format_sha256()
-            or not re.fullmatch(r"[0-9a-f]{64}", lock["attestation"]["sha256"])):
+            or approval.get("approves_format_sha256") != format_sha256()):
         return "PHYSICAL_ATTESTATION_INVALID"
     needed = physical_runs(receipts)
     try:

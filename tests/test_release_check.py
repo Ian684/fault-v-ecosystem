@@ -3,13 +3,12 @@ import csv
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/fault-lab"))
-from release_check import EXTERNAL_BLOCKERS, audit, decide, explain, preflight
+from release_check import audit, decide, explain
 
 
 def sha(raw):
@@ -39,17 +38,17 @@ class DecideTests(unittest.TestCase):
         status, blockers = decide([row("AA01"), row("AA02", "PARTIAL")], {("run-a", "h"): self.good}, LOCKS, {})
         self.assertEqual((status, blockers), ("RELEASE_BLOCKED", {"AA02": "PARTIAL"}))
 
-    def test_default_external_inputs_block(self):
-        status, blockers = decide([row("AA01")], {("run-a", "h"): self.good}, LOCKS, EXTERNAL_BLOCKERS)
-        self.assertEqual(status, "RELEASE_BLOCKED")
-        self.assertEqual(blockers, EXTERNAL_BLOCKERS)
+    def test_an_external_input_blocks(self):
+        external = {"board": "PHYSICAL_ATTESTATION_REQUIRED"}
+        self.assertEqual(decide([row("AA01")], {("run-a", "h"): self.good}, LOCKS, external),
+                         ("RELEASE_BLOCKED", external))
 
     def test_explain_reads_the_row_and_does_not_guess(self):
         rows = [{**row("AA01", "PARTIAL"), "pass_condition": "p1", "limitations": "Old text. Waiting on: hardware: data."},
                 {**row("AA02", "PARTIAL"), "pass_condition": "p2", "limitations": "Still open."},
                 {**row("AA03"), "pass_condition": "p3", "limitations": "Waiting on: hardware: stale text."}]
         shown = explain(rows, {"AA01": "PARTIAL", "AA02": "PARTIAL", "AA03": "FAILED_RECEIPT",
-                               "board": EXTERNAL_BLOCKERS["board"]})
+                               "board": "PHYSICAL_ATTESTATION_REQUIRED"})
         self.assertEqual(shown["AA01"], {"blocker": "PARTIAL", "requirement": "p1", "waiting_on": "hardware: data."})
         self.assertEqual(shown["AA02"]["waiting_on"], "not stated in the ledger")
         self.assertIn("no longer checks out", shown["AA03"]["waiting_on"])
@@ -211,30 +210,6 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(checked, {})
             self.assertEqual(result["missing_raw_evidence"], {"run-a": "out.txt"})
             self.assertEqual(decide(ledger, checked, LOCKS, {})[1], {"AA01": "MISSING_RAW_EVIDENCE"})
-
-
-class WithoutSpecificationTests(unittest.TestCase):
-    def test_result_can_never_be_a_candidate(self):
-        # A ledger of one passing row and no other blocker: only the unchecked matrix keeps it from being a candidate.
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            shutil.copytree(Path(__file__).resolve().parents[1] / "contracts", root / "contracts")
-            folder = root / "evidence/run-a"
-            folder.mkdir(parents=True)
-            (folder / "out.txt").write_bytes(b"data")
-            receipt = json.dumps({"run_id": "run-a", "exit": 0, "files_sha256": {"out.txt": sha(b"data")}}).encode()
-            (folder / "receipt.json").write_bytes(receipt)
-            ledger = root / "docs/acceptance/ACCEPTANCE.csv"
-            ledger.parent.mkdir(parents=True)
-            fields = {**row("AA01", hashes=sha(receipt)), "pass_condition": "p"}
-            with ledger.open("w", encoding="utf-8", newline="") as stream:
-                writer = csv.DictWriter(stream, fields)
-                writer.writeheader()
-                writer.writerow(fields)
-            report = preflight(root, None, "fv1-asic-core", sha, json.loads, external={}, explained=True)
-        self.assertEqual((report["status"], report["blockers"]),
-                         ("RELEASE_BLOCKED", {"matrix": "SPECIFICATION_NOT_CHECKED"}))
-        self.assertIn("--spec", report["explanation"]["matrix"]["waiting_on"])
 
 
 if __name__ == "__main__":

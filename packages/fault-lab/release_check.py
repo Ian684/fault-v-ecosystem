@@ -8,7 +8,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the board tools load this file by its path
-from board_attestation import attestation_issue  # noqa: E402
+from board_attestation import MEASURED, attestation_issue  # noqa: E402
 
 
 # Runner revisions reviewed in ADR 0024 and the REL02 delta review.
@@ -69,16 +69,14 @@ def verified_receipt(base, run_id, digest, sha, read_json):
     receipt = read_json(raw)
     if receipt["run_id"] != run_id:
         raise ValueError(f"incorrect run ID: {run_id}")
-    inside = {}
-    for key in ("files_sha256", "logs_sha256"):
-        for name, expected in receipt.get(key, {}).items():
-            artifact = folder / name
-            # Each folder is resolved once: resolving every file from the drive root took longer than reading it.
-            if artifact.parent not in inside:
-                inside[artifact.parent] = artifact.parent.resolve(strict=True).is_relative_to(folder)
-            if (not inside[artifact.parent] or artifact.is_symlink()
-                    or sha(artifact.read_bytes()) != expected):
-                raise ValueError(f"artifact mismatch: {run_id}/{name}")
+    listed = [item for key in ("files_sha256", "logs_sha256") for item in receipt.get(key, {}).items()]
+    # Each folder is resolved once: resolving every file from the drive root took longer than reading it.
+    folders = {(folder / name).parent for name, _ in listed}
+    inside = {path for path in folders if path.resolve(strict=True).is_relative_to(folder)}
+    for name, expected in listed:
+        artifact = folder / name
+        if artifact.parent not in inside or artifact.is_symlink() or sha(artifact.read_bytes()) != expected:
+            raise ValueError(f"artifact mismatch: {run_id}/{name}")
     return receipt
 
 
@@ -103,13 +101,13 @@ def audit(rows, evidence, sha, read_json):
             raise ValueError(f"insufficient evidence for {row['id']}")
         for ident, digest in zip(ids, hashes, strict=True):
             key = (ident, digest)
-            if key not in checked and key not in missing:
+            if key not in checked:
                 try:
                     checked[key] = verified_receipt(evidence, *key, sha, read_json)
                 except FileNotFoundError as exc:
                     # A missing raw file is reported as a blocker, not a crash;
                     # a present file with the wrong bytes still raises.
-                    missing[key] = Path(exc.filename or "").name or str(exc)
+                    missing[key] = Path(exc.filename).name
     result = {"rows": len(rows), "evidence_receipts_verified": len(checked), "status_counts": states}
     if missing:
         result["missing_raw_evidence"] = {ident: name for (ident, _), name in sorted(missing.items())}
@@ -122,7 +120,7 @@ def control_logs_valid(controls, files, folder):
     folder = folder.resolve()
     paths = set()
     for name, control in controls.items():
-        if not isinstance(name, str) or not name.strip() or not isinstance(control, dict):
+        if not name.strip() or not isinstance(control, dict):
             return False
         filename = control.get("file", f"{name}.jsonl")
         if not isinstance(filename, str) or not filename.endswith(".jsonl") or filename not in files:
@@ -163,7 +161,7 @@ def control_receipt_valid(receipt, target_contracts, files, folder, row_receipts
     if not isinstance(name, str) or not isinstance(after_id, str) or receipt.get("verdict") != "PASS":
         return False
     after = (row_receipts or {}).get(after_id)
-    return (after is not None and after.get("target") == receipt["target"] and after.get("kind") != "control"
+    return (after is not None and after.get("target") == receipt["target"]
             and after.get("evidence_level") == "BOARD_MEASURED"
             and pass_receipt_issue(after, target_contracts) is None
             and after.get("verdict", "PASS") == "PASS"
@@ -171,16 +169,29 @@ def control_receipt_valid(receipt, target_contracts, files, folder, row_receipts
             and control_logs_valid({name: receipt}, files, folder))
 
 
+def recorded_exits(receipt):
+    """The run's exit code. The first runs (K0) recorded one for each tool or target instead."""
+    if "exit" in receipt:
+        return [receipt["exit"]]
+    parts = receipt.get("results", receipt.get("tools"))
+    parts = parts.values() if isinstance(parts, dict) else parts if isinstance(parts, list) else ()
+    return [part.get("exit") if isinstance(part, dict) else None for part in parts]
+
+
 def pass_receipt_issue(receipt, target_contracts, *, digest=None, folder=None, row_receipts=None):
     if receipt.get("status") in {"FAIL", "FAILED", "STALE", "BLOCKED", "NOT_RUN", "PARTIAL"}:
         return "UNSUCCESSFUL_RECEIPT"
-    if "exit" in receipt and (type(receipt["exit"]) is not int or receipt["exit"] != 0):
+    if receipt.get("pass", True) is not True:
         return "FAILED_RECEIPT"
-    if "pass" in receipt and receipt["pass"] is not True:
-        return "FAILED_RECEIPT"
+    if "exit" in receipt or "pass" not in receipt:
+        exits = recorded_exits(receipt)
+        if not exits:
+            return "NO_RECORDED_RESULT"
+        if any(type(code) is not int or code != 0 for code in exits):
+            return "FAILED_RECEIPT"
     target = receipt.get("target")
-    v2_board = (receipt.get("evidence_level") == "BOARD_MEASURED"
-                and isinstance(target, str) and target.startswith("fv2-"))
+    measured = receipt.get("evidence_level") in MEASURED
+    v2_board = measured and isinstance(target, str) and target.startswith("fv2-")
     legacy = False
     if v2_board:
         board, cases, files = receipt.get("board"), receipt.get("cases"), receipt.get("files_sha256", {})
@@ -200,7 +211,7 @@ def pass_receipt_issue(receipt, target_contracts, *, digest=None, folder=None, r
                 for name, case in cases.items()
             ):
                 return "INVALID_PHYSICAL_PROVENANCE"
-    elif receipt.get("evidence_level") == "BOARD_MEASURED":
+    elif measured:
         board = receipt.get("board")
         if (not isinstance(board, dict) or type(board.get("id")) is not int or board["id"] <= 0
                 or "physical.jsonl" not in receipt.get("files_sha256", {})
@@ -219,12 +230,7 @@ def pass_receipt_issue(receipt, target_contracts, *, digest=None, folder=None, r
     return None
 
 
-# The local registry only contains derived v1 profiles. The approved 2.0
-# linkage, physical witness and H2 identities are separate release inputs.
-EXTERNAL_BLOCKERS = {"target": "APPROVED_V2_CONTRACT_REQUIRED", "board": "PHYSICAL_ATTESTATION_REQUIRED",
-                     "h2": "CORE_H2_IDENTITY_REQUIRED"}
-
-
+# Release inputs that are not rows of the ledger.
 EXTERNAL_WAITING = {
     "target": "owner: 核准 2.0 目標契約，或還原鎖定的契約檔",
     "board": "owner: 格式已核准。最後一次上板之後，看過執行清單再回答五題、寫一句陳述並附上設備紀錄（ADR 0047）",
@@ -252,7 +258,7 @@ def explain(rows, blockers):
 
 def v2_contract_issue(contracts, lock, sha, read_json):
     """None when the lock names an owner-approved 2.0 target whose manifest bytes still match."""
-    entries = lock.get("v2_targets") or []
+    entries = lock.get("v2_targets")
     if not entries:
         return "APPROVED_V2_CONTRACT_REQUIRED"
     for entry in entries:
@@ -295,26 +301,16 @@ def h2_identity_issue(root, sha, read_json):
         return "CORE_H2_AUDIT_FAILED"
     if not str(receipt.get("upstream_commit", "")).startswith(lock["hardware_commit"]):
         return "CORE_H2_COMMIT_MISMATCH"
-    # Every locked artifact hash must appear, for that artifact, in the audit's recomputed WSL hashes.
-    found = {}
-
-    def walk(node):
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if isinstance(value, str) and len(value) == 64:
-                    found.setdefault(key, set()).add(value)
-                walk(value)
-        elif isinstance(node, list):
-            for value in node:
-                walk(value)
-    walk(receipt.get("archive", {}))   # the audit's WSL sha256 of the large artifacts
-    for name, digest in lock["artifacts_sha256"].items():
-        if not any(key.endswith("/" + name) and digest in values for key, values in found.items()):
-            return "CORE_H2_ARTIFACT_MISMATCH"
+    # Every locked artifact hash must appear, for that artifact, among the hashes that the audit computed in WSL.
+    computed = receipt.get("archive", {}).get("sha256", {})
+    if not lock["artifacts_sha256"] or not all(
+            any(path.endswith("/" + name) and value == digest for path, value in computed.items())
+            for name, digest in lock["artifacts_sha256"].items()):
+        return "CORE_H2_ARTIFACT_MISMATCH"
     return None
 
 
-def preflight(root, specification, target, sha, read_json, external=None, explained=False):
+def preflight(root, specification, target, sha, read_json, explained=False):
     """Without the frozen specification (Studio's progress panel) the matrix itself cannot be checked, so the result
     then always keeps a `matrix` blocker."""
     ledger = root / "docs/acceptance/ACCEPTANCE.csv"
@@ -340,24 +336,10 @@ def preflight(root, specification, target, sha, read_json, external=None, explai
         target_contracts.update({entry["id"]: {"hardware_commit": entry["hardware_commit"],
                                                "contract_sha256": entry["contract_sha256"]}
                                  for entry in lock["v2_targets"]})
-    if external is None:
-        external = dict(EXTERNAL_BLOCKERS)
-        if issue:
-            external["target"] = issue
-        else:
-            del external["target"]
-        h2 = h2_identity_issue(root, sha, read_json)
-        if h2:
-            external["h2"] = h2
-        else:
-            del external["h2"]
-        witness = attestation_issue(root, receipts, sha, read_json, verified_receipt)
-        if witness:
-            external["board"] = witness
-        else:
-            del external["board"]
-    if specification is None:
-        external = {**external, "matrix": "SPECIFICATION_NOT_CHECKED"}
+    inputs = {"target": issue, "h2": h2_identity_issue(root, sha, read_json),
+              "board": attestation_issue(root, receipts, sha, read_json, verified_receipt),
+              "matrix": "SPECIFICATION_NOT_CHECKED" if specification is None else None}
+    external = {name: code for name, code in inputs.items() if code}
     status, blockers = decide(rows, receipts, target_contracts, external, evidence=root / "evidence")
     report = {"status": status, "target": target, **result, "blockers": blockers}
     if explained:

@@ -178,6 +178,17 @@ wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B t
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_simulator.py --seed 1
 ```
 
+## After a change of a gate
+
+`tests/mutate_refusals.py` takes each condition out of a checking module in turn, without changing the file, and fails unless a unit test notices every one. Run the line of the module that changed (at most 40 s). `release_check.py` needs both systems: Windows accounts usually may not create the links that one test needs, and Linux does not read `\` as a path separator, so each system names the condition that only the other can test.
+
+```powershell
+python -B tests/mutate_refusals.py packages/fault-lab/release_check.py test_release_refusals test_release_check test_h2_identity test_board_attestation
+python -B tests/mutate_refusals.py packages/fault-lab/board_attestation.py test_board_attestation test_release_refusals
+python -B tests/mutate_refusals.py packages/fault-lab/evidence_index.py test_evidence_index test_evidence_v2_linkage
+python -B tests/mutate_refusals.py packages/fault-lab/run_schema.py test_evidence_index
+```
+
 ## Last release steps
 
 The order is fixed by ADR 0047. The attestation covers the board runs cited when it is signed, so it comes after the last board session.
