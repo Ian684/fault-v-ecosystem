@@ -70,6 +70,22 @@ python -B fv.py v2 compile model.onnx --hop 64 --variant state --output-dir buil
 
 `image.json` gives `restart_before_samples`. `null` means that the stream may run for ever. The firmware counts samples in 32 bits, so `fast_gap`, and every network whose total stride is not a power of two, must be restarted before 2^32 samples (74 hours at 16 kHz). After that `fast_gap` gives wrong classes without an error. [ADR 0050](../../docs/adr/0050-gate-tests-and-sequencer-model.md)
 
+### Proof for every input
+
+`fv v2 prove` takes the image and the model and proves that the image computes the model for **every** input stream of the given length, not only for tested ones.
+
+```sh
+python -B fv.py v2 prove build/v2 model.onnx --target fv2-pynq-k4_75 --counterexample wrong.hex
+```
+
+| Result | Meaning | Exit code |
+|---|---|---|
+| `PROVEN` | every output word equals the reference for all 2^(8 * samples) streams, no sequencer error, no weight changes | 0 |
+| `DIFFERS` | the image is wrong; `counterexample` shows a hop, and the file holds input words for `fv v2 sim` that show it | 1 |
+| `NOT_PROVEN` | the proof met something without an exact rule, or a difference that no stream showed; says nothing about the image | 1 |
+
+Without `--hops` the stream is long enough that every ring buffer was filled from each of its places. The proof does not cover longer streams. It trusts the CPU and sequencer models of FaultSim, the reference `fault-nn/stream_v2.py` and the prover itself, not the compiler or the firmware. How it works: `prove_v2.py`, `proof_terms.py`. [ADR 0051](../../docs/adr/0051-proof-for-every-input.md)
+
 ## Random models
 
 `tests/fuzz_compiler.py` compiles random classifier graphs and random Conv1D networks and compares every output with references that share no code with the compiler. It also puts known faults into the generated C and fails unless each one is caught. `tests/fuzz_v2_bound.py` does the same for `fv v2 compile`: random networks in every variant, faults in copies of the bound compiler and firmware, and streams across 2^32 samples.

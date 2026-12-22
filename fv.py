@@ -251,15 +251,16 @@ def linux_tools(folder, *paths):
     return ["wsl", "-d", WSL, "--cd", translate(folder), "--"], [translate(path) for path in paths]
 
 
-def compile_v2(args, entry, manifest):
+def native_model(path):
     use("fault-cc")
+    import native
+    import native_onnx
+    return (native_onnx if path.suffix == ".onnx" else native).import_model(path)
+
+
+def compile_v2(args, entry, manifest):
+    ir = native_model(args.model)
     import lower_v2
-    if args.model.suffix == ".onnx":
-        import native_onnx
-        ir = native_onnx.import_model(args.model)
-    else:
-        import native
-        ir = native.import_model(args.model)
     if not 1 <= args.hops <= 4096:
         raise ValueError("hops must be between 1 and 4096")
     flags, epoch_at, ranges = lower_v2.variant(ir, args.variant, args.hop, args.hops)
@@ -358,9 +359,21 @@ def run_v2(args):
     model = "entry" not in image                        # written by v2 compile: the bound firmware, started at reset
     if model and args.action == "debug":
         raise ValueError("v2 debug needs firmware from v2 build; run a compiled model with v2 sim")
+    if not model and args.action == "prove":
+        raise ValueError("v2 prove needs an image from v2 compile")
     start = image.get("entry", 0)
     loads = [tuple(int(part, 16) for part in line.split()) for line in
              (args.image_dir / "load.hex").read_text(encoding="ascii").splitlines()]
+    if args.action == "prove":
+        ir = native_model(args.model)
+        use("fault-nn")
+        import prove_v2
+        report, words = prove_v2.prove(ir, image, loads, manifest, args.hops)
+        if words is not None and args.counterexample:
+            with args.counterexample.open("x", encoding="ascii", newline="\n") as output:
+                output.write("".join(f"{word:08x}\n" for word in words))
+        return {"target": entry["id"], "load_sha256": sha((args.image_dir / "load.hex").read_bytes()),
+                "model_source_sha256": ir["source_sha256"], **report}, int(report["result"] != "PROVEN")
     data = int(manifest["abi"]["memory_map"]["dmem"][0], 16)
     imem = [word for addr, word in loads if addr < data]
     inputs = hex_words(args.input)
@@ -633,6 +646,11 @@ def main():
     v2_compile.add_argument("--variant", default="state")
     v2_compile.add_argument("--hops", type=int, default=16, help="stream length the host feed plan covers")
     v2_compile.add_argument("--output-dir", required=True, type=Path)
+    v2_prove = staged.add_parser("prove", help="prove that a compiled image computes its model for every input stream")
+    v2_prove.add_argument("image_dir", type=Path)
+    v2_prove.add_argument("model", type=Path)
+    v2_prove.add_argument("--hops", type=int, help="stream length (default: until every ring was filled from each place)")
+    v2_prove.add_argument("--counterexample", type=Path, help="new file for the input words of a stream that goes wrong")
     v2_debug = staged.add_parser("debug")
     v2_debug.add_argument("image_dir", type=Path)
     v2_debug.add_argument("commands", type=Path)
@@ -647,7 +665,7 @@ def main():
     v2_ingest.add_argument("bundle_dir", type=Path)
     v2_ingest.add_argument("jsonl", type=Path)
     v2_ingest.add_argument("--expected", required=True, type=Path, help="hex words each boot must output (e.g. from fv v2 sim)")
-    for command in (v2_build, v2_sim, v2_debug, v2_compile, v2_prepare, v2_ingest):
+    for command in (v2_build, v2_sim, v2_debug, v2_compile, v2_prove, v2_prepare, v2_ingest):
         command.add_argument("--target", required=True)
         command.add_argument("--allow-staged-target", action="store_true")
     args = parser.parse_args()
