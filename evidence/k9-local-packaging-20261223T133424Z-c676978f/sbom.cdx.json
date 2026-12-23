@@ -1,0 +1,612 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "Fault-V Ecosystem",
+      "version": "unreleased"
+    },
+    "properties": [
+      {
+        "name": "fault-v:python:FaultCC pinned Python",
+        "value": "3.12.10"
+      },
+      {
+        "name": "fault-v:python:FaultDebug pinned Python",
+        "value": "3.12.10"
+      },
+      {
+        "name": "fault-v:python:Local research Python",
+        "value": "3.12.10"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "playwright-core",
+      "version": "1.51.1",
+      "purl": "pkg:npm/playwright-core@1.51.1",
+      "bom-ref": "pkg:npm/playwright-core@1.51.1",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "Local browser QA lock"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "ml_dtypes",
+      "version": "0.5.4",
+      "purl": "pkg:pypi/ml-dtypes@0.5.4",
+      "bom-ref": "pkg:pypi/ml-dtypes@0.5.4",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "FaultCC pinned Python"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE.eigen"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "numpy",
+      "version": "2.4.2",
+      "purl": "pkg:pypi/numpy@2.4.2",
+      "bom-ref": "pkg:pypi/numpy@2.4.2",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "FaultCC pinned Python"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/include/numpy/libdivide/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/common/pythoncapi-compat/COPYING"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/highway/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/multiarray/dragon4_LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/npysort/x86-simd-sort/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/umath/svml/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/fft/pocketfft/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/linalg/lapack_lite/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/ma/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/distributions/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/mt19937/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/pcg64/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/philox/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/sfc64/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/splitmix64/LICENSE.md"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "numpy",
+      "version": "2.5.5",
+      "purl": "pkg:pypi/numpy@2.5.5",
+      "bom-ref": "pkg:pypi/numpy@2.5.5",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "Local research Python"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/include/numpy/libdivide/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/common/pythoncapi-compat/COPYING"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/highway/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/multiarray/dragon4_LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/npysort/x86-simd-sort/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/_core/src/umath/svml/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/fft/pocketfft/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/linalg/lapack_lite/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/ma/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/distributions/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/mt19937/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/pcg64/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/philox/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/sfc64/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "numpy/random/src/splitmix64/LICENSE.md"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "onnx",
+      "version": "1.20.1",
+      "purl": "pkg:pypi/onnx@1.20.1",
+      "bom-ref": "pkg:pypi/onnx@1.20.1",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "FaultCC pinned Python"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "protobuf",
+      "version": "6.33.5",
+      "purl": "pkg:pypi/protobuf@6.33.5",
+      "bom-ref": "pkg:pypi/protobuf@6.33.5",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "FaultCC pinned Python"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "3-Clause BSD License"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pyvcd",
+      "version": "0.5.0",
+      "purl": "pkg:pypi/pyvcd@0.5.0",
+      "bom-ref": "pkg:pypi/pyvcd@0.5.0",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "FaultDebug pinned Python"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "scipy",
+      "version": "1.18.1",
+      "purl": "pkg:pypi/scipy@1.18.1",
+      "bom-ref": "pkg:pypi/scipy@1.18.1",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "Local research Python"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers."
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "torch",
+      "version": "2.15.0+cpu",
+      "purl": "pkg:pypi/torch@2.15.0%2Bcpu",
+      "bom-ref": "pkg:pypi/torch@2.15.0%2Bcpu",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "Local research Python"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/aiter/3rdparty/composable_kernel/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/aiter/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/composable_kernel/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/concurrentqueue/moodycamel/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/cpp-httplib/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/cpuinfo/deps/clog/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/cpuinfo/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/cudnn_frontend/LICENSE-MIT.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/cudnn_frontend/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/cudnn_frontend/python/cudnn/moe_ep/_megamoe_backend/cutedsl_src/LICENSE.Apache-2.0"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/cutlass/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/fbgemm/external/asmjit/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/fbgemm/external/composable_kernel/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/fbgemm/external/cpuinfo/deps/clog/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/fbgemm/external/cpuinfo/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/fbgemm/external/cutlass/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/fbgemm/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/flash-attention/csrc/composable_kernel/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/flash-attention/csrc/cutlass/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/flash-attention/flash_attn/cute/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/flash-attention/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/flash-attention/third_party/aiter/3rdparty/composable_kernel/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/flash-attention/third_party/aiter/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/flatbuffers/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/fmt/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/FP16/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/FXdiv/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/gemmlowp/gemmlowp/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/gloo/gloo/transport/uv/LICENSE.uvw"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/gloo/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/ideep/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/ideep/mkl-dnn/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/ideep/mkl-dnn/third_party/ittnotify/LICENSE.BSD"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/ideep/mkl-dnn/third_party/opencl/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/kineto/libkineto/third_party/dynolog_headers/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/kineto/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/llvm-openmp/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/mimalloc/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/miniz-3.0.2/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/mslk/external/composable_kernel/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/mslk/external/cutlass/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/mslk/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/mslk/mslk/attention/flash_attn/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/nlohmann/LICENSE.MIT"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/NNPACK/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/NVTX/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/onnx/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/perfetto/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/pocketfft/LICENSE.md"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/protobuf/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/psimd/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/pthreadpool/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/pybind11/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/sleef/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/tensorpipe/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/tensorpipe/third_party/libnop/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/tensorpipe/third_party/libuv/LICENSE"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/tensorpipe/third_party/libuv/LICENSE-extra"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/VulkanMemoryAllocator/LICENSE.txt"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "third_party/XNNPACK/LICENSE"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "typing_extensions",
+      "version": "4.15.0",
+      "purl": "pkg:pypi/typing-extensions@4.15.0",
+      "bom-ref": "pkg:pypi/typing-extensions@4.15.0",
+      "properties": [
+        {
+          "name": "fault-v:scope",
+          "value": "FaultCC pinned Python"
+        },
+        {
+          "name": "fault-v:installed-license-file",
+          "value": "LICENSE"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "PSF-2.0"
+        }
+      ]
+    }
+  ]
+}
