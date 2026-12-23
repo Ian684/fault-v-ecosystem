@@ -1,4 +1,9 @@
-"""Reproduce scenario A from a clean local worktree and check two host environments."""
+"""Reproduce scenario A from a clean local checkout and run the whole unit suite on two hosts.
+
+Every test must run on at least one host. A skip on Linux is no longer an error by itself: some tests read files under
+Windows paths. Two modules need an interpreter of their own and get a run of their own: the G10b rehearsal
+(python -I, NumPy) and the waveform reader (PyVCD).
+"""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -11,14 +16,22 @@ from uuid import uuid4
 from run_rtl import ROOT, sha
 
 
+def never_run(logs, own=()):
+    """Tests that every host skipped, except those of the modules with a run of their own."""
+    skipped = set.intersection(*({name.decode() for name in re.findall(rb"^SKIPPED ([\w.]+): ", log, re.M)} for log in logs))
+    return sorted(name for name in skipped if name.split(".")[0] not in own)
+
+
 def main():
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("--checkout", type=Path, required=True)
     cli.add_argument("--hardware", type=Path, required=True)
     cli.add_argument("--vivado", type=Path, required=True)
+    cli.add_argument("--compiler-python", type=Path, default=ROOT / ".tooling/fault-cc-env/Scripts/python.exe",
+                     help="runs the suite on Windows: Python with NumPy and ONNX")
     cli.add_argument("--wsl", default="Ubuntu-D")
     args = cli.parse_args()
-    checkout = args.checkout.resolve(strict=True)
+    checkout, python = args.checkout.resolve(strict=True), str(args.compiler_python.resolve())
     if checkout == ROOT:
         cli.error("--checkout must be a separate local Git checkout")
     run_id = datetime.now(timezone.utc).strftime("k9-scenario-a-repro-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -40,17 +53,25 @@ def main():
         commit = call("main-head", ["git", "rev-parse", "HEAD"])[0].decode().strip()
         if (call("checkout-head", ["git", "rev-parse", "HEAD"], checkout)[0].decode().strip() != commit
                 or call("checkout-clean", ["git", "status", "--porcelain=v1"], checkout)[0]):
-            raise ValueError("the worktree must start clean at the local source commit")
+            raise ValueError("the checkout must start clean at the local source commit")
         result["commit"] = commit
-        host_args = ["-B", "-m", "unittest", "discover", "-s", "tests", "-q"]
-        windows = call("windows-host", [sys.executable, *host_args], checkout)[1]
+        suite = ["-B", "tests/run_unit_tests.py", "--list-skipped"]
+        windows = call("windows-host", [python, *suite], checkout)[0]
         mapped = call("wsl-path", ["wsl", "-d", args.wsl, "--", "wslpath", "-a",
                                    checkout.as_posix()])[0].decode().strip()
-        linux = call("linux-host", ["wsl", "-d", args.wsl, "--cd", mapped, "--", "python3", *host_args])[1]
-        counts = [int(re.search(rb"Ran (\d+) tests", raw)[1]) for raw in (windows, linux)]
+        linux = call("linux-host", ["wsl", "-d", args.wsl, "--cd", mapped, "--", "python3", *suite])[0]
+        counts = [int(re.search(rb"^Ran (\d+) tests", raw, re.M)[1]) for raw in (windows, linux)]
         if not counts[0] or counts[0] != counts[1]:
-            raise ValueError("host environments did not run the same unit subset")
+            raise ValueError("the hosts do not have the same tests")
+        own = {"test_g10b_board_audit": [python, "-I", "-B", "tests/test_g10b_board_audit.py"],
+               "test_debug_offline": [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_debug_offline.py"]}
+        for module, command in own.items():
+            if not re.search(rb"^OK\s*$", call(f"windows-{module}", command, checkout)[1], re.M):
+                raise ValueError(f"{module} skipped tests in its own run")
+        if missing := never_run((windows, linux), own):
+            raise ValueError(f"no host ran {', '.join(missing)}")
         result["host_test_counts"] = {"windows": counts[0], "wsl": counts[1]}
+        result["skipped_on_both_hosts_run_separately"] = never_run((windows, linux))
         details = []
         for name, work in (("main-run", ROOT), ("clean-run", checkout)):
             command = [sys.executable, "-B", "tests/run_scenario_a.py", "--hardware", str(args.hardware.resolve()),

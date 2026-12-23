@@ -33,6 +33,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tests"), *(str(ROOT / "packages" / name) 
 from audit_v1_timed import FAULTS, model  # noqa: E402
 from fv import hardware_blob, load_profile  # noqa: E402
 from isa_cases import branch, imm, jump, load_value, reg, store  # noqa: E402
+from run_scenario_b_gpio import tune_window  # noqa: E402
 from soc import LabInput, boot_words  # noqa: E402
 
 HARDWARE = Path("/mnt/e/Codex/Fault_V2_Diamond/fault-v")
@@ -46,7 +47,7 @@ PROFILE, LOCK = load_profile("fv1-asic-core")
 MMIO = PROFILE["mmio"]
 NETWORKS = ("kws10_primary_flat", "kws10_gap", "pu3_flat", "pu3_gap")           # the longest first
 ONNX = ROOT / "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
-HOST = "k3-cc-native-20261204T094530Z-81baa670"     # recorded windows (.tooling) and independent answers (evidence)
+HOST = "k3-cc-native-20261204T094530Z-81baa670"     # the answers of the independent reference
 
 # Random programs. x1 and x2 point to 768 bytes of DMEM and of scratch: one third for each engine and one for the CPU.
 DMEM, SCRATCH, IO = 0x10000000, 0x10010000, 0x20000000
@@ -375,9 +376,10 @@ def fault_noticed(work):
 def compile_network(work):
     """The public compiler with the engine backend. Returns the image and the bytes for the GPIO lab input."""
     name, folder = work
-    app = Path(folder) / name
+    app, window = Path(folder) / name, Path(folder) / f"{name}.int8"
+    window.write_bytes(tune_window(name))
     subprocess.run([sys.executable, "-B", ROOT / "fv.py", "cc", "compile", ONNX / name / "model.onnx", "--target", "fv1-asic-core",
-                    "--mode", "full", "--backend", "engine", "--input", ROOT / ".tooling" / HOST / f"{name}.int8", "--out", app],
+                    "--mode", "full", "--backend", "engine", "--input", window, "--out", app],
                    check=True, capture_output=True, timeout=300)
     from firmware import inspect
     raw = (app / "firmware.fvp").read_bytes()

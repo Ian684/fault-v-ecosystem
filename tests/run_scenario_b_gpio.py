@@ -16,6 +16,7 @@ from run_soc_dma import run_rtl
 
 HOST = "k3-cc-native-20261204T094530Z-81baa670"
 HOST_HASH = "02f7e9b61afc0392d8c6806a430dcf50595169bb43630db7e7a579037071830b"
+LAB_INPUTS = "v1-timed-rtl-20261222T222454Z-73c72555"      # <network>/gpio-input.bin: the parameters, then the window
 FREEZES = {"kws10_primary_flat": "freeze_g1.json", "kws10_gap": "freeze_g1.json",
            "pu3_flat": "freeze_g1_pu.json", "pu3_gap": "freeze_g1_pu.json"}
 
@@ -42,6 +43,15 @@ def verify_stack(profile, manifest, ranges):
     return {"stack_reserved_bytes": reserve, "observed_stack_peak": high - low}
 
 
+def tune_window(name, root=ROOT):
+    """The recorded input of a frozen network, as the independent host run identified it."""
+    case = json.loads((root / "evidence" / HOST / "receipt.json").read_bytes())["models"][name]["cases"][0]
+    window = (root / "evidence" / LAB_INPUTS / name / "gpio-input.bin").read_bytes()[-case["samples"]:]
+    if sha(window) != case["input_sha256"]:
+        raise ValueError(f"the recorded input window of {name} changed")
+    return window
+
+
 def prepare(repo, name, work, profile):
     base = ROOT / "evidence" / HOST
     raw_index = (base / "receipt.json").read_bytes()
@@ -52,11 +62,10 @@ def prepare(repo, name, work, profile):
     frozen = json.loads(hardware_blob(repo, original["commit"], f"v2/models/manifests/{FREEZES[name]}"))
     item = frozen["models"][name]
     raw_model = hardware_blob(repo, original["commit"], f"v2/{item['model']}")
-    sample = (ROOT / ".tooling" / HOST / f"{name}.int8").read_bytes()
+    sample = tune_window(name)
     known_code = (base / name / "model.c").read_bytes()
-    if (sha(raw_model) != original["model_sha256"] or sha(known_code) != original["source_sha256"]
-            or sha(sample) != expected["input_sha256"] or len(sample) != expected["samples"]):
-        raise ValueError("input, model, or previous compiler output changed")
+    if sha(raw_model) != original["model_sha256"] or sha(known_code) != original["source_sha256"]:
+        raise ValueError("model or previous compiler output changed")
     compiler = module_at("stream_native", ROOT / "packages/fault-cc/native.py")
     ir = compiler.parse(json.loads(raw_model), sha(raw_model))
     scratch = next(region for region in profile["memory_map"] if region["name"] == "scratch")
@@ -86,30 +95,8 @@ def simulate(payload, rom, profile, corrupted=False):
     core = module_at("stream_core", ROOT / "packages/fault-sim/core.py")
     soc = module_at("stream_soc", ROOT / "packages/fault-sim/soc.py")
 
-    class Pins(soc.WordBus):
-        position = 0
-        input_value = 0
-
-        def __init__(self, profile):
-            super().__init__(profile)
-            self.uart = []
-
-        def read(self, address, size=4):
-            if address != self.mmio["gpio_in"] or size != 4:
-                return super().read(address, size)
-            requested = self.output.get("gpio_out", 0)
-            if requested in (8, 9) and (requested & 1) != (self.input_value >> 1) and self.position < len(payload) * 8:
-                byte, bit = divmod(self.position, 8)
-                self.input_value = (requested & 1) * 2 + (payload[byte] >> bit & 1)
-                self.position += 1
-            return self.input_value
-
-        def write(self, address, value, size=4):
-            super().write(address, value, size)
-            if address == self.mmio["uart_data"]:
-                self.uart.append(value & 255)
-
-    bus = Pins(profile)
+    bus = soc.WordBus(profile)
+    bus.gpio_input = soc.LabInput(payload)
     machine = core.Machine([int.from_bytes(rom[i:i+4], "little") for i in range(0, len(rom), 4)], bus)
     for retired in range(30_000_000):
         machine.step()
@@ -119,7 +106,8 @@ def simulate(payload, rom, profile, corrupted=False):
         raise ValueError("streamed firmware exceeded simulator retirement budget")
     if machine.halt[0] != 9 or bus.output.get("program_status") != (2 if corrupted else 1):
         raise ValueError(f"unexpected FaultSim result: {machine.halt} {bus.output}")
-    return {"halt": machine.halt, "output": bus.output, "retired": retired, "gpio_bits": bus.position, "uart": bus.uart}
+    return {"halt": machine.halt, "output": bus.output, "retired": retired,
+            "gpio_bits": bus.gpio_input.bits, "uart": bus.uart}
 
 
 def main():
@@ -154,9 +142,10 @@ def main():
         work = local / "app"
         stream = params + sample
         if args.onnx:
+            (local / "window.int8").write_bytes(sample)
             command = [sys.executable, "-B", str(ROOT / "fv.py"), "cc", "compile", str(args.onnx.resolve()),
                        "--target", profile["id"], "--mode", "full", "--out", str(work), "--input",
-                       str(ROOT / ".tooling" / HOST / f"{args.model}.int8")]
+                       str(local / "window.int8")]
             if args.packed:
                 command.extend(("--backend", "packed"))
             deployment = json.loads(execute(command, local, "cc-deploy"))

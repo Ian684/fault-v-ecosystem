@@ -14,6 +14,11 @@ from unittest.mock import patch
 import run_release_profile as profile
 import run_v2_board as board
 import run_v2_board_reaudit as review
+from run_scenario_a_repro import never_run
+from run_scenario_b_gpio import HOST
+
+EVIDENCE = board.ROOT / "evidence"
+CPU_PACKAGE = "studio-native-6de9bfd816794e6bbdc0cddbd10b35dd"         # pu3_gap as in the audit of the CPU packages
 
 
 class ReleaseProfileTests(unittest.TestCase):
@@ -45,15 +50,53 @@ class ReleaseProfileTests(unittest.TestCase):
     def test_explicit_board_after_adr_0032(self):
         self.check_profile(True)
 
-    def check_profile(self, enabled):
+    def test_every_result_of_the_checkout_counts(self):
+        wrong = {"compile-pu3_gap-scalar": ({}, b"x", "scalar package differs"), "compile-pu3_gap-engine": ({}, b"x", "engine package differs"),
+                 "clock-pu3_gap": ({"logits": [1]}, None, "does not run as it did"),
+                 "compile-v2": ({}, b"x", "differs from the RTL-verified one or is not proven"),
+                 "prove-v2": ({"result": "NOT_PROVEN"}, None, "or is not proven"),
+                 "os-build": ({"package_sha256": "x"}, None, "FaultOS package differs"),
+                 "os-sim": ({"halt": [1]}, None, "did not complete in FaultSim")}
+        for step, (change, file, reason) in wrong.items():
+            with self.subTest(step):
+                shutil.rmtree(self.evidence)
+                self.evidence.mkdir()
+                shutil.rmtree(self.root / "evidence")
+                (self.root / "evidence").mkdir()
+                result = self.check_profile(False, step, change, file)
+                self.assertEqual(result["exit"], 1)
+                self.assertRegex(result["error"], reason)
+
+    def test_a_test_that_no_host_ran(self):
+        windows = b"SKIPPED test_a.T.test: 'r'\r\nSKIPPED test_own.T.test: 'r'\r\nSKIPPED test_b.T.test: 'r'\r\nOK\r\n"
+        linux = b"SKIPPED test_own.T.test: 'r'\nSKIPPED test_c.T.test: 'r'\nSKIPPED test_a.T.test: 'other'\nOK\n"
+        self.assertEqual(never_run((windows, linux)), ["test_a.T.test", "test_own.T.test"])
+        self.assertEqual(never_run((windows, linux), {"test_own"}), ["test_a.T.test"])
+        self.assertEqual(never_run((windows, b"OK\n")), [])
+
+    def check_profile(self, enabled, wrong=None, change=None, file=None):
+        """The profile with recorded outputs instead of processes; `wrong` names a step with another output or file."""
         def put(folder, **data):
-            folder.mkdir(parents=True)
+            folder.mkdir(parents=True, exist_ok=True)
             (folder / "receipt.json").write_text(json.dumps(data))
 
-        scenario = self.root / "evidence/scenario"
-        put(scenario, exit=0, host_test_counts={}, runs=[], matching={"package_sha256": "test"})
-        (scenario / "linux-host.stderr").touch()
-        put(self.evidence / profile.AUDIT, models={})
+        def archive(run, *names):
+            for name in names:
+                target = self.evidence / run / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(EVIDENCE / run / name, target)
+
+        put(self.root / "evidence/scenario", exit=0, host_test_counts={}, runs=[], matching={"package_sha256": "test"})
+        audit = json.loads((EVIDENCE / profile.AUDIT / "receipt.json").read_bytes())
+        put(self.evidence / profile.AUDIT, **{**audit, "models": {"pu3_gap": audit["models"]["pu3_gap"]}})
+        archive(HOST, "receipt.json")
+        archive(profile.ENGINE, "receipt.json", "pu3_gap/gpio-input.bin")
+        archive(profile.V2_CASE[0], "receipt.json")
+        rtl = json.loads((self.evidence / profile.ENGINE / "receipt.json").read_bytes())["networks"]["pu3_gap"]
+        case = json.loads((self.evidence / profile.V2_CASE[0] / "receipt.json").read_bytes())["models"]["pu3_gap"]
+        load = b"a load list\n"
+        case["load_sha256"] = sha256(load).hexdigest()
+        put(self.evidence / profile.V2_CASE[0], models={"pu3_gap": case})
         put(self.evidence / "negative", exit=0)
         for old in profile.PHYSICAL:
             put(self.evidence / old, run_id=old)
@@ -61,28 +104,50 @@ class ReleaseProfileTests(unittest.TestCase):
         blockers = {"board": "required"}
         if not enabled:
             blockers["h2"] = "required"
-        outputs = ["head", "head", "", {"run_id": "scenario"}, {"package_sha256": profile.OS_PACKAGE},
-                   {"halt": [9], "output": {"uart_data": 73, "program_status": 1}, "retirements": 10},
-                   "negative", {"status": "RELEASE_BLOCKED", "blockers": blockers,
-                                "evidence_receipts_verified": 1},
-                   *(["physical"] * len(profile.PHYSICAL)), "g8", "g10"]
-        self.process.side_effect = [
-            subprocess.CompletedProcess([], int(i == 7), (o if isinstance(o, str) else json.dumps(o)).encode(), b"")
-            for i, o in enumerate(outputs)]
+        packages = {backend: (EVIDENCE / folder / "firmware.fvp").read_bytes()
+                    for backend, folder in (("scalar", CPU_PACKAGE), ("engine", f"{profile.ENGINE}/pu3_gap"))}
+        # (step, output, file that the step writes into its new folder)
+        steps = iter([("main-head", "head"), ("checkout-head", "head"), ("checkout-clean", ""), ("scenario-a", {"run_id": "scenario"}),
+                      ("compile-pu3_gap-scalar", {}, ("--out", "firmware.fvp", packages["scalar"])),
+                      ("compile-pu3_gap-engine", {}, ("--out", "firmware.fvp", packages["engine"])),
+                      ("clock-pu3_gap", {"logits": rtl["logits"], "timing": {"gpio_1_to_2_cycles": rtl["windows"]}}),
+                      ("compile-v2", {"imem_words": 1}, ("--output-dir", "load.hex", load)),
+                      ("prove-v2", {"result": "PROVEN", "load_sha256": case["load_sha256"], "claim": "every input"}),
+                      ("os-build", {"package_sha256": profile.OS_PACKAGE}),
+                      ("os-sim", {"halt": [9], "output": {"uart_data": 73, "program_status": 1}, "retirements": 10}),
+                      ("integration-negative", "negative"),
+                      ("release-check", {"status": "RELEASE_BLOCKED", "blockers": blockers, "evidence_receipts_verified": 1}),
+                      *([("physical", "physical")] * len(profile.PHYSICAL)), ("g8", "g8"), ("g10", "g10")])
+
+        def process(command, **_):
+            step, output, *written = next(steps)
+            if step == wrong:
+                output = {**output, **change}
+            for option, name, content in written:
+                folder = Path(command[command.index(option) + 1])
+                folder.mkdir()
+                (folder / name).write_bytes(content if file is None or step != wrong else file)
+            return subprocess.CompletedProcess([], int(step == "release-check"),
+                                               (output if isinstance(output, str) else json.dumps(output)).encode(), b"")
+        self.process.side_effect = process
         argv = ["profile", "--checkout", str(self.checkout), "--spec", ".", "--hardware", ".", "--vivado", "."]
         if enabled:
             argv.append("--board")
         with patch.object(sys, "argv", argv), patch.object(profile, "board_audit_result", return_value=({}, "src")), \
                 patch.object(profile, "run_board") as live:
-            self.assertEqual(profile.main(), 0)
+            code = profile.main()
+        result = json.loads(next(self.root.glob("evidence/k9-*/receipt.json")).read_bytes())
+        if wrong:
+            return result
+        self.assertEqual((code, result.get("error")), (0, None))
         if enabled:
             live.assert_called_once()
             self.assertEqual(live.call_args.args[0], self.checkout)
         else:
             live.assert_not_called()
         self.remote.assert_not_called()
-        result = json.loads(next(self.root.glob("evidence/k9-*/receipt.json")).read_bytes())
         self.assertEqual(set(result["v2_board_reaudit"]), set(profile.V2_BOARD))
+        self.assertEqual(result["scenario_b"]["pu3_gap"]["engine"]["cycles"], rtl["windows"])
         if not enabled:
             self.assertNotIn("board", result)
 

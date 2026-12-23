@@ -26,7 +26,6 @@ ENGINE_RUN = ("v1-timed-rtl-20261222T222454Z-73c72555",
               "526c27cd36ddee1d03d7230d257daec6b63b5f47fcf2dec34b0e411e186515ff")
 NETWORK_RUN = "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
 NETWORK_SHA256 = "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a72"
-NATIVE_INPUTS = "k3-cc-native-20261204T094530Z-81baa670"
 SOURCE_JOB = "scenario-a"
 OS_JOB = "scenario-c"
 WORKSPACE_JOB = "workspace-source"
@@ -67,6 +66,13 @@ def engine_cycles(name):
     cpu = receipt(*CPU_AUDIT)["models"][name]
     cycles, = receipt(cpu["firmware_run"], cpu["firmware_receipt_sha256"])["kernel_cycles"]
     return receipt(*ENGINE_RUN)["networks"][name], "packed" if "packed" in cpu["public_compile_command"] else "scalar", cycles
+
+
+def recorded_window(name):
+    """The input window of a network. It ends the lab input that is archived with the RTL run."""
+    folder = ROOT / "evidence" / ENGINE_RUN[0] / name
+    size = json.loads((folder / "deployment.json").read_bytes())["gpio"]["sample_bytes"]
+    return (folder / "gpio-input.bin").read_bytes()[-size:]
 
 
 def stop_compiler(process):
@@ -298,11 +304,12 @@ class BuildJobs:
         folder = ROOT / "evidence" / NETWORK_RUN
         pinned = json.loads(checked(folder / "receipt.json", NETWORK_SHA256))["models"][name]
         graph = folder / name / "model.onnx"
-        sample = ROOT / ".tooling" / NATIVE_INPUTS / f"{name}.int8"
         checked(graph, pinned["onnx_sha256"])
-        checked(sample, pinned["input_sha256"])
         run = "studio-native-" + job
         work = ROOT / ".tooling" / run
+        sample = work.with_suffix(".int8")
+        sample.write_bytes(recorded_window(name))
+        checked(sample, pinned["input_sha256"])
         manifest = json.loads(execute("FaultCC", self.cli("cc", "compile", graph, "--target", TARGET, "--mode", "full",
                                                           "--input", sample, "--out", work, "--backend", backend)))
         manifest_raw = (work / "deployment.json").read_bytes()

@@ -107,8 +107,6 @@ $py = '.tooling/fault-cc-env/Scripts/python.exe'
 $dbg = '.tooling/fault-debug-env/Scripts/python.exe'
 $hw = '../Fault_V2_Diamond/fault-v'
 $spec = 'C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md'
-$env:FV_O05_SAMPLES = 'E:\Codex\fault-v-ecosystem\.tooling\k3-cc-native-20261204T094530Z-81baa670'
-$env:WSLENV = "FV_O05_SAMPLES/p:" + $env:WSLENV
 $log = Join-Path $stage 'session.log'
 function Step($name, [scriptblock]$body, [switch]$Interactive) {
     $line = "== $(Get-Date -Format o) $name"

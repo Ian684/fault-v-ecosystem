@@ -2,8 +2,10 @@
 
 From a separate, clean local checkout at the current commit this runs:
   1. the Scenario A reproduction (Windows and Linux host unit suites, then two RTL boots in each checkout);
-  2. the public FaultCC compile of all four audited networks with the checkout's own fv.py, whose
-     package bytes must equal the packages that passed FaultSim and two RTL boots;
+  2. the public FaultCC compile of all four audited networks with the checkout's own fv.py, once with the audited
+     CPU backend and once for the DOT4 engine. The package bytes must equal the packages that ran on the RTL, and
+     the engine packages must give the logits and the cycles of the RTL on FaultSim's clock;
+     then a 2.0 compile, whose load list must equal the one of the RTL run, and its proof for every input;
   3. the public FaultOS build of the Scenario C application with the checkout's fv.py, run in FaultSim,
      whose package must equal the RTL-verified source build used by Studio;
   4. the cross-module negative suite (INT07) from the checkout;
@@ -26,8 +28,12 @@ import sys
 from uuid import uuid4
 
 from run_rtl import ROOT, sha
+from run_scenario_b_gpio import LAB_INPUTS, tune_window
 
 AUDIT = "k8-scenario-b-audit-20261210T035958Z-8e1892f5"
+ENGINE = LAB_INPUTS                                     # the RTL run of the engine packages
+V2_TARGET = "fv2-pynq-k4_75"
+V2_CASE = ("k7-v2-nn-20261210T144949Z-8bcd8c50", "pu3_gap", 64)        # 2.0 RTL run, network, hop
 MODEL_FIT = "k4-os-model-fit-20261204T100125Z-30784f6b"
 PHYSICAL = {  # archived board receipt -> audit mode
     "k8-k4-physical-a-20261207T060841Z-cb5c3eb0": [],
@@ -104,7 +110,7 @@ def main():
     cli.add_argument("--data", type=Path, default=ROOT.parent / "Fault_V2_Diamond/data",
                      help="hardware data folder with the board bundles and held-out WAVs")
     args = cli.parse_args()
-    checkout = args.checkout.resolve(strict=True)
+    checkout, python = args.checkout.resolve(strict=True), str(args.compiler_python.resolve())
     if checkout == ROOT:
         cli.error("--checkout must be a separate local Git checkout")
     run_id = datetime.now(timezone.utc).strftime("k9-release-profile-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
@@ -114,7 +120,8 @@ def main():
     work.mkdir()
     result = {"run_id": run_id, "exit": 1, "evidence_level": "RTL",
               "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, "
-                       "Scenario B public compile of four networks, Scenario C public FaultOS build and FaultSim run, "
+                       "Scenario B public compile of four networks for the CPU and for the DOT4 engine, a 2.0 compile with its "
+                       "proof, Scenario C public FaultOS build and FaultSim run, "
                        "INT07 negative suite, release-check, K4 physical-record and 2.0 board-record re-audits from the checkout",
               "steps": {}}
 
@@ -136,54 +143,63 @@ def main():
 
         repro = json.loads(call("scenario-a", [sys.executable, "-B", "tests/run_scenario_a_repro.py", "--checkout",
                                                str(checkout), "--hardware", str(args.hardware.resolve()),
-                                               "--vivado", str(args.vivado.resolve()), "--wsl", args.wsl], ROOT, 1800))
+                                               "--vivado", str(args.vivado.resolve()), "--wsl", args.wsl,
+                                               "--compiler-python", python], ROOT, 1800))
         record = json.loads((ROOT / "evidence" / repro["run_id"] / "receipt.json").read_bytes())
         if record["exit"]:
             raise ValueError("Scenario A reproduction failed")
-        linux_log = (ROOT / "evidence" / repro["run_id"] / "linux-host.stderr").read_text(errors="replace")
-        if "skipped" in linux_log:
-            raise ValueError("the Linux host skipped tests; it must run the full host suite")
         result["scenario_a"] = {"run_id": repro["run_id"], "host_test_counts": record["host_test_counts"],
                                 "rtl_runs": record["runs"], "package_sha256": record["matching"]["package_sha256"]}
 
-        audit = json.loads((checkout / "evidence" / AUDIT / "receipt.json").read_bytes())
+        def fv(name, *command):
+            return json.loads(call(name, [python, "-B", str(checkout / "fv.py"), *map(str, command)], checkout))
+
+        def archived(run):
+            return json.loads((checkout / "evidence" / run / "receipt.json").read_bytes())
+
+        audit, engine = archived(AUDIT), archived(ENGINE)["networks"]
+        graphs = checkout / "evidence" / audit["onnx_run"]
         result["scenario_b"] = {}
         for name, row in audit["models"].items():
-            old = row["public_compile_command"]
-            if args.board:
-                # The archived command names the original machine's absolute source path.
-                model = checkout / "evidence" / audit["onnx_run"] / name / "model.onnx"
-            else:
-                model = checkout / Path(old[5]).relative_to(ROOT)
-            sample = old[old.index("--input") + 1]
-            out = work / name
-            command = [str(args.compiler_python), "-B", str(checkout / "fv.py"), "cc", "compile", str(model),
-                       "--target", "fv1-asic-core", "--mode", "full", "--out", str(out), "--input", sample]
-            if "--backend" in old:
-                command += ["--backend", old[old.index("--backend") + 1]]
-            call(f"compile-{name}", command, checkout)
-            package = sha((out / "firmware.fvp").read_bytes())
-            if package != row["package_sha256"]:
-                raise ValueError(f"{name}: clean-checkout package differs from the RTL-verified package")
-            result["scenario_b"][name] = {"package_sha256": package, "rtl_firmware_run": row["firmware_run"]}
+            old, rtl, sample = row["public_compile_command"], engine[name], work / f"{name}.int8"
+            sample.write_bytes(tune_window(name, checkout))
+            audited = old[old.index("--backend") + 1] if "--backend" in old else "scalar"
+            for backend, expected in ((audited, row["package_sha256"]), ("engine", rtl["package_sha256"])):
+                out = work / f"{name}-{backend}"
+                fv(f"compile-{name}-{backend}", "cc", "compile", graphs / name / "model.onnx", "--target", "fv1-asic-core",
+                   "--mode", "full", "--backend", backend, "--input", sample, "--out", out)
+                if sha((out / "firmware.fvp").read_bytes()) != expected:
+                    raise ValueError(f"{name}: clean-checkout {backend} package differs from the RTL-verified package")
+            seen = fv(f"clock-{name}", "cc", "run", out / "firmware.fvp", "--target", "fv1-asic-core")
+            if (seen["logits"], seen["timing"]["gpio_1_to_2_cycles"]) != (rtl["logits"], rtl["windows"]):
+                raise ValueError(f"{name}: the engine package does not run as it did on the RTL")
+            result["scenario_b"][name] = {
+                "package_sha256": row["package_sha256"], "rtl_firmware_run": row["firmware_run"],
+                "engine": {"package_sha256": rtl["package_sha256"], "cycles": rtl["windows"], "rtl_run": ENGINE}}
+
+        run, name, hop = V2_CASE
+        case, model, image = archived(run)["models"][name], graphs / name / "model.onnx", work / "v2-image"
+        built = fv("compile-v2", "v2", "compile", model, "--hop", hop, "--hops", case["hops"], "--target", V2_TARGET,
+                   "--output-dir", image)
+        proof = fv("prove-v2", "v2", "prove", image, model, "--target", V2_TARGET)
+        if (sha((image / "load.hex").read_bytes()), proof["load_sha256"], proof["result"]) != (*[case["load_sha256"]] * 2, "PROVEN"):
+            raise ValueError("the 2.0 image differs from the RTL-verified one or is not proven")
+        result["v2_proof"] = {"network": name, "rtl_run": run, "load_sha256": case["load_sha256"],
+                              "imem_words": built["imem_words"], "claim": proof["claim"]}
 
         out = work / "faultos"
-        build = json.loads(call("os-build", [str(args.compiler_python), "-B", str(checkout / "fv.py"), "os", "build",
-                                             "--target", "fv1-asic-core", "--models",
-                                             str(checkout / "evidence" / MODEL_FIT / "receipt.json"),
-                                             "--output-dir", str(out)], checkout))
+        build = fv("os-build", "os", "build", "--target", "fv1-asic-core", "--models",
+                   checkout / "evidence" / MODEL_FIT / "receipt.json", "--output-dir", out)
         if build["package_sha256"] != OS_PACKAGE:
             raise ValueError("clean-checkout FaultOS package differs from the Studio and CLI package")
-        sim = json.loads(call("os-sim", [str(args.compiler_python), "-B", str(checkout / "fv.py"), "sim", "run",
-                                         str(out / "firmware.fvp"), "--target", "fv1-asic-core",
-                                         "--max-steps", "2000000"], checkout))
+        sim = fv("os-sim", "sim", "run", out / "firmware.fvp", "--target", "fv1-asic-core", "--max-steps", 2_000_000)
         if sim["halt"][0] != 9 or sim["output"]["uart_data"] != 73 or sim["output"]["program_status"] != 1:
             raise ValueError("FaultOS application did not complete in FaultSim")
         result["scenario_c"] = {"package_sha256": build["package_sha256"], "retirements": sim["retirements"],
                                 "output": sim["output"]}
 
         negative = call("integration-negative", [sys.executable, "-B", str(checkout / "tests/run_integration_negative.py"),
-                                                 "--compiler-python", str(args.compiler_python)], checkout)
+                                                 "--compiler-python", python], checkout)
         negative_id = negative.decode().split()[-1]
         if json.loads((checkout / "evidence" / negative_id / "receipt.json").read_bytes())["exit"]:
             raise ValueError("integration negative suite failed")
@@ -232,7 +248,7 @@ def main():
                 raise ValueError(f"{original}: re-audit differs from the archived receipt")
         if args.board:
             result["scope"] += ", new 2.0 board run and offline re-audit"
-            run_board(checkout, args.compiler_python.resolve(), call, result)
+            run_board(checkout, python, call, result)
         result["exit"] = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         result["error"] = str(exc)

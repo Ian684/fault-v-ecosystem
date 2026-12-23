@@ -1,14 +1,14 @@
 """Depthwise v1 fixtures. All expected values come from compact NCL filters."""
 import json
-import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
 from run_rtl import ROOT, load_profile, sha
-from run_scenario_b_gpio import FREEZES, simulate
+from run_scenario_b_gpio import FREEZES, simulate, tune_window
 
 try:
     import numpy as np
@@ -22,6 +22,7 @@ import native_onnx
 
 ARCHIVE = ROOT / "evidence/k3-cc-applied-kernels-20261210T040055Z-01714da7"
 GRAPHS = ROOT / "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
+RISCV_GCC = shutil.which("riscv64-unknown-elf-gcc")
 
 
 def fixture(seed):
@@ -66,7 +67,7 @@ def compile_v1(model, sample, out, backend):
     return json.loads(subprocess.check_output(cmd, cwd=ROOT))
 
 
-def check_frozen(samples, work):
+def check_frozen(work):
     raw = (ARCHIVE / "receipt.json").read_bytes()
     if sha(raw) != "60cf533cb3e922dacced8b4eab8381fa2f92dd130f07717815b1e51192e7ace1":
         raise ValueError("changed baseline receipt")
@@ -74,8 +75,9 @@ def check_frozen(samples, work):
     results = {}
     for name in FREEZES:
         old = json.loads((ARCHIVE / f"{name}-deployment.json").read_bytes())
-        out = work / name
-        built = compile_v1(GRAPHS / name / "model.onnx", samples / f"{name}.int8", out, baseline[name]["backend"])
+        out, window = work / name, work / f"{name}.int8"
+        window.write_bytes(tune_window(name))
+        built = compile_v1(GRAPHS / name / "model.onnx", window, out, baseline[name]["backend"])
         digest = sha((out / "firmware.fvp").read_bytes())
         if digest != baseline[name]["package_sha256"] or built["memory"] != old["memory"]:
             raise ValueError(f"{name}: package or memory changed")
@@ -161,13 +163,13 @@ class DepthwiseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "conv1"):
                     native_onnx.import_model(path)
 
-    @unittest.skipUnless(os.getenv("FV_O05_SAMPLES"), "requires frozen windows and RV32 GCC")
+    @unittest.skipUnless(RISCV_GCC, "needs the RISC-V GCC; the Linux host suite runs it")
     def test_four_packages(self):
-        with tempfile.TemporaryDirectory(dir=ROOT) as d:
-            self.assertEqual(set(check_frozen(Path(os.environ["FV_O05_SAMPLES"]), Path(d))), set(FREEZES))
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(set(check_frozen(Path(d))), set(FREEZES))
 
-    @unittest.skipUnless(os.getenv("FV_O05_SAMPLES"), "requires RV32 GCC")
+    @unittest.skipUnless(RISCV_GCC, "needs the RISC-V GCC; the Linux host suite runs it")
     def test_faultsim(self):
         for seed in range(3):
-            with self.subTest(seed=seed), tempfile.TemporaryDirectory(dir=ROOT) as d:
+            with self.subTest(seed=seed), tempfile.TemporaryDirectory() as d:
                 run_case(seed, Path(d))

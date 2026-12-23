@@ -155,11 +155,9 @@ class BuildTests(unittest.TestCase):
         rtl = json.loads((ROOT / "evidence" / engine_run / "receipt.json").read_bytes())["networks"]["pu3_gap"]
         cpu = json.loads((ROOT / "evidence" / compiler.CPU_AUDIT[0] / "receipt.json").read_bytes())["models"]["pu3_gap"]
         self.pin(f"{GRAPHS}/receipt.json", f"{GRAPHS}/pu3_gap/model.onnx")
-        stream = (ROOT / "evidence" / engine_run / "pu3_gap/gpio-input.bin").read_bytes()
-        sample = f".tooling/{compiler.NATIVE_INPUTS}/pu3_gap.int8"
-        (self.root / sample).parent.mkdir()
-        (self.root / sample).write_bytes(stream[-1024:])
-        self.pins.append(sample)
+        self.pin(f"evidence/{engine_run}/pu3_gap/gpio-input.bin")
+        shutil.copyfile(ROOT / "evidence" / engine_run / "pu3_gap/deployment.json",
+                        self.root / "evidence" / engine_run / "pu3_gap/deployment.json")       # for the size of the window
         built = ("model.c", "firmware.elf", "firmware.map", "firmware.fvp", "uart.bin")
         timed = {"package_sha256": rtl["package_sha256"], "logits": rtl["logits"], "class": "healthy", "network_cycles": 2,
                  "lab_input_cycles": 1, "cycles_by_function": {}, "timing": {"gpio_1_to_2_cycles": rtl["windows"]}}

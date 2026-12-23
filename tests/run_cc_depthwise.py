@@ -12,7 +12,6 @@ from test_cc_depthwise import ROOT, ARCHIVE, check_frozen, load_profile, run_cas
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--samples", type=Path, required=True)
     parser.add_argument("--hardware", type=Path, required=True)
     parser.add_argument("--verilator-wsl", default="Ubuntu-D")
     args = parser.parse_args()
@@ -29,7 +28,7 @@ def main():
                       "tests/test_cc_depthwise.py", "tests/run_cc_depthwise.py", "packages/fault-cc/native_onnx.py",
                       "packages/fault-cc/native.py", "packages/fault-cc/deploy.py", "packages/fault-cc/native_kernel.c")})
     try:
-        result["models"] = check_frozen(args.samples, work)
+        result["models"] = check_frozen(work)
         for seed in range(3):
             case = work / str(seed)
             case.mkdir()

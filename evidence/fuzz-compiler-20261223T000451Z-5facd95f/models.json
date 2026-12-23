@@ -1,0 +1,8841 @@
+{
+"head0": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 68,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head1": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head2": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 152,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head3": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 32,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head4": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 64,
+"saturated_inputs": 1,
+"inputs": 9
+},
+"head5": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul"
+],
+"workspace": 24,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head6": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 92,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head7": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 60,
+"saturated_inputs": 2,
+"inputs": 9
+},
+"head8": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 32,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head9": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 48,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head10": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 24,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head11": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 36,
+"saturated_inputs": 6,
+"inputs": 9
+},
+"head12": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 36,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head13": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 108,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head14": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 68,
+"saturated_inputs": 3,
+"inputs": 9
+},
+"head15": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 44,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head16": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 220,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head17": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 84,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head18": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 24,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head19": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add"
+],
+"workspace": 56,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head20": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 48,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head21": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 16,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head22": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 12,
+"saturated_inputs": 6,
+"inputs": 9
+},
+"head23": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 88,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head24": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 56,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head25": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 64,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head26": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 76,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head27": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul"
+],
+"workspace": 28,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head28": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 96,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head29": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 24,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head30": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 156,
+"saturated_inputs": 2,
+"inputs": 9
+},
+"head31": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 44,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head32": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 88,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head33": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 20,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head34": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 128,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head35": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 112,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head36": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 60,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head37": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 164,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head38": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 24,
+"saturated_inputs": 3,
+"inputs": 9
+},
+"head39": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 36,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head40": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 36,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head41": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 88,
+"saturated_inputs": 3,
+"inputs": 9
+},
+"head42": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 64,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head43": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 8,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head44": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 52,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head45": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 12,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head46": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 84,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head47": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger"
+],
+"workspace": 20,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head48": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 68,
+"saturated_inputs": 4,
+"inputs": 9
+},
+"head49": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 124,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head50": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 44,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head51": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 244,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head52": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 140,
+"saturated_inputs": 7,
+"inputs": 9
+},
+"head53": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 96,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head54": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 20,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head55": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 52,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head56": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 116,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head57": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 36,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head58": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 148,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head59": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 68,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head60": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 60,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head61": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 164,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head62": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 20,
+"saturated_inputs": 7,
+"inputs": 9
+},
+"head63": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 92,
+"saturated_inputs": 6,
+"inputs": 9
+},
+"head64": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 20,
+"saturated_inputs": 7,
+"inputs": 9
+},
+"head65": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head66": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 64,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head67": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 68,
+"saturated_inputs": 2,
+"inputs": 9
+},
+"head68": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 44,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head69": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 84,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head70": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add"
+],
+"workspace": 108,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head71": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 80,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head72": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 24,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head73": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 160,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head74": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 104,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head75": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 120,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head76": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 204,
+"saturated_inputs": 2,
+"inputs": 9
+},
+"head77": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 68,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head78": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add"
+],
+"workspace": 84,
+"saturated_inputs": 4,
+"inputs": 9
+},
+"head79": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 12,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head80": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 40,
+"saturated_inputs": 7,
+"inputs": 9
+},
+"head81": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 160,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head82": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 44,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head83": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 104,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head84": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 200,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head85": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 48,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head86": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 80,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head87": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 56,
+"saturated_inputs": 6,
+"inputs": 9
+},
+"head88": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 68,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head89": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 108,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head90": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 84,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head91": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 116,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head92": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 92,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head93": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 52,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head94": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 96,
+"saturated_inputs": 7,
+"inputs": 9
+},
+"head95": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 240,
+"saturated_inputs": 1,
+"inputs": 9
+},
+"head96": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 56,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head97": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 16,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head98": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head99": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 80,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head100": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 84,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head101": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 128,
+"saturated_inputs": 3,
+"inputs": 9
+},
+"head102": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 88,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head103": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 44,
+"saturated_inputs": 1,
+"inputs": 9
+},
+"head104": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 232,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head105": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 96,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head106": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 104,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head107": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 64,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head108": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul"
+],
+"workspace": 60,
+"saturated_inputs": 2,
+"inputs": 9
+},
+"head109": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 96,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head110": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 88,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head111": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 32,
+"saturated_inputs": 7,
+"inputs": 9
+},
+"head112": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 60,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head113": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 28,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head114": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 44,
+"saturated_inputs": 7,
+"inputs": 9
+},
+"head115": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 64,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head116": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 204,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head117": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head118": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 60,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head119": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head120": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 52,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head121": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 180,
+"saturated_inputs": 4,
+"inputs": 9
+},
+"head122": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 128,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head123": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 168,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head124": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 188,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head125": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 24,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head126": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 36,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head127": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 108,
+"saturated_inputs": 6,
+"inputs": 9
+},
+"head128": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 48,
+"saturated_inputs": 1,
+"inputs": 9
+},
+"head129": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 104,
+"saturated_inputs": 4,
+"inputs": 9
+},
+"head130": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 172,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head131": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 84,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head132": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 40,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head133": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 80,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head134": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 164,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head135": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add"
+],
+"workspace": 40,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head136": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 180,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head137": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"ArgMax"
+],
+"workspace": 40,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head138": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 48,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head139": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head140": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 88,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head141": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 12,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head142": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head143": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 64,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head144": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add"
+],
+"workspace": 68,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head145": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head146": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 104,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head147": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 184,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head148": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 8,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head149": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 120,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head150": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 56,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head151": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 112,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head152": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"ArgMax"
+],
+"workspace": 40,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head153": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 72,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head154": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 172,
+"saturated_inputs": 8,
+"inputs": 9
+},
+"head155": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 196,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"head156": {
+"storage": "sequential",
+"eliminate_dead": false,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 84,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head157": {
+"storage": "sequential",
+"eliminate_dead": true,
+"fold_zeros": true,
+"operators": [
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 52,
+"saturated_inputs": 0,
+"inputs": 9
+},
+"head158": {
+"storage": "reuse",
+"eliminate_dead": true,
+"fold_zeros": false,
+"operators": [
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"Add",
+"Add",
+"Add",
+"ArgMax"
+],
+"workspace": 104,
+"saturated_inputs": 6,
+"inputs": 9
+},
+"head159": {
+"storage": "reuse",
+"eliminate_dead": false,
+"fold_zeros": true,
+"operators": [
+"QLinearMatMul",
+"QLinearMatMul",
+"MatMulInteger",
+"Add",
+"ArgMax"
+],
+"workspace": 36,
+"saturated_inputs": 5,
+"inputs": 9
+},
+"conv0": {
+"head": "flat",
+"stream_head": false,
+"window": 72,
+"stride": 9,
+"inputs": 9,
+"kernels": [
+[
+5,
+3,
+7
+],
+[
+2,
+1,
+2
+],
+[
+7,
+3,
+6
+]
+],
+"workspace": 81,
+"active_last_layer": 0.603
+},
+"conv1": {
+"head": "gap",
+"stream_head": false,
+"window": 81,
+"stride": 27,
+"inputs": 9,
+"kernels": [
+[
+4,
+3,
+1
+],
+[
+9,
+3,
+7
+],
+[
+7,
+3,
+7
+]
+],
+"workspace": 83,
+"active_last_layer": 0.446
+},
+"conv2": {
+"head": "flat",
+"stream_head": true,
+"window": 6,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+6,
+1,
+6
+],
+[
+8,
+3,
+6
+],
+[
+7,
+2,
+1
+]
+],
+"workspace": 97,
+"active_last_layer": 0.0
+},
+"conv3": {
+"head": "flat",
+"stream_head": true,
+"window": 56,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+5
+],
+[
+3,
+2,
+2
+],
+[
+3,
+2,
+1
+]
+],
+"workspace": 24,
+"active_last_layer": 0.364
+},
+"conv4": {
+"head": "flat",
+"stream_head": false,
+"window": 168,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+1
+],
+[
+7,
+2,
+6
+],
+[
+6,
+4,
+3
+]
+],
+"workspace": 70,
+"active_last_layer": 0.667
+},
+"conv5": {
+"head": "gap",
+"stream_head": false,
+"window": 3,
+"stride": 3,
+"inputs": 9,
+"kernels": [
+[
+3,
+1,
+1
+],
+[
+2,
+1,
+3
+],
+[
+9,
+3,
+3
+]
+],
+"workspace": 35,
+"active_last_layer": 0.667
+},
+"conv6": {
+"head": "gap",
+"stream_head": false,
+"window": 12,
+"stride": 3,
+"inputs": 9,
+"kernels": [
+[
+5,
+1,
+6
+],
+[
+5,
+1,
+4
+],
+[
+5,
+3,
+3
+]
+],
+"workspace": 67,
+"active_last_layer": 0.0
+},
+"conv7": {
+"head": "gap",
+"stream_head": true,
+"window": 48,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+5,
+1,
+5
+],
+[
+3,
+2,
+1
+],
+[
+6,
+3,
+4
+]
+],
+"workspace": 30,
+"active_last_layer": 0.5
+},
+"conv8": {
+"head": "flat",
+"stream_head": true,
+"window": 18,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+1
+],
+[
+9,
+3,
+4
+],
+[
+7,
+1,
+6
+]
+],
+"workspace": 45,
+"active_last_layer": 0.389
+},
+"conv9": {
+"head": "gap",
+"stream_head": false,
+"window": 12,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+9,
+3,
+7
+],
+[
+2,
+2,
+7
+],
+[
+2,
+1,
+2
+]
+],
+"workspace": 41,
+"active_last_layer": 0.75
+},
+"conv10": {
+"head": "gap",
+"stream_head": false,
+"window": 18,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+7,
+1,
+7
+],
+[
+7,
+2,
+2
+],
+[
+7,
+3,
+7
+]
+],
+"workspace": 91,
+"active_last_layer": 0.286
+},
+"conv11": {
+"head": "gap",
+"stream_head": false,
+"window": 36,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+7,
+3,
+4
+],
+[
+7,
+3,
+1
+],
+[
+9,
+4,
+5
+]
+],
+"workspace": 49,
+"active_last_layer": 0.4
+},
+"conv12": {
+"head": "gap",
+"stream_head": false,
+"window": 64,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+3,
+2,
+3
+],
+[
+10,
+4,
+3
+],
+[
+1,
+1,
+4
+]
+],
+"workspace": 68,
+"active_last_layer": 0.65
+},
+"conv13": {
+"head": "flat",
+"stream_head": true,
+"window": 24,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+3,
+2,
+6
+],
+[
+2,
+2,
+3
+],
+[
+4,
+3,
+2
+]
+],
+"workspace": 29,
+"active_last_layer": 0.5
+},
+"conv14": {
+"head": "flat",
+"stream_head": false,
+"window": 24,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+6
+],
+[
+5,
+1,
+6
+],
+[
+6,
+4,
+6
+]
+],
+"workspace": 84,
+"active_last_layer": 0.667
+},
+"conv15": {
+"head": "gap",
+"stream_head": false,
+"window": 336,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+9,
+4,
+4
+],
+[
+4,
+4,
+3
+],
+[
+3,
+3,
+7
+]
+],
+"workspace": 83,
+"active_last_layer": 0.429
+},
+"conv16": {
+"head": "flat",
+"stream_head": false,
+"window": 9,
+"stride": 3,
+"inputs": 9,
+"kernels": [
+[
+5,
+1,
+2
+],
+[
+3,
+3,
+5
+],
+[
+4,
+1,
+3
+]
+],
+"workspace": 40,
+"active_last_layer": 0.056
+},
+"conv17": {
+"head": "gap",
+"stream_head": true,
+"window": 6,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+7
+],
+[
+2,
+2,
+7
+],
+[
+8,
+3,
+3
+]
+],
+"workspace": 74,
+"active_last_layer": 0.333
+},
+"conv18": {
+"head": "gap",
+"stream_head": true,
+"window": 108,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+7
+],
+[
+7,
+1,
+5
+],
+[
+5,
+3,
+2
+]
+],
+"workspace": 80,
+"active_last_layer": 0.808
+},
+"conv19": {
+"head": "gap",
+"stream_head": false,
+"window": 16,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+8,
+2,
+7
+],
+[
+6,
+4,
+3
+],
+[
+3,
+1,
+5
+]
+],
+"workspace": 69,
+"active_last_layer": 0.32
+},
+"conv20": {
+"head": "flat",
+"stream_head": true,
+"window": 72,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+7
+],
+[
+3,
+3,
+3
+],
+[
+10,
+4,
+3
+]
+],
+"workspace": 60,
+"active_last_layer": 0.417
+},
+"conv21": {
+"head": "flat",
+"stream_head": true,
+"window": 6,
+"stride": 2,
+"inputs": 9,
+"kernels": [
+[
+4,
+2,
+4
+],
+[
+5,
+1,
+7
+],
+[
+4,
+1,
+7
+]
+],
+"workspace": 59,
+"active_last_layer": 1.0
+},
+"conv22": {
+"head": "gap",
+"stream_head": false,
+"window": 28,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+6,
+1,
+2
+],
+[
+5,
+2,
+6
+],
+[
+4,
+2,
+6
+]
+],
+"workspace": 82,
+"active_last_layer": 0.444
+},
+"conv23": {
+"head": "gap",
+"stream_head": false,
+"window": 84,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+1
+],
+[
+2,
+1,
+4
+],
+[
+7,
+3,
+7
+]
+],
+"workspace": 86,
+"active_last_layer": 0.091
+},
+"conv24": {
+"head": "gap",
+"stream_head": true,
+"window": 72,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+10,
+4,
+3
+],
+[
+6,
+1,
+1
+],
+[
+6,
+2,
+1
+]
+],
+"workspace": 35,
+"active_last_layer": 0.0
+},
+"conv25": {
+"head": "flat",
+"stream_head": false,
+"window": 72,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+3,
+3,
+1
+],
+[
+5,
+4,
+7
+],
+[
+6,
+1,
+5
+]
+],
+"workspace": 80,
+"active_last_layer": 0.545
+},
+"conv26": {
+"head": "gap",
+"stream_head": true,
+"window": 12,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+5
+],
+[
+7,
+4,
+3
+],
+[
+3,
+1,
+7
+]
+],
+"workspace": 57,
+"active_last_layer": 0.714
+},
+"conv27": {
+"head": "gap",
+"stream_head": false,
+"window": 36,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+7,
+2,
+7
+],
+[
+4,
+3,
+2
+],
+[
+6,
+1,
+3
+]
+],
+"workspace": 65,
+"active_last_layer": 0.556
+},
+"conv28": {
+"head": "gap",
+"stream_head": false,
+"window": 96,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+3,
+2,
+5
+],
+[
+8,
+3,
+5
+],
+[
+8,
+2,
+6
+]
+],
+"workspace": 131,
+"active_last_layer": 0.483
+},
+"conv29": {
+"head": "gap",
+"stream_head": false,
+"window": 162,
+"stride": 27,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+7
+],
+[
+7,
+3,
+5
+],
+[
+5,
+3,
+1
+]
+],
+"workspace": 86,
+"active_last_layer": 1.0
+},
+"conv30": {
+"head": "flat",
+"stream_head": true,
+"window": 96,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+3
+],
+[
+9,
+3,
+1
+],
+[
+4,
+1,
+7
+]
+],
+"workspace": 43,
+"active_last_layer": 0.56
+},
+"conv31": {
+"head": "gap",
+"stream_head": true,
+"window": 112,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+3
+],
+[
+5,
+2,
+3
+],
+[
+4,
+2,
+2
+]
+],
+"workspace": 36,
+"active_last_layer": 0.722
+},
+"conv32": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+5,
+2,
+7
+],
+[
+3,
+3,
+2
+],
+[
+9,
+4,
+2
+]
+],
+"workspace": 52,
+"active_last_layer": 0.812
+},
+"conv33": {
+"head": "flat",
+"stream_head": false,
+"window": 192,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+4,
+3,
+6
+],
+[
+4,
+4,
+2
+],
+[
+4,
+4,
+7
+]
+],
+"workspace": 64,
+"active_last_layer": 0.714
+},
+"conv34": {
+"head": "gap",
+"stream_head": true,
+"window": 32,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+3,
+2,
+4
+],
+[
+7,
+1,
+4
+],
+[
+4,
+4,
+1
+]
+],
+"workspace": 48,
+"active_last_layer": 0.5
+},
+"conv35": {
+"head": "gap",
+"stream_head": true,
+"window": 192,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+10,
+4,
+5
+],
+[
+5,
+3,
+2
+],
+[
+2,
+2,
+6
+]
+],
+"workspace": 45,
+"active_last_layer": 0.569
+},
+"conv36": {
+"head": "flat",
+"stream_head": true,
+"window": 432,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+2
+],
+[
+10,
+4,
+2
+],
+[
+7,
+4,
+7
+]
+],
+"workspace": 47,
+"active_last_layer": 0.597
+},
+"conv37": {
+"head": "flat",
+"stream_head": false,
+"window": 18,
+"stride": 9,
+"inputs": 9,
+"kernels": [
+[
+5,
+1,
+7
+],
+[
+9,
+3,
+6
+],
+[
+9,
+3,
+1
+]
+],
+"workspace": 124,
+"active_last_layer": 0.25
+},
+"conv38": {
+"head": "flat",
+"stream_head": true,
+"window": 28,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+6
+],
+[
+5,
+1,
+3
+],
+[
+5,
+4,
+5
+]
+],
+"workspace": 51,
+"active_last_layer": 0.6
+},
+"conv39": {
+"head": "flat",
+"stream_head": false,
+"window": 16,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+1,
+7
+],
+[
+4,
+4,
+7
+],
+[
+5,
+2,
+2
+]
+],
+"workspace": 73,
+"active_last_layer": 0.786
+},
+"conv40": {
+"head": "gap",
+"stream_head": true,
+"window": 56,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+4,
+2
+],
+[
+2,
+2,
+6
+],
+[
+1,
+1,
+1
+]
+],
+"workspace": 17,
+"active_last_layer": 1.0
+},
+"conv41": {
+"head": "flat",
+"stream_head": true,
+"window": 48,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+3,
+3,
+4
+],
+[
+8,
+2,
+3
+],
+[
+6,
+1,
+1
+]
+],
+"workspace": 54,
+"active_last_layer": 0.5
+},
+"conv42": {
+"head": "gap",
+"stream_head": true,
+"window": 48,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+7,
+2,
+7
+],
+[
+7,
+2,
+5
+],
+[
+3,
+2,
+6
+]
+],
+"workspace": 77,
+"active_last_layer": 0.389
+},
+"conv43": {
+"head": "gap",
+"stream_head": true,
+"window": 48,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+9,
+3,
+1
+],
+[
+10,
+4,
+5
+],
+[
+7,
+2,
+6
+]
+],
+"workspace": 60,
+"active_last_layer": 0.567
+},
+"conv44": {
+"head": "flat",
+"stream_head": true,
+"window": 72,
+"stride": 18,
+"inputs": 9,
+"kernels": [
+[
+4,
+3,
+5
+],
+[
+6,
+2,
+6
+],
+[
+6,
+3,
+4
+]
+],
+"workspace": 74,
+"active_last_layer": 0.708
+},
+"conv45": {
+"head": "flat",
+"stream_head": false,
+"window": 15,
+"stride": 3,
+"inputs": 9,
+"kernels": [
+[
+6,
+1,
+4
+],
+[
+3,
+3,
+6
+],
+[
+4,
+1,
+4
+]
+],
+"workspace": 62,
+"active_last_layer": 0.25
+},
+"conv46": {
+"head": "flat",
+"stream_head": true,
+"window": 18,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+8,
+3,
+5
+],
+[
+6,
+1,
+5
+],
+[
+2,
+2,
+5
+]
+],
+"workspace": 53,
+"active_last_layer": 0.4
+},
+"conv47": {
+"head": "gap",
+"stream_head": true,
+"window": 16,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+4
+],
+[
+7,
+4,
+4
+],
+[
+8,
+4,
+6
+]
+],
+"workspace": 67,
+"active_last_layer": 0.5
+},
+"conv48": {
+"head": "gap",
+"stream_head": false,
+"window": 20,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+3,
+1,
+1
+],
+[
+6,
+4,
+5
+],
+[
+5,
+1,
+4
+]
+],
+"workspace": 54,
+"active_last_layer": 0.281
+},
+"conv49": {
+"head": "flat",
+"stream_head": false,
+"window": 256,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+5,
+2,
+4
+],
+[
+7,
+4,
+5
+],
+[
+7,
+4,
+3
+]
+],
+"workspace": 92,
+"active_last_layer": 0.139
+},
+"conv50": {
+"head": "gap",
+"stream_head": true,
+"window": 108,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+5,
+3,
+6
+],
+[
+7,
+1,
+2
+],
+[
+5,
+4,
+5
+]
+],
+"workspace": 62,
+"active_last_layer": 0.283
+},
+"conv51": {
+"head": "flat",
+"stream_head": false,
+"window": 3,
+"stride": 3,
+"inputs": 9,
+"kernels": [
+[
+3,
+1,
+5
+],
+[
+6,
+3,
+2
+],
+[
+6,
+1,
+6
+]
+],
+"workspace": 51,
+"active_last_layer": 0.333
+},
+"conv52": {
+"head": "gap",
+"stream_head": false,
+"window": 144,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+8,
+4,
+1
+],
+[
+7,
+3,
+7
+],
+[
+7,
+2,
+6
+]
+],
+"workspace": 100,
+"active_last_layer": 0.75
+},
+"conv53": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+9,
+3,
+1
+],
+[
+9,
+4,
+4
+],
+[
+4,
+4,
+5
+]
+],
+"workspace": 44,
+"active_last_layer": 0.4
+},
+"conv54": {
+"head": "gap",
+"stream_head": true,
+"window": 24,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+3,
+2,
+7
+],
+[
+5,
+1,
+4
+],
+[
+10,
+4,
+6
+]
+],
+"workspace": 84,
+"active_last_layer": 0.278
+},
+"conv55": {
+"head": "flat",
+"stream_head": false,
+"window": 64,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+10,
+4,
+6
+],
+[
+5,
+2,
+1
+],
+[
+4,
+1,
+2
+]
+],
+"workspace": 60,
+"active_last_layer": 0.85
+},
+"conv56": {
+"head": "flat",
+"stream_head": true,
+"window": 72,
+"stride": 9,
+"inputs": 9,
+"kernels": [
+[
+7,
+1,
+6
+],
+[
+9,
+3,
+5
+],
+[
+8,
+3,
+3
+]
+],
+"workspace": 104,
+"active_last_layer": 0.389
+},
+"conv57": {
+"head": "flat",
+"stream_head": true,
+"window": 4,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+4
+],
+[
+7,
+1,
+1
+],
+[
+3,
+1,
+7
+]
+],
+"workspace": 43,
+"active_last_layer": 0.429
+},
+"conv58": {
+"head": "gap",
+"stream_head": false,
+"window": 56,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+5,
+1,
+3
+],
+[
+2,
+2,
+6
+],
+[
+5,
+4,
+2
+]
+],
+"workspace": 55,
+"active_last_layer": 0.5
+},
+"conv59": {
+"head": "gap",
+"stream_head": false,
+"window": 56,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+1
+],
+[
+7,
+2,
+4
+],
+[
+8,
+4,
+2
+]
+],
+"workspace": 54,
+"active_last_layer": 1.0
+},
+"conv60": {
+"head": "gap",
+"stream_head": true,
+"window": 128,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+6,
+4,
+6
+],
+[
+5,
+2,
+2
+],
+[
+6,
+2,
+3
+]
+],
+"workspace": 51,
+"active_last_layer": 0.636
+},
+"conv61": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+6
+],
+[
+8,
+4,
+5
+],
+[
+3,
+1,
+6
+]
+],
+"workspace": 104,
+"active_last_layer": 0.333
+},
+"conv62": {
+"head": "flat",
+"stream_head": true,
+"window": 30,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+5,
+2,
+4
+],
+[
+7,
+3,
+1
+],
+[
+2,
+1,
+1
+]
+],
+"workspace": 36,
+"active_last_layer": 0.0
+},
+"conv63": {
+"head": "flat",
+"stream_head": true,
+"window": 64,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+1
+],
+[
+4,
+1,
+3
+],
+[
+8,
+4,
+3
+]
+],
+"workspace": 33,
+"active_last_layer": 0.567
+},
+"conv64": {
+"head": "gap",
+"stream_head": true,
+"window": 16,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+2,
+1,
+4
+],
+[
+9,
+4,
+3
+],
+[
+2,
+1,
+3
+]
+],
+"workspace": 47,
+"active_last_layer": 0.714
+},
+"conv65": {
+"head": "gap",
+"stream_head": true,
+"window": 16,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+3,
+1,
+6
+],
+[
+8,
+2,
+5
+],
+[
+7,
+4,
+6
+]
+],
+"workspace": 92,
+"active_last_layer": 0.333
+},
+"conv66": {
+"head": "flat",
+"stream_head": true,
+"window": 72,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+4,
+2,
+5
+],
+[
+7,
+4,
+4
+],
+[
+4,
+3,
+2
+]
+],
+"workspace": 57,
+"active_last_layer": 0.312
+},
+"conv67": {
+"head": "flat",
+"stream_head": true,
+"window": 32,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+1
+],
+[
+2,
+2,
+6
+],
+[
+5,
+2,
+3
+]
+],
+"workspace": 42,
+"active_last_layer": 0.333
+},
+"conv68": {
+"head": "gap",
+"stream_head": true,
+"window": 28,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+5
+],
+[
+6,
+4,
+4
+],
+[
+5,
+1,
+6
+]
+],
+"workspace": 57,
+"active_last_layer": 0.556
+},
+"conv69": {
+"head": "flat",
+"stream_head": false,
+"window": 28,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+6,
+1,
+2
+],
+[
+1,
+1,
+3
+],
+[
+9,
+4,
+1
+]
+],
+"workspace": 42,
+"active_last_layer": 0.2
+},
+"conv70": {
+"head": "flat",
+"stream_head": false,
+"window": 48,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+6
+],
+[
+9,
+4,
+5
+],
+[
+6,
+1,
+7
+]
+],
+"workspace": 110,
+"active_last_layer": 0.143
+},
+"conv71": {
+"head": "gap",
+"stream_head": true,
+"window": 48,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+8,
+4,
+2
+],
+[
+6,
+4,
+4
+],
+[
+7,
+1,
+5
+]
+],
+"workspace": 53,
+"active_last_layer": 0.514
+},
+"conv72": {
+"head": "flat",
+"stream_head": false,
+"window": 48,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+7,
+2,
+4
+],
+[
+1,
+1,
+1
+],
+[
+5,
+3,
+5
+]
+],
+"workspace": 56,
+"active_last_layer": 0.2
+},
+"conv73": {
+"head": "flat",
+"stream_head": true,
+"window": 30,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+3,
+2,
+1
+],
+[
+5,
+1,
+6
+],
+[
+6,
+3,
+1
+]
+],
+"workspace": 45,
+"active_last_layer": 0.5
+},
+"conv74": {
+"head": "flat",
+"stream_head": false,
+"window": 48,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+5,
+2,
+2
+],
+[
+5,
+4,
+3
+],
+[
+5,
+2,
+2
+]
+],
+"workspace": 36,
+"active_last_layer": 0.688
+},
+"conv75": {
+"head": "gap",
+"stream_head": false,
+"window": 54,
+"stride": 18,
+"inputs": 9,
+"kernels": [
+[
+7,
+3,
+5
+],
+[
+8,
+2,
+2
+],
+[
+5,
+3,
+5
+]
+],
+"workspace": 72,
+"active_last_layer": 0.2
+},
+"conv76": {
+"head": "gap",
+"stream_head": false,
+"window": 48,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+7
+],
+[
+8,
+2,
+1
+],
+[
+9,
+3,
+4
+]
+],
+"workspace": 83,
+"active_last_layer": 0.679
+},
+"conv77": {
+"head": "gap",
+"stream_head": true,
+"window": 108,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+7
+],
+[
+7,
+3,
+4
+],
+[
+6,
+3,
+2
+]
+],
+"workspace": 79,
+"active_last_layer": 0.062
+},
+"conv78": {
+"head": "flat",
+"stream_head": true,
+"window": 28,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+2,
+1,
+1
+],
+[
+7,
+1,
+7
+],
+[
+4,
+4,
+5
+]
+],
+"workspace": 42,
+"active_last_layer": 0.86
+},
+"conv79": {
+"head": "gap",
+"stream_head": false,
+"window": 30,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+2,
+1,
+3
+],
+[
+4,
+2,
+2
+],
+[
+9,
+3,
+7
+]
+],
+"workspace": 67,
+"active_last_layer": 0.592
+},
+"conv80": {
+"head": "gap",
+"stream_head": false,
+"window": 256,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+8,
+2,
+7
+],
+[
+5,
+4,
+2
+],
+[
+8,
+4,
+6
+]
+],
+"workspace": 107,
+"active_last_layer": 0.321
+},
+"conv81": {
+"head": "flat",
+"stream_head": true,
+"window": 384,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+10,
+4,
+1
+],
+[
+4,
+4,
+7
+],
+[
+7,
+4,
+6
+]
+],
+"workspace": 69,
+"active_last_layer": 0.606
+},
+"conv82": {
+"head": "flat",
+"stream_head": false,
+"window": 24,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+7,
+2,
+4
+],
+[
+4,
+4,
+5
+],
+[
+6,
+1,
+5
+]
+],
+"workspace": 68,
+"active_last_layer": 0.486
+},
+"conv83": {
+"head": "gap",
+"stream_head": true,
+"window": 20,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+2,
+1,
+1
+],
+[
+5,
+1,
+7
+],
+[
+10,
+4,
+1
+]
+],
+"workspace": 78,
+"active_last_layer": 1.0
+},
+"conv84": {
+"head": "flat",
+"stream_head": true,
+"window": 96,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+6
+],
+[
+5,
+1,
+6
+],
+[
+8,
+4,
+4
+]
+],
+"workspace": 89,
+"active_last_layer": 0.5
+},
+"conv85": {
+"head": "flat",
+"stream_head": true,
+"window": 80,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+5
+],
+[
+10,
+4,
+4
+],
+[
+6,
+2,
+5
+]
+],
+"workspace": 81,
+"active_last_layer": 0.457
+},
+"conv86": {
+"head": "flat",
+"stream_head": false,
+"window": 224,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+6
+],
+[
+6,
+4,
+7
+],
+[
+4,
+2,
+2
+]
+],
+"workspace": 83,
+"active_last_layer": 0.0
+},
+"conv87": {
+"head": "flat",
+"stream_head": true,
+"window": 6,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+1
+],
+[
+4,
+3,
+3
+],
+[
+6,
+1,
+3
+]
+],
+"workspace": 27,
+"active_last_layer": 0.611
+},
+"conv88": {
+"head": "gap",
+"stream_head": true,
+"window": 8,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+4,
+5
+],
+[
+5,
+1,
+2
+],
+[
+7,
+2,
+1
+]
+],
+"workspace": 46,
+"active_last_layer": 0.4
+},
+"conv89": {
+"head": "gap",
+"stream_head": false,
+"window": 56,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+7
+],
+[
+1,
+1,
+2
+],
+[
+4,
+4,
+3
+]
+],
+"workspace": 42,
+"active_last_layer": 0.0
+},
+"conv90": {
+"head": "flat",
+"stream_head": false,
+"window": 72,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+9,
+4,
+5
+],
+[
+4,
+2,
+4
+],
+[
+9,
+3,
+1
+]
+],
+"workspace": 68,
+"active_last_layer": 0.571
+},
+"conv91": {
+"head": "flat",
+"stream_head": false,
+"window": 72,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+7
+],
+[
+8,
+3,
+7
+],
+[
+8,
+4,
+1
+]
+],
+"workspace": 121,
+"active_last_layer": 0.143
+},
+"conv92": {
+"head": "flat",
+"stream_head": false,
+"window": 72,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+8,
+3,
+2
+],
+[
+9,
+3,
+4
+],
+[
+10,
+4,
+4
+]
+],
+"workspace": 74,
+"active_last_layer": 0.5
+},
+"conv93": {
+"head": "flat",
+"stream_head": false,
+"window": 8,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+1,
+3
+],
+[
+10,
+4,
+7
+],
+[
+4,
+2,
+2
+]
+],
+"workspace": 66,
+"active_last_layer": 0.5
+},
+"conv94": {
+"head": "flat",
+"stream_head": true,
+"window": 10,
+"stride": 2,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+4
+],
+[
+7,
+1,
+3
+],
+[
+1,
+1,
+1
+]
+],
+"workspace": 38,
+"active_last_layer": 0.0
+},
+"conv95": {
+"head": "gap",
+"stream_head": false,
+"window": 8,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+2
+],
+[
+10,
+4,
+2
+],
+[
+8,
+2,
+7
+]
+],
+"workspace": 44,
+"active_last_layer": 0.429
+},
+"conv96": {
+"head": "flat",
+"stream_head": true,
+"window": 108,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+3
+],
+[
+6,
+3,
+1
+],
+[
+1,
+1,
+6
+]
+],
+"workspace": 29,
+"active_last_layer": 0.5
+},
+"conv97": {
+"head": "gap",
+"stream_head": true,
+"window": 24,
+"stride": 3,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+6
+],
+[
+6,
+1,
+7
+],
+[
+5,
+1,
+4
+]
+],
+"workspace": 81,
+"active_last_layer": 0.775
+},
+"conv98": {
+"head": "flat",
+"stream_head": true,
+"window": 56,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+4
+],
+[
+5,
+1,
+6
+],
+[
+2,
+2,
+5
+]
+],
+"workspace": 44,
+"active_last_layer": 0.633
+},
+"conv99": {
+"head": "gap",
+"stream_head": true,
+"window": 48,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+1
+],
+[
+3,
+2,
+5
+],
+[
+4,
+2,
+6
+]
+],
+"workspace": 36,
+"active_last_layer": 0.714
+},
+"conv100": {
+"head": "flat",
+"stream_head": true,
+"window": 24,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+5,
+3,
+2
+],
+[
+8,
+2,
+1
+],
+[
+7,
+4,
+1
+]
+],
+"workspace": 29,
+"active_last_layer": 0.0
+},
+"conv101": {
+"head": "gap",
+"stream_head": true,
+"window": 12,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+3,
+1,
+1
+],
+[
+5,
+1,
+7
+],
+[
+10,
+4,
+7
+]
+],
+"workspace": 85,
+"active_last_layer": 0.19
+},
+"conv102": {
+"head": "gap",
+"stream_head": false,
+"window": 54,
+"stride": 27,
+"inputs": 9,
+"kernels": [
+[
+9,
+3,
+2
+],
+[
+7,
+3,
+5
+],
+[
+4,
+3,
+5
+]
+],
+"workspace": 53,
+"active_last_layer": 0.8
+},
+"conv103": {
+"head": "flat",
+"stream_head": true,
+"window": 168,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+4
+],
+[
+4,
+2,
+4
+],
+[
+8,
+3,
+7
+]
+],
+"workspace": 59,
+"active_last_layer": 0.414
+},
+"conv104": {
+"head": "flat",
+"stream_head": true,
+"window": 120,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+4,
+2,
+2
+],
+[
+6,
+4,
+7
+],
+[
+7,
+3,
+7
+]
+],
+"workspace": 72,
+"active_last_layer": 0.5
+},
+"conv105": {
+"head": "flat",
+"stream_head": true,
+"window": 256,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+10,
+4,
+3
+],
+[
+2,
+2,
+7
+],
+[
+8,
+4,
+1
+]
+],
+"workspace": 73,
+"active_last_layer": 0.1
+},
+"conv106": {
+"head": "gap",
+"stream_head": false,
+"window": 42,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+9,
+3,
+1
+],
+[
+1,
+1,
+3
+],
+[
+7,
+2,
+5
+]
+],
+"workspace": 66,
+"active_last_layer": 0.4
+},
+"conv107": {
+"head": "flat",
+"stream_head": true,
+"window": 16,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+5,
+2,
+1
+],
+[
+7,
+1,
+1
+],
+[
+8,
+2,
+6
+]
+],
+"workspace": 26,
+"active_last_layer": 0.833
+},
+"conv108": {
+"head": "gap",
+"stream_head": false,
+"window": 72,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+5,
+2,
+6
+],
+[
+1,
+1,
+3
+],
+[
+8,
+4,
+3
+]
+],
+"workspace": 62,
+"active_last_layer": 0.694
+},
+"conv109": {
+"head": "flat",
+"stream_head": true,
+"window": 60,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+3
+],
+[
+6,
+1,
+5
+],
+[
+4,
+4,
+6
+]
+],
+"workspace": 50,
+"active_last_layer": 0.375
+},
+"conv110": {
+"head": "gap",
+"stream_head": true,
+"window": 48,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+6
+],
+[
+7,
+3,
+4
+],
+[
+5,
+1,
+5
+]
+],
+"workspace": 71,
+"active_last_layer": 0.45
+},
+"conv111": {
+"head": "gap",
+"stream_head": false,
+"window": 8,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+7,
+2,
+4
+],
+[
+6,
+2,
+5
+],
+[
+1,
+1,
+7
+]
+],
+"workspace": 50,
+"active_last_layer": 0.163
+},
+"conv112": {
+"head": "gap",
+"stream_head": false,
+"window": 108,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+6
+],
+[
+1,
+1,
+6
+],
+[
+5,
+4,
+1
+]
+],
+"workspace": 51,
+"active_last_layer": 0.417
+},
+"conv113": {
+"head": "gap",
+"stream_head": false,
+"window": 64,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+10,
+4,
+2
+],
+[
+9,
+4,
+3
+],
+[
+6,
+4,
+1
+]
+],
+"workspace": 47,
+"active_last_layer": 1.0
+},
+"conv114": {
+"head": "flat",
+"stream_head": false,
+"window": 54,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+5,
+3,
+3
+],
+[
+1,
+1,
+5
+],
+[
+3,
+2,
+7
+]
+],
+"workspace": 86,
+"active_last_layer": 0.602
+},
+"conv115": {
+"head": "flat",
+"stream_head": true,
+"window": 32,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+6
+],
+[
+2,
+2,
+7
+],
+[
+6,
+4,
+2
+]
+],
+"workspace": 57,
+"active_last_layer": 0.0
+},
+"conv116": {
+"head": "flat",
+"stream_head": false,
+"window": 80,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+4,
+1,
+5
+],
+[
+5,
+4,
+6
+],
+[
+7,
+4,
+2
+]
+],
+"workspace": 81,
+"active_last_layer": 0.65
+},
+"conv117": {
+"head": "gap",
+"stream_head": true,
+"window": 63,
+"stride": 9,
+"inputs": 9,
+"kernels": [
+[
+8,
+3,
+5
+],
+[
+6,
+1,
+7
+],
+[
+3,
+3,
+7
+]
+],
+"workspace": 66,
+"active_last_layer": 0.492
+},
+"conv118": {
+"head": "gap",
+"stream_head": false,
+"window": 224,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+1
+],
+[
+5,
+4,
+4
+],
+[
+7,
+4,
+2
+]
+],
+"workspace": 53,
+"active_last_layer": 0.5
+},
+"conv119": {
+"head": "gap",
+"stream_head": true,
+"window": 108,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+4,
+3,
+1
+],
+[
+7,
+3,
+7
+],
+[
+5,
+4,
+4
+]
+],
+"workspace": 50,
+"active_last_layer": 0.458
+},
+"engine0": {
+"head": "gap",
+"stream_head": false,
+"window": 18,
+"stride": 18,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+4
+],
+[
+8,
+2,
+7
+],
+[
+6,
+3,
+1
+]
+],
+"workspace": 164,
+"active_last_layer": 0.5,
+"engine_jobs": 441
+},
+"engine1": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+12
+],
+[
+8,
+3,
+12
+],
+[
+8,
+2,
+12
+]
+],
+"workspace": 456,
+"active_last_layer": 0.685,
+"engine_jobs": 0
+},
+"engine2": {
+"head": "flat",
+"stream_head": false,
+"window": 64,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+20,
+8,
+6
+],
+[
+3,
+1,
+14
+],
+[
+6,
+4,
+12
+]
+],
+"workspace": 268,
+"active_last_layer": 0.55,
+"engine_jobs": 1128
+},
+"engine3": {
+"head": "gap",
+"stream_head": false,
+"window": 32,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+4
+],
+[
+5,
+1,
+4
+],
+[
+2,
+1,
+2
+]
+],
+"workspace": 84,
+"active_last_layer": 1.0,
+"engine_jobs": 0
+},
+"engine4": {
+"head": "flat",
+"stream_head": false,
+"window": 216,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+16,
+12,
+28
+],
+[
+4,
+1,
+4
+],
+[
+6,
+3,
+28
+]
+],
+"workspace": 472,
+"active_last_layer": 0.384,
+"engine_jobs": 7908
+},
+"engine5": {
+"head": "flat",
+"stream_head": false,
+"window": 192,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+32,
+16,
+12
+],
+[
+6,
+4,
+4
+],
+[
+6,
+1,
+28
+]
+],
+"workspace": 340,
+"active_last_layer": 0.586,
+"engine_jobs": 0
+},
+"engine6": {
+"head": "gap",
+"stream_head": false,
+"window": 16,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+2
+],
+[
+1,
+1,
+2
+],
+[
+10,
+4,
+14
+]
+],
+"workspace": 84,
+"active_last_layer": 0.443,
+"engine_jobs": 420
+},
+"engine7": {
+"head": "flat",
+"stream_head": false,
+"window": 432,
+"stride": 72,
+"inputs": 9,
+"kernels": [
+[
+36,
+12,
+20
+],
+[
+5,
+3,
+12
+],
+[
+7,
+2,
+12
+]
+],
+"workspace": 512,
+"active_last_layer": 0.385,
+"engine_jobs": 0
+},
+"engine8": {
+"head": "gap",
+"stream_head": false,
+"window": 72,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+9,
+3,
+7
+],
+[
+6,
+2,
+3
+],
+[
+2,
+2,
+4
+]
+],
+"workspace": 136,
+"active_last_layer": 0.6,
+"engine_jobs": 0
+},
+"engine9": {
+"head": "flat",
+"stream_head": false,
+"window": 144,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+4
+],
+[
+2,
+1,
+12
+],
+[
+4,
+4,
+16
+]
+],
+"workspace": 232,
+"active_last_layer": 0.415,
+"engine_jobs": 7236
+},
+"engine10": {
+"head": "flat",
+"stream_head": false,
+"window": 432,
+"stride": 108,
+"inputs": 9,
+"kernels": [
+[
+24,
+12,
+12
+],
+[
+8,
+3,
+4
+],
+[
+3,
+3,
+16
+]
+],
+"workspace": 316,
+"active_last_layer": 0.635,
+"engine_jobs": 0
+},
+"engine11": {
+"head": "flat",
+"stream_head": false,
+"window": 144,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+8,
+2,
+6
+],
+[
+9,
+3,
+10
+],
+[
+4,
+4,
+2
+]
+],
+"workspace": 176,
+"active_last_layer": 0.5,
+"engine_jobs": 2754
+},
+"engine12": {
+"head": "gap",
+"stream_head": false,
+"window": 288,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+14,
+8,
+4
+],
+[
+3,
+2,
+12
+],
+[
+3,
+3,
+10
+]
+],
+"workspace": 148,
+"active_last_layer": 0.591,
+"engine_jobs": 0
+},
+"engine13": {
+"head": "flat",
+"stream_head": false,
+"window": 864,
+"stride": 72,
+"inputs": 9,
+"kernels": [
+[
+20,
+12,
+20
+],
+[
+9,
+3,
+8
+],
+[
+5,
+2,
+4
+]
+],
+"workspace": 528,
+"active_last_layer": 0.344,
+"engine_jobs": 0
+},
+"engine14": {
+"head": "gap",
+"stream_head": false,
+"window": 24,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+16
+],
+[
+3,
+1,
+28
+],
+[
+1,
+1,
+12
+]
+],
+"workspace": 220,
+"active_last_layer": 0.5,
+"engine_jobs": 3528
+},
+"engine15": {
+"head": "gap",
+"stream_head": false,
+"window": 576,
+"stride": 18,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+10
+],
+[
+9,
+3,
+10
+],
+[
+3,
+3,
+10
+]
+],
+"workspace": 536,
+"active_last_layer": 0.4,
+"engine_jobs": 0
+},
+"engine16": {
+"head": "gap",
+"stream_head": false,
+"window": 16,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+24,
+4,
+4
+],
+[
+6,
+1,
+8
+],
+[
+8,
+2,
+20
+]
+],
+"workspace": 264,
+"active_last_layer": 0.467,
+"engine_jobs": 0
+},
+"engine17": {
+"head": "flat",
+"stream_head": false,
+"window": 2048,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+16,
+4,
+14
+],
+[
+6,
+4,
+14
+],
+[
+4,
+4,
+14
+]
+],
+"workspace": 704,
+"active_last_layer": 0.574,
+"engine_jobs": 0
+},
+"engine18": {
+"head": "flat",
+"stream_head": false,
+"window": 12,
+"stride": 3,
+"inputs": 9,
+"kernels": [
+[
+3,
+3,
+1
+],
+[
+1,
+1,
+5
+],
+[
+3,
+1,
+5
+]
+],
+"workspace": 60,
+"active_last_layer": 0.575,
+"engine_jobs": 30
+},
+"engine19": {
+"head": "flat",
+"stream_head": false,
+"window": 576,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+40,
+16,
+8
+],
+[
+5,
+1,
+8
+],
+[
+5,
+4,
+16
+]
+],
+"workspace": 384,
+"active_last_layer": 0.591,
+"engine_jobs": 0
+},
+"engine20": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+7,
+3,
+1
+],
+[
+7,
+2,
+3
+],
+[
+8,
+2,
+5
+]
+],
+"workspace": 120,
+"active_last_layer": 0.769,
+"engine_jobs": 0
+},
+"engine21": {
+"head": "gap",
+"stream_head": false,
+"window": 14,
+"stride": 2,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+1
+],
+[
+4,
+1,
+4
+],
+[
+3,
+1,
+5
+]
+],
+"workspace": 72,
+"active_last_layer": 0.444,
+"engine_jobs": 420
+},
+"engine22": {
+"head": "flat",
+"stream_head": false,
+"window": 64,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+8,
+2,
+14
+],
+[
+5,
+4,
+14
+],
+[
+4,
+4,
+6
+]
+],
+"workspace": 224,
+"active_last_layer": 0.542,
+"engine_jobs": 3294
+},
+"engine23": {
+"head": "flat",
+"stream_head": false,
+"window": 288,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+24,
+8,
+4
+],
+[
+5,
+1,
+16
+],
+[
+6,
+3,
+4
+]
+],
+"workspace": 328,
+"active_last_layer": 0.483,
+"engine_jobs": 7716
+},
+"engine24": {
+"head": "flat",
+"stream_head": false,
+"window": 72,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+9,
+4,
+6
+],
+[
+4,
+3,
+2
+],
+[
+9,
+3,
+2
+]
+],
+"workspace": 108,
+"active_last_layer": 0.5,
+"engine_jobs": 108
+},
+"engine25": {
+"head": "flat",
+"stream_head": false,
+"window": 18,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+7,
+2,
+7
+],
+[
+7,
+1,
+3
+],
+[
+4,
+3,
+7
+]
+],
+"workspace": 164,
+"active_last_layer": 0.333,
+"engine_jobs": 63
+},
+"engine26": {
+"head": "gap",
+"stream_head": false,
+"window": 128,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+8,
+8,
+14
+],
+[
+4,
+4,
+4
+],
+[
+3,
+1,
+8
+]
+],
+"workspace": 120,
+"active_last_layer": 0.417,
+"engine_jobs": 0
+},
+"engine27": {
+"head": "flat",
+"stream_head": false,
+"window": 168,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+6,
+3,
+2
+],
+[
+3,
+2,
+4
+],
+[
+6,
+4,
+4
+]
+],
+"workspace": 100,
+"active_last_layer": 0.479,
+"engine_jobs": 0
+},
+"engine28": {
+"head": "flat",
+"stream_head": false,
+"window": 384,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+24,
+16,
+12
+],
+[
+3,
+2,
+16
+],
+[
+5,
+1,
+16
+]
+],
+"workspace": 472,
+"active_last_layer": 0.392,
+"engine_jobs": 0
+},
+"engine29": {
+"head": "gap",
+"stream_head": false,
+"window": 384,
+"stride": 192,
+"inputs": 9,
+"kernels": [
+[
+28,
+12,
+20
+],
+[
+6,
+4,
+8
+],
+[
+6,
+4,
+20
+]
+],
+"workspace": 432,
+"active_last_layer": 0.617,
+"engine_jobs": 0
+},
+"engine30": {
+"head": "gap",
+"stream_head": false,
+"window": 576,
+"stride": 144,
+"inputs": 9,
+"kernels": [
+[
+24,
+16,
+24
+],
+[
+4,
+3,
+4
+],
+[
+4,
+3,
+8
+]
+],
+"workspace": 304,
+"active_last_layer": 0.482,
+"engine_jobs": 11328
+},
+"engine31": {
+"head": "flat",
+"stream_head": false,
+"window": 1728,
+"stride": 192,
+"inputs": 9,
+"kernels": [
+[
+28,
+16,
+8
+],
+[
+4,
+3,
+16
+],
+[
+9,
+4,
+28
+]
+],
+"workspace": 660,
+"active_last_layer": 0.49,
+"engine_jobs": 17064
+},
+"engine32": {
+"head": "gap",
+"stream_head": false,
+"window": 40,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+10,
+4,
+5
+],
+[
+5,
+1,
+7
+],
+[
+7,
+2,
+1
+]
+],
+"workspace": 180,
+"active_last_layer": 0.143,
+"engine_jobs": 0
+},
+"engine33": {
+"head": "gap",
+"stream_head": false,
+"window": 768,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+28
+],
+[
+6,
+4,
+24
+],
+[
+8,
+2,
+20
+]
+],
+"workspace": 1204,
+"active_last_layer": 0.35,
+"engine_jobs": 0
+},
+"engine34": {
+"head": "gap",
+"stream_head": false,
+"window": 32,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+3
+],
+[
+6,
+1,
+7
+],
+[
+5,
+2,
+1
+]
+],
+"workspace": 128,
+"active_last_layer": 0.0,
+"engine_jobs": 0
+},
+"engine35": {
+"head": "gap",
+"stream_head": false,
+"window": 48,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+7
+],
+[
+5,
+3,
+1
+],
+[
+4,
+1,
+3
+]
+],
+"workspace": 96,
+"active_last_layer": 0.0,
+"engine_jobs": 1170
+},
+"engine36": {
+"head": "flat",
+"stream_head": false,
+"window": 3072,
+"stride": 128,
+"inputs": 9,
+"kernels": [
+[
+36,
+16,
+4
+],
+[
+8,
+4,
+8
+],
+[
+8,
+2,
+28
+]
+],
+"workspace": 936,
+"active_last_layer": 0.494,
+"engine_jobs": 17568
+},
+"engine37": {
+"head": "flat",
+"stream_head": false,
+"window": 216,
+"stride": 72,
+"inputs": 9,
+"kernels": [
+[
+32,
+8,
+16
+],
+[
+3,
+3,
+8
+],
+[
+4,
+3,
+28
+]
+],
+"workspace": 260,
+"active_last_layer": 0.53,
+"engine_jobs": 7884
+},
+"engine38": {
+"head": "gap",
+"stream_head": false,
+"window": 48,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+28,
+12,
+8
+],
+[
+5,
+2,
+24
+],
+[
+6,
+1,
+4
+]
+],
+"workspace": 432,
+"active_last_layer": 0.292,
+"engine_jobs": 0
+},
+"engine39": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+28,
+8,
+20
+],
+[
+6,
+2,
+16
+],
+[
+7,
+3,
+20
+]
+],
+"workspace": 560,
+"active_last_layer": 0.6,
+"engine_jobs": 5748
+},
+"engine40": {
+"head": "flat",
+"stream_head": false,
+"window": 72,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+20,
+8,
+6
+],
+[
+7,
+1,
+10
+],
+[
+6,
+3,
+6
+]
+],
+"workspace": 264,
+"active_last_layer": 0.708,
+"engine_jobs": 936
+},
+"engine41": {
+"head": "gap",
+"stream_head": false,
+"window": 8,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+12,
+2,
+14
+],
+[
+5,
+2,
+12
+],
+[
+2,
+1,
+6
+]
+],
+"workspace": 224,
+"active_last_layer": 0.389,
+"engine_jobs": 462
+},
+"engine42": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+16,
+8,
+14
+],
+[
+3,
+2,
+8
+],
+[
+4,
+2,
+6
+]
+],
+"workspace": 200,
+"active_last_layer": 0.417,
+"engine_jobs": 0
+},
+"engine43": {
+"head": "flat",
+"stream_head": false,
+"window": 12,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+14,
+2,
+4
+],
+[
+2,
+2,
+8
+],
+[
+5,
+1,
+6
+]
+],
+"workspace": 136,
+"active_last_layer": 0.472,
+"engine_jobs": 0
+},
+"engine44": {
+"head": "flat",
+"stream_head": false,
+"window": 168,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+28,
+8,
+28
+],
+[
+2,
+1,
+4
+],
+[
+9,
+3,
+4
+]
+],
+"workspace": 268,
+"active_last_layer": 0.75,
+"engine_jobs": 7248
+},
+"engine45": {
+"head": "flat",
+"stream_head": false,
+"window": 288,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+7
+],
+[
+4,
+4,
+4
+],
+[
+8,
+3,
+4
+]
+],
+"workspace": 128,
+"active_last_layer": 0.3,
+"engine_jobs": 0
+},
+"engine46": {
+"head": "gap",
+"stream_head": false,
+"window": 128,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+12,
+2,
+12
+],
+[
+4,
+4,
+12
+],
+[
+7,
+1,
+10
+]
+],
+"workspace": 400,
+"active_last_layer": 0.356,
+"engine_jobs": 3672
+},
+"engine47": {
+"head": "gap",
+"stream_head": false,
+"window": 4,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+2,
+1,
+4
+],
+[
+9,
+4,
+1
+],
+[
+2,
+1,
+3
+]
+],
+"workspace": 84,
+"active_last_layer": 0.667,
+"engine_jobs": 24
+},
+"engine48": {
+"head": "flat",
+"stream_head": false,
+"window": 384,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+8,
+4,
+12
+],
+[
+8,
+4,
+4
+],
+[
+5,
+4,
+4
+]
+],
+"workspace": 272,
+"active_last_layer": 0.438,
+"engine_jobs": 13368
+},
+"engine49": {
+"head": "flat",
+"stream_head": false,
+"window": 1008,
+"stride": 144,
+"inputs": 9,
+"kernels": [
+[
+36,
+12,
+24
+],
+[
+4,
+3,
+16
+],
+[
+10,
+4,
+8
+]
+],
+"workspace": 640,
+"active_last_layer": 0.5,
+"engine_jobs": 26040
+},
+"engine50": {
+"head": "flat",
+"stream_head": false,
+"window": 384,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+12
+],
+[
+7,
+4,
+12
+],
+[
+9,
+4,
+8
+]
+],
+"workspace": 456,
+"active_last_layer": 0.708,
+"engine_jobs": 16404
+},
+"engine51": {
+"head": "flat",
+"stream_head": false,
+"window": 64,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+4,
+6
+],
+[
+5,
+2,
+2
+],
+[
+5,
+1,
+2
+]
+],
+"workspace": 108,
+"active_last_layer": 1.0,
+"engine_jobs": 12
+},
+"engine52": {
+"head": "flat",
+"stream_head": false,
+"window": 216,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+16,
+4,
+28
+],
+[
+7,
+3,
+4
+],
+[
+6,
+3,
+20
+]
+],
+"workspace": 592,
+"active_last_layer": 0.375,
+"engine_jobs": 18000
+},
+"engine53": {
+"head": "flat",
+"stream_head": false,
+"window": 48,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+24,
+16,
+8
+],
+[
+8,
+3,
+16
+],
+[
+1,
+1,
+8
+]
+],
+"workspace": 200,
+"active_last_layer": 0.688,
+"engine_jobs": 0
+},
+"engine54": {
+"head": "gap",
+"stream_head": false,
+"window": 480,
+"stride": 96,
+"inputs": 9,
+"kernels": [
+[
+10,
+8,
+12
+],
+[
+9,
+3,
+2
+],
+[
+9,
+4,
+8
+]
+],
+"workspace": 312,
+"active_last_layer": 0.571,
+"engine_jobs": 432
+},
+"engine55": {
+"head": "flat",
+"stream_head": false,
+"window": 128,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+32,
+8,
+24
+],
+[
+7,
+1,
+20
+],
+[
+2,
+1,
+24
+]
+],
+"workspace": 864,
+"active_last_layer": 0.513,
+"engine_jobs": 10656
+},
+"engine56": {
+"head": "flat",
+"stream_head": false,
+"window": 1512,
+"stride": 54,
+"inputs": 9,
+"kernels": [
+[
+14,
+6,
+4
+],
+[
+9,
+3,
+10
+],
+[
+4,
+3,
+10
+]
+],
+"workspace": 460,
+"active_last_layer": 0.355,
+"engine_jobs": 0
+},
+"engine57": {
+"head": "gap",
+"stream_head": false,
+"window": 28,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+8,
+4,
+8
+],
+[
+5,
+1,
+24
+],
+[
+1,
+1,
+4
+]
+],
+"workspace": 148,
+"active_last_layer": 0.925,
+"engine_jobs": 0
+},
+"engine58": {
+"head": "gap",
+"stream_head": false,
+"window": 64,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+20,
+8,
+24
+],
+[
+4,
+2,
+28
+],
+[
+7,
+1,
+20
+]
+],
+"workspace": 704,
+"active_last_layer": 0.517,
+"engine_jobs": 0
+},
+"engine59": {
+"head": "gap",
+"stream_head": false,
+"window": 768,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+16,
+6,
+12
+],
+[
+7,
+4,
+10
+],
+[
+1,
+1,
+2
+]
+],
+"workspace": 276,
+"active_last_layer": 0.0,
+"engine_jobs": 10404
+},
+"engine60": {
+"head": "flat",
+"stream_head": false,
+"window": 240,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+32,
+12,
+28
+],
+[
+4,
+2,
+8
+],
+[
+8,
+2,
+4
+]
+],
+"workspace": 436,
+"active_last_layer": 0.688,
+"engine_jobs": 0
+},
+"engine61": {
+"head": "flat",
+"stream_head": false,
+"window": 24,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+2,
+1,
+3
+],
+[
+10,
+4,
+7
+],
+[
+8,
+2,
+5
+]
+],
+"workspace": 192,
+"active_last_layer": 0.52,
+"engine_jobs": 75
+},
+"engine62": {
+"head": "flat",
+"stream_head": false,
+"window": 128,
+"stride": 128,
+"inputs": 9,
+"kernels": [
+[
+12,
+8,
+10
+],
+[
+9,
+4,
+8
+],
+[
+7,
+4,
+12
+]
+],
+"workspace": 328,
+"active_last_layer": 0.514,
+"engine_jobs": 4842
+},
+"engine63": {
+"head": "gap",
+"stream_head": false,
+"window": 28,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+3,
+1,
+2
+],
+[
+6,
+4,
+5
+],
+[
+4,
+1,
+6
+]
+],
+"workspace": 116,
+"active_last_layer": 0.097,
+"engine_jobs": 126
+},
+"engine64": {
+"head": "gap",
+"stream_head": false,
+"window": 224,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+2
+],
+[
+5,
+4,
+2
+],
+[
+4,
+1,
+6
+]
+],
+"workspace": 216,
+"active_last_layer": 0.571,
+"engine_jobs": 0
+},
+"engine65": {
+"head": "gap",
+"stream_head": false,
+"window": 108,
+"stride": 18,
+"inputs": 9,
+"kernels": [
+[
+3,
+3,
+6
+],
+[
+4,
+3,
+7
+],
+[
+2,
+2,
+1
+]
+],
+"workspace": 76,
+"active_last_layer": 1.0,
+"engine_jobs": 483
+},
+"engine66": {
+"head": "gap",
+"stream_head": false,
+"window": 192,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+6
+],
+[
+7,
+2,
+2
+],
+[
+4,
+3,
+12
+]
+],
+"workspace": 220,
+"active_last_layer": 0.417,
+"engine_jobs": 540
+},
+"engine67": {
+"head": "flat",
+"stream_head": false,
+"window": 144,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+20
+],
+[
+7,
+4,
+28
+],
+[
+8,
+3,
+28
+]
+],
+"workspace": 836,
+"active_last_layer": 0.451,
+"engine_jobs": 15912
+},
+"engine68": {
+"head": "gap",
+"stream_head": false,
+"window": 144,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+1,
+1,
+5
+],
+[
+9,
+4,
+6
+],
+[
+8,
+4,
+7
+]
+],
+"workspace": 256,
+"active_last_layer": 0.56,
+"engine_jobs": 0
+},
+"engine69": {
+"head": "gap",
+"stream_head": false,
+"window": 216,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+12,
+6,
+4
+],
+[
+8,
+2,
+2
+],
+[
+7,
+3,
+6
+]
+],
+"workspace": 152,
+"active_last_layer": 0.375,
+"engine_jobs": 756
+},
+"engine70": {
+"head": "gap",
+"stream_head": false,
+"window": 48,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+8,
+4,
+6
+],
+[
+5,
+4,
+1
+],
+[
+6,
+3,
+2
+]
+],
+"workspace": 92,
+"active_last_layer": 0.0,
+"engine_jobs": 0
+},
+"engine71": {
+"head": "flat",
+"stream_head": false,
+"window": 128,
+"stride": 128,
+"inputs": 9,
+"kernels": [
+[
+24,
+16,
+16
+],
+[
+7,
+2,
+16
+],
+[
+7,
+4,
+12
+]
+],
+"workspace": 508,
+"active_last_layer": 0.567,
+"engine_jobs": 5328
+},
+"engine72": {
+"head": "gap",
+"stream_head": false,
+"window": 2560,
+"stride": 128,
+"inputs": 9,
+"kernels": [
+[
+20,
+16,
+16
+],
+[
+6,
+4,
+20
+],
+[
+4,
+2,
+8
+]
+],
+"workspace": 552,
+"active_last_layer": 0.645,
+"engine_jobs": 0
+},
+"engine73": {
+"head": "flat",
+"stream_head": false,
+"window": 432,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+24,
+16,
+28
+],
+[
+5,
+1,
+4
+],
+[
+8,
+3,
+28
+]
+],
+"workspace": 644,
+"active_last_layer": 0.467,
+"engine_jobs": 0
+},
+"engine74": {
+"head": "gap",
+"stream_head": false,
+"window": 576,
+"stride": 96,
+"inputs": 9,
+"kernels": [
+[
+24,
+12,
+16
+],
+[
+3,
+2,
+8
+],
+[
+8,
+4,
+8
+]
+],
+"workspace": 320,
+"active_last_layer": 0.475,
+"engine_jobs": 11592
+},
+"engine75": {
+"head": "gap",
+"stream_head": false,
+"window": 42,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+3,
+2,
+4
+],
+[
+7,
+3,
+4
+],
+[
+6,
+1,
+6
+]
+],
+"workspace": 156,
+"active_last_layer": 0.778,
+"engine_jobs": 0
+},
+"engine76": {
+"head": "flat",
+"stream_head": false,
+"window": 32,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+5,
+4,
+7
+],
+[
+4,
+1,
+3
+],
+[
+8,
+2,
+6
+]
+],
+"workspace": 140,
+"active_last_layer": 0.722,
+"engine_jobs": 72
+},
+"engine77": {
+"head": "gap",
+"stream_head": false,
+"window": 108,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+16,
+4,
+4
+],
+[
+5,
+1,
+24
+],
+[
+3,
+3,
+28
+]
+],
+"workspace": 396,
+"active_last_layer": 0.452,
+"engine_jobs": 10416
+},
+"engine78": {
+"head": "flat",
+"stream_head": false,
+"window": 48,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+20,
+8,
+16
+],
+[
+5,
+1,
+16
+],
+[
+3,
+2,
+16
+]
+],
+"workspace": 344,
+"active_last_layer": 0.438,
+"engine_jobs": 3648
+},
+"engine79": {
+"head": "gap",
+"stream_head": false,
+"window": 96,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+20,
+8,
+10
+],
+[
+4,
+4,
+4
+],
+[
+1,
+1,
+4
+]
+],
+"workspace": 96,
+"active_last_layer": 0.25,
+"engine_jobs": 1872
+},
+"engine80": {
+"head": "flat",
+"stream_head": false,
+"window": 30,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+4,
+3,
+4
+],
+[
+7,
+2,
+3
+],
+[
+5,
+1,
+5
+]
+],
+"workspace": 124,
+"active_last_layer": 0.244,
+"engine_jobs": 132
+},
+"engine81": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+40,
+16,
+8
+],
+[
+9,
+3,
+20
+],
+[
+1,
+1,
+8
+]
+],
+"workspace": 260,
+"active_last_layer": 0.411,
+"engine_jobs": 1896
+},
+"engine82": {
+"head": "flat",
+"stream_head": false,
+"window": 32,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+3,
+1,
+2
+],
+[
+4,
+4,
+6
+],
+[
+8,
+4,
+2
+]
+],
+"workspace": 116,
+"active_last_layer": 0.625,
+"engine_jobs": 0
+},
+"engine83": {
+"head": "flat",
+"stream_head": false,
+"window": 8,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+4,
+1,
+3
+],
+[
+10,
+4,
+4
+],
+[
+7,
+1,
+2
+]
+],
+"workspace": 128,
+"active_last_layer": 0.214,
+"engine_jobs": 198
+},
+"engine84": {
+"head": "gap",
+"stream_head": false,
+"window": 48,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+8
+],
+[
+7,
+2,
+16
+],
+[
+8,
+2,
+12
+]
+],
+"workspace": 428,
+"active_last_layer": 0.333,
+"engine_jobs": 2964
+},
+"engine85": {
+"head": "gap",
+"stream_head": false,
+"window": 384,
+"stride": 192,
+"inputs": 9,
+"kernels": [
+[
+12,
+12,
+8
+],
+[
+10,
+4,
+12
+],
+[
+7,
+4,
+12
+]
+],
+"workspace": 364,
+"active_last_layer": 0.517,
+"engine_jobs": 5640
+},
+"engine86": {
+"head": "flat",
+"stream_head": false,
+"window": 32,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+32,
+8,
+28
+],
+[
+5,
+1,
+16
+],
+[
+3,
+2,
+8
+]
+],
+"workspace": 456,
+"active_last_layer": 0.339,
+"engine_jobs": 3504
+},
+"engine87": {
+"head": "flat",
+"stream_head": false,
+"window": 16,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+8,
+2,
+3
+],
+[
+6,
+2,
+4
+],
+[
+5,
+4,
+7
+]
+],
+"workspace": 100,
+"active_last_layer": 0.286,
+"engine_jobs": 456
+},
+"engine88": {
+"head": "flat",
+"stream_head": false,
+"window": 12,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+9,
+3,
+2
+],
+[
+4,
+2,
+5
+],
+[
+1,
+1,
+4
+]
+],
+"workspace": 52,
+"active_last_layer": 1.0,
+"engine_jobs": 225
+},
+"engine89": {
+"head": "gap",
+"stream_head": false,
+"window": 192,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+28,
+8,
+16
+],
+[
+2,
+2,
+20
+],
+[
+4,
+4,
+28
+]
+],
+"workspace": 252,
+"active_last_layer": 0.49,
+"engine_jobs": 9912
+},
+"engine90": {
+"head": "gap",
+"stream_head": false,
+"window": 64,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+10
+],
+[
+8,
+4,
+6
+],
+[
+6,
+1,
+4
+]
+],
+"workspace": 276,
+"active_last_layer": 0.481,
+"engine_jobs": 708
+},
+"engine91": {
+"head": "flat",
+"stream_head": false,
+"window": 36,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+5,
+1,
+7
+],
+[
+3,
+1,
+2
+],
+[
+9,
+4,
+1
+]
+],
+"workspace": 104,
+"active_last_layer": 0.667,
+"engine_jobs": 0
+},
+"engine92": {
+"head": "gap",
+"stream_head": false,
+"window": 144,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+36,
+12,
+28
+],
+[
+3,
+2,
+20
+],
+[
+6,
+1,
+4
+]
+],
+"workspace": 504,
+"active_last_layer": 0.469,
+"engine_jobs": 5040
+},
+"engine93": {
+"head": "flat",
+"stream_head": false,
+"window": 40,
+"stride": 8,
+"inputs": 9,
+"kernels": [
+[
+24,
+4,
+28
+],
+[
+2,
+2,
+24
+],
+[
+1,
+1,
+16
+]
+],
+"workspace": 208,
+"active_last_layer": 0.542,
+"engine_jobs": 0
+},
+"engine94": {
+"head": "gap",
+"stream_head": false,
+"window": 4,
+"stride": 2,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+3
+],
+[
+6,
+1,
+2
+],
+[
+7,
+1,
+2
+]
+],
+"workspace": 72,
+"active_last_layer": 0.7,
+"engine_jobs": 0
+},
+"engine95": {
+"head": "gap",
+"stream_head": false,
+"window": 60,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+8,
+4,
+4
+],
+[
+8,
+3,
+2
+],
+[
+2,
+1,
+1
+]
+],
+"workspace": 96,
+"active_last_layer": 1.0,
+"engine_jobs": 867
+},
+"engine96": {
+"head": "gap",
+"stream_head": false,
+"window": 576,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+28,
+12,
+28
+],
+[
+2,
+2,
+20
+],
+[
+8,
+2,
+4
+]
+],
+"workspace": 480,
+"active_last_layer": 0.719,
+"engine_jobs": 0
+},
+"engine97": {
+"head": "gap",
+"stream_head": false,
+"window": 24,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+16,
+4,
+16
+],
+[
+8,
+3,
+16
+],
+[
+3,
+2,
+20
+]
+],
+"workspace": 404,
+"active_last_layer": 0.487,
+"engine_jobs": 3108
+},
+"engine98": {
+"head": "flat",
+"stream_head": false,
+"window": 32,
+"stride": 32,
+"inputs": 9,
+"kernels": [
+[
+6,
+4,
+2
+],
+[
+8,
+2,
+2
+],
+[
+4,
+4,
+5
+]
+],
+"workspace": 60,
+"active_last_layer": 0.533,
+"engine_jobs": 0
+},
+"engine99": {
+"head": "gap",
+"stream_head": false,
+"window": 48,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+4,
+4,
+12
+],
+[
+1,
+1,
+12
+],
+[
+6,
+1,
+10
+]
+],
+"workspace": 280,
+"active_last_layer": 0.453,
+"engine_jobs": 4284
+},
+"engine100": {
+"head": "gap",
+"stream_head": false,
+"window": 1440,
+"stride": 72,
+"inputs": 9,
+"kernels": [
+[
+8,
+8,
+4
+],
+[
+7,
+3,
+28
+],
+[
+4,
+3,
+8
+]
+],
+"workspace": 448,
+"active_last_layer": 0.515,
+"engine_jobs": 25344
+},
+"engine101": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+16,
+6,
+10
+],
+[
+8,
+2,
+6
+],
+[
+5,
+2,
+4
+]
+],
+"workspace": 268,
+"active_last_layer": 0.583,
+"engine_jobs": 1740
+},
+"engine102": {
+"head": "gap",
+"stream_head": false,
+"window": 48,
+"stride": 16,
+"inputs": 9,
+"kernels": [
+[
+6,
+2,
+2
+],
+[
+8,
+4,
+6
+],
+[
+4,
+2,
+2
+]
+],
+"workspace": 100,
+"active_last_layer": 0.5,
+"engine_jobs": 0
+},
+"engine103": {
+"head": "flat",
+"stream_head": false,
+"window": 8,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+5,
+2,
+2
+],
+[
+5,
+2,
+6
+],
+[
+2,
+1,
+5
+]
+],
+"workspace": 68,
+"active_last_layer": 0.75,
+"engine_jobs": 60
+},
+"engine104": {
+"head": "gap",
+"stream_head": false,
+"window": 1008,
+"stride": 36,
+"inputs": 9,
+"kernels": [
+[
+12,
+4,
+16
+],
+[
+3,
+3,
+24
+],
+[
+6,
+3,
+8
+]
+],
+"workspace": 584,
+"active_last_layer": 0.671,
+"engine_jobs": 58464
+},
+"engine105": {
+"head": "gap",
+"stream_head": false,
+"window": 36,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+2,
+2,
+14
+],
+[
+3,
+1,
+6
+],
+[
+4,
+2,
+14
+]
+],
+"workspace": 264,
+"active_last_layer": 0.654,
+"engine_jobs": 0
+},
+"engine106": {
+"head": "gap",
+"stream_head": false,
+"window": 144,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+12,
+8,
+16
+],
+[
+5,
+2,
+16
+],
+[
+5,
+3,
+8
+]
+],
+"workspace": 368,
+"active_last_layer": 0.458,
+"engine_jobs": 5928
+},
+"engine107": {
+"head": "flat",
+"stream_head": false,
+"window": 16,
+"stride": 2,
+"inputs": 9,
+"kernels": [
+[
+10,
+2,
+6
+],
+[
+2,
+1,
+10
+],
+[
+3,
+1,
+12
+]
+],
+"workspace": 200,
+"active_last_layer": 0.368,
+"engine_jobs": 456
+},
+"engine108": {
+"head": "flat",
+"stream_head": false,
+"window": 768,
+"stride": 96,
+"inputs": 9,
+"kernels": [
+[
+18,
+6,
+8
+],
+[
+6,
+4,
+8
+],
+[
+4,
+4,
+8
+]
+],
+"workspace": 228,
+"active_last_layer": 0.575,
+"engine_jobs": 0
+},
+"engine109": {
+"head": "gap",
+"stream_head": false,
+"window": 1152,
+"stride": 96,
+"inputs": 9,
+"kernels": [
+[
+20,
+16,
+28
+],
+[
+6,
+3,
+12
+],
+[
+4,
+2,
+16
+]
+],
+"workspace": 664,
+"active_last_layer": 0.426,
+"engine_jobs": 0
+},
+"engine110": {
+"head": "gap",
+"stream_head": false,
+"window": 168,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+7,
+4,
+2
+],
+[
+8,
+2,
+6
+],
+[
+5,
+3,
+7
+]
+],
+"workspace": 160,
+"active_last_layer": 0.302,
+"engine_jobs": 1296
+},
+"engine111": {
+"head": "flat",
+"stream_head": false,
+"window": 96,
+"stride": 12,
+"inputs": 9,
+"kernels": [
+[
+5,
+3,
+2
+],
+[
+6,
+1,
+1
+],
+[
+10,
+4,
+4
+]
+],
+"workspace": 88,
+"active_last_layer": 0.659,
+"engine_jobs": 192
+},
+"engine112": {
+"head": "gap",
+"stream_head": false,
+"window": 336,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+9,
+4,
+1
+],
+[
+8,
+4,
+5
+],
+[
+8,
+3,
+5
+]
+],
+"workspace": 152,
+"active_last_layer": 0.2,
+"engine_jobs": 1245
+},
+"engine113": {
+"head": "gap",
+"stream_head": false,
+"window": 120,
+"stride": 24,
+"inputs": 9,
+"kernels": [
+[
+3,
+3,
+2
+],
+[
+7,
+2,
+5
+],
+[
+10,
+4,
+7
+]
+],
+"workspace": 168,
+"active_last_layer": 0.735,
+"engine_jobs": 0
+},
+"engine114": {
+"head": "gap",
+"stream_head": false,
+"window": 8,
+"stride": 4,
+"inputs": 9,
+"kernels": [
+[
+28,
+4,
+4
+],
+[
+3,
+1,
+4
+],
+[
+7,
+1,
+12
+]
+],
+"workspace": 160,
+"active_last_layer": 0.517,
+"engine_jobs": 0
+},
+"engine115": {
+"head": "flat",
+"stream_head": false,
+"window": 432,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+28,
+12,
+24
+],
+[
+5,
+2,
+8
+],
+[
+3,
+2,
+28
+]
+],
+"workspace": 596,
+"active_last_layer": 0.482,
+"engine_jobs": 13152
+},
+"engine116": {
+"head": "gap",
+"stream_head": false,
+"window": 42,
+"stride": 6,
+"inputs": 9,
+"kernels": [
+[
+10,
+6,
+14
+],
+[
+6,
+1,
+14
+],
+[
+7,
+1,
+6
+]
+],
+"workspace": 428,
+"active_last_layer": 0.667,
+"engine_jobs": 0
+},
+"engine117": {
+"head": "flat",
+"stream_head": false,
+"window": 2048,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+32,
+8,
+24
+],
+[
+8,
+4,
+8
+],
+[
+2,
+2,
+12
+]
+],
+"workspace": 848,
+"active_last_layer": 0.331,
+"engine_jobs": 65352
+},
+"engine118": {
+"head": "flat",
+"stream_head": false,
+"window": 192,
+"stride": 48,
+"inputs": 9,
+"kernels": [
+[
+20,
+16,
+20
+],
+[
+6,
+1,
+24
+],
+[
+4,
+3,
+8
+]
+],
+"workspace": 504,
+"active_last_layer": 0.641,
+"engine_jobs": 7212
+},
+"engine119": {
+"head": "flat",
+"stream_head": false,
+"window": 320,
+"stride": 64,
+"inputs": 9,
+"kernels": [
+[
+20,
+8,
+20
+],
+[
+7,
+2,
+24
+],
+[
+6,
+4,
+4
+]
+],
+"workspace": 628,
+"active_last_layer": 0.722,
+"engine_jobs": 15672
+}
+}

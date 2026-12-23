@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -26,8 +27,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HW = ROOT.parent / "Fault_V2_Diamond" / "fault-v"
-DATA = ROOT.parent / "Fault_V2_Diamond" / "data" / "derived" / "g10b"
+DRIVE = Path("E:/Codex") if os.name == "nt" else Path("/mnt/e/Codex")
+HW = DRIVE / "Fault_V2_Diamond" / "fault-v"
+DATA = DRIVE / "Fault_V2_Diamond" / "data" / "derived" / "g10b"
 PIN = "3b79424"
 RUNS = {
     "ecg": ("v2/evidence/runs/g10b_frozen_20261221T015517Z_2f2a079", DATA / "frozen" / "runs", 720),

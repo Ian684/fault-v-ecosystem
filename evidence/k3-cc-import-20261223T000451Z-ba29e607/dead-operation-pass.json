@@ -1,0 +1,212 @@
+{
+  "before": {
+    "format": "faultcc-ir/1",
+    "opset": 13,
+    "source_sha256": "aeb29e444ed5612fec6ab304898f5d9d5182dfe1cf07b8dc598fcaa80bfbadcb",
+    "input": "features",
+    "outputs": [
+      "logits",
+      "class"
+    ],
+    "tensors": {
+      "features": {
+        "dtype": "i8",
+        "shape": [
+          1,
+          2
+        ]
+      },
+      "weights": {
+        "dtype": "i8",
+        "shape": [
+          2,
+          2
+        ],
+        "constant": [
+          1,
+          -1,
+          -2,
+          2
+        ]
+      },
+      "bias": {
+        "dtype": "i32",
+        "shape": [
+          2
+        ],
+        "constant": [
+          0,
+          0
+        ]
+      },
+      "products": {
+        "dtype": "i32",
+        "shape": [
+          1,
+          2
+        ]
+      },
+      "logits": {
+        "dtype": "i32",
+        "shape": [
+          1,
+          2
+        ]
+      },
+      "class": {
+        "dtype": "i64",
+        "shape": [
+          1
+        ]
+      },
+      "unused": {
+        "dtype": "i32",
+        "shape": [
+          1,
+          2
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "op": "MatMulInteger",
+        "inputs": [
+          "features",
+          "weights"
+        ],
+        "output": "products",
+        "attributes": {}
+      },
+      {
+        "op": "Add",
+        "inputs": [
+          "products",
+          "bias"
+        ],
+        "output": "logits",
+        "attributes": {}
+      },
+      {
+        "op": "ArgMax",
+        "inputs": [
+          "logits"
+        ],
+        "output": "class",
+        "attributes": {
+          "axis": 1,
+          "keepdims": 0
+        }
+      },
+      {
+        "op": "Add",
+        "inputs": [
+          "logits",
+          "bias"
+        ],
+        "output": "unused",
+        "attributes": {}
+      }
+    ]
+  },
+  "after": {
+    "format": "faultcc-ir/1",
+    "opset": 13,
+    "source_sha256": "aeb29e444ed5612fec6ab304898f5d9d5182dfe1cf07b8dc598fcaa80bfbadcb",
+    "input": "features",
+    "outputs": [
+      "logits",
+      "class"
+    ],
+    "tensors": {
+      "features": {
+        "dtype": "i8",
+        "shape": [
+          1,
+          2
+        ]
+      },
+      "weights": {
+        "dtype": "i8",
+        "shape": [
+          2,
+          2
+        ],
+        "constant": [
+          1,
+          -1,
+          -2,
+          2
+        ]
+      },
+      "bias": {
+        "dtype": "i32",
+        "shape": [
+          2
+        ],
+        "constant": [
+          0,
+          0
+        ]
+      },
+      "products": {
+        "dtype": "i32",
+        "shape": [
+          1,
+          2
+        ]
+      },
+      "logits": {
+        "dtype": "i32",
+        "shape": [
+          1,
+          2
+        ]
+      },
+      "class": {
+        "dtype": "i64",
+        "shape": [
+          1
+        ]
+      },
+      "unused": {
+        "dtype": "i32",
+        "shape": [
+          1,
+          2
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "op": "MatMulInteger",
+        "inputs": [
+          "features",
+          "weights"
+        ],
+        "output": "products",
+        "attributes": {}
+      },
+      {
+        "op": "Add",
+        "inputs": [
+          "products",
+          "bias"
+        ],
+        "output": "logits",
+        "attributes": {}
+      },
+      {
+        "op": "ArgMax",
+        "inputs": [
+          "logits"
+        ],
+        "output": "class",
+        "attributes": {
+          "axis": 1,
+          "keepdims": 0
+        }
+      }
+    ]
+  },
+  "reference_vectors": 25
+}

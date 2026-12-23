@@ -1,0 +1,84 @@
+{
+  "format": "faultcc-ir/1",
+  "opset": 13,
+  "source_sha256": "3d14f48da09fa993be716499093f2347291f4b8bf5dfef393d2f4c68792bad1b",
+  "input": "features",
+  "outputs": [
+    "products",
+    "class"
+  ],
+  "tensors": {
+    "features": {
+      "dtype": "i8",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "weights": {
+      "dtype": "i8",
+      "shape": [
+        2,
+        2
+      ],
+      "constant": [
+        1,
+        -1,
+        -2,
+        2
+      ]
+    },
+    "bias": {
+      "dtype": "i32",
+      "shape": [
+        2
+      ],
+      "constant": [
+        0,
+        0
+      ]
+    },
+    "products": {
+      "dtype": "i8",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "biased": {
+      "dtype": "i32",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "class": {
+      "dtype": "i64",
+      "shape": [
+        1
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "op": "MatMulInteger",
+      "inputs": [
+        "features",
+        "weights"
+      ],
+      "output": "products",
+      "attributes": {}
+    },
+    {
+      "op": "ArgMax",
+      "inputs": [
+        "products"
+      ],
+      "output": "class",
+      "attributes": {
+        "axis": 1,
+        "keepdims": 0
+      }
+    }
+  ]
+}

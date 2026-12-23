@@ -15,8 +15,7 @@ Used on 2026-12-19 instead of the SSH key and sudo rule. The owner signs in to t
    after reading (the key is no longer on the agent's command line), and starts with a space so bash does not keep it
    in the history. Since 2026-12-22 the agent takes `RELAY KEY_FILE [FIRST_JOB]`.
 3. Host, with `FV_BOARD_RELAY=http://192.168.2.1:48232` and `FV_BOARD_RELAY_DIR` set:
-   `tests/run_v2_board.py --target fv2-pynq-h2t-k4_62`, then the REL01 profile with `--board` (also set
-   `FV_O05_SAMPLES` and `WSLENV` as in the REL01 section; do not pass a relative `--compiler-python`).
+   `tests/run_v2_board.py --target fv2-pynq-h2t-k4_62`, then the REL01 profile with `--board`.
    Start the relay with both `FV_BOARD_RELAY` and `FV_BOARD_RELAY_DIR` set (without `FV_BOARD_RELAY` the folder is
    not read). If the agent stops with exit 3 ("result delivery failed for job N"), job N ran but its result was not
    stored: check what it did before going on, then restart the agent with the line from
@@ -62,13 +61,10 @@ unanswered owner inputs, but stops on bad, stale or missing evidence. `--board` 
 `python -B tests/dry_release_board.py` and `python -B tests/run_v2_board_reaudit.py`.
 
 1. Use the local main checkout at the release commit. Check that Ubuntu-D has the complete host environment
-   (NumPy, ONNX, host GCC, RISC-V tools), Vivado is available on Windows and the archived Scenario B samples
-   and hardware audit data are present. The Linux suite must have zero skips. Set the ADR 0028 sample path
-   in PowerShell and pass it through to WSL. Use an unused checkout name.
+   (NumPy, ONNX, host GCC, RISC-V tools), Vivado is available on Windows and the hardware audit data are
+   present. The profile stops if a unit test ran on neither host (ADR 0055). Use an unused checkout name.
 
 ```powershell
-$env:FV_O05_SAMPLES = 'E:\Codex\fault-v-ecosystem\.tooling\k3-cc-native-20261204T094530Z-81baa670'
-$env:WSLENV = "FV_O05_SAMPLES/p:" + $env:WSLENV
 $spec = 'C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md'
 $clean = ".tooling/release-$(git rev-parse --short HEAD)-board"
 git worktree add --detach $clean HEAD

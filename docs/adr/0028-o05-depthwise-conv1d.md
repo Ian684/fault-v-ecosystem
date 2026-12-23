@@ -27,11 +27,11 @@ runs twice on pinned RTL. The regression compares all four .fvp hashes with
 the [pre-change receipt](../../evidence/k3-cc-applied-kernels-20261210T040055Z-01714da7/receipt.json)
 and checks generated C, GPIO bytes and memory plans.
 
-Reproduce in the FaultCC environment with Ubuntu-D and the archived tune
-windows. Set FV_O05_SAMPLES to the same samples directory for unittest discovery.
+Reproduce in the FaultCC environment with Ubuntu-D. Since 2026-12-23 the tune windows come from the evidence
+folder, and the Linux host suite always runs the package comparison and the FaultSim cases (ADR 0055).
 
 ```powershell
-python -B tests/run_cc_depthwise.py --samples E:/Codex/fault-v-ecosystem/.tooling/k3-cc-native-20261204T094530Z-81baa670 --hardware E:/Codex/Fault_V2_Diamond/fault-v --verilator-wsl Ubuntu-D
+python -B tests/run_cc_depthwise.py --hardware E:/Codex/Fault_V2_Diamond/fault-v --verilator-wsl Ubuntu-D
 ```
 
 The [initial run](../../evidence/o05-depthwise-20261213T125541Z-a049daea/receipt.json)
