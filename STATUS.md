@@ -5,13 +5,14 @@
 ## 現在的狀態
 
 - 必驗 80 項全部 PASS。選配 8 項：6 PASS、2 REJECTED_OPTIONAL（O03、O04）。
-- 發行檢查：`RELEASE_CANDIDATE`，沒有阻擋。候選的意思是技術和證據都齊了，還差 owner 核准最後版的 FINAL_REPORT；核准後才能寫 `ECOSYSTEM_COMPLETE`。
+- 發行檢查：`RELEASE_CANDIDATE`，沒有阻擋。候選的意思是技術和證據都齊了，還差下表的事；做完才能寫 `ECOSYSTEM_COMPLETE`。
 - 只在本機開發，沒有 remote，沒有 push、tag 或發布。
 - 生態系最近一次上板是 2026-12-23（LAB04 的六種基準，加上發行流程的 K4_75 17 個案例），做完已清除，沒有留下檔案、金鑰或權限。
 
 | 還沒完成 | 在等誰 | 等什麼 |
 |---|---|---|
-| FINAL_REPORT 最後版（REL05 再核准） | owner | 現有的報告還寫著 76 PASS。更新稿核准後，用那個 commit 產生最後的發行包 |
+| 舊韌體的計數錯誤 | owner | 規格 16.3 要求結案時沒有未解的 High 錯誤，REL01 也有同樣的條件。釘選的 2.0 韌體在同一個串流超過 2^32 個取樣（16 kHz 約 74 小時）後，`fast_gap` 版本會無聲地給錯類別。硬體端把它判為 High，已在 `adf656b` 修好，這裡還沒換。預設的 `state` 版本不受影響。要決定換韌體重驗，或加保護後當作已知限制 |
+| FINAL_REPORT 最後版（REL05 再核准） | owner | owner 在 2026-12-23 核准了更新稿，但當時沒有被告知上面這個衝突，所以還沒有套用。決定後連同那一條限制的寫法一起定案，再產生最後的發行包 |
 
 同樣的內容可以隨時重算：`python -B fv.py lab release-check --target fv1-asic-core --spec <規格檔> --explain`，或在 FaultStudio 按「核對發行進度」。
 

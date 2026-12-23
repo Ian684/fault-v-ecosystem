@@ -5,7 +5,7 @@
 ## 現況
 
 - 驗收矩陣：80 項必驗全部 PASS；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
-- 發行檢查 `RELEASE_CANDIDATE`，沒有阻擋。只差 owner 核准最後版的 FINAL_REPORT。
+- 發行檢查 `RELEASE_CANDIDATE`，程式沒有列出阻擋。但程式不檢查「沒有未解的 High 錯誤」這個條件，見 B 節第一項。
 - 2.0 目標兩個都是 ACTIVE：預設 `fv2-pynq-k4_75` @ `f7272017`，選用 `fv2-pynq-h2t-k4_62` @ `80e8693`（ADR 0045）。
 - 實板：最近一次是 2026-12-23 的 LAB04 六種基準（ADR 0057）和 REL01 的 K4_75 17 個案例（ADR 0044 中繼）。做完已清除，伺服器停止，金鑰刪除。
 
@@ -48,8 +48,10 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ### B. 等 owner
 
-- 要不要把 2.0 的釘選換成新版韌體（`ea5d701` 的兩份目標檔）。建議先不換：現有的實板證據綁在舊版，等下一次上板前再換。
-- 核准最後版的 FINAL_REPORT（REL05）。更新稿在 `.tooling/final-report-20261223/`（不在 Git 裡）。核准後：存 `evidence/owner-approval-<date>-rel05-<tag>/`、換掉 FINAL_REPORT、更新 REL05 和 STATUS，提交，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 從那個 commit 產生最後的發行包。push 和發布要另外核准。
+- **結案前要決定**：釘選的舊韌體有硬體端判為 High 的計數錯誤（硬體 ADR-0038，這裡 ADR 0050），規格 16.3 和 REL01 不允許結案時還有未解的 High。兩條路：
+  1. 加保護：`fast_gap` 要明確接受重啟期限才能編譯，寫新的 ADR，把它定為已知限制，再由 owner 核准 FINAL_REPORT 那一條的新寫法。
+  2. 換成 `ea5d701` 的兩份目標檔：24 列引用的 2.0 收據要在新釘選上重跑，兩個目標都要再上板，owner 要重新作見證。
+- FINAL_REPORT 最後版：owner 在 2026-12-23 核准了更新稿，但當時不知道上面的衝突，所以還沒套用。稿子和核准紀錄在 `.tooling/final-report-20261223/`（不在 Git 裡）。決定後：存 `evidence/owner-approval-<date>-rel05-<tag>/`、換掉 FINAL_REPORT、更新 REL05 和 STATUS，提交，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 從那個 commit 產生最後的發行包。push 和發布要另外核准。
 - 實板見證已完成（`owner-board-attestation-20261223T092551Z-f51bac37`，20 次執行）。之後若有驗收列引用新的實板執行，見證會變成 `PHYSICAL_ATTESTATION_OUTDATED`，要請 owner 重新回答。任何人都不可代 owner 填答案。
 - 下一次上板的同意。中繼 agent 用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
 
