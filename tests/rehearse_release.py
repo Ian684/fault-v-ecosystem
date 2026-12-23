@@ -174,8 +174,8 @@ def main():
         answered = clone / "evidence" / attested / "receipt.json"
         approval = clone / "evidence" / json.loads(lock.read_bytes())["format_approval"]["run_id"] / "receipt.json"
         named = {run_id for row in rows for run_id in row["evidence_ids"].split()}
-        cited, behind = (clone / "evidence" / next(run_id for run_id in answers["runs"] if (run_id in named) is direct)
-                         / "receipt.json" for direct in (True, False))
+        cited, behind = (next((clone / "evidence" / run_id / "receipt.json" for run_id in answers["runs"]
+                               if (run_id in named) is direct), None) for direct in (True, False))
         listed = json.loads(answered.read_bytes())
 
         def shrink():
@@ -196,14 +196,17 @@ def main():
             "a required row is removed": lambda: write_ledger(clone, read_ledger(clone)[1:]),
             "a cited raw file is deleted": cited.unlink,
             "a cited raw file is changed": lambda: cited.write_bytes(cited.read_bytes() + b" "),
-            "a board run behind a re-audit is changed": lambda: behind.write_bytes(behind.read_bytes() + b" "),
             "the owner's approval of the form is changed": lambda: approval.write_bytes(approval.read_bytes() + b" "),
             "the attestation is changed": lambda: answered.write_bytes(answered.read_bytes() + b" "),
             "the attestation omits a cited run": shrink,
             "the attestation lock is removed": lock.unlink,
         }
+        if behind:
+            controls["a board run behind a re-audit is changed"] = lambda: behind.write_bytes(behind.read_bytes() + b" ")
+        else:
+            step("control", "left out: the table cites every listed board run itself, none stands only behind a re-audit")
         for name, tamper in controls.items():
-            saved = {path: path.read_bytes() for path in (ledger, lock, answered, cited, behind, approval)}
+            saved = {path: path.read_bytes() for path in (ledger, lock, answered, cited, behind, approval) if path}
             tamper()
             done = subprocess.run([str(part) for part in [*python, clone / "fv.py", "lab", "release-check", *TARGET,
                                                           "--spec", spec]], cwd=clone, capture_output=True, env=ENV)

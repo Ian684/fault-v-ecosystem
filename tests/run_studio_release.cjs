@@ -18,8 +18,16 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const receiptOf = async (run) => JSON.parse(await fs.readFile(path.join(root, "evidence", run, "receipt.json"), "utf8"));
 const LEDGER = `
 import csv, json
+from pathlib import Path
 rows = list(csv.DictReader(open("docs/acceptance/ACCEPTANCE.csv", encoding="utf-8", newline="")))
-print(json.dumps([[r["id"], r["tier"], r["status"], r["limitations"].rsplit("Waiting on: ", 1)[-1]] for r in rows]))
+# The owner's attestation is up to date when it lists every board run that the table cites, with the same hash.
+lock = Path("contracts/board_attestation.lock.json")
+listed = json.loads(Path("evidence", json.loads(lock.read_bytes())["attestation"]["run_id"], "receipt.json").read_bytes())["runs"] if lock.exists() else {}
+cited = {run: digest for r in rows for run, digest in zip(r["evidence_ids"].split(), r["artifact_hashes"].split())}
+board = {run: digest for run, digest in cited.items()
+         if json.loads(Path("evidence", run, "receipt.json").read_bytes()).get("evidence_level") in ("BOARD", "BOARD_MEASURED")}
+print(json.dumps({"attested": bool(board) and all(listed.get(run) == digest for run, digest in board.items()), "rows":
+    [[r["id"], r["tier"], r["status"], r["limitations"].rsplit("Waiting on: ", 1)[-1]] for r in rows]}))
 `;
 
 async function start(extra) {
@@ -59,7 +67,7 @@ async function main() {
       "tests/run_studio_release.cjs"]) {
       receipt.software_sha256[name] = hash(await fs.readFile(path.join(root, name)));
     }
-    const ledger = JSON.parse(execFileSync(python, ["-B", "-c", LEDGER], { cwd: root, encoding: "utf8" }));
+    const { attested, rows: ledger } = JSON.parse(execFileSync(python, ["-B", "-c", LEDGER], { cwd: root, encoding: "utf8" }));
     const count = (tier, status) => ledger.filter((r) => r[1] === tier && (!status || r[2] === status)).length;
     const open = ledger.filter((r) => r[1] === "E" && r[2] !== "PASS");
     services.push(...await Promise.all([start([]), start(["--spec", spec])]));
@@ -76,7 +84,6 @@ async function main() {
       await page.locator("#load-release").click();
       await page.locator("#release-result").waitFor({ timeout: 180000 });
       const rows = await page.locator("#release-rows tr").evaluateAll((list) => list.map((tr) => [...tr.children].map((c) => c.textContent)));
-      const attested = await fs.stat(path.join(root, "contracts/board_attestation.lock.json")).then(() => true, () => false);
       const wanted = [...open.map((r) => r[0]), ...(attested ? [] : ["實板見證"]), ...(withSpec ? [] : ["驗收矩陣"])];
       assert.deepEqual(rows.map((r) => r[0]), wanted);
       open.forEach((r, k) => assert.equal(`${rows[k][2]}: ${rows[k][3]}`, r[3]));
