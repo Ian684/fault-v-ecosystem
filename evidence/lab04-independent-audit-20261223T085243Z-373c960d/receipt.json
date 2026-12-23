@@ -1,0 +1,28 @@
+{
+ "run_id": "lab04-independent-audit-20261223T085243Z-373c960d",
+ "exit": 0,
+ "evidence_level": "BOARD_RECORD_REVIEW",
+ "receipts": {
+  "lab04-board-20261223T084854Z-57f608fc": {
+   "receipt_sha256": "f57b2bf5afabfbf27ab1e9fe07978506192d472d4341c587a503e24c93866342"
+  }
+ },
+ "scope": "the hardware session's audit of the archived traces, repeated here byte for byte; nothing was simulated again",
+ "auditor": "Claude session of the hardware repository, an AI tool",
+ "audits": {
+  "board.json": {
+   "hardware_commit": "9be030dc2bb81c61f0dfa157f1369fbc8678a777",
+   "folder": "v2/evidence/runs/lab04_board_audit_20261223T085040Z_5a465c",
+   "sha256": "82323fa008f40400541c0ddee5b81973948df02fb6ade8a8ee11bfcdb6dd70e1",
+   "ecosystem_commit": "ca9d6b47df20d3c45f6ba2c5a3e58a3e76ec1658",
+   "audits": "lab04-board-20261223T084854Z-57f608fc",
+   "repeated_byte_for_byte": true
+  }
+ },
+ "software_sha256": {
+  "tests/check_lab04_audit.py": "06ac779f2b4d657702e010792294c1bbb0dd42f5364725bcf140025b160b97d4"
+ },
+ "files_sha256": {
+  "board.json": "82323fa008f40400541c0ddee5b81973948df02fb6ade8a8ee11bfcdb6dd70e1"
+ }
+}

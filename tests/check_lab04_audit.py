@@ -20,7 +20,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 PROGRAMS = "v2/benchmarks/lab04_audit"
 FORMS = {"audit.json": ("audit.py", "run"), "extension_pilot.json": ("extension.py", "pilot"),
-         "extension_simulation.json": ("extension.py", "simulation"), "extension_board.json": ("extension.py", "board")}
+         "extension_simulation.json": ("extension.py", "simulation"), "board.json": ("extension.py", "board")}
 SAME = ("base", "candidate", "model", "hop", "hops", "primary", "n_units", "n_ok", "failed_or_missing", "cycles", "median", "verdict")
 ENV = os.environ | dict(OPENBLAS_NUM_THREADS="1", GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="safe.directory", GIT_CONFIG_VALUE_0="*")
 
@@ -92,7 +92,7 @@ def main():
     audits = {name: record for (*_, name), (_, record) in zip(jobs, results)}
     # A review of a board run names that run, so that the owner's board attestation lists it (ADR 0047).
     board = {audits[name]["audits"]: dict(receipt_sha256=sha(git(ROOT, "show", "{ecosystem_commit}:evidence/{audits}/receipt.json".format(**audits[name]))))
-             for name in audits if name == "extension_board.json"}
+             for name in audits if name == "board.json"}
     receipt = dict(run_id=folder.name, exit=0, evidence_level="BOARD_RECORD_REVIEW" if board else "SIM", **(dict(receipts=board) if board else {}),
                    scope="the hardware session's audit of the archived traces, repeated here byte for byte; nothing was simulated again",
                    auditor="Claude session of the hardware repository, an AI tool", audits=audits,

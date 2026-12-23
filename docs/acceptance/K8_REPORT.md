@@ -26,9 +26,18 @@ Each of two v1 RTL boots covered 8 standalone speech inputs, 12 standalone beari
 
 ## Scenario D · Research pipeline
 
-Independent B3 reruns match the upstream flat and GAP full-recompute summaries, including the 16 window cycles and classifications for each model. Three external PicoRV32 settings also have independent FPGA synthesis receipts and audited Pareto outputs. Full shared baselines, ablation and H2 remain open. [B3 comparison](../../evidence/k5-g3-dense-match-20261204T125335Z-6f1089bc/receipt.json) · [FPGA design exploration](../../evidence/k5-sweep-validation-20261204T115706Z-3fc48091/receipt.json)
+Independent B3 reruns match the upstream flat and GAP full-recompute summaries, including the 16 window cycles and classifications for each model. Three external PicoRV32 settings also have independent FPGA synthesis receipts and audited Pareto outputs. [B3 comparison](../../evidence/k5-g3-dense-match-20261204T125335Z-6f1089bc/receipt.json) · [FPGA design exploration](../../evidence/k5-sweep-validation-20261204T115706Z-3fc48091/receipt.json)
 
 FaultStudio presents the audited G6 head-cycle medians and the G7 LUT/estimated-latency frontier. Chromium checked the rendered values and scope labels. The reader rejected altered copies of a receipt, a G6 RTL log and the recomputed G7 results. [Browser receipt](../../evidence/k6-studio-demo-20261207T103123Z-eff86fe6/receipt.json) · [Rejection receipt](../../evidence/k8-studio-d-negative-20261207T103144Z-ea60db51/receipt.json)
+
+All parts of the scenario are complete since 2026-12-23:
+
+| Part | Where it is recomputed |
+|---|---|
+| Strong baselines | [LAB04 report](LAB04_REPORT.md): six baselines on 30 ECG patients, registered before the run |
+| Ablation | G10 on speech and G10b on ECG (row LAB11) |
+| PPA | H2 ([ADR 0033](../adr/0033-g9-gate-e41-e43-audit.md), [ADR 0035](../adr/0035-g9-e44-e45-audit.md)) and H2C ([ADR 0053](../adr/0053-h2c-core-signoff-audit.md), [ADR 0056](../adr/0056-h2c-final-chip-audit.md)); routed layouts, no silicon |
+| Design-space exploration | 13 registered FPGA configurations (G7), the layout trials (G9 E44), the H2 routing history (row LAB12) |
 
 ## Integration rejection controls
 

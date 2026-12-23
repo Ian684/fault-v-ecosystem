@@ -4,10 +4,10 @@
 
 ## 現況
 
-- 驗收矩陣：80 項必驗 76 PASS、4 PARTIAL（LAB04、INT05、REL03、REL04）；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
-- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋是上面 4 項加外部輸入 `board`（實板見證）。每一項在等誰，加 `--explain` 就會列出，文字來自 ACCEPTANCE.csv 該列 limitations 結尾的「Waiting on:」。
+- 驗收矩陣：80 項必驗 78 PASS、2 PARTIAL（REL03、REL04）；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
+- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋是上面 2 項加外部輸入 `board`（實板見證）。每一項在等誰，加 `--explain` 就會列出，文字來自 ACCEPTANCE.csv 該列 limitations 結尾的「Waiting on:」。
 - 2.0 目標兩個都是 ACTIVE：預設 `fv2-pynq-k4_75` @ `f7272017`，選用 `fv2-pynq-h2t-k4_62` @ `80e8693`（ADR 0045）。
-- 實板：最近一次是 2026-12-21 的 G10b（ADR 0044 中繼），做完已清除、中繼停止、金鑰刪除。
+- 實板：最近一次是 2026-12-23 的 LAB04 六種基準（ADR 0057）。
 
 ## 規則（不可違反）
 
@@ -23,7 +23,7 @@
 
 ```
 PY=.tooling/fault-cc-env/Scripts/python.exe
-$PY -B tests/run_unit_tests.py                      # 每個模組一個行程，620 項約 45 秒
+$PY -B tests/run_unit_tests.py                      # 每個模組一個行程，648 項約 45 秒
 $PY -I -B tests/test_g10b_board_audit.py            # 上面會跳過的 8 項 G10b 演練，約 1 分鐘
 $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md"
 ../Fault_V2_Diamond/venv/Scripts/python.exe -B tests/audit_g10_board.py ...   # 需 scipy 的稽核用硬體 venv
@@ -36,14 +36,11 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 剩下的任務
 
-### A. LAB04 和 INT05
+### A. LAB04 和 INT05（2026-12-23 完成）
 
-| 列 | 缺什麼 | 收到後要做的事 |
-|---|---|---|
-| LAB04 | owner 核准登記，照登記跑完，硬體端稽核（ADR 0038、0052） | 草稿是 `contracts/lab04_registration.json`，說明在 [ADR 0052](../adr/0052-lab04-registration.md)。它鎖住 `locked_files` 裡每個檔案的雜湊：改了任何一個，就要重新產生合約、重新問 owner。owner 說「核准」後，把原話存成 `evidence/owner-approval-<date>-lab04-registration/receipt.json`（欄位照 `owner-approval-20261222-attestation-format`，另加 `approves_registration_sha256`），再到 WSL 跑 `tests/run_lab04_registered.py --run`（約 1.5 小時，中斷後可接著跑）。跑完把收據資料夾和 commit 告訴硬體端，由它用自己的參考模型和統計程式稽核。核准前不可打開 PTB-XL fold 10，程式也會拒絕 |
-| INT05 | 只剩 LAB04 的外部 core 正式比較 | H2C 已定案（核心 so3、外框 ws3，硬體 `5d0c8d7`），兩支稽核都通過（ADR 0053、0056）。沒有另外的 H2C 設計探索；這一列的 DSE 是 G7 的 13 組登記設定、G9 E44 的版圖比較和 LAB12 的佈線歷史 |
+`contracts/lab04_registration.json` 和 `contracts/lab04_extension.json` 的 `locked_files` 不能再改：`--verify` 會核對雜湊，改了就無法重驗。要改比較方式就寫新的登記。
 
-硬體端 2026-12-23 的狀態：H2C 已凍結（ADR-0039，標籤 `h2c-so3-ws3-20261223`）。因為用了 OpenRAM，不能直接送件。韌體的取樣計數修好了，兩份 2.0 目標檔在 `ea5d701` 重新發出（韌體 `adf656b`），雜湊已核對，我們的釘選還沒換。硬體端正在用 PYNQ-Z2 測新版韌體，它通知做完之前這邊不要碰板子。
+硬體端 2026-12-23 的狀態：H2C 已凍結（ADR-0039，標籤 `h2c-so3-ws3-20261223`）。因為用了 OpenRAM，不能直接送件。韌體的取樣計數修好了，兩份 2.0 目標檔在 `ea5d701` 重新發出（韌體 `adf656b`），雜湊已核對，我們的釘選還沒換。新版韌體已由硬體端在板上測過，兩個目標各 33 個工作都通過（`0b7a92d`）。
 
 **H2C 若再改版**：改 `tests/audit_h2c_signoff.py` 和 `tests/audit_h2c_wrapper.py` 開頭的常數（commit、收據名稱、封存路徑），各跑一次，各不到一分鐘。每個數字都從原始報告、網表和版圖重算，改過的輸入必須全部被拒絕。對照用的舊文字對不上新報告時，程式會說是哪一個。
 
@@ -51,10 +48,9 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ### B. 等 owner
 
-- LAB04 登記的核准（三項提案在 ADR 0052 最後一節，核准就是一起接受）。
 - 要不要把 2.0 的釘選換成新版韌體（`ea5d701` 的兩份目標檔）。建議先不換：現有的實板證據綁在舊版，等下一次上板前再換。
 - 實板見證的回答（ADR 0047）。格式已核准（`owner-approval-20261222-attestation-format`），改題目或欄位就要重新核准。最後一次上板之後，用 `tests/make_board_attestation.py draft` 產生清單給 owner 看完，再請 owner 回答五題、寫一句陳述、附設備紀錄。owner 2026-12-22 先答過五題「是」（`owner-answers-20261222-board-attestation-early`），那份不能拿來用，要重新問。任何人都不可代 owner 填答案。
-- REL03（candidate 驗證）與 REL04（最終發行包）要等其他必驗列 PASS，最後一次 REL05 由 owner 核准。
+- REL03（candidate 驗證）與 REL04（最終發行包）要等實板見證，最後一次 REL05 由 owner 核准。FINAL_REPORT 還寫著 76 PASS，要更新並由 owner 重新核准。
 - 下一次上板的同意。新版中繼 agent 還沒在板上跑過，要用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
 
 ### C. ecosystem 可以自己做的小項目（非必要）
@@ -65,6 +61,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成
 
+- 2026-12-23：LAB04 正式比較和 INT05 通過（ADR 0052），B0 到 B2 和六種基準的實板執行（ADR 0057）。報告是 `docs/acceptance/LAB04_REPORT.md`，重跑硬體端稽核的工具是 `tests/check_lab04_audit.py`。
 - 2026-12-23：H2C 定案版的稽核 `tests/audit_h2c_wrapper.py`，直接讀網表和版圖的 `tests/layout_compare.py`（ADR 0056）。
 - 2026-12-23：發行流程修好，乾淨複本約 5 分鐘跑完（ADR 0055）；FaultOS 範例用現在的驅動在 RTL 上重跑過。
 - 2026-12-23：1.0 的 DOT4 引擎後端 `fv cc compile --backend engine`、`fv cc run`、FaultSim 的時鐘（ADR 0054）；FaultStudio 加上引擎後端、兩個 2.0 板子的週期和證明按鈕。

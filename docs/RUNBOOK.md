@@ -227,11 +227,14 @@ python -B tests/mutate_refusals.py packages/fault-cc/deploy.py test_cc_engine   
 python -B tests/mutate_refusals.py packages/fault-studio/compiler.py test_studio_builds test_studio_jobs   # 7
 python -B tests/mutate_refusals.py packages/fault-lab/archive_source.py test_archive_source   # 1
 python -B tests/mutate_refusals.py tests/layout_compare.py test_layout_compare   # 1
+python -B tests/mutate_refusals.py tests/lab04_board/host.py test_lab04_board   # 7
+python -B tests/mutate_refusals.py tests/audit_lab04_board.py test_lab04_board   # 8
+python -B tests/mutate_refusals.py tests/check_lab04_audit.py test_check_lab04_audit   # 17, most in main()
 ```
 
 ## LAB04 and INT05
 
-LAB04 needs the owner's approval of exactly `contracts/lab04_registration.json` first ([ADR 0052](adr/0052-lab04-registration.md)). The run then takes about 1.5 hours inside WSL and needs no board. After a crash the same command goes on with the missing simulations.
+LAB04 ran on 2026-12-23; the results are in the [LAB04 report](acceptance/LAB04_REPORT.md). It needed the owner's approval of exactly `contracts/lab04_registration.json` first ([ADR 0052](adr/0052-lab04-registration.md)). The run then takes about 1.5 hours inside WSL and needs no board. After a crash the same command goes on with the missing simulations.
 
 ```powershell
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_lab04_registered.py --run
@@ -263,14 +266,18 @@ Stop the server, unpack the archive and audit it:
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/audit_lab04_board.py --receipts $out --bundle $bundle --approval $words
 ```
 
+Repeat the audit that the hardware session made with its own program (about a minute):
+
+```powershell
+python -B tests/check_lab04_audit.py --python ../Fault_V2_Diamond/venv/Scripts/python.exe 2994b77:v2/evidence/runs/lab04_audit_20261223T082531Z_f8c20b 9be030d:v2/evidence/runs/lab04_board_audit_20261223T085040Z_5a465c
+```
+
 INT05: the H2C chip is final. Two scripts check it, each in under a minute; the names of the receipts are at the top of each file. After a change of `tests/layout_compare.py`, of the receipts or of the frozen archive, run both. The second one needs about 6 GB of memory for a short time.
 
 ```powershell
 python -B tests/audit_h2c_signoff.py     # the core so3, ADR 0053
 python -B tests/audit_h2c_wrapper.py     # the final chip: receipts, own LVS, own layout comparison, ADR 0056
 ```
-
-INT05 is complete when LAB04 has run.
 
 ## Last release steps
 
