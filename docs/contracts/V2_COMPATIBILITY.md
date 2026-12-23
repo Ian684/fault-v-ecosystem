@@ -1,9 +1,9 @@
 # Fault-V 1.0 → 2.0 target compatibility and migration
 
-Target `fv2-pynq-k4_75`: manifest sha256 `a77f2a9a…2855`, hardware commit `f7272017389a`, approved by the owner in hardware ADR-0029 (manifest commit `2c76601`).
+Target `fv2-pynq-k4_75`: manifest sha256 `1c6eeb44…9a25`, hardware commit `adf656b2e803`, approved by the owner in hardware ADR-0038 (manifest commit `ea5d701`). Until 2026-12-23 it was `a77f2a9a…2855` at `f7272017389a` (hardware ADR-0029). Only firmware files differ between the two ([ADR 0058](../adr/0058-repin-fixed-firmware.md)).
 
-- Staging check: `k7-v2-target-staging-20261210T093541Z-25e5b1cb`. It made 20 independent checks: the manifest bytes, 16 bound files, 36 bitstream source blobs, the built-source list, bit/HWH bytes, build.json, the 1.0 recovery image and the archived board identity. The hardware repository's own verify also ran as a separate check.
-- Field diff: `k7-v2-compatibility-20261210T093827Z-9d6aa1f0` (`diff.json`).
+- Staging check: `k7-v2-target-staging-20261223T094355Z-67b43109`. It made 19 independent checks: the manifest bytes, 16 bound files, 36 bitstream source blobs, the built-source list, bit/HWH bytes, build.json, the 1.0 recovery image and the archived board identity. The hardware repository's own verify also ran as a separate check.
+- Field diff: `k7-v2-compatibility-20261223T095356Z-551ee0fc` (`diff.json`).
 
 The target is `ACTIVE` since 2026-12-10 (ADR 0025). SDK, CC, Sim, OS, NN, Debug and Lab passed on the 2.0 RTL, and the SDK, NN and OS paths passed on the board (ADR 0024). `fv v2 build|compile|sim|debug` accept it without `--allow-staged-target`. `fv` re-checks the activation receipts every time it uses the lock.
 

@@ -154,7 +154,9 @@ class LedgerTests(unittest.TestCase):
             return self.load(run).get("files_sha256", {}).get("physical.jsonl") or run
 
         listed = {same(run) for run in physical_runs(self.receipts)}
-        text = json.dumps(list(self.receipts.values())) + (ROOT / "docs/research/CLAIMS.csv").read_text(encoding="utf-8")
+        # The owner's own records also name runs of earlier firmware pins. They record decisions and support no result.
+        cited = [receipt for (run, _), receipt in self.receipts.items() if not run.startswith("owner-")]
+        text = json.dumps(cited) + (ROOT / "docs/research/CLAIMS.csv").read_text(encoding="utf-8")
         for run in sorted(set(re.findall(r"\bk\d-[A-Za-z0-9-]+", text))):
             if (ROOT / "evidence" / run / "receipt.json").is_file() and self.load(run).get("evidence_level") in MEASURED:
                 self.assertIn(same(run), listed, f"{run} is relied on, but the owner's list does not show it")

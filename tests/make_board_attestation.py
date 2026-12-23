@@ -47,8 +47,11 @@ KNOWN = {
     "Scenario C cross-engine conflict and recovery": (None, "情境 C：引擎衝突後復原", HANDOFF),
     "installed fv2.bit altered by the owner (one byte appended)":
         (None, "故意放一份被改過的 bitstream，確認會拒絕執行", "bitstream 是你改的；" + ADR24),
-    "reset_boundary, lock_contention, deadline": (None, "控制測試：重置、鎖被占用、逾時", ADR24),
+    "bitstream": (None, "故意在 bitstream 後面加一個位元組，確認會拒絕執行", None),
+    "reset_boundary, lock_contention, deadline": (None, "控制測試：重置、鎖被占用、逾時", None),
 }
+# Board sessions whose receipts do not quote the owner: start of the run's UTC time -> the owner's words in chat.
+SESSIONS = {"20261223T10": "同意上板", "20261223T11": "同意上板"}                              # ADR 0058
 
 
 def ledger(root, spec):
@@ -77,6 +80,9 @@ def describe(run, receipt):
     quotes = [part.strip() for part in re.split(r"[():;,]", stated) if re.search(r"[\u4e00-\u9fff]", part)]
     if quotes:
         consent = "你說過" + "".join(f"「{quote}」" for quote in quotes)
+    agreed = next((words for start, words in SESSIONS.items() if f"-{start}" in run), None)
+    if agreed:
+        consent = f"你說過「{agreed}」"
     board = receipt.get("board")
     if receipt.get("transport") or (isinstance(board, dict) and board.get("transport")):
         consent = (consent + "；" if consent else "") + "你開了板子的 root 終端機"

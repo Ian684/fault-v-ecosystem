@@ -1,9 +1,9 @@
 # 2.0 default target → second target compatibility and migration
 
-Second target `fv2-pynq-h2t-k4_62`: manifest sha256 `52f4c761…6276`, hardware commit `80e8693`, bitstream build commit `2dd5595`, manifest commit `0404403`, owner-approved in hardware ADR-0035 and board-measured on 2026-12-19 at 62.5 MHz. Lock status `APPROVED_STAGED` (ADR 0041). The default target `fv2-pynq-k4_75` (`a77f2a9a…2855`, `f7272017`) is unchanged and stays the default.
+Second target `fv2-pynq-h2t-k4_62`: manifest sha256 `bb8c0138…cc6c`, hardware commit `adf656b`, bitstream build commit `2dd5595`, manifest commit `ea5d701`, owner-approved in hardware ADR-0035 and ADR-0038, 62.5 MHz. It is `ACTIVE` since 2026-12-19 (ADR 0045). Until 2026-12-23 the manifest was `52f4c761…6276` at `80e8693`; only the firmware differs ([ADR 0058](../adr/0058-repin-fixed-firmware.md)). `fv2-pynq-k4_75` stays the default.
 
-- Staging check: `k7-v2-h2t-target-staging-20261219T135446Z-7f82d2ab` (24 independent checks).
-- Field diff: `k7-v2-h2t-compatibility-20261219T140004Z-a842e277` (`diff.json`). The default lock entry is byte-equal to the baseline commit.
+- Staging check: `k7-v2-h2t-target-staging-20261223T094355Z-5acbc09b` (23 independent checks).
+- Field diff: `k7-v2-h2t-compatibility-20261223T110856Z-1fbdef5a` (`diff.json`). The default lock entry is byte-equal to the baseline commit.
 
 ## Compatibility matrix
 
@@ -45,7 +45,7 @@ FaultSim and the H2T functional model must model or explicitly mask every one of
 | Runners (tests/run_v2_*.py) | Take `--target`; check each target's own RTL source list; take stream/counter layout from the default manifest for H2T | SDK07, NN06, CC08, OS03, DBG05 |
 | FaultSDK | Same fw2 images; optional `-march=rv32im_zicsr` for H2T-only code (divide, CSR, traps) | SDK07, SDK08 |
 | FaultSim | Zicsr, M/U traps (mtvec/mepc/mcause/mtval, halt-on-trap CSR), CLINT timer, divide; the nine sequencer cases; explicit refusal for anything not modelled (PMP, PLIC) | SIM rows, INT01 |
-| FaultCC | The bound fw2 firmware and the numeric files are byte-equal to k4_75's. The bound `fv2c.py` differs: the `80e8693` version adds four compile-time rejections (conv0 stride not a multiple of 4; ring frame bytes ≥ 256; layer k/s/cout/g wider than the sequencer fields; certified head with hidden size ≠ 16), which FaultCC already enforces itself (72d2c10). Vendor it separately and pick the vendored set by target. Certified heads stay refused | CC08 |
+| FaultCC | The bound fw2 firmware and the numeric files are byte-equal to k4_75's. The bound `fv2c.py` is the same for both targets since ADR 0058. It has four compile-time rejections (conv0 stride not a multiple of 4; ring frame bytes ≥ 256; layer k/s/cout/g wider than the sequencer fields; certified head with hidden size ≠ 16), which FaultCC also enforces itself (72d2c10). Certified heads stay refused | CC08 |
 | FaultNN | Pass criterion unchanged (independent integer reference) | NN06 |
 | FaultOS | Cooperative runtime and sequencer HAL unchanged in halt mode; the O02 preemptive kernel (ADR 0039) becomes a board candidate; context save/restore for INT04 after a semantics check | OS03, O02, INT04 |
 | FaultDebug | Same bus; no physical single-step | DBG05 |
