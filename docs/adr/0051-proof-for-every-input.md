@@ -25,6 +25,13 @@ A compiled 2.0 image was checked with streams: RTL runs, board runs and random m
   - 160 images with one random bit changed: 126 got a stream that shows the fault, 22 got neither a proof nor a stream, 12 were proven. The 12 also agree with the reference on random streams. No image with a different output was proven.
 - Two of the random images are kept as unit tests (`tests/data/prove_v2_images.json`).
 
+Follow-up 2026-12-23 (new firmware, [ADR 0058](0058-repin-fixed-firmware.md)): the new pin changed the two `fast_gap`
+images, so the proofs above do not cover them. All 12 images of `k7-v2-nn-20261223T094515Z-ba8ad617` are proven again in
+`prove-v2-20261223T100411Z-535533c4`; the other ten are byte for byte the same as before, and the second target runs the
+same 12 images. The random part was repeated too: 137 of 137 images proven, 12 of 12 planted faults found with a stream, and
+of 160 images with one changed bit 124 got a stream, 20 neither, and 16 were proven and agree with the reference on random
+streams.
+
 ## Limits
 
 - `NOT_PROVEN` means that no proof was found, not that the image is wrong.
