@@ -220,6 +220,7 @@ python -B tests/mutate_refusals.py packages/fault-cc/native_onnx.py test_cc_impo
 python -B tests/mutate_refusals.py packages/fault-cc/deploy.py test_cc_engine   # 6
 python -B tests/mutate_refusals.py packages/fault-studio/compiler.py test_studio_builds test_studio_jobs   # 7
 python -B tests/mutate_refusals.py packages/fault-lab/archive_source.py test_archive_source   # 1
+python -B tests/mutate_refusals.py tests/layout_compare.py test_layout_compare   # 1
 ```
 
 ## LAB04 and INT05
@@ -231,7 +232,14 @@ wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B t
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_lab04_registered.py --verify evidence/$runId
 ```
 
-INT05 waits for the final freeze of the H2C core. `python -B tests/audit_h2c_signoff.py` checks its sign-off in under a minute; the names of the receipts are at the top of the file. [ADR 0053](adr/0053-h2c-core-signoff-audit.md)
+INT05: the H2C chip is final. Two scripts check it, each in under a minute; the names of the receipts are at the top of each file. After a change of `tests/layout_compare.py`, of the receipts or of the frozen archive, run both. The second one needs about 6 GB of memory for a short time.
+
+```powershell
+python -B tests/audit_h2c_signoff.py     # the core so3, ADR 0053
+python -B tests/audit_h2c_wrapper.py     # the final chip: receipts, own LVS, own layout comparison, ADR 0056
+```
+
+INT05 is complete when LAB04 has run.
 
 ## Last release steps
 

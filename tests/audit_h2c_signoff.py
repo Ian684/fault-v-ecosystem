@@ -11,6 +11,7 @@ sizes of the PDK. No tool of the chip flow runs here. CONTROLS holds changed rec
 from collections import Counter
 from datetime import datetime, timezone
 import difflib
+from functools import cache
 import gzip
 import io
 import json
@@ -19,6 +20,7 @@ import re
 import subprocess
 import sys
 import tarfile
+from types import SimpleNamespace
 from uuid import uuid4
 import xml.etree.ElementTree as ET
 
@@ -55,6 +57,13 @@ DECK_CHANGE = '''- $thr = "2"
 + tile_borders(5.um)
 + li_outside_or_touching_areaidce = li_outside_or_touching_areaidce.and(li)'''.splitlines()
 PROFILE = dict(clock="core_clk", period_ns=CLOCK_NS, die_um=[2904, 3507], macros=SRAMS, ir_mV=.461, pin=PIN)
+# What the checks below need to know about a sign-off. tests/audit_h2c_wrapper.py has the same for the wrapper.
+CORE = SimpleNamespace(
+    tag=TAG, top=TOP, die_um=PROFILE["die_um"], checks=CLAIMS["checks"], not_in_metrics={"antenna_metric_keys"},
+    lvs_control=CLAIMS["lvs_control"], flops=FLOPS,
+    frozen=f"inputs/h2c_c4j_{TAG}_frozen.odb", clock=lambda sdc: g9.clock(sdc), drop=lambda metrics: g9.ir_drop(metrics),
+    untimed=["Warning: There is 1 input port missing set_input_delay.", "reset_n"], reports={},
+    nets={"VPWR", "VGND"}, em=("em", "em_saif"), fill_end="FILL_END gen=kept chk=0 beol=0 reports=0 rc=0")
 
 
 # ----- reading
@@ -62,17 +71,19 @@ def show(path):
     return g9.show(PIN, path)
 
 
-def receipts():
-    """{run: {file: bytes}} of all receipts, in one call."""
-    names = [SIGNOFF, *PROOFS.values(), GATE, GATE_RTL]
-    data = subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", HARDWARE, "archive",
-                                    PIN, "--", *(RUNS + name for name in names)])
-    runs = {name: {} for name in names}
+def committed(commit, *paths):
+    """{path: bytes} of files and folders of a hardware commit, in one call."""
+    data = subprocess.check_output(["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", HARDWARE, "archive", commit, "--", *paths])
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
-        for member in tar:
-            if member.isfile():
-                run, name = member.name.removeprefix(RUNS).split("/", 1)
-                runs[run][name] = tar.extractfile(member).read()
+        return {member.name: tar.extractfile(member).read() for member in tar if member.isfile()}
+
+
+def receipts(commit=PIN, names=(SIGNOFF, *PROOFS.values(), GATE, GATE_RTL)):
+    """{run: {file: bytes}} of all receipts."""
+    runs = {name: {} for name in names}
+    for path, data in committed(commit, *(RUNS + name for name in names)).items():
+        run, name = path.removeprefix(RUNS).split("/", 1)
+        runs[run][name] = data
     return runs
 
 
@@ -81,10 +92,15 @@ def table(data):
     return [dict(zip(head.split("\t"), row.split("\t"))) for row in rows]
 
 
-def large(files):
+def large(files, tag=TAG):
     """The hashes of the files that stay in WSL, by their name below the sign-off folder."""
     rows = [line.split() for line in files["large_artifacts.sha256"].decode().splitlines()]
-    return {name.removeprefix(f"signoff/{TAG}/").replace(f"runs/{TAG}/final/", ""): sha for sha, name in rows}
+    return {name.removeprefix(f"signoff/{tag}/").replace(f"runs/{tag}/final/", ""): sha for sha, name in rows}
+
+
+def unpacked(files, name):
+    """A file of a receipt, or its packed copy."""
+    return files.get(name) or gzip.decompress(files.get(name + ".gz") or gzip.compress(b""))
 
 
 # ----- the sign-off itself
@@ -94,31 +110,34 @@ def manifest(files):
     return dict(files=len(files), commit=PIN)
 
 
-def verdict(files):
+def verdict(files, d=CORE):
     """The hardware's verdict, check by check against the metrics and reports in Git."""
-    said = json.loads(files["verdict.json"])
-    names = {f"runs/{TAG}{part}/final/metrics.json": f"metrics/{TAG}{part}.json" for part in ("", "_sta", "_lvs", "_lvs_bad", "_ir")}
+    said, runs = json.loads(files["verdict.json"]), dict(post="", sta="_sta", lvs="_lvs", lvs_bad="_lvs_bad", ir="_ir")
+    names = {f"runs/{d.tag}{part}/final/metrics.json": f"metrics/{d.tag}{part}.json" for part in runs.values()} | d.reports
     for name, sha in said["file_sha256"].items():
-        data = files.get(names.get(name, name.replace("fill/reports/", "fill/")))
-        data = gzip.decompress(files["fill/fill_beol.rdb.gz"]) if name.endswith("fill_beol.rdb") else data
-        require(data is not None and digest(data) == sha, f"{name} is not the file the verdict read")
-    metrics = {key: json.loads(files[names[f"runs/{TAG}{part}/final/metrics.json"]]) for key, part in
-               (("post", ""), ("sta", "_sta"), ("lvs", "_lvs"), ("lvs_bad", "_lvs_bad"), ("ir", "_ir"))}
+        require(digest(unpacked(files, names.get(name, name.replace("fill/reports/", "fill/")))) == sha, f"{name} is not the file the verdict read")
+    metrics = {key: json.loads(files[f"metrics/{d.tag}{part}.json"]) for key, part in runs.items()}
     compared = 0
     for name, check in said["checks"].items():
         require(check["pass"] is True, name)
         group, _, key = name.partition(":")
-        if group in metrics and key != "antenna_metric_keys":
+        if group in metrics and key not in d.not_in_metrics:
             require(metrics[group][key] == check["value"], f"{name}: the metrics say {metrics[group][key]}")
             compared += 1
-    require(said["verdict"] == "PASS" and len(said["checks"]) == CLAIMS["checks"], "verdict")
+    require(said["verdict"] == "PASS" and len(said["checks"]) == d.checks, "verdict")
     return dict(checks=len(said["checks"]), values_compared=compared, files_compared=len(said["file_sha256"]))
 
 
-def timing(files, wires=g9.CORNERS):
+@cache
+def paths(report, kind, period):
+    """The controls read the same long reports again."""
+    return g9.paths(report, kind, period)
+
+
+def timing(files, wires=g9.CORNERS, d=CORE):
     """Setup and hold at the three wire corners: 1,000 paths each, the arithmetic of every one, and no violation."""
-    metrics = json.loads(files[f"metrics/{TAG}_sta.json"])
-    period, result = g9.clock(files["sdc/constraints_reviewed.sdc"].decode()), {}
+    metrics = json.loads(files[f"metrics/{d.tag}_sta.json"])
+    period, result = d.clock(files["sdc/constraints_reviewed.sdc"].decode()), {}
     for rc in wires:
         corner = f"{rc}_tt_025C_1v80"
         setup, counts = g9.checks(files[f"sta/{rc}_checks.rpt"].decode(), corner, period)
@@ -126,13 +145,12 @@ def timing(files, wires=g9.CORNERS):
         for kind, label in (("max", "setup"), ("min", "hold")):
             report = gzip.decompress(files[f"sta/{rc}_{label}.rpt.gz"]).decode()
             require(f" {corner} Corner " in report, f"{rc} {label}: corner")
-            entry = row[label] = g9.paths(report, kind, period)
+            entry = row[label] = paths(report, kind, period)
             require(entry["paths"] == 1000 and entry["violating_endpoints"] == 0, f"{rc} {label}: paths")
             require(abs(entry["ws_ns"] - metrics[f"timing__{label}__ws__corner:{corner}"]) <= 1e-6, f"{rc} {label}: metric")
         require(row["setup"]["ws_ns"] == setup, f"{rc}: two setup reports disagree")
         missing = re.search(r"\ncheck_setup .*?\n=+\n(.*)", files[f"sta/{rc}_checks.rpt"].decode(), re.S)[1].split("\n")
-        require([line.strip() for line in missing if line.strip()] == ["Warning: There is 1 input port missing set_input_delay.", "reset_n"],
-                f"{rc}: check_setup")
+        require(sorted(line.strip() for line in missing if line.strip()) == sorted(d.untimed), f"{rc}: check_setup")
     worst = {label: min(row[label]["ws_ns"] for row in result.values()) for label in ("setup", "hold")}
     return dict(period_ns=period, corners=result, worst_ns=worst)
 
@@ -185,32 +203,32 @@ def corners(files, tt):
             for name, rows in (("plain", plain), ("derate_5_percent", derated))}
 
 
-def layout(files):
-    post, big = json.loads(files[f"metrics/{TAG}.json"]), large(files)
+def layout(files, d=CORE):
+    post, big = json.loads(files[f"metrics/{d.tag}.json"]), large(files, d.tag)
     zero = ("klayout__drc_error__count", "antenna__violating__nets", "antenna__violating__pins", "route__antenna_violation__count")
     require(all(post[k] == 0 for k in zero), "DRC or antenna")
-    width, height = PROFILE["die_um"]
+    width, height = d.die_um
     require(post["design__instance__count__class:macro"] == SRAMS and float(f"{width * height:.6g}") == post["design__die__area"], "geometry")
     ends = re.findall(r" SIGNOFF_END (.+)", files["chain.log"].decode())
     require(ends[-1] == "post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=0", "chain")
-    require(json.loads(files["meta.json"])["input_odb_sha256"] == big[f"inputs/h2c_c4j_{TAG}_frozen.odb"], "input ODB")
+    require(json.loads(files["meta.json"])["input_odb_sha256"] == big[d.frozen], "input ODB")
     return dict(attempts=ends, die_um=[width, height], core_um2=post["design__core__area"], standard_cell_um2=post["design__instance__area__stdcell"],
                 sram_um2=post["design__instance__area__macros"], flops=post["design__instance__count__class:sequential_cell"],
-                lvs=g9.lvs(json.loads(files[f"metrics/{TAG}_lvs.json"]), 0),
-                lvs_control=g9.lvs(json.loads(files[f"metrics/{TAG}_lvs_bad.json"]), CLAIMS["lvs_control"]),
-                static_drop_V=g9.ir_drop(json.loads(files[f"metrics/{TAG}_ir.json"])))
+                lvs=g9.lvs(json.loads(files[f"metrics/{d.tag}_lvs.json"]), 0),
+                lvs_control=g9.lvs(json.loads(files[f"metrics/{d.tag}_lvs_bad.json"]), d.lvs_control),
+                static_drop_V=d.drop(json.loads(files[f"metrics/{d.tag}_ir.json"])))
 
 
-def fill(files):
+def fill(files, d=CORE):
     """Every repair step starts from the output of the one before, and all reports belong to the last one."""
     read = {name: json.loads(files[f"fill/{name}.json"]) for name in
             ("fom_repair", "li_repair", "density_repair", "dummy_grid", "fom_geometry", "sliding_density", "sliding_density_before")}
-    big, fom, li, repair, after, before = large(files), *(read[k] for k in (
+    big, fom, li, repair, after, before = large(files, d.tag), *(read[k] for k in (
         "fom_repair", "li_repair", "density_repair", "sliding_density", "sliding_density_before"))
-    gds, final = big[f"gds/{TOP}.gds"], repair["output_fill_sha256"]
+    gds, final = big[f"gds/{d.top}.gds"], repair["output_fill_sha256"]
     require({fom["source_geometry_sha256"], li["source_geometry_sha256"], repair["base_sha256"], after["base_sha256"],
              before["base_sha256"], read["fom_geometry"]["source_sha256"]} == {gds}, "a fill report belongs to another layout")
-    require(after["def_sha256"] == big[f"def/{TOP}.def"], "density: other DEF")
+    require(after["def_sha256"] == big[f"def/{d.top}.def"], "density: other DEF")
     require((li["input_fill_sha256"], repair["input_fill_sha256"], before["fill_sha256"]) ==
             (fom["output_sha256"], li["output_fill_sha256"], li["output_fill_sha256"]), "the repair steps do not follow each other")
     require({after["fill_sha256"], read["dummy_grid"]["fill_sha256"], read["fom_geometry"]["fill_sha256"]} == {final},
@@ -223,12 +241,20 @@ def fill(files):
     require({k: v for k, v in failed.items() if v} == {k: v["windows"] for k, v in repair["layers"].items()}, "windows to repair")
     require(all(v["offgrid_markers"] == 0 for v in read["dummy_grid"]["layers"].values())
             and read["fom_geometry"]["negative_control_detected"] is True, "grid or FOM screen")
-    raw = gzip.decompress(files["fill/fill_beol.rdb.gz"])
+    raw = unpacked(files, "fill/fill_beol.rdb")
     report = ET.fromstring(raw)
-    require(digest(raw) == big["fill/reports/fill_beol.rdb"] and report.findtext("top-cell") == TOP and
+    require(digest(raw) == big["fill/reports/fill_beol.rdb"] and report.findtext("top-cell") == d.top and
             len(report.find("items")) == 0 and len(report.findall(".//category")) == 155, "interlayer DRC")
-    require(files["fill/chain.log"].decode().splitlines()[-1].endswith("FILL_END gen=kept chk=0 beol=0 reports=0 rc=0"), "fill chain")
+    require(files["fill/chain.log"].decode().splitlines()[-1].endswith(d.fill_end), "fill chain")
     return dict(final_fill_sha256=final, density=g9.density(after), windows_failed_before_repair=failed)
+
+
+def same_deck(decks):
+    """The deck of H2C against the reviewed one of G9 so2: only the changes of DECK_CHANGE."""
+    old, new = ([line.strip() for line in deck.splitlines()] for deck in decks)
+    changed = [line for line in difflib.ndiff(old, new) if line[0] in "+-"]
+    require(changed == DECK_CHANGE, f"the DRC deck differs: {changed}")
+    return digest(decks[1].encode())
 
 
 def interlayer(files, archive):
@@ -241,19 +267,17 @@ def interlayer(files, archive):
     require((joined["base_sha256"], joined["fill_sha256"], joined["composite_sha256"]) == (big[f"gds/{TOP}.gds"], sha[canonical], sha[filled]),
             "the filled layout is made of other parts")
     require(time[final] < time[canonical] < time[filled] < time[report], "the DRC report is older than the filled layout")
-    old, new = ([line.strip() for line in deck.splitlines()] for deck in archive["decks"])
-    changed = [line for line in difflib.ndiff(old, new) if line[0] in "+-"]
-    require(changed == DECK_CHANGE, f"the DRC deck differs: {changed}")
+    deck = same_deck(archive["decks"])
     earlier = ET.fromstring(archive["earlier_report"])
     require(time["deck"] < time["earlier_report"] < time[final] and len(earlier.find("items")) > 0, "no earlier failure of the same deck")
     require(re.findall(r" beol=(sky130\S+)", files["fill/chain.log"].decode())[-1] == "sky130_fill_interaction_wp.drc", "deck name")
-    return dict(filled_sha256=sha[filled], deck_sha256=digest(archive["decks"][1].encode()), markers_before_the_repair=len(earlier.find("items")),
+    return dict(filled_sha256=sha[filled], deck_sha256=deck, markers_before_the_repair=len(earlier.find("items")),
                 markers=0, attempts=re.findall(r" FILL_END .* rc=(\d+)", files["fill/chain.log"].decode()))
 
 
-def electromigration(files):
+def electromigration(files, d=CORE):
     result = {}
-    for run in ("em", "em_saif"):
+    for run in d.em:
         screen, worst = json.loads(files[f"{run}/em_screen.json"]), (0, None)
         require(screen["limits"] == EM_LIMITS, f"{run}: not the limits of the PDK")
         for net, parts in screen["nets"].items():
@@ -264,7 +288,7 @@ def electromigration(files):
                 require(abs(current - row["current_mA"]) <= 1e-9 and abs(allowed - row["allowed_mA"]) <= 1e-9
                         and abs(current / allowed - row["ratio"]) <= 1e-9 and row["ratio"] < 1, f"{run} {net} {part}")
                 worst = max(worst, (row["ratio"], f"{net} {part}"))
-        require(set(screen["nets"]) == {"VPWR", "VGND"}, f"{run}: nets")
+        require(set(screen["nets"]) == d.nets, f"{run}: nets")
         result[run] = dict(worst_ratio=round(worst[0], 4), at=worst[1])
     return result
 
@@ -345,11 +369,11 @@ def read_archive():
                 sha256={paths[line[66:]]: line[:64] for line in g9.wsl("sha256sum", *list(paths)[:4]).decode().splitlines()})
 
 
-def netlist(files, archive):
+def netlist(files, archive, d=CORE):
     """Cells and areas counted in the signed-off netlist itself, and a look at every driver that has no wire data."""
     text, lef = archive["netlist"], archive["lef"]
-    require(digest(text.encode()) == large(files)[f"nl/{TOP}.nl.v"], "not the signed-off netlist")
-    said = json.loads(files[f"metrics/{TAG}.json"])
+    require(digest(text.encode()) == large(files, d.tag)[f"nl/{d.top}.nl.v"], "not the signed-off netlist")
+    said = json.loads(files[f"metrics/{d.tag}.json"])
     size = {name: float(w) * float(h) for name, w, h in
             re.findall(r"^MACRO (\S+)\n(?:(?!MACRO ).*\n)*?\s*SIZE\s+(\S+)\s+BY\s+(\S+)\s*;", lef, re.M)}
     count, area, pins, uses = Counter(), Counter(), {}, Counter()
@@ -366,7 +390,7 @@ def netlist(files, archive):
     for key, value in dict(design__instance__count=count.total(), design__instance__area__stdcell=standard, design__instance__area__macros=area["sram"],
                            **{"design__instance__area__class:fill_cell": area["fill"]}).items():
         require(float(f"{value:.6g}") == float(f"{said[key]:.6g}"), f"{key}: the netlist gives {value}")
-    require((count["flop"], count["sram"]) == (FLOPS, SRAMS), "flops or SRAMs")
+    require((count["flop"], count["sram"]) == (d.flops, SRAMS), "flops or SRAMs")
     # A driver without wire data is timed as if its wire had no delay. That is only right when nothing is connected to it.
     bare = {rc: re.findall(r"^ (\S+)/(\w+)(?:\[(\d+)\])?$", re.search(
         r"\nFound \d+ unannotated drivers\.\n(.*?)Found 0 partially", files[f"sta/{rc}_checks.rpt"].decode(), re.S)[1], re.M) for rc in g9.CORNERS}
@@ -380,12 +404,12 @@ def netlist(files, archive):
                 drivers_without_wire_data=len(bare["max"]), of_these_with_a_load=0)
 
 
-def gate_level(runs, stream=None):
+def gate_level(runs, stream=None, simulated=GATE):
     """Our own reference recomputes every class and logit that the signed-off netlist gave."""
     import native
     import numpy as np
     import stream_v2
-    gate, rtl = runs[GATE], runs[GATE_RTL]
+    gate, rtl = runs[simulated], runs[GATE_RTL]
     meta = json.loads(gate["meta.json"])
     hashes = {re.split(r"[\\/]", name)[-1]: sha for name, sha in meta["hashes"].items()}
     require(hashes[f"{TOP}.nl.v"] == large(runs[SIGNOFF])[f"nl/{TOP}.nl.v"], "the simulated netlist is not the signed-off one")
@@ -457,10 +481,20 @@ def checks(rtl, archive):
                 netlist=one(netlist, archive), interlayer=one(interlayer, archive))
 
 
-def controls(runs, rtl, archive):
+def refused(reason, check, *arguments):
+    """The check must refuse the arguments, and for this reason."""
+    try:
+        check(*arguments)
+    except ValueError as error:
+        require(reason in str(error), f"{reason}: refused for another reason: {error}")
+        return reason
+    raise ValueError(f"{reason}: a changed input was accepted")
+
+
+def controls(runs, checks, cases):
     """Change one receipt at a time. Every change must be refused by the check it belongs to, for the reason it was made for."""
-    refused = []
-    for check, names, pattern, old, new, reason in CONTROLS:
+    done = []
+    for check, names, pattern, old, new, reason in cases:
         changed = dict(runs)
         for run in names:
             files = changed[run] = dict(runs[run])
@@ -471,14 +505,8 @@ def controls(runs, rtl, archive):
                 require(old.encode() in raw, f"{old!r} is not in {name}")
                 raw = raw.replace(old.encode(), new.encode(), 1)
                 files[name] = gzip.compress(raw, 1) if name.endswith(".gz") else raw
-        try:
-            checks(rtl, archive)[check](changed)
-        except ValueError as error:
-            require(reason in str(error), f"{check}, {pattern}: refused for another reason: {error}")
-        else:
-            raise ValueError(f"{check}: a changed {pattern} was accepted")
-        refused.append(f"{check}: {reason}")
-    return refused
+        done.append(f"{check}: " + refused(reason, checks[check], changed))
+    return done
 
 
 FINDINGS = [
@@ -515,7 +543,7 @@ def main():
                    software_sha256={p.name: digest(p.read_bytes()) for p in (Path(__file__), Path(g9.__file__))})
     try:
         runs, rtl, archive = receipts(), pinned_rtl(), read_archive()
-        result = audit(runs, rtl, archive) | dict(controls_refused=controls(runs, rtl, archive))
+        result = audit(runs, rtl, archive) | dict(controls_refused=controls(runs, checks(rtl, archive), CONTROLS))
         (folder / "audit.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf8", newline="\n")
         receipt.update(exit=0, claims_reproduced=CLAIMS, findings=FINDINGS, open=OPEN)
         print(json.dumps({k: v for k, v in result.items() if k not in ("timing", "fill")}, indent=1))

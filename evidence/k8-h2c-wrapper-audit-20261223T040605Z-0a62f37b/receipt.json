@@ -1,0 +1,30 @@
+{
+ "run_id": "k8-h2c-wrapper-audit-20261223T040605Z-0a62f37b",
+ "exit": 0,
+ "evidence_level": "ROUTED",
+ "hardware_commit": "5d0c8d7bf2beb6a2f1f802cbd0f320fd13ba7049",
+ "signoff": "p5_h2c_signoff_ws3_20261222T222343Z_3082211",
+ "scope": "Independent audit of the final H2C chip (core so3 in the Caravel wrapper ws3). No silicon and no tool of the chip flow.",
+ "software_sha256": {
+  "audit_h2c_wrapper.py": "5025b13db9a81b8f815f724cb8ca7a1487f24b2538c40a881fcac5f9fc5378f5",
+  "audit_h2c_signoff.py": "94f7375852ef57c2b3a2fb4409b71dffaf46b90b497694d6b2d0db2a33752e9f",
+  "audit_g9_signoff.py": "48469e05a65c00665a70f564f5851ee3722c314e4feeb6f6412af664161fe217",
+  "layout_compare.py": "f12e2caea1ab30c218bb028a375686a023689e72f348b8f48d5ba35d51bccf12"
+ },
+ "findings": [
+  "The hardware's proof that the wrapper holds the core (equiv.json) used the netlist of routing run h2c_r106 and not the signed-off netlist of so3. We compared with the signed-off netlist and found no difference.",
+  "The SRAM in the chip is not the unchanged OpenRAM macro. One strip of met2 (0.14 x 42.62 um, 5.9668 um2) in control_logic_r is missing. A script of week 25 (final/scripts/H0/week25_closure_scripts/trim_orphan_macro.py) removed it because it is connected to nothing. The H2C documents name the changed file but not the change."
+ ],
+ "open": [
+  "The chip cannot be submitted as it is. The shuttle no longer accepts OpenRAM macros, and all 264 markers of its BEOL check are inside them.",
+  "No DRC, extraction or timing tool was run again by us. Our netlist comparison starts from the netlist that Magic extracted. Below the cells it relies on the official LVS.",
+  "The delays of the wires (SPEF) were not checked by us.",
+  "The runs with delays cover the core. The wrapper was not simulated with delays.",
+  "The SRAM macro has timing data for the typical corner only. 324 slew markers on SRAM pins remain in the slow corner.",
+  "The optional Magic check has two markers. They lie beside the simplified outline of an SRAM. The drawn metal is more than 1 um away and the rule asks for 0.4 um.",
+  "Power is an estimate of the tool. No silicon."
+ ],
+ "files_sha256": {
+  "audit.json": "de0ccab2b68a28dd8d0a1aa1c08bbfee70bbcc0ab32a2db5a021043c716dd36d"
+ }
+}

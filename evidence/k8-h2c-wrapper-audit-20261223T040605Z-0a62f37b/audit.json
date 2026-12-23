@@ -1,0 +1,534 @@
+{
+ "manifest": {
+  "p5_h2c_signoff_ws3_20261222T222343Z_3082211": 111,
+  "p5_h2c_signoff_ws3_20261222T222343Z_3082211 scripts": 112,
+  "p5_h2c_precheck_cvc_20261223T001512Z_99eea7": 43,
+  "p5_h2c_precheck_cvc_20261223T001512Z_99eea7 scripts": 6,
+  "p5_h2c_magic_drc_20261223T003305Z_aeb65d": 20,
+  "p5_h2c_magic_drc_20261223T003305Z_aeb65d scripts": 5
+ },
+ "reports": {
+  "checks": 66,
+  "values_compared": 34,
+  "files_compared": 12,
+  "static_drop_V": {
+   "vccd1": 0.00339033,
+   "vssd1": 0.0033463
+  },
+  "power_W": {
+   "supply_run": 0.049,
+   "timing_run": 0.04952070116996765
+  }
+ },
+ "timing": {
+  "period_ns": 40.0,
+  "corners": {
+   "max": {
+    "violations": {
+     "slew": 0,
+     "cap": 0,
+     "fanout": 0
+    },
+    "setup": {
+     "paths": 1000,
+     "ws_ns": 10.483422,
+     "violating_endpoints": 0
+    },
+    "hold": {
+     "paths": 1000,
+     "ws_ns": 0.199315,
+     "violating_endpoints": 0
+    }
+   },
+   "min": {
+    "violations": {
+     "slew": 0,
+     "cap": 0,
+     "fanout": 0
+    },
+    "setup": {
+     "paths": 1000,
+     "ws_ns": 10.947151,
+     "violating_endpoints": 0
+    },
+    "hold": {
+     "paths": 1000,
+     "ws_ns": 0.196745,
+     "violating_endpoints": 0
+    }
+   },
+   "nom": {
+    "violations": {
+     "slew": 0,
+     "cap": 0,
+     "fanout": 0
+    },
+    "setup": {
+     "paths": 1000,
+     "ws_ns": 10.691156,
+     "violating_endpoints": 0
+    },
+    "hold": {
+     "paths": 1000,
+     "ws_ns": 0.197906,
+     "violating_endpoints": 0
+    }
+   }
+  },
+  "worst_ns": {
+   "setup": 10.483422,
+   "hold": 0.196745
+  },
+  "flops_with_a_reset_pin": 7,
+  "reset_slack_ns": 15.553051
+ },
+ "limits": {
+  "equal": 56,
+  "left_out_to_be_stricter": 6,
+  "not_a_timing_limit": [
+   "set_max_fanout"
+  ]
+ },
+ "corners": {
+  "plain": {
+   "tt_nom": [
+    10.6912,
+    0.1979
+   ],
+   "tt_min": [
+    10.9472,
+    0.1967
+   ],
+   "tt_max": [
+    10.4834,
+    0.1993
+   ],
+   "ss_nom": [
+    2.0688,
+    0.6324
+   ],
+   "ss_min": [
+    2.4915,
+    0.6306
+   ],
+   "ss_max": [
+    1.7607,
+    0.6348
+   ],
+   "ff_nom": [
+    13.7711,
+    0.0398
+   ],
+   "ff_min": [
+    13.9575,
+    0.0387
+   ],
+   "ff_max": [
+    13.6023,
+    0.0409
+   ]
+  },
+  "derate_5_percent": {
+   "tt_min": [
+    10.237,
+    0.153
+   ],
+   "tt_nom": [
+    9.9507,
+    0.168
+   ],
+   "tt_max": [
+    9.7166,
+    0.094
+   ],
+   "ss_min": [
+    1.1665,
+    0.4543
+   ],
+   "ss_nom": [
+    0.695,
+    0.4942
+   ],
+   "ss_max": [
+    0.3472,
+    0.5378
+   ],
+   "ff_min": [
+    13.4862,
+    0.0251
+   ],
+   "ff_nom": [
+    13.2776,
+    0.0251
+   ],
+   "ff_max": [
+    13.0884,
+    0.0151
+   ]
+  }
+ },
+ "layout": {
+  "attempts": [
+   "post=0 sdc=0 sta_prep=0 sta=0 ir=0 view=0 lvs_prep=0 lvs=0 lvs_bad=0 fill=0"
+  ],
+  "die_um": [
+   2920,
+   3520
+  ],
+  "core_um2": 9170990,
+  "standard_cell_um2": 1159800,
+  "sram_um2": 5121690,
+  "flops": 11338,
+  "lvs": {
+   "device_difference": 0,
+   "net_difference": 0,
+   "property_fail": 0,
+   "unmatched_device": 0,
+   "unmatched_net": 0,
+   "unmatched_pin": 0,
+   "total": 0
+  },
+  "lvs_control": {
+   "device_difference": 0,
+   "net_difference": 18,
+   "property_fail": 0,
+   "unmatched_device": 0,
+   "unmatched_net": 1,
+   "unmatched_pin": 166,
+   "total": 185
+  },
+  "static_drop_V": {
+   "vccd1": 0.00339033,
+   "vssd1": 0.0033463
+  }
+ },
+ "fill": {
+  "final_fill_sha256": "02a3b955cfef1e58b44a2c5dcaf5f5180b45a7af7a2a84381dc0fb6e059f06a2",
+  "density": {
+   "FOM": {
+    "windows": 1386,
+    "limits": [
+     0.33,
+     0.57
+    ],
+    "failed": 0,
+    "minimum": 0.38309898770408163,
+    "maximum": 0.5215024974725275
+   },
+   "POLY": {
+    "windows": 1386,
+    "limits": [
+     null,
+     null
+    ],
+    "failed": null,
+    "minimum": 0.17625919450549452,
+    "maximum": 0.38374065137755103
+   },
+   "LI": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.42456062030612246,
+    "maximum": 0.595322921122449
+   },
+   "MET1": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.40287673403061225,
+    "maximum": 0.47414748967032966
+   },
+   "MET2": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.3504795929081633,
+    "maximum": 0.4826912538340336
+   },
+   "MET3": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.3710508272959184,
+    "maximum": 0.44545790661764706
+   },
+   "MET4": {
+    "windows": 1386,
+    "limits": [
+     0.35,
+     0.6
+    ],
+    "failed": 0,
+    "minimum": 0.38673995234693875,
+    "maximum": 0.4682143180102041
+   },
+   "MET5": {
+    "windows": 1386,
+    "limits": [
+     0.45,
+     0.76
+    ],
+    "failed": 0,
+    "minimum": 0.45944851428571426,
+    "maximum": 0.535095406122449
+   }
+  },
+  "windows_failed_before_repair": {
+   "FOM": 0,
+   "POLY": 0,
+   "LI": 68,
+   "MET1": 0,
+   "MET2": 14,
+   "MET3": 0,
+   "MET4": 0,
+   "MET5": 0
+  },
+  "clipped_layers": 8,
+  "deck_sha256": "2afff2abd430857f18c5f0da4ae3c30d83fc3ea42b44e4f7d0bb869646cfb3af"
+ },
+ "electromigration": {
+  "em": {
+   "worst_ratio": 0.5972,
+   "at": "vssd1 met1->met2 (via)"
+  },
+  "resistors": 477255,
+  "worst_ratio_with_narrowest_wires": 0.5972,
+  "at": "vssd1 met1->met2"
+ },
+ "netlist": {
+  "instances": 409654,
+  "cells": {
+   "diode": 17392,
+   "fill": 246689,
+   "tap": 45654,
+   "logic": 88563,
+   "flop": 11338,
+   "sram": 18
+  },
+  "area_um2": {
+   "diode": 43521.7,
+   "fill": 2030020.7,
+   "tap": 57122.3,
+   "logic": 817915.7,
+   "flop": 241240.1,
+   "sram": 5121692.5
+  },
+  "standard_cell_um2": 1159799.8,
+  "drivers_without_wire_data": 1604,
+  "of_these_with_a_load": 0
+ },
+ "pads": {
+  "pads": 38,
+  "outputs": 7
+ },
+ "freeze": {
+  "files": 29,
+  "bytes": 3120604113,
+  "rtl_files": 38,
+  "proof_of_the_shell_points": 350,
+  "that_proof_used_the_signed_core": false
+ },
+ "delays": {
+  "tt_nom": {
+   "hops": 4,
+   "words_compared": 56,
+   "same_cycles_as_rtl": true,
+   "cycles_per_hop": [
+    21102,
+    21294,
+    21252
+   ],
+   "input_sha256": "0d3c567a36d84c70f1502ef065260353d33b0a67dd853394b7c8d775efedb9e2",
+   "model": "v2/models/speech_pilot/kws10_c/model_flat_s1.json",
+   "probe_ps": {
+    "clkbuf_regs_0_core_clk": 307.0,
+    "clkbuf_leaf_6_clk": 646.0,
+    "clkbuf_leaf_1_clk": 667.0
+   }
+  },
+  "ff_min": {
+   "hops": 4,
+   "words_compared": 56,
+   "same_cycles_as_rtl": true,
+   "cycles_per_hop": [
+    21102,
+    21294,
+    21252
+   ],
+   "input_sha256": "0d3c567a36d84c70f1502ef065260353d33b0a67dd853394b7c8d775efedb9e2",
+   "model": "v2/models/speech_pilot/kws10_c/model_flat_s1.json",
+   "probe_ps": {
+    "clkbuf_regs_0_core_clk": 197.0,
+    "clkbuf_leaf_6_clk": 388.0,
+    "clkbuf_leaf_1_clk": 405.0
+   }
+  },
+  "ss_max": {
+   "hops": 4,
+   "words_compared": 56,
+   "same_cycles_as_rtl": true,
+   "cycles_per_hop": [
+    21102,
+    21294,
+    21252
+   ],
+   "input_sha256": "0d3c567a36d84c70f1502ef065260353d33b0a67dd853394b7c8d775efedb9e2",
+   "model": "v2/models/speech_pilot/kws10_c/model_flat_s1.json",
+   "probe_ps": {
+    "clkbuf_regs_0_core_clk": 491.0,
+    "clkbuf_leaf_6_clk": 1230.0,
+    "clkbuf_leaf_1_clk": 1245.0
+   }
+  },
+  "ss_max at 30 ns": {
+   "first_hop_wrong": true,
+   "timing_violations": 6
+  },
+  "ss_max at 20 ns": {
+   "first_hop_wrong": true,
+   "timing_violations": 0
+  },
+  "ss_max at 10 ns": {
+   "first_hop_wrong": true,
+   "timing_violations": 1
+  }
+ },
+ "precheck": {
+  "passed": [
+   "gpio_defines",
+   "illegal_cellname_check",
+   "klayout_feol",
+   "klayout_met_min_ca_density",
+   "klayout_offgrid",
+   "klayout_pin_label_purposes_overlapping_drawing",
+   "klayout_zeroarea",
+   "lvs",
+   "rom_image_check",
+   "spike_check",
+   "topcell_check",
+   "xor",
+   "oeb"
+  ],
+  "not_passed": {
+   "openram_sram_check": 161,
+   "klayout_beol": 264
+  },
+  "optional_not_passed": {
+   "magic_drc": 2,
+   "gap_to_the_drawn_metal_um": [
+    1.05,
+    1.15
+   ]
+  },
+  "electrical_findings_from_the_empty_sram": 3584
+ },
+ "controls_refused": [
+  "manifest: other files than its manifest",
+  "manifest: uncommitted",
+  "reports: not the file the verdict read",
+  "reports: the metrics say",
+  "timing: paths of the reset",
+  "timing: paths of the reset",
+  "timing: check_setup",
+  "timing: slack arithmetic",
+  "limits: constraints differ",
+  "limits: constraints differ",
+  "limits: SDC: invalid command name",
+  "limits: changes constraints",
+  "corners: the derate helps",
+  "layout: input ODB",
+  "fill: clipped for another layout",
+  "fill: older than its input",
+  "fill: another DRC deck",
+  "fill: read another layout",
+  "electromigration: em vccd1 met4",
+  "netlist: the netlist gives",
+  "pads: pin map of pad 9",
+  "pads: signal of pad 16",
+  "pads: mode of pad 10",
+  "pads: warnings of the output enable",
+  "precheck: another layout was checked",
+  "precheck: outside the SRAM",
+  "precheck: total",
+  "precheck: electrical rule check",
+  "precheck: Magic markers",
+  "delays: netlist and RTL differ",
+  "delays: hop 0",
+  "delays: the delays did not arrive",
+  "delays: cells without delays",
+  "freeze: differs from the receipts",
+  "freeze: a file of the archive changed",
+  "freeze: proof of the wrapper",
+  "shell: _079309_/A",
+  "shell: la_data_out[0]",
+  "shell: io_oeb[",
+  "shell: wrap_release_2",
+  "shell: another cell in the wrapper",
+  "shell: hangs on ('port', 'wb_rst_i')",
+  "shell: reset",
+  "shell: inputs of the wrapper",
+  "shell: without a synchronizer",
+  "lvs: swapped pins: without a partner",
+  "lvs: open wire: without a partner",
+  "lvs: supply",
+  "lvs: differs in the powered",
+  "drawing: a wire 5 nm off: the GDS alone has [((69, 20)",
+  "drawing: a missing via: the DEF alone has [('VIA_",
+  "drawing: io_out[9]: not those of Caravel",
+  "drawing: vccd1: not those of Caravel",
+  "drawing: not the cell of the PDK",
+  "drawing: not the part",
+  "drawing: other changes"
+ ],
+ "shell": {
+  "cells_of_the_core": 80424,
+  "pins_compared": 223709,
+  "cells_of_the_shell": 82,
+  "outputs_evaluated": 240,
+  "synchronizers": 4,
+  "sram_outputs_used": 896,
+  "with_delays": 99234
+ },
+ "lvs": {
+  "cells": 409654,
+  "nets": 101330,
+  "pins": 1909005,
+  "rounds": 8,
+  "chosen_pairs": 0,
+  "powered": {
+   "cells": 409654,
+   "without_signals": 292343
+  }
+ },
+ "drawing": {
+  "cells": 409654,
+  "vias": 970648,
+  "boxes": 1087859,
+  "labels": 653,
+  "cells_inside": {
+   "same_as_in_the_pdk": 313,
+   "without_doubled_parts": 8,
+   "met2_strip_removed_um2": 5.9668
+  },
+  "pins": 645,
+  "gds_sha1": "2852046605c62dbc23438c6147d6a7780d5b260c",
+  "sram_structures": 161,
+  "real_gap_um": [
+   1.05,
+   1.15
+  ]
+ }
+}

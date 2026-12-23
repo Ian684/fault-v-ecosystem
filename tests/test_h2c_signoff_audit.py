@@ -36,21 +36,17 @@ endmodule"""
     @unittest.skipUnless(has_receipts() and importlib.util.find_spec("numpy") and audit.STREAM.is_file(), "needs the hardware repository and its data")
     def test_every_changed_receipt_is_refused(self):
         # Without the files from WSL. The audit itself also runs the controls of those two checks.
-        every, audit.CONTROLS = audit.CONTROLS, [c for c in audit.CONTROLS if c[0] not in ("netlist", "interlayer")]
-        self.addCleanup(setattr, audit, "CONTROLS", every)
-        refused = audit.controls(audit.receipts(), audit.pinned_rtl(), None)
-        self.assertEqual(len(refused), len(every) - 4)
+        cases = [case for case in audit.CONTROLS if case[0] not in ("netlist", "interlayer")]
+        refused = audit.controls(audit.receipts(), audit.checks(audit.pinned_rtl(), None), cases)
+        self.assertEqual(len(refused), len(audit.CONTROLS) - 4)
 
     @unittest.skipUnless(has_receipts(), "needs the hardware repository")
     def test_a_control_that_is_accepted_or_refused_for_another_reason_is_an_error(self):
-        runs = audit.receipts()
-        self.addCleanup(setattr, audit, "CONTROLS", audit.CONTROLS)
-        audit.CONTROLS = [("layout", (audit.SIGNOFF,), "sdc/timing_extra.tcl", "source ", "#source ", "x")]
+        runs, checks = audit.receipts(), audit.checks(None, None)
         with self.assertRaisesRegex(ValueError, "was accepted"):
-            audit.controls(runs, None, None)
-        audit.CONTROLS = [("manifest", (audit.SIGNOFF,), "sdc/timing_extra.tcl", "source ", "#source ", "LVS")]
+            audit.controls(runs, checks, [("layout", (audit.SIGNOFF,), "sdc/timing_extra.tcl", "source ", "#source ", "x")])
         with self.assertRaisesRegex(ValueError, "another reason"):
-            audit.controls(runs, None, None)
+            audit.controls(runs, checks, [("manifest", (audit.SIGNOFF,), "sdc/timing_extra.tcl", "source ", "#source ", "LVS")])
 
     @unittest.skipUnless(has_receipts(), "needs the hardware repository")
     def test_an_easier_deck_or_an_old_report_is_refused(self):
