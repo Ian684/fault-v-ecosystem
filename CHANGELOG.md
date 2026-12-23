@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Audit the final H2C chip from its files: own LVS, own comparison of the whole layout, cells against the PDK (ADR 0056, 2026-12-23).
+- Repair the release profile and archive the source with Git's own reader. The complete profile passes on a clean checkout in about 5 minutes (ADR 0055, 2026-12-23).
+- Add `fv cc compile --backend engine`, `fv cc run`, and a clock for FaultSim on `fv1-asic-core` (ADR 0054, 2026-12-23).
+- Write the LAB04 registration draft with its locked runner and audit (ADR 0052), and audit the H2C core sign-off (ADR 0053, 2026-12-23).
+- Add `fv v2 prove`, a proof that one compiled 2.0 image equals its model for every input (ADR 0051, 2026-12-22).
+- Run compiled 2.0 models in FaultSim, one command for all unit tests, and a test for every refusal of the release gate (ADR 0050, 2026-12-22).
+- Scan all packages, and add random tests of the compiler and the simulator against independent references (ADR 0049, 2026-12-22).
 - Cover board runs behind cited re-audits in the board attestation, and show the owner each run's date, content and recorded consent. The owner approved the format (2026-12-22).
 - Add the board attestation format and check, the release rehearsal, a relay rehearsal on Linux, the Studio release panel, 2.0 results on the showcase page and ARCHITECTURE.md (2026-12-22).
 - Pin Fault-V 1.0 and record separate ASIC and fixed-ROM FPGA hardware contracts.

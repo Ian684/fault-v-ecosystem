@@ -1,6 +1,40 @@
-# STATUS.md 舊內容（到 2026-12-22 上午）
+# STATUS.md 舊內容（到 2026-12-22）
 
 以下是當時 STATUS.md 的原文，沒有改寫。目前狀態看 [STATUS.md](STATUS.md)。各段數字是寫下當天的狀態，可能已經過時。
+
+---
+
+## 2026-12-22 的變更（從 STATUS.md 移來，2026-12-23）
+
+2026-12-22（都不改任何驗收列的狀態）：
+
+- 上一次掃描留下的五項全部完成（[ADR 0050](docs/adr/0050-gate-tests-and-sequencer-model.md)）：
+  - 一個指令跑完所有單元測試：`python -B tests/run_unit_tests.py`，Windows 95 秒降到約 17 秒。每個模組在自己的行程裡跑，不會再因為別的模組先跑過才通過。
+  - 發行預檢讀檔更快；WSL 名稱可以用 `FAULT_V_WSL` 指定。
+  - 發行關卡的每一個拒絕條件都有測試守著：原本 291 個條件裡有 154 個拿掉也沒有測試會發現。補測試時修了兩個漏洞：收據沒有記錄結果、或只在內層記錄失敗時，以前會被放行。
+  - `v2_bound` 用執行來審查：`fv v2 sim` 現在可以在電腦上跑編譯好的 2.0 模型，24 筆 RTL 紀錄、4,560 個輸出字全部重現；100 個隨機網路、2,967 個 hop 0 不一致，12 種植入的錯誤全部抓到（[收據](evidence/fuzz-v2-bound-20261222T133843Z-ab70d825/receipt.json)）。
+  - `fault_v_job.h` 修正一個缺陷：緩衝區沒有宣告 `volatile` 時，編譯器會沿用 DMA 寫入前讀到的舊值。用到這個驅動的七個 RTL 檢查都重跑通過。
+  - 改完後重跑：389 項單元測試在 Windows 和 WSL 都通過（跳過的 8 項 G10b 演練另外單獨跑過），發行預檢的竄改控制全部拒絕（[收據](evidence/k9-release-preflight-20261222T134424Z-289ff488/receipt.json)），八支 Studio 瀏覽器檢查通過。
+- 過程中找到並修好：`fv v2 compile` 對 H2T 目標每次都失敗；`board-ingest` 叫人用 `fv v2 sim` 產生期望值，但它以前不接受編譯好的模型。
+- 發現硬體端韌體的長時間限制：取樣數用 32 位元計數，連續 2^32 個取樣（16 kHz 約 74 小時）後，`fast_gap` 會無聲地給出錯誤類別，總步幅不是 2 的次方的網路會停在 `BADCMD`；預設的 `state` 搭配 2 的次方步幅不受影響。編譯結果的 `image.json` 會寫明幾個取樣內要重新開始。我們的紀錄最多 4,096 個 hop，都沒有碰到。
+- 八個套件和 `fv.py` 全部讀過一遍並修正（[ADR 0049](docs/adr/0049-random-tests-and-package-scan.md)）。主要修正：
+  - 編譯器：部分使用串流分類頭的網路無法連結成韌體。
+  - 命令列：超過 32 位元的輸入字會被切掉；`contract inspect` 不認得兩個 2.0 目標；壞掉的 JSON 檔會讓程式直接崩潰或只印出一個欄位名稱。
+  - Studio：程式當掉或跑不完時只顯示「無法執行」，也看不到編譯器的錯誤訊息；取消 2.0 建置會被記成失敗。
+  - FaultSim 快了約 1.5 倍，執行紀錄完全相同。各套件的 README 更新到現況。
+- 新增隨機對照測試：編譯器 1,280 個隨機模型、11,520 次輸出比對，0 不一致（[收據](evidence/fuzz-compiler-20261222T083616Z-bb6912b4/receipt.json)、[改完後重跑](evidence/fuzz-compiler-20261222T092951Z-76fb6e76/receipt.json)）；模擬器與 Spike 逐條比對 585 萬條指令，全部相同（[收據](evidence/fuzz-simulator-20261222T092754Z-67ae2142/receipt.json)）。兩支測試都會故意放進 10 種錯誤，全部抓得到。
+- LAB04 試跑（[ADR 0048](docs/adr/0048-lab04-ecg-pilot.md)）：兩個心電圖模型在 B3、B4、B5 上模擬 2,688 個 hop，全部正確（[收據](evidence/lab04-ecg-pilot-20261222T081335Z-b7487064/receipt.json)）；三個核心用和模擬相同的參數做了合成（[收據](evidence/lab04-synth-20261222T084021Z-d3a1bc31/receipt.json)）。只用開發資料，沒有打開測試集，沒有登記任何東西。
+- 改完後重跑：338 項單元測試通過（26 項跳過，其中 8 項 G10b 演練另外單獨跑過）、Studio 八項瀏覽器檢查、除錯器與模擬器的既有檢查都通過。兩項 Studio 檢查第一次因為三組同時跑而超時，已保留並註明原因，之後單獨重跑通過。
+- 實板見證：預檢以前沒有讀見證紀錄的方法，發行會永遠卡住。現在有格式、草稿產生器與檢查程式，漏列的實板執行、改過的檔案、沒有回答的題目都會被擋。owner 已核准格式（[收據](evidence/owner-approval-20261222-attestation-format/receipt.json)），但還沒有正式見證，所以這一項仍然擋著。
+- 核准後核對清單，發現少了一次：2026-12-13 的上板因為 `os_seq` 的比對規則寫錯而記為失敗，驗收表改引用它的重新審核，清單就漏掉它。現在會追到重新審核讀過的執行，一共 19 次上板、21 份收據，並加了測試防止再漏。清單也改成列出日期、內容和紀錄上的同意依據。
+- owner 同時先對五題都答「是」。原文已保存（[紀錄](evidence/owner-answers-20261222-board-attestation-early/receipt.json)），但當時沒有附設備紀錄、也還沒看過清單，所以不當成正式見證，最後會再問一次。
+- 見證清單改完後重跑：322 項單元測試通過（26 項跳過）、發行預檢的竄改控制全部拒絕（[收據](evidence/k9-release-preflight-20261222T074045Z-ee7c6ba4/receipt.json)）、發行進度頁面（[收據](evidence/k6-studio-release-20261222T074045Z-362051a0/receipt.json)）與無障礙檢查（[收據](evidence/k6-studio-a11y-20261222T074045Z-42ef8751/receipt.json)）通過。
+- 發行演練：`tests/rehearse_release.py` 在丟棄式複本裡假設四列通過，走完見證、候選判定、打包和從封存檔啟動，再做 9 種竄改，全部退回未通過。這只是測試，不是發行證據。
+- 演練時發現規格要求的 `ARCHITECTURE.md` 不存在，封存程式也不會提醒。已補上，現在缺檔會直接報錯。`COMPATIBILITY.md`、`LIMITATIONS.md`、`RELEASE_NOTES.md` 還停在「2.0 等待契約」的舊狀態，一併更新。
+- 新版中繼在 Linux（WSL）上完整演練，15 項檢查通過（[收據](evidence/k5-relay-linux-rehearsal-20261222T071954Z-8057efa0/receipt.json)）。Python 版本、PYNQ 映像與 FPGA 都和真板不同，不能取代上板。
+- 專案展示頁加入 2.0 實板結果、限制與操作錄影；Studio 加入「發行進度」。數字在瀏覽器裡和原始收據核對過（[收據](evidence/k6-studio-release-20261222T072440Z-ce3f6744/receipt.json)；第一次因錄影寬度標錯而失敗，已保留），兩頁無障礙檢查 0 問題（[收據](evidence/k6-studio-a11y-20261222T072440Z-bd5e1cf6/receipt.json)）。
+- 改完後重跑：318 項單元測試通過（26 項跳過，其中 8 項 G10b 演練另外單獨跑過）；發行預檢的竄改控制全部拒絕（[收據](evidence/k9-release-preflight-20261222T072732Z-dc9d5589/receipt.json)）；其餘 Studio 瀏覽器檢查通過，只有編譯器那支沒有重跑。
+- 同日稍早：中繼安全審查與修正、共用統計模組、G10b 混淆矩陣、無障礙檢查、操作錄影（細節在封存檔）。
 
 ---
 

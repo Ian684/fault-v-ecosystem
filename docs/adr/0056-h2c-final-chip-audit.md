@@ -27,7 +27,7 @@ What the records say, after our checks:
 |---|---|
 | Timing at 25 MHz, typical | setup +10.483 ns, hold +0.197 ns over the three wire corners |
 | Nine corners, plain and with a 5 % derate | all met. Smallest setup 0.347 ns (slow), smallest hold 0.0151 ns (fast) |
-| Constraints | the same 56 commands as the template of the shuttle. A Tcl interpreter without files and programs ran both files. The only differences make ours stricter (six exceptions left out), and one fanout rule for synthesis is not used |
+| Constraints | the same 56 settings as the template of the shuttle. A Tcl interpreter without files and programs ran both files. The only differences make ours stricter (six exceptions left out), and one fanout rule for synthesis is not used |
 | Simulation with delays (core, three corners) | right words in the right cycles at 25 MHz, no timing violation. With a clock that is too fast (10, 20, 30 ns, slow corner) the first answer is wrong |
 | Area | die 2920 x 3520 um, standard cells 1,159,800 um2, SRAM 5,121,693 um2, 11,338 flops |
 | Supply and current | static drop 3.39 mV and 3.35 mV. Highest current is 59.7 % of the PDK limit, if every wire had the smallest legal width and every via one cut |

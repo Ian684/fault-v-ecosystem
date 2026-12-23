@@ -1,0 +1,43 @@
+{
+  "runtimeJob": {
+    "id": "87fad76509324291a7bf38440b3a26c6",
+    "model": "scenario-c",
+    "status": "passed",
+    "verification_scope": "FAULTOS_SIM",
+    "receipt": "studio-os-87fad76509324291a7bf38440b3a26c6",
+    "target": "fv1-asic-core",
+    "policy": "round_robin",
+    "mix": "balanced",
+    "models_sha256": "5b5918daf035cbbe1531a851c533328cebb6873c851ed35528fc46fb45ed4285",
+    "inputs_per_model": {
+      "speech": 128,
+      "bearing": 128
+    },
+    "package_sha256": "dd28685a29c956955af68a582cefbd9f58e05fa70e9aac75aa3a4883bb2137a0",
+    "retired": 1212879,
+    "accelerator_events": 3460,
+    "uart": "I",
+    "artifacts": {
+      "models.h": "43787a75eccd3a34243b15c498b2de6b2af4eda1d4937e02338ee9e28422d2f7",
+      "firmware.elf": "9c144d6c6ee47b50b3fb2220aa6befa4807fe0af4aeb6d4deb251811167f07c5",
+      "firmware.map": "80c6acaa69434bef98959032a98327912b9b39761aa5cb0730df27fada4e96a4",
+      "firmware.fvp": "dd28685a29c956955af68a582cefbd9f58e05fa70e9aac75aa3a4883bb2137a0",
+      "build.json": "7e438aa12b6df9caf9692c36bdd097b87e6ae82c78abeda34bac8d0bad33f954",
+      "faultsim.json": "2feae8b25e58d81b11fc9738c07a70c6f63883e6a63d81730c7e8821e146f3d3"
+    }
+  },
+  "cliBuild": {
+    "package_sha256": "dd28685a29c956955af68a582cefbd9f58e05fa70e9aac75aa3a4883bb2137a0",
+    "models_sha256": "5b5918daf035cbbe1531a851c533328cebb6873c851ed35528fc46fb45ed4285"
+  },
+  "cli_faultsim_halt": [
+    9,
+    56,
+    0
+  ],
+  "cli_faultsim_output": {
+    "gpio_out": 7,
+    "uart_data": 73,
+    "program_status": 1
+  }
+}

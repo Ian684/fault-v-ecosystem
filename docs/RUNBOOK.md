@@ -181,6 +181,12 @@ wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B t
 python -X utf8 -B tests/audit_v1_timed.py
 ```
 
+A change of `fault_v_job.h`, of the scheduler or of the FaultOS example changes the FaultOS application. Run it on the RTL again, and write the new run ID into `OS_RTL` of `tests/run_release_profile.py`, or the release profile stops there ([ADR 0055](adr/0055-release-flow-clean-checkout.md)).
+
+```powershell
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_v1_timed.py --faultos
+```
+
 ## After a change of a gate
 
 `tests/mutate_refusals.py` takes each condition out of a checking module in turn, without changing the file, and fails unless a unit test notices every one. Run the line of the module that changed (at most 40 s; `native.py`, `native_onnx.py` and `studio/compiler.py` take one to three minutes). Tests are given by module name, not by path. Every process has a memory limit (`--memory`, 1.5 GiB) and a time limit, because a changed program may never stop. `release_check.py` needs both systems: Windows accounts usually may not create the links that one test needs, and Linux does not read `\` as a path separator, so each system names the condition that only the other can test.
