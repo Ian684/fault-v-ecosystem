@@ -132,3 +132,33 @@ input[type="range"] { width: 100%; min-width: 50px; accent-color: var(--accent);
 .recording summary { cursor: pointer; width: fit-content; padding: 8px 0; color: var(--accent); }
 .recording summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
 .recording img { display: block; max-width: 100%; height: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.notice { color: var(--soft); padding: 8px 0 26px; }
+.flow-choice { display: grid; grid-template-columns: 1fr 1.5fr; gap: 14px; align-items: stretch; }
+.flow-box { padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.flow-box h2 { font-size: 1.32rem; }
+.flow-box > p { color: var(--soft); line-height: 1.8; }
+.flow-box > .button { margin-top: auto; }
+.flow-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; width: 100%; }
+.flow-fields label { display: flex; flex-direction: column; justify-content: space-between; gap: 7px; font-size: .9rem; line-height: 1.5; color: var(--soft); min-width: 0; }
+.flow-fields input { width: 100%; min-height: 42px; background: var(--panel-dark); color: var(--ink); border: 1px solid #6b8199; border-radius: 6px; padding: 8px 10px; }
+.flow-fields input[type="file"] { padding: 6px; }
+.flow-fields input::file-selector-button { font: inherit; background: #1c3445; color: var(--ink); border: 0; border-radius: 5px; padding: 5px 10px; margin-right: 10px; }
+.flow-progress { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 76px; padding: 14px 0; line-height: 1.7; overflow-wrap: anywhere; }
+.verdict { font-size: clamp(1.6rem, 3.4vw, 2.4rem); padding: 34px 0 18px; scroll-margin-top: 8px; }
+.verdict[data-good="true"], .flow-card[data-good="true"] .answer { color: var(--accent); }
+.verdict[data-good="false"], .flow-card[data-good="false"] .answer { color: var(--amber); }
+.flow-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.flow-card { padding: 20px; }
+.flow-card h3 { margin: 0; font-size: .95rem; font-weight: 600; color: var(--soft); }
+.flow-card .answer { font-size: 1.4rem; font-weight: 700; line-height: 1.35; margin: 8px 0 12px; }
+.flow-card .secondary-text { font-size: .9rem; line-height: 1.75; margin: 0; }
+.gauge { height: 8px; border-radius: 4px; background: var(--panel-dark); overflow: hidden; margin-bottom: 12px; }
+.gauge span { display: block; height: 100%; background: var(--accent); }
+[data-good="false"] .gauge span { background: var(--amber); }
+.flow-replay { margin-top: 14px; }
+.flow-replay canvas { height: 290px; }
+.flow-replay .secondary-text, #board .secondary-text { line-height: 1.7; }
+#files { margin: 18px 0 30px; }
+@media (max-width: 1000px) { .flow-cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .flow-choice, .flow-fields { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .flow-cards { grid-template-columns: 1fr; } .simulation { flex-wrap: wrap; } }

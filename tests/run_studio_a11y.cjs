@@ -1,6 +1,6 @@
 "use strict";
-// Usage: node tests/run_studio_a11y.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM
-// Accessibility checks on both Studio pages, with Scenario D loaded: language and title, unique ids, resolvable label
+// Usage: node tests/run_studio_a11y.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM [COMPILER_PYTHON]
+// Accessibility checks on the Studio pages, with Scenario D and the example of flow.html loaded: language and title, unique ids, resolvable label
 // references, accessible names, heading order, table headers, text contrast (WCAG 2.1 AA), keyboard focus, scrollable
 // regions and reflow at 320 px. Own rules, not a full WCAG audit and no screen reader run. Every rule must also
 // catch a violation injected into the page.
@@ -14,7 +14,7 @@ const path = require("node:path");
 const { createInterface } = require("node:readline");
 
 const root = path.resolve(__dirname, "..");
-const [python, playwright, executablePath] = process.argv.slice(2);
+const [python, playwright, executablePath, compilerPython = python] = process.argv.slice(2);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 function staticRules() {
@@ -145,17 +145,17 @@ async function main() {
   const folder = path.join(root, "evidence", id);
   await fs.mkdir(folder);
   const receipt = { run_id: id, exit: 1, evidence_level: "HOST_TESTS", command: process.argv,
-    scope: "own rules on both Studio pages with Scenario D loaded; not a full WCAG audit, no screen reader run",
+    scope: "own rules on the three Studio pages with Scenario D and the example of flow.html loaded; not a full WCAG audit, no screen reader run",
     software_sha256: {}, files_sha256: {} };
   let child, browser;
   let log = "";
   const report = { pages: {}, controls: {} };
   try {
-    for (const name of ["serve.py", "dist/index.html", "dist/showcase.html", "dist/report.js", "dist/studio.js", "dist/build.js", "dist/style.css"]) {
+    for (const name of ["serve.py", "dist/index.html", "dist/showcase.html", "dist/flow.html", "dist/flow.js", "dist/report.js", "dist/studio.js", "dist/build.js", "dist/style.css"]) {
       receipt.software_sha256[`packages/fault-studio/${name}`] = hash(await fs.readFile(path.join(root, "packages/fault-studio", name)));
     }
     receipt.software_sha256["tests/run_studio_a11y.cjs"] = hash(await fs.readFile(__filename));
-    child = spawn(python, ["-B", "packages/fault-studio/serve.py", "--port", "0"], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+    child = spawn(python, ["-B", "packages/fault-studio/serve.py", "--port", "0", "--compiler-python", compilerPython], { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
     const stopped = once(child, "close");
     child.stderr.on("data", (data) => { log += data; });
     const [url] = await Promise.race([once(createInterface({ input: child.stdout }), "line"), stopped]);
@@ -171,9 +171,13 @@ async function main() {
         await page.locator("#load-release").click();
         await page.locator("#release-result").waitFor({ timeout: 60000 });
       }
+      if (name === "flow.html") {
+        await page.getByRole("button", { name: "試這個例子" }).click();
+        await page.locator("#result").waitFor({ timeout: 90000 });
+      }
       return page;
     }
-    for (const name of ["index.html", "showcase.html"]) {
+    for (const name of ["index.html", "showcase.html", "flow.html"]) {
       for (const width of [1440, 320]) {
         const page = await open(name, width);
         const rules = await page.evaluate(staticRules);

@@ -1,4 +1,5 @@
 """Run the pinned FaultCC build recipes and expose verified build artifacts."""
+from base64 import b64decode
 from hashlib import sha256
 import json
 import os
@@ -29,6 +30,10 @@ NETWORK_SHA256 = "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a
 SOURCE_JOB = "scenario-a"
 OS_JOB = "scenario-c"
 WORKSPACE_JOB = "workspace-source"
+# The page flow.html: a network of the user from the file to the board. Its files stay in .tooling, they are no evidence.
+FLOW_JOB, FLOW_BOARD_JOB = "own-network", "own-network-board"
+FLOW_EXAMPLE = {"classes": "normal,outer_race,inner_race", "sample_rate": 16000}
+FLOW_FILES = {"network.json", "report.json", "input.hex", "expected.hex", "image/load.hex", "image/fv2_model.h", "image/image.json"}
 MODEL_FIT_RUN = "k4-os-model-fit-20261204T100125Z-30784f6b"
 MODEL_FIT_SHA256 = "9bf868d05c72588bfafd777353d7dd86a3fcc96ad6879a49398e73158ae5c8ea"
 OS_STEPS = 2_000_000
@@ -91,6 +96,29 @@ def stop_compiler(process):
             return
 
 
+def flow_request(body):
+    """The checked fields of a request for FLOW_JOB: the example, or a network with example windows."""
+    asked = json.loads(body)
+    if not isinstance(asked, dict):
+        raise ValueError("not an object")
+    source = {}
+    if asked.get("example") is True:
+        folder = ROOT / "examples/bearing-alarm"
+        source.update(FLOW_EXAMPLE, name="bearing-alarm", suffix=".npz", model=(folder / "network.onnx").read_bytes(),
+                      data=(folder / "windows.npz").read_bytes())
+    else:
+        if asked.get("suffix") not in (".npy", ".npz"):
+            raise ValueError("the example windows must be a .npy or .npz file")
+        source.update(name="own", suffix=asked["suffix"], classes=asked.get("classes", ""),
+                      model=b64decode(asked["model"], validate=True), data=b64decode(asked["data"], validate=True))
+    source["sample_rate"], source["hop"] = asked.get("sample_rate", source.get("sample_rate")), asked.get("hop")
+    if (type(source["sample_rate"]) not in (int, float) or not 0 < source["sample_rate"] <= 1e9
+            or source["hop"] is not None and (type(source["hop"]) is not int or not 0 < source["hop"] <= 1 << 20)
+            or not isinstance(source["classes"], str) or len(source["classes"]) > 1000 or not source["classes"].isprintable()):
+        raise ValueError("the sample rate, the hop or the class names cannot be used")
+    return source
+
+
 class Unfinished(Exception):
     """Ends a build before it passed; the fields are what the job then reports."""
 
@@ -145,11 +173,11 @@ class BuildJobs:
         self.cancellation = None
 
     def start(self, model, source=None):
-        if model not in MODELS and model not in NETWORKS and model not in (SOURCE_JOB, OS_JOB, WORKSPACE_JOB,
-                                                                            V2_SOURCE_JOB, V2_NETWORK_JOB):
+        if model not in MODELS and model not in NETWORKS and model not in (SOURCE_JOB, OS_JOB, WORKSPACE_JOB, V2_SOURCE_JOB,
+                                                                            V2_NETWORK_JOB, FLOW_JOB, FLOW_BOARD_JOB):
             raise ValueError("unknown model")
-        if (model == WORKSPACE_JOB) != (source is not None):
-            raise ValueError("a workspace source must be given only for workspace builds")
+        if (model in (WORKSPACE_JOB, FLOW_JOB, FLOW_BOARD_JOB)) != (source is not None):
+            raise ValueError("a source must be given only for the jobs that read one")
         (ROOT / ".tooling").mkdir(exist_ok=True)       # not in Git: a fresh clone has none
         with self.lock:
             if self.running is not None:
@@ -161,7 +189,7 @@ class BuildJobs:
             cancelled = Event()
             self.cancellation = cancelled
             record = {"id": job, "model": model, "status": "running"}
-            if source is not None:
+            if model == WORKSPACE_JOB:
                 record.update(workspace=source["workspace"], source=source["name"])
             self.jobs[job] = record
         Thread(target=self.build, args=(job, model, cancelled, source), daemon=True).start()
@@ -182,7 +210,7 @@ class BuildJobs:
 
     def build(self, job, model, cancelled, source=None):
         result = {"id": job, "model": model, "status": "failed", "error": "FaultCC build or verification failed"}
-        if source is not None:
+        if model == WORKSPACE_JOB:
             result.update(workspace=source["workspace"], source=source["name"])
 
         def execute(step, command, **options):
@@ -202,6 +230,10 @@ class BuildJobs:
                 passed = self.build_v2_source(job, execute)
             elif model == V2_NETWORK_JOB:
                 passed = self.build_v2_network(job, execute)
+            elif model == FLOW_JOB:
+                passed = self.build_flow(job, source, execute)
+            elif model == FLOW_BOARD_JOB:
+                passed = self.run_flow_board(source, execute)
             else:
                 passed = self.build_head(model, execute)
             result.pop("error")
@@ -394,6 +426,37 @@ class BuildJobs:
                     rtl_hops_matching=[b["hops_matching_reference"] for b in nn["boots"]], rtl_hops=nn["hops"],
                     proof=proof,
                     board=board, artifacts=keep(run, files))
+
+    def build_flow(self, job, source, execute):
+        """`fv v2 check` on the network of the user. That it does not fit or is too slow is an answer, not a failure."""
+        run = "studio-flow-" + job
+        work = ROOT / ".tooling" / run
+        work.mkdir()
+        model, data, out = work / "network.onnx", work / ("windows" + source["suffix"]), work / "out"
+        model.write_bytes(source["model"])
+        data.write_bytes(source["data"])
+        options = [f"--classes={source['classes']}"] * bool(source["classes"]) + [f"--hop={source['hop']}"] * (source["hop"] is not None)
+        try:
+            execute("fv v2 check", self.staged("check", model, "--data", data, f"--sample-rate={source['sample_rate']}", *options,
+                                               "--output-dir", out), verdict=True)
+        except Unfinished as stop:
+            lines = stop.fields.get("detail", "").splitlines()
+            steps = [line.removeprefix("step: ") for line in lines if line.startswith("step: ")]
+            stop.fields.update(step=steps[-1] if steps else None,
+                               detail="\n".join(line for line in lines if not line.startswith("step: ")))
+            raise
+        report = json.loads((out / "report.json").read_bytes())
+        artifacts = {name: sha256((out / name).read_bytes()).hexdigest() for name in sorted(FLOW_FILES) if (out / name).is_file()}
+        return dict(verification_scope="V2_OWN_NETWORK", folder=f".tooling/{run}/out", network=source["name"], report=report,
+                    artifacts=artifacts)
+
+    def run_flow_board(self, source, execute):
+        """The checked image of a finished FLOW_JOB on the board, through the open session."""
+        folder = ROOT / source["folder"]
+        for name, digest in source["artifacts"].items():
+            checked(folder / name, digest)
+        result = json.loads(execute("board run", [self.python, "-B", str(ROOT / "tests/run_flow_board.py"), str(folder)], verdict=True))
+        return dict(verification_scope="V2_OWN_NETWORK_BOARD", flow=source["id"], board=result, artifacts={})
 
     def v2_proof(self, image, graph, load_sha256, execute):
         """ADR 0051: not only the recorded windows but every input stream gives the words of the model."""

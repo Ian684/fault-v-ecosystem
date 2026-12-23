@@ -1,0 +1,29 @@
+{
+  "run_id": "k6-studio-flow-20261223T145004Z-eca4b77f",
+  "exit": 1,
+  "evidence_level": "BOARD_MEASURED",
+  "board_session": true,
+  "verified": [
+    "the example: every number on the page is the one of the report",
+    "the replay runs to its end",
+    "the image of the example ran on the PYNQ-Z2 from the page"
+  ],
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "ff939e45ea3f41b8e8bf24d04b48918d2dca6e383e9cf0f7e9466d22304be35d",
+    "packages/fault-studio/compiler.py": "6b32ff29917f3a450819a4364ba012b0de642f51c454576b6aeccd7d56396fe4",
+    "packages/fault-studio/dist/flow.html": "74ec69903246fc48e07477e02c9bef7fe3df8a6b2f9839b9f5776552539eb2b5",
+    "packages/fault-studio/dist/flow.js": "68869361820b9c78195414a68a7430300b7899127d44c2385da705553003bd37",
+    "packages/fault-studio/dist/style.css": "ca2e50d043d9db45f1aa72a60da025918cc63215818ce3a7518019c9f684f3b9",
+    "packages/fault-cc/check_v2.py": "b62b7e39df47e1f4dde4f0ff9f4e3a90807dc7f50028356caa40e2327fe38315",
+    "packages/fault-cc/time_v2.py": "e81736cb21672d26da235a77b46686187dfab1838ffe2986e593878676b96b58",
+    "packages/fault-cc/trained_onnx.py": "382a10329a4a902c0f044b855483e7f50ae0bcf06caa8a1e3d6c7e291f3d102b",
+    "tests/run_flow_board.py": "a62fe7976753ccdc908517e8899247420ca53a49828b22a9ab69588c45c378a4",
+    "tests/run_studio_flow.cjs": "40bafdaf64425322b1ece762945d693cfaf69f41c68b59ac86dbeda5e8519718"
+  },
+  "files_sha256": {
+    "board.png": "8d3c345615ef9fcf6bd1bc40609576332c4cd64a21b30702e9523e50e18fe0b3",
+    "example.png": "c49b52f24690126254133d436c8c586e712cf4235bff27f62e4fec008dd4115b"
+  },
+  "browser": "Playwright Chromium 134.0.6998.35",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'來不及' !== '來得及'\n"
+}

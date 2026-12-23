@@ -14,7 +14,7 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "packages/fault-lab"))
 import archive_source  # noqa: E402
 
-FOLDERS = ("contracts", "docs", "examples", "packages", "tests")
+FOLDERS = (".github", "contracts", "docs", "examples", "packages", "tests")
 IDENTITY = {f"GIT_{role}_{key}": value for role in ("AUTHOR", "COMMITTER") for key, value in
             (("NAME", "t"), ("EMAIL", "t@example.invalid"), ("DATE", "2026-01-01T00:00:00Z"))}
 

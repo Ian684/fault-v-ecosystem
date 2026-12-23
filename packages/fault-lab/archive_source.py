@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 SCOPE = (".gitattributes", ".gitignore", "AGENTS.md", "ARCHITECTURE.md", "CHANGELOG.md", "COMPATIBILITY.md", "FINAL_REPORT.md", "LICENSE",
          "LIMITATIONS.md", "README.md", "RELEASE_NOTES.md", "STATUS.md", "STATUS_ARCHIVE_2026-12.md", "contracts", "docs", "examples",
-         "fv.py", "packages", "tests")
+         "fv.py", "packages", "pyproject.toml", "setup.py", "tests", ".github")
 
 
 def git(*args, stdin=b""):

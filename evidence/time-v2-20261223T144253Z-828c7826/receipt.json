@@ -1,0 +1,56 @@
+{
+ "run_id": "time-v2-20261223T144253Z-828c7826",
+ "exit": 0,
+ "seed": 20261223,
+ "evidence_level": "SIM",
+ "boundary": "the bound against the clock of FaultSim; run_v2_timed.py compares that clock with the RTL",
+ "networks": 61,
+ "programs": 4000,
+ "images": 95,
+ "runs": 760,
+ "late_runs": 380,
+ "hops": 7144,
+ "bound_over_longest": {
+  "median": 1.0864,
+  "largest": 1.375,
+  "smallest": 1.0
+ },
+ "short_simulation_misses": 1.7216,
+ "faults": {
+  "the shorter side of a decision counts": 21,
+  "a division makes one shift less": 1,
+  "a division never subtracts": 4,
+  "the sample counter keeps its first values": 13,
+  "the engine's results are known": 11,
+  "a register keeps the value of one side": 8,
+  "a memory word keeps the value of one side": 8,
+  "signed words compare like unsigned ones": 12,
+  "an unknown sign becomes zero": 8,
+  "carries of a sum are known": 8,
+  "n and n + 1 are equal": 13,
+  "the wait for the sequencer is not counted": 13
+ },
+ "failures": [],
+ "seconds": 503,
+ "software_sha256": {
+  "fv.py": "f5be25773734089ca622e3a2c67a40c6f7c1481447115a63bff38d4323f7cd52",
+  "packages/fault-cc/lower_v2.py": "1489d9039c0300a49581b21a74959db437c527049b325c4111c16640500d90cc",
+  "packages/fault-cc/native.py": "975ade8aef4b238edc0f1b385fb9388566a6aa5939603e32924e3df1e70ff810",
+  "packages/fault-cc/proof_terms.py": "b563f8275d366962faae6150ff6746e7c0215054e674156e42f803b95f5e1944",
+  "packages/fault-cc/prove_v2.py": "7b81f3ec01b4ec06bbb96733a71252c41afac280aae32318ca2aee9a37702037",
+  "packages/fault-cc/time_v2.py": "e81736cb21672d26da235a77b46686187dfab1838ffe2986e593878676b96b58",
+  "packages/fault-cc/trained_onnx.py": "382a10329a4a902c0f044b855483e7f50ae0bcf06caa8a1e3d6c7e291f3d102b",
+  "packages/fault-sim/bus.py": "913aa7d3f752d462c83bab7ae3c7ee800d479b4fcd7799d0d8f1464f4b1ab3bb",
+  "packages/fault-sim/core.py": "509c355307aabb484bafefa523bdd8f13c97e72976593a9665115b781afe4aa0",
+  "packages/fault-sim/custom.py": "46fd643594dc4f6db5db0c80af38893065c4160380995e975e619652e10db681",
+  "packages/fault-sim/seq_v2.py": "097cc142edf9ef21c27d59db3ebc8a568c35d2d4d1678285b058d40b8b128595",
+  "packages/fault-sim/soc_v2.py": "47b06ad9408ae0d85e4f9285772c5968c7c8c309e2a7bcb79db7fc1f651a95f0",
+  "packages/fault-sim/v2_timed.py": "73444bc6d1680f06f560d9b76b64272e14d9ed3b8dfb0e6f5dc798adf81c890b",
+  "tests/fuzz_compiler.py": "30eb828f195a75392866e27f5c6e81d18e7cf25ac70816283f79f9532f3331a2",
+  "tests/fuzz_time_v2.py": "0a709b16325e3ba1dd333a2d7049c0bb7d70c7c749360acbbb3443271e128506",
+  "tests/fuzz_v2_bound.py": "2bb7506ba25bea75b14e05aace92a94c6d5bf8b35e37478fb4e13aa5ba5e357f"
+ },
+ "files_sha256": {
+  "images.json": "12c0428677f1a884d72c181fd0b4f5b44f186d75be2a34a930e1459abc3f98a5"
+ }
+}

@@ -86,7 +86,7 @@ python fv.py cc run build/firmware.fvp --target fv1-asic-core
 python -B fv.py v2 compile model.onnx --hop 64 --variant state --output-dir build/v2 --target fv2-pynq-k4_75
 ```
 
-`fv v2 sim build/v2 --input samples.hex` runs the image in FaultSim: the bound firmware instruction by instruction, with a functional sequencer. It prints the output words, the logits and class of every hop, and a sequencer error if there was one. The words are the same as in RTL (`tests/run_v2_nn.py`) and on the board (`fv v2 board-prepare`); cycles are not modelled. [Module port](../../docs/adr/0023-v2-module-port.md)
+`fv v2 sim build/v2 --input samples.hex` runs the image in FaultSim: the bound firmware instruction by instruction, with the sequencer. It prints the output words, the logits, class and cycles of every hop, and a sequencer error if there was one. The words are the same as in RTL (`tests/run_v2_nn.py`) and on the board (`fv v2 board-prepare`), and the cycles are those of the RTL (`tests/run_v2_timed.py`). [Module port](../../docs/adr/0023-v2-module-port.md)
 
 A stream may run for ever: the bound firmware counts its samples in 32 bits, but its answers stay exact when that counter goes back (`tests/fuzz_v2_bound.py`). [ADR 0058](../../docs/adr/0058-repin-fixed-firmware.md)
 
@@ -106,6 +106,26 @@ python -B fv.py v2 prove build/v2 model.onnx --target fv2-pynq-k4_75 --counterex
 
 Without `--hops` the stream is long enough that every ring buffer was filled from each of its places. The proof does not cover longer streams. It trusts the CPU and sequencer models of FaultSim, the reference `fault-nn/stream_v2.py` and the prover itself, not the compiler or the firmware. How it works: `prove_v2.py`, `proof_terms.py`. [ADR 0051](../../docs/adr/0051-proof-for-every-input.md)
 
+### Always in time
+
+`fv v2 time` gives the longest time that a hop can take, for every input and however long the program runs, and compares it with the sensor.
+
+```sh
+python -B fv.py v2 time build/v2 model.onnx --target fv2-pynq-k4_75 --sample-rate 16000
+```
+
+A simulation is not enough for this. The firmware divides its sample counter, which takes longer as the counter grows, so a short simulation shows less than the longest time. The answer is `BOUNDED` with the times, or `NOT_BOUNDED` with the reason; the exit code is 0 only if the image is bounded and in time. The time that the program waits for its input is not part of it. How it works: `time_v2.py`. [ADR 0060](../../docs/adr/0060-time-bound.md)
+
+### All of it in one command
+
+`fv v2 check` imports a trained network, compiles it, and says whether it fits, how much its answers change, whether the image is proven and whether it is always in time. It also plays some of the example windows as one stream.
+
+```sh
+python -B fv.py v2 check examples/bearing-alarm/network.onnx --data examples/bearing-alarm/windows.npz --sample-rate 16000 --output-dir build/check --target fv2-pynq-k4_75
+```
+
+The exit code is 0 only if the answer to every question is yes. `python -B tests/run_flow_board.py build/check` runs the same image on the board during an open board session. FaultStudio shows all of this on the page `flow.html`.
+
 ## Random models
 
-`tests/fuzz_compiler.py` compiles random classifier graphs and random Conv1D networks, for the engine backend too, and compares every output with references that share no code with the compiler. It also puts known faults into the generated C and fails unless each one is caught. `tests/fuzz_v2_bound.py` does the same for `fv v2 compile`: random networks in every variant, faults in copies of the bound compiler and firmware, and streams across 2^32 samples.
+`tests/fuzz_compiler.py` compiles random classifier graphs and random Conv1D networks, for the engine backend too, and compares every output with references that share no code with the compiler. It also puts known faults into the generated C and fails unless each one is caught. `tests/fuzz_v2_bound.py` does the same for `fv v2 compile`: random networks in every variant, faults in copies of the bound compiler and firmware, and streams across 2^32 samples. `tests/fuzz_time_v2.py` looks for a hop that takes longer than `fv v2 time` says.

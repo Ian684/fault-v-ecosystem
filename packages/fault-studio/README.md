@@ -2,6 +2,14 @@
 
 Open `dist/showcase.html` for the local project showcase, or `dist/index.html` for the waveform workbench. Both pages work from disk. The replay uses captured ASIC RTL waveforms and includes play, pause, seek, numbered time in milliseconds, event zoom, and links to the verified receipts.
 
+## From a trained network to the board
+
+The page `flow.html` (**放上你的模型**) takes an ONNX file with example windows and the sample rate of the sensor, or the bearing alarm of `examples/`. It answers in about five seconds for a small network: does it fit, is it always in time, how many answers change, and is the image proven. Then it plays the example windows with the answers of the network. The page runs `fv v2 check`; uploaded files stay in `.tooling`.
+
+With an open board session (`FV_BOARD_RELAY` and `FV_BOARD_RELAY_DIR` set, [RUNBOOK](../../docs/RUNBOOK.md)) the page also runs the same image on the PYNQ-Z2 and compares every word. `node tests/run_studio_flow.cjs SERVICE_PYTHON COMPILER_PYTHON BROWSER` checks the page. [Receipt with the board](../../evidence/k6-studio-flow-20261223T145204Z-89eea707/receipt.json)
+
+## Waveforms and evidence
+
 To enable a live verification call, start the loopback service in a Python environment with the pinned FaultDebug requirements installed.
 
 ```sh
@@ -45,6 +53,6 @@ The same panel also shows G10b (O07, PTB-XL ECG): G10b-R/J verdicts and statisti
 
 Select **核對發行進度** to recompute the release state from the ledger and evidence: how many required rows pass, and for each blocker who it waits for. Start the service with `--spec` and the frozen specification to check the acceptance matrix itself as well; without it the panel always keeps that item open. The first check after a restart can take a minute because the evidence files have to be read from disk. `node tests/run_studio_release.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM SPEC` checks this panel and every 2.0 number on the showcase page.
 
-`node tests/run_studio_a11y.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM` checks both pages for labels, headings, table headers, contrast, keyboard focus and reflow at 320 px. These are own rules, not a full WCAG audit. [Receipt](../../evidence/k6-studio-a11y-20261222T065343Z-f8d7b5a3/receipt.json)
+`node tests/run_studio_a11y.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM COMPILER_PYTHON` checks the three pages for labels, headings, table headers, contrast, keyboard focus and reflow at 320 px. These are own rules, not a full WCAG audit. [Receipt](../../evidence/k6-studio-a11y-20261223T145004Z-52a2efdc/receipt.json)
 
 `node tests/record_studio_scenario_d.cjs PYTHON PLAYWRIGHT_CORE CHROMIUM` records the Scenario D walkthrough with a timed transcript. [Recording](../../evidence/k6-studio-recording-20261222T065504Z-bf7b9d0e/scenario-d.webp)

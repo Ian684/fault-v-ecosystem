@@ -457,7 +457,7 @@ class Tracer:
     def join(self, choice):
         """Follow both sides of a decision on one sum to where they meet. A register that differs is "if" of both sides."""
         machine, terms = self.machine, self.terms
-        meeting, live = self.meeting(machine.pc), self.concretely(choice)
+        place, live = meeting(machine.words, machine.pc, self.meetings), self.concretely(choice)
         variable, condition = terms.placed(("eq", "", "slt", "sltu")[choice.f3 >> 1], choice.x, choice.y)
         before, ends = (list(machine.registers), list(self.shadow)), {}
         self.inside += 1
@@ -465,7 +465,7 @@ class Tracer:
             machine.registers[:], self.shadow[:] = before
             machine.pc = choice.target if holds != choice.f3 & 1 else choice.after
             for _ in range(10_000):
-                if machine.pc == meeting:
+                if machine.pc == place:
                     break
                 nested = self.step()
                 if machine.halt is not None:
@@ -487,50 +487,6 @@ class Tracer:
                         self.shadow[i] = self.checked(terms.either(variable, condition, a, b), machine.registers[i])
                     except Unsupported:
                         pass
-
-    def meeting(self, branch):
-        """The first instruction that every way from this branch reaches (its immediate postdominator); a call counts as
-        its next instruction. Only a guess where to join: both sides are then really followed to that place."""
-        if branch in self.meetings:
-            return self.meetings[branch]
-        words, following, work = self.machine.words, {}, [branch]
-        while work:
-            pc = work.pop()
-            if pc in following or pc >> 2 >= len(words):
-                continue
-            word = words[pc >> 2]
-            opcode, rd = word & 127, word >> 7 & 31
-            if opcode == BRANCH:
-                delta = word >> 31 << 12 | (word >> 7 & 1) << 11 | (word >> 25 & 63) << 5 | (word >> 8 & 15) << 1
-                ways = [pc + 4, pc + signed(delta, 13)]
-            elif opcode == CALL and not rd:
-                delta = word >> 31 << 20 | (word >> 12 & 255) << 12 | (word >> 20 & 1) << 11 | (word >> 21 & 1023) << 1
-                ways = [pc + signed(delta, 21)]
-            else:
-                ways = [] if opcode == JUMP or word in (0x73, 0x100073) else [pc + 4]
-            following[pc] = ways
-            work += ways
-        order = sorted(following)
-        bit = {pc: 1 << i for i, pc in enumerate(order)}
-        everything = (1 << len(order)) - 1
-        reached = dict.fromkeys(order, everything)
-        changed = True
-        while changed:
-            changed = False
-            for pc in reversed(order):
-                common = everything if following[pc] else 0
-                for way in following[pc]:
-                    common &= bit[branch] if way == branch else reached.get(way, 0)
-                new = common | bit[pc]
-                changed |= new != reached[pc]
-                reached[pc] = new
-        common = reached[following[branch][0]] & reached[following[branch][1]] & ~bit[branch]
-        later = [pc for pc in order if common & bit[pc]]
-        if not later:
-            raise Unsupported("a decision on the input has no place where its sides meet")
-        # the nearest one is itself followed by all the others
-        self.meetings[branch] = max(later, key=lambda pc: (reached[pc] & common).bit_count())
-        return self.meetings[branch]
 
     # ----- the output record of a hop
     def record(self):
@@ -670,6 +626,51 @@ class Tracer:
         # The whole stream that ran, with plain numbers and in one piece.
         plain = expected_words(self.reference.ir, self.reference.stream, self.reference.hop, self.epoch_at)
         TracedSequencer.same(plain, self.bus.output)
+
+
+def meeting(words, branch, found):
+    """The first instruction that every way from this branch reaches (its immediate postdominator); a call counts as
+    its next instruction. Only a guess where to join: both sides are then really followed to that place."""
+    if branch in found:
+        return found[branch]
+    following, work = {}, [branch]
+    while work:
+        pc = work.pop()
+        if pc in following or pc >> 2 >= len(words):
+            continue
+        word = words[pc >> 2]
+        opcode, rd = word & 127, word >> 7 & 31
+        if opcode == BRANCH:
+            delta = word >> 31 << 12 | (word >> 7 & 1) << 11 | (word >> 25 & 63) << 5 | (word >> 8 & 15) << 1
+            ways = [pc + 4, pc + signed(delta, 13)]
+        elif opcode == CALL and not rd:
+            delta = word >> 31 << 20 | (word >> 12 & 255) << 12 | (word >> 20 & 1) << 11 | (word >> 21 & 1023) << 1
+            ways = [pc + signed(delta, 21)]
+        else:
+            ways = [] if opcode == JUMP or word in (0x73, 0x100073) else [pc + 4]
+        following[pc] = ways
+        work += ways
+    order = sorted(following)
+    bit = {pc: 1 << i for i, pc in enumerate(order)}
+    everything = (1 << len(order)) - 1
+    reached = dict.fromkeys(order, everything)
+    changed = True
+    while changed:
+        changed = False
+        for pc in reversed(order):
+            common = everything if following[pc] else 0
+            for way in following[pc]:
+                common &= bit[branch] if way == branch else reached.get(way, 0)
+            new = common | bit[pc]
+            changed |= new != reached[pc]
+            reached[pc] = new
+    common = reached[following[branch][0]] & reached[following[branch][1]] & ~bit[branch]
+    later = [pc for pc in order if common & bit[pc]]
+    if not later:
+        raise Unsupported("a decision on the input has no place where its sides meet")
+    # the nearest one is itself followed by all the others
+    found[branch] = max(later, key=lambda pc: (reached[pc] & common).bit_count())
+    return found[branch]
 
 
 def name(term):

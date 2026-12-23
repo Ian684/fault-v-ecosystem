@@ -326,11 +326,46 @@ def compile_v2(args, entry, manifest):
     return image
 
 
+def check_v2(args, entry, manifest):
+    """fv v2 check: everything between a trained network and the board, in one new folder."""
+    use("fault-cc", "fault-nn")
+    from check_v2 import check
+    from trained_onnx import MAX_FILE, load
+    out = args.output_dir
+    out.mkdir(parents=True, exist_ok=False)
+    with args.model.open("rb") as stream:
+        raw = stream.read(MAX_FILE + 1)
+
+    def compile_image(network, hop, variant):
+        (out / "network.json").write_text(json.dumps(network), encoding="ascii")
+        image = compile_v2(argparse.Namespace(model=out / "network.json", hop=hop, hops=16, variant=variant, output_dir=out / "image"),
+                           entry, manifest)
+        loads = [tuple(int(part, 16) for part in line.split()) for line in (out / "image/load.hex").read_text(encoding="ascii").splitlines()]
+        return image, loads, read_json((out / "image/manifest.json").read_bytes())["budget"]
+
+    report, _, files = check(raw, load(args.data), args.classes and args.classes.split(","), args.sample_rate, args.hop, args.variant,
+                             compile_image, manifest, note=lambda step: print(f"step: {step}", file=sys.stderr, flush=True))
+    for name in ("input.hex", "expected.hex"):
+        if name in files:
+            (out / name).write_text("".join(f"{word:08x}\n" for word in files[name]), encoding="ascii", newline="\n")
+    if files:
+        (out / "stamps.json").write_text(json.dumps(files["stamps.json"]) + "\n", encoding="ascii")
+        report["load_sha256"] = sha((out / "image/load.hex").read_bytes())
+    report = {"target": entry["id"], **report}
+    (out / "report.json").write_text(json.dumps(report) + "\n", encoding="utf-8")
+    return report, int(not report["ready"])
+
+
 def run_v2(args):
     entry, manifest = staged_v2_target(args.target, args.allow_staged_target)
     use("fault-sim", "fault-sdk")
     if args.action == "compile":
         return compile_v2(args, entry, manifest), 0
+    if args.action == "check":
+        report, code = check_v2(args, entry, manifest)
+        if "replay" in report:                          # the samples are in report.json
+            report["replay"] = {key: value for key, value in report["replay"].items() if key not in ("samples", "hops")}
+        return report, code
     if args.action in ("board-prepare", "board-ingest"):
         import v2_bundle
         if entry["id"] != v2_bundle.TARGET:
@@ -363,19 +398,31 @@ def run_v2(args):
         image, *_ = build_v2.build(args.output_dir, names, execute, manifest, entry, linux=linux)
         return image, 0
     from core import Machine
-    from seq_v2 import CAUSES, ModelBus, hop_records
+    from seq_v2 import CAUSES, hop_records
     from soc_v2 import V2Bus
+    from v2_timed import ClockedBus, ClockedMachine, hop_times
     image = read_json((args.image_dir / "image.json").read_bytes())
     if (image["target"], image["contract_sha256"]) != (entry["id"], entry["contract_sha256"]):
         raise ValueError("ABI_MISMATCH: image built for a different target or contract")
     model = "entry" not in image                        # written by v2 compile: the bound firmware, started at reset
     if model and args.action == "debug":
         raise ValueError("v2 debug needs firmware from v2 build; run a compiled model with v2 sim")
-    if not model and args.action == "prove":
-        raise ValueError("v2 prove needs an image from v2 compile")
+    if not model and args.action in ("prove", "time"):
+        raise ValueError(f"v2 {args.action} needs an image from v2 compile")
     start = image.get("entry", 0)
     loads = [tuple(int(part, 16) for part in line.split()) for line in
              (args.image_dir / "load.hex").read_text(encoding="ascii").splitlines()]
+    if args.action == "time":
+        ir = native_model(args.model)
+        use("fault-nn")
+        import time_v2
+        if ir["source_sha256"] != image["model_source_sha256"]:
+            raise ValueError("the image was compiled from another model")
+        if args.sample_rate is not None and not 0 < args.sample_rate < float("inf"):
+            raise ValueError("the sample rate must be a positive number")
+        report = time_v2.report(ir, image, loads, manifest, args.sample_rate)
+        return {"target": entry["id"], "load_sha256": sha((args.image_dir / "load.hex").read_bytes()), **report}, int(
+            report["result"] != "BOUNDED" or not report.get("sensor", {"in_time": True})["in_time"])
     if args.action == "prove":
         ir = native_model(args.model)
         use("fault-nn")
@@ -391,10 +438,10 @@ def run_v2(args):
     inputs = hex_words(args.input)
 
     def machine(words, base):
-        bus = (ModelBus if model else V2Bus)(manifest, inputs)
+        bus = (ClockedBus if model else V2Bus)(manifest, inputs)
         for addr, word in loads[len(imem):]:
             bus.memory.write(addr, word, 4)
-        return Machine(words, bus, base, extensions={"zmmul"})
+        return ClockedMachine(words, bus, base) if model else Machine(words, bus, base, extensions={"zmmul"})
 
     if args.action == "debug":
         use("fault-debug")
@@ -421,7 +468,10 @@ def run_v2(args):
         return result, int(built.halt[0] != 9)
     # A model's firmware never ends. Here it stops when it waits for more input than was given.
     waiting = built.halt[0] == 6 and built.halt[2] == bus.map["stream_io"][0]
-    result.update(sequencer_error=CAUSES[bus.sequencer.cause], hops=hop_records(bus.output, image["classes"]))
+    hops = hop_records(bus.output, image["classes"])
+    times = hop_times(bus, len(image["classes"]) + 2)
+    result.update(sequencer_error=CAUSES[bus.sequencer.cause], clock_mhz=manifest["board"]["fclk0_mhz"], sequencer_cycles=bus.working,
+                  hops=[{**hop, "cycles": time} for hop, time in zip(hops, times)])
     return result, int(not waiting)
 
 
@@ -678,6 +728,18 @@ def main():
     v2_prove.add_argument("model", type=Path)
     v2_prove.add_argument("--hops", type=int, help="stream length (default: until every ring was filled from each place)")
     v2_prove.add_argument("--counterexample", type=Path, help="new file for the input words of a stream that goes wrong")
+    v2_time = staged.add_parser("time", help="longest time of a compiled image for every input, however long it runs")
+    v2_time.add_argument("image_dir", type=Path)
+    v2_time.add_argument("model", type=Path)
+    v2_time.add_argument("--sample-rate", type=float, metavar="HZ", help="samples per second of the sensor: does the image keep up?")
+    v2_check = staged.add_parser("check", help="trained network -> does it fit, what changes, is it exact, is it in time")
+    v2_check.add_argument("model", type=Path, help="ONNX file as exported from training")
+    v2_check.add_argument("--data", required=True, type=Path, help="example windows, .npy or .npz (x and, if known, labels y)")
+    v2_check.add_argument("--sample-rate", required=True, type=float, metavar="HZ", help="samples per second of the sensor")
+    v2_check.add_argument("--classes", help="names of the classes, separated by commas")
+    v2_check.add_argument("--hop", type=int, help="samples between two answers (default: about a quarter of the window)")
+    v2_check.add_argument("--variant", choices=("state", "fast_gap"), help="firmware (default: the faster one for this network)")
+    v2_check.add_argument("--output-dir", required=True, type=Path)
     v2_debug = staged.add_parser("debug")
     v2_debug.add_argument("image_dir", type=Path)
     v2_debug.add_argument("commands", type=Path)
@@ -692,7 +754,7 @@ def main():
     v2_ingest.add_argument("bundle_dir", type=Path)
     v2_ingest.add_argument("jsonl", type=Path)
     v2_ingest.add_argument("--expected", required=True, type=Path, help="hex words each boot must output (e.g. from fv v2 sim)")
-    for command in (v2_build, v2_sim, v2_debug, v2_compile, v2_prove, v2_prepare, v2_ingest):
+    for command in (v2_build, v2_sim, v2_debug, v2_compile, v2_prove, v2_time, v2_check, v2_prepare, v2_ingest):
         command.add_argument("--target", required=True)
         command.add_argument("--allow-staged-target", action="store_true")
     args = parser.parse_args()

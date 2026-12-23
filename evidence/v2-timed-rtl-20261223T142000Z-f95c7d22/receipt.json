@@ -1,0 +1,3965 @@
+{
+  "run_id": "v2-timed-rtl-20261223T142000Z-f95c7d22",
+  "exit": 0,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-k4_75",
+  "seed": 20261223,
+  "images": 492,
+  "retirements": 12320123,
+  "cycles": 87194916,
+  "clock_sha256": "73444bc6d1680f06f560d9b76b64272e14d9ed3b8dfb0e6f5dc798adf81c890b",
+  "bench_sha256": "c2f472d8b98ebe98233fc435e8364dc9bee18f2b8db449d3a2308beb42f45672",
+  "runner_sha256": "80588f6d702969ab7ba31c55b1e72cbcc6c4940d20658754f8019a36a2a44939",
+  "differences": [],
+  "planted_errors_noticed": {
+    "a product takes ten cycles": 415,
+    "RQNT8 takes eleven cycles": 332,
+    "the CPU does not wait for the memory": 397,
+    "a load asks one cycle earlier": 391,
+    "busy ends one cycle later": 398,
+    "writes never meet reads": 7,
+    "the queue holds nine words": 2,
+    "banks of 256 words": 7,
+    "requantization takes six cycles": 388,
+    "a job leaves one cycle earlier": 392,
+    "an epoch does not count the change of ring": 333
+  },
+  "cases": [
+    {
+      "case": "network -1, state",
+      "retired": 13917,
+      "cycles": 97762,
+      "hash": "58688e1cc706d35f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network -1, epoch",
+      "retired": 13797,
+      "cycles": 97026,
+      "hash": "5e1e04f158600dc7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network -1, dense",
+      "retired": 61183,
+      "cycles": 416192,
+      "hash": "8ebfb3c0e31d0734",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 0, state",
+      "retired": 8400,
+      "cycles": 59308,
+      "hash": "e5f51b3eb1f2d6db",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 0, epoch",
+      "retired": 8193,
+      "cycles": 58147,
+      "hash": "64c9f0822c829a0b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 0, dense",
+      "retired": 18932,
+      "cycles": 134408,
+      "hash": "a8457828691ec0d4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 1, state",
+      "retired": 11441,
+      "cycles": 80810,
+      "hash": "9f287b69cb3e7974",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 1, epoch",
+      "retired": 11450,
+      "cycles": 80964,
+      "hash": "ed5641353b013975",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 1, dense",
+      "retired": 20774,
+      "cycles": 146262,
+      "hash": "54131358f64ff56b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 2, state",
+      "retired": 24459,
+      "cycles": 169869,
+      "hash": "4317d6d011ffd003",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 2, epoch",
+      "retired": 24236,
+      "cycles": 168464,
+      "hash": "c4c357c35f645a40",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 2, dense",
+      "retired": 30680,
+      "cycles": 211916,
+      "hash": "d26ec61d16aabfa9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 2, fast_gap",
+      "retired": 14298,
+      "cycles": 104922,
+      "hash": "1703ff6f6d9a92d5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 3, state",
+      "retired": 47807,
+      "cycles": 317831,
+      "hash": "ccd72abd701f8747",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 3, epoch",
+      "retired": 47723,
+      "cycles": 317408,
+      "hash": "2fde25e802f2ded1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 3, dense",
+      "retired": 70268,
+      "cycles": 477918,
+      "hash": "3d5c1c9c7d4e4a0b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 3, fast_gap",
+      "retired": 27369,
+      "cycles": 196821,
+      "hash": "7f34f1a213060b3d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 4, state",
+      "retired": 32096,
+      "cycles": 218623,
+      "hash": "f0c130b042887683",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 4, epoch",
+      "retired": 31927,
+      "cycles": 217747,
+      "hash": "50d0099ec7c74b10",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 4, dense",
+      "retired": 49543,
+      "cycles": 341638,
+      "hash": "916b598c60c25acd",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 4, fast_gap",
+      "retired": 19525,
+      "cycles": 141315,
+      "hash": "47a6e6e273039065",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 5, state",
+      "retired": 31699,
+      "cycles": 225652,
+      "hash": "b2cefc166bee3507",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 5, epoch",
+      "retired": 31457,
+      "cycles": 224535,
+      "hash": "de1ced965fb90926",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 5, dense",
+      "retired": 58084,
+      "cycles": 409110,
+      "hash": "0ccbd6ba088c0f3a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 5, fast_gap",
+      "retired": 29148,
+      "cycles": 211360,
+      "hash": "b7df2123b5a7e07b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 6, state",
+      "retired": 18348,
+      "cycles": 126765,
+      "hash": "3ed9765193c2c543",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 6, epoch",
+      "retired": 18270,
+      "cycles": 126402,
+      "hash": "69b5ec2b6c2eeca2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 6, dense",
+      "retired": 27833,
+      "cycles": 190221,
+      "hash": "58008c10a7c843a6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 6, fast_gap",
+      "retired": 14530,
+      "cycles": 104633,
+      "hash": "b02980b796416d70",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 7, state",
+      "retired": 3735,
+      "cycles": 25924,
+      "hash": "12af4034c4e19380",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 7, epoch",
+      "retired": 3655,
+      "cycles": 25497,
+      "hash": "60857ba8a28c52c2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 7, dense",
+      "retired": 10025,
+      "cycles": 68381,
+      "hash": "8c761e77cf7bca82",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 8, state",
+      "retired": 51801,
+      "cycles": 350911,
+      "hash": "5984c2ce26373c6f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 8, epoch",
+      "retired": 51555,
+      "cycles": 349530,
+      "hash": "d99694b952fadfe6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 8, dense",
+      "retired": 62862,
+      "cycles": 425522,
+      "hash": "8309cec1bfba19f1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 8, fast_gap",
+      "retired": 33473,
+      "cycles": 243084,
+      "hash": "e260c19dec7fdb6d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 9, state",
+      "retired": 1031730,
+      "cycles": 7317358,
+      "hash": "decb33ae9e30a219",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 9, epoch",
+      "retired": 1030728,
+      "cycles": 7311608,
+      "hash": "5b4f5926d5a94c17",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 9, dense",
+      "retired": 1745305,
+      "cycles": 12264080,
+      "hash": "a9b84ca0c4377977",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 9, fast_gap",
+      "retired": 467293,
+      "cycles": 3459192,
+      "hash": "7bcfb6bf07af9f66",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 10, state",
+      "retired": 95648,
+      "cycles": 680240,
+      "hash": "2392cf2e127fbc2e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 10, epoch",
+      "retired": 96209,
+      "cycles": 685378,
+      "hash": "a2fc514465091a52",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 10, dense",
+      "retired": 174324,
+      "cycles": 1181162,
+      "hash": "98dab167689f2bd5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 10, fast_gap",
+      "retired": 102548,
+      "cycles": 748916,
+      "hash": "683a424fbb4e571d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 11, state",
+      "retired": 6221,
+      "cycles": 44102,
+      "hash": "28f7eff21756ddf3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 11, epoch",
+      "retired": 6062,
+      "cycles": 43220,
+      "hash": "b9d3e6370174b32b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 11, dense",
+      "retired": 16413,
+      "cycles": 114813,
+      "hash": "445bdda777e36573",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 12, state",
+      "retired": 77183,
+      "cycles": 545370,
+      "hash": "1bbfeb4cd9d058ab",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 12, epoch",
+      "retired": 76956,
+      "cycles": 543988,
+      "hash": "ff48630dd6f17da7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 12, dense",
+      "retired": 130474,
+      "cycles": 914780,
+      "hash": "c3a355c80752d1e2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 12, fast_gap",
+      "retired": 33330,
+      "cycles": 245156,
+      "hash": "08dede3286d1d89e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 13, state",
+      "retired": 152650,
+      "cycles": 1052909,
+      "hash": "ee90dae5690a58a3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 13, epoch",
+      "retired": 152452,
+      "cycles": 1051807,
+      "hash": "2a248aa9df509f6c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 13, dense",
+      "retired": 167397,
+      "cycles": 1154198,
+      "hash": "70d4b18e5c32f5f5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 13, fast_gap",
+      "retired": 92644,
+      "cycles": 683643,
+      "hash": "7c4746fd6469e130",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 14, state",
+      "retired": 62507,
+      "cycles": 429326,
+      "hash": "0bd6e1214dee51cb",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 14, epoch",
+      "retired": 62388,
+      "cycles": 428692,
+      "hash": "8d605517c940bcdd",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 14, dense",
+      "retired": 67976,
+      "cycles": 465488,
+      "hash": "e16313948bef83a5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 14, fast_gap",
+      "retired": 46017,
+      "cycles": 339050,
+      "hash": "7113173d74320d05",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 15, state",
+      "retired": 13779,
+      "cycles": 98327,
+      "hash": "28f494a38fb1c2cc",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 15, epoch",
+      "retired": 13745,
+      "cycles": 98244,
+      "hash": "a28d244573eb077a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 15, dense",
+      "retired": 22787,
+      "cycles": 157295,
+      "hash": "fc2e71406041d9ef",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 16, state",
+      "retired": 10279,
+      "cycles": 71703,
+      "hash": "06df8036935b1f50",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 16, epoch",
+      "retired": 9819,
+      "cycles": 69056,
+      "hash": "acf6da2a39535329",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 16, dense",
+      "retired": 44035,
+      "cycles": 295812,
+      "hash": "9b35ed5d93fabf7e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 17, state",
+      "retired": 98394,
+      "cycles": 679395,
+      "hash": "de1627158cafbce2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 17, epoch",
+      "retired": 97222,
+      "cycles": 672522,
+      "hash": "616ef4d3bdae5d5a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 17, dense",
+      "retired": 172487,
+      "cycles": 1164967,
+      "hash": "6fb6ef1067b0d25f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 17, fast_gap",
+      "retired": 77332,
+      "cycles": 551931,
+      "hash": "018c8a0277deab88",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 18, state",
+      "retired": 51104,
+      "cycles": 364766,
+      "hash": "553d986b6cfdfbf1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 18, epoch",
+      "retired": 50879,
+      "cycles": 363691,
+      "hash": "f6bdabce07737b17",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 18, dense",
+      "retired": 77872,
+      "cycles": 549825,
+      "hash": "f4304dcc933727af",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 18, fast_gap",
+      "retired": 50314,
+      "cycles": 365933,
+      "hash": "d4e3a3d4b1b87fba",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 19, state",
+      "retired": 34018,
+      "cycles": 240351,
+      "hash": "4791aa5d88339719",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 19, epoch",
+      "retired": 33341,
+      "cycles": 236237,
+      "hash": "4d01ca303dec718b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 19, dense",
+      "retired": 407823,
+      "cycles": 2848844,
+      "hash": "4665ef51647945a8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 20, state",
+      "retired": 18784,
+      "cycles": 130408,
+      "hash": "b4164c0499ab146d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 20, epoch",
+      "retired": 18601,
+      "cycles": 129402,
+      "hash": "ad08269d9f224550",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 20, dense",
+      "retired": 32826,
+      "cycles": 222076,
+      "hash": "7286124519878852",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 20, fast_gap",
+      "retired": 19122,
+      "cycles": 136708,
+      "hash": "79744237533801d9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 21, state",
+      "retired": 47708,
+      "cycles": 324520,
+      "hash": "5c75521bcd75d64d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 21, epoch",
+      "retired": 47548,
+      "cycles": 323591,
+      "hash": "3636187bed47fe4c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 21, dense",
+      "retired": 55434,
+      "cycles": 376684,
+      "hash": "1fd42c03a4f3daae",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 21, fast_gap",
+      "retired": 33384,
+      "cycles": 242120,
+      "hash": "f58611cf1cbef02d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 22, state",
+      "retired": 737481,
+      "cycles": 5131728,
+      "hash": "fbbc3a1b2eaa42bd",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 22, epoch",
+      "retired": 737596,
+      "cycles": 5132829,
+      "hash": "46378d04bc8edee0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 22, dense",
+      "retired": 1724884,
+      "cycles": 11983998,
+      "hash": "b23895151ff0ac9c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 22, fast_gap",
+      "retired": 317195,
+      "cycles": 2334373,
+      "hash": "8984fbb0a32e971c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 23, state",
+      "retired": 28025,
+      "cycles": 191238,
+      "hash": "5f3d1a68775282e4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 23, epoch",
+      "retired": 27911,
+      "cycles": 190686,
+      "hash": "6f04419f07616162",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 23, dense",
+      "retired": 39622,
+      "cycles": 267966,
+      "hash": "f2315a0412f0e6c5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "network 23, fast_gap",
+      "retired": 19962,
+      "cycles": 143466,
+      "hash": "61b3da439361cd15",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/0",
+      "retired": 459,
+      "cycles": 3558,
+      "hash": "62e7edd5378e7362",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/1",
+      "retired": 449,
+      "cycles": 3385,
+      "hash": "204af9f37c74dc78",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/2",
+      "retired": 544,
+      "cycles": 4867,
+      "hash": "b0d6b1b22b1aa8c5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/3",
+      "retired": 598,
+      "cycles": 5232,
+      "hash": "bc914120643abd6a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/4",
+      "retired": 619,
+      "cycles": 5712,
+      "hash": "1f2e6b54a55dc875",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/5",
+      "retired": 789,
+      "cycles": 7354,
+      "hash": "393cd623c2d8622c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/6",
+      "retired": 789,
+      "cycles": 9484,
+      "hash": "ea3b159c9bdf3983",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/7",
+      "retired": 470,
+      "cycles": 4118,
+      "hash": "dbc5f3986e37a9df",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/8",
+      "retired": 493,
+      "cycles": 3918,
+      "hash": "d45570afca6544f4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/9",
+      "retired": 353,
+      "cycles": 3314,
+      "hash": "2e93c09c12dc9608",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/10",
+      "retired": 650,
+      "cycles": 6707,
+      "hash": "2c6068338f334d3f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/11",
+      "retired": 371,
+      "cycles": 3908,
+      "hash": "b94a5ad7d593165a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/12",
+      "retired": 572,
+      "cycles": 6014,
+      "hash": "166c1e5b5b7219b4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/13",
+      "retired": 502,
+      "cycles": 4475,
+      "hash": "6866098a93ee5983",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/14",
+      "retired": 642,
+      "cycles": 5067,
+      "hash": "100dae498cf30187",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/15",
+      "retired": 364,
+      "cycles": 3248,
+      "hash": "259543cc5a97995d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/16",
+      "retired": 430,
+      "cycles": 3638,
+      "hash": "95d585f99a3fc696",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/17",
+      "retired": 384,
+      "cycles": 4035,
+      "hash": "dfca5b23bd76be99",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/18",
+      "retired": 427,
+      "cycles": 3564,
+      "hash": "edd7ea3405d558c8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/19",
+      "retired": 426,
+      "cycles": 4239,
+      "hash": "f225ea914b088aa2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/20",
+      "retired": 555,
+      "cycles": 5312,
+      "hash": "d2a778e16d241cb9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/21",
+      "retired": 377,
+      "cycles": 3480,
+      "hash": "ff7fbad574bc34ac",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/22",
+      "retired": 552,
+      "cycles": 5494,
+      "hash": "9910beb8143ef5f7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/23",
+      "retired": 483,
+      "cycles": 4752,
+      "hash": "5bfe0392c0a69ad1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/24",
+      "retired": 901,
+      "cycles": 13183,
+      "hash": "a421a780102021b4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/25",
+      "retired": 482,
+      "cycles": 3653,
+      "hash": "b6d99392f722c247",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/26",
+      "retired": 536,
+      "cycles": 4899,
+      "hash": "8d556adf041094b7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/27",
+      "retired": 372,
+      "cycles": 4086,
+      "hash": "f3a06fcf8f98689c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/28",
+      "retired": 762,
+      "cycles": 8334,
+      "hash": "3394167b2ce2b27d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/29",
+      "retired": 463,
+      "cycles": 5222,
+      "hash": "1eed0d34302301c9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/30",
+      "retired": 566,
+      "cycles": 5270,
+      "hash": "3dbc85a3de99dbd8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/31",
+      "retired": 461,
+      "cycles": 4135,
+      "hash": "eb5160139c2cbac4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/32",
+      "retired": 380,
+      "cycles": 3551,
+      "hash": "8cad4d1e7cd93ce4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/33",
+      "retired": 355,
+      "cycles": 3835,
+      "hash": "60b9d088fb2bcb88",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/34",
+      "retired": 648,
+      "cycles": 6660,
+      "hash": "1e7fc96979848244",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/35",
+      "retired": 531,
+      "cycles": 6289,
+      "hash": "b2fd45140642e256",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/36",
+      "retired": 408,
+      "cycles": 3922,
+      "hash": "ea9481e983c1d9b3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/37",
+      "retired": 473,
+      "cycles": 3565,
+      "hash": "0df2c933a4d4802c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/38",
+      "retired": 659,
+      "cycles": 6803,
+      "hash": "fa8fcbc91afbc97a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/39",
+      "retired": 582,
+      "cycles": 6926,
+      "hash": "4850f5e613cb320e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/40",
+      "retired": 645,
+      "cycles": 7242,
+      "hash": "5f97c3603462bdaf",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/41",
+      "retired": 391,
+      "cycles": 3314,
+      "hash": "e98ff89372b4050d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/42",
+      "retired": 467,
+      "cycles": 3799,
+      "hash": "9f7111215fc013f3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/43",
+      "retired": 410,
+      "cycles": 4606,
+      "hash": "91ef99f0cae91b83",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/44",
+      "retired": 575,
+      "cycles": 4818,
+      "hash": "f84212014c83f389",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/45",
+      "retired": 708,
+      "cycles": 7856,
+      "hash": "e923528659345dcf",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/46",
+      "retired": 547,
+      "cycles": 4535,
+      "hash": "2f5612b2fa04b3c2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/47",
+      "retired": 623,
+      "cycles": 5276,
+      "hash": "f127d025282db59a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/48",
+      "retired": 467,
+      "cycles": 4505,
+      "hash": "fdc37869824cd1f7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/49",
+      "retired": 613,
+      "cycles": 5882,
+      "hash": "eebd3d58cf581a6d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/50",
+      "retired": 556,
+      "cycles": 4996,
+      "hash": "560067182256f3ec",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/51",
+      "retired": 612,
+      "cycles": 6067,
+      "hash": "e2288af14946e4d8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/52",
+      "retired": 741,
+      "cycles": 9381,
+      "hash": "612a3e3456c936ad",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/53",
+      "retired": 551,
+      "cycles": 5414,
+      "hash": "246c4b5655c61363",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/54",
+      "retired": 587,
+      "cycles": 4928,
+      "hash": "0d0daf87ff635979",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/55",
+      "retired": 557,
+      "cycles": 5628,
+      "hash": "3531b4a21598a507",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/56",
+      "retired": 649,
+      "cycles": 6251,
+      "hash": "0a42e9a67c3485f8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/57",
+      "retired": 334,
+      "cycles": 2511,
+      "hash": "1eea717b5da71e67",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/58",
+      "retired": 626,
+      "cycles": 5677,
+      "hash": "8eec30d8792cb858",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/59",
+      "retired": 429,
+      "cycles": 4670,
+      "hash": "33abc56fa35d3197",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/60",
+      "retired": 582,
+      "cycles": 6075,
+      "hash": "7f21f50658fc7a14",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/61",
+      "retired": 684,
+      "cycles": 7397,
+      "hash": "3fea64a7d8261f31",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/62",
+      "retired": 517,
+      "cycles": 5497,
+      "hash": "2711f48ad6bfa58a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/63",
+      "retired": 377,
+      "cycles": 3462,
+      "hash": "c4c0eb01de02e042",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/64",
+      "retired": 664,
+      "cycles": 6039,
+      "hash": "5d5c2d24641118ed",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/65",
+      "retired": 593,
+      "cycles": 5095,
+      "hash": "e6aba2284342b6c8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/66",
+      "retired": 463,
+      "cycles": 3549,
+      "hash": "8eb87bd9d78eac22",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/67",
+      "retired": 487,
+      "cycles": 5214,
+      "hash": "70682a0efd2ffad9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/68",
+      "retired": 669,
+      "cycles": 9340,
+      "hash": "8adcbe7772e7b2ee",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/69",
+      "retired": 408,
+      "cycles": 4211,
+      "hash": "634288e9df650a20",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/70",
+      "retired": 452,
+      "cycles": 4049,
+      "hash": "a1b883ed154aeace",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/71",
+      "retired": 532,
+      "cycles": 5422,
+      "hash": "2d55e94cd6ed5801",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/72",
+      "retired": 612,
+      "cycles": 5138,
+      "hash": "4062519897e4eb4d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/73",
+      "retired": 634,
+      "cycles": 4917,
+      "hash": "48596fc002cfaad8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/74",
+      "retired": 334,
+      "cycles": 2735,
+      "hash": "820b6b4bf7d84508",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/75",
+      "retired": 447,
+      "cycles": 4490,
+      "hash": "e8d92012c9079c07",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/76",
+      "retired": 581,
+      "cycles": 5955,
+      "hash": "8c75303be019e8b7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/77",
+      "retired": 705,
+      "cycles": 6348,
+      "hash": "c800c26658a78d7e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/78",
+      "retired": 761,
+      "cycles": 7628,
+      "hash": "ad590d0162abbe82",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/79",
+      "retired": 311,
+      "cycles": 5194,
+      "hash": "7d4fe9ce75cdd6f2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/80",
+      "retired": 470,
+      "cycles": 4435,
+      "hash": "190ed51bb0e82241",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/81",
+      "retired": 656,
+      "cycles": 6380,
+      "hash": "8ef721f693c9810a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/82",
+      "retired": 441,
+      "cycles": 4192,
+      "hash": "a24b883a43bef98a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/83",
+      "retired": 647,
+      "cycles": 6602,
+      "hash": "ca1bb74fc891cbf4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/84",
+      "retired": 601,
+      "cycles": 8968,
+      "hash": "fb07da57a6354679",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/85",
+      "retired": 586,
+      "cycles": 7399,
+      "hash": "67c51f128ae2dad3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/86",
+      "retired": 554,
+      "cycles": 5305,
+      "hash": "5194dd34f76141c8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/87",
+      "retired": 580,
+      "cycles": 4960,
+      "hash": "e2b4465f5ca1e8cc",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/88",
+      "retired": 595,
+      "cycles": 5010,
+      "hash": "aa910a9d585feff2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/89",
+      "retired": 507,
+      "cycles": 5058,
+      "hash": "576dda877c0808dd",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/90",
+      "retired": 517,
+      "cycles": 4394,
+      "hash": "e031777adc83ff5f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/91",
+      "retired": 506,
+      "cycles": 5687,
+      "hash": "6b22505b575338f5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/92",
+      "retired": 596,
+      "cycles": 5809,
+      "hash": "d4a6add5b8726dc7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/93",
+      "retired": 410,
+      "cycles": 3325,
+      "hash": "eecbc587126f30bd",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/94",
+      "retired": 408,
+      "cycles": 5060,
+      "hash": "fa1255cf00c8bc13",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/95",
+      "retired": 677,
+      "cycles": 6929,
+      "hash": "c778a33c972aaf2b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/96",
+      "retired": 405,
+      "cycles": 3807,
+      "hash": "3841c1733b2dc626",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/97",
+      "retired": 485,
+      "cycles": 4426,
+      "hash": "e402390c47601508",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/98",
+      "retired": 453,
+      "cycles": 4361,
+      "hash": "7a800b9490c7717a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/99",
+      "retired": 475,
+      "cycles": 5542,
+      "hash": "47ca2ee59da7fd82",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/100",
+      "retired": 488,
+      "cycles": 4506,
+      "hash": "17bf4ae0d7308d61",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/101",
+      "retired": 583,
+      "cycles": 5070,
+      "hash": "5db3c838963347c4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/102",
+      "retired": 558,
+      "cycles": 4994,
+      "hash": "c68ba15f066bf07c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/103",
+      "retired": 506,
+      "cycles": 4738,
+      "hash": "ec53d8db44c4248a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/104",
+      "retired": 573,
+      "cycles": 5617,
+      "hash": "fb45a5b5d56c11fa",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/105",
+      "retired": 568,
+      "cycles": 6847,
+      "hash": "71ef7c136ec42ce5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/106",
+      "retired": 641,
+      "cycles": 7282,
+      "hash": "003754bd919f5a98",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/107",
+      "retired": 522,
+      "cycles": 5560,
+      "hash": "7dadfe7b507286ab",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/108",
+      "retired": 529,
+      "cycles": 4694,
+      "hash": "6847fbebce95ee9f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/109",
+      "retired": 768,
+      "cycles": 10014,
+      "hash": "e6e874a301720420",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/110",
+      "retired": 597,
+      "cycles": 5015,
+      "hash": "78d762c72c0f21a0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/111",
+      "retired": 435,
+      "cycles": 4542,
+      "hash": "abe5f78bf7ad4019",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/112",
+      "retired": 457,
+      "cycles": 3641,
+      "hash": "ac802206ae432b26",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/113",
+      "retired": 516,
+      "cycles": 5642,
+      "hash": "7ebee866101b9081",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/114",
+      "retired": 676,
+      "cycles": 5943,
+      "hash": "7aec568f7a4e8d67",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/115",
+      "retired": 561,
+      "cycles": 4530,
+      "hash": "1e72b30335ecb51b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/116",
+      "retired": 412,
+      "cycles": 4089,
+      "hash": "6111ad649750c38b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/117",
+      "retired": 584,
+      "cycles": 5857,
+      "hash": "dc71bd0e4b394da7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/118",
+      "retired": 346,
+      "cycles": 3482,
+      "hash": "98aaf05d9666016b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/119",
+      "retired": 597,
+      "cycles": 6051,
+      "hash": "77fb67add5e45a74",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/120",
+      "retired": 553,
+      "cycles": 5302,
+      "hash": "200552153ba515f3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/121",
+      "retired": 1094,
+      "cycles": 10739,
+      "hash": "a52191938b3957c5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/122",
+      "retired": 424,
+      "cycles": 4517,
+      "hash": "6fef5eb08c0ffa41",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/123",
+      "retired": 570,
+      "cycles": 4497,
+      "hash": "9e4505708b9e163c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/124",
+      "retired": 598,
+      "cycles": 8186,
+      "hash": "a8e0661a9c2da093",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/125",
+      "retired": 614,
+      "cycles": 6153,
+      "hash": "12db9898caa26f15",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/126",
+      "retired": 354,
+      "cycles": 3665,
+      "hash": "601ff700947a2c3a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/127",
+      "retired": 368,
+      "cycles": 6181,
+      "hash": "e3eea5ad90b3503e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/128",
+      "retired": 411,
+      "cycles": 4082,
+      "hash": "68d0a7f40869f75b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/129",
+      "retired": 494,
+      "cycles": 4668,
+      "hash": "f3a415c76236fe0e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/130",
+      "retired": 658,
+      "cycles": 6505,
+      "hash": "8772535500ff55e9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/131",
+      "retired": 697,
+      "cycles": 7668,
+      "hash": "48f08d1a641663e6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/132",
+      "retired": 698,
+      "cycles": 6625,
+      "hash": "58c2f09e2a6c2e68",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/133",
+      "retired": 498,
+      "cycles": 6214,
+      "hash": "54abdf3ce8317086",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/134",
+      "retired": 375,
+      "cycles": 5083,
+      "hash": "fb5b4a901dfbc1dc",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/135",
+      "retired": 640,
+      "cycles": 6087,
+      "hash": "62a6791ba29cbac6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/136",
+      "retired": 644,
+      "cycles": 6296,
+      "hash": "49739db1142cb1c3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/137",
+      "retired": 610,
+      "cycles": 5810,
+      "hash": "c628c0f7f2da33a8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/138",
+      "retired": 352,
+      "cycles": 2796,
+      "hash": "5d83e399f19f5a4a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/139",
+      "retired": 537,
+      "cycles": 4362,
+      "hash": "ae6863ec06039250",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/140",
+      "retired": 643,
+      "cycles": 7602,
+      "hash": "18c559a63091b508",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/141",
+      "retired": 612,
+      "cycles": 7858,
+      "hash": "8724df2484c64541",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/142",
+      "retired": 1026,
+      "cycles": 10911,
+      "hash": "68183a65c798494a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/143",
+      "retired": 475,
+      "cycles": 4468,
+      "hash": "fb90b33d36b60a25",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/144",
+      "retired": 626,
+      "cycles": 7614,
+      "hash": "a093d93e6f165a51",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/145",
+      "retired": 651,
+      "cycles": 5968,
+      "hash": "a8dcfbc39d9a77b1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/146",
+      "retired": 842,
+      "cycles": 10780,
+      "hash": "5450949338841a49",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/147",
+      "retired": 725,
+      "cycles": 8978,
+      "hash": "df7612c44ea0d3f3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/148",
+      "retired": 493,
+      "cycles": 4573,
+      "hash": "45c185f19050919e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/149",
+      "retired": 596,
+      "cycles": 5188,
+      "hash": "f41aadc9ff538192",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/150",
+      "retired": 726,
+      "cycles": 8649,
+      "hash": "b89db0dedfa24517",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/151",
+      "retired": 359,
+      "cycles": 2971,
+      "hash": "c850956360971260",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/152",
+      "retired": 524,
+      "cycles": 4481,
+      "hash": "2b76dd9689b9a9fe",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/153",
+      "retired": 613,
+      "cycles": 5125,
+      "hash": "be6e4926e7f42985",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/154",
+      "retired": 635,
+      "cycles": 6732,
+      "hash": "6336be7c9ad7428f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/155",
+      "retired": 348,
+      "cycles": 3604,
+      "hash": "0d915cc62ad6d138",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/156",
+      "retired": 747,
+      "cycles": 9181,
+      "hash": "c826bfe0f61dba2b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/157",
+      "retired": 555,
+      "cycles": 7968,
+      "hash": "1e6686b4a3df78f0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/158",
+      "retired": 535,
+      "cycles": 4750,
+      "hash": "e372eb300bbab002",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/159",
+      "retired": 532,
+      "cycles": 6700,
+      "hash": "c9f55b3ef30d23f0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/160",
+      "retired": 487,
+      "cycles": 4606,
+      "hash": "2a8e4077a08f59b8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/161",
+      "retired": 487,
+      "cycles": 3922,
+      "hash": "b909017495b811f6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/162",
+      "retired": 601,
+      "cycles": 6012,
+      "hash": "f8fb2dfa8c946638",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/163",
+      "retired": 575,
+      "cycles": 4987,
+      "hash": "0354dd2a8b86d861",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/164",
+      "retired": 475,
+      "cycles": 4023,
+      "hash": "8a4e89888ad7e5c0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/165",
+      "retired": 725,
+      "cycles": 6682,
+      "hash": "962739b28488a0c2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/166",
+      "retired": 735,
+      "cycles": 6920,
+      "hash": "003f34da71eb510a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/167",
+      "retired": 530,
+      "cycles": 5673,
+      "hash": "55dde761e3939731",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/168",
+      "retired": 751,
+      "cycles": 9742,
+      "hash": "f90eca9d9c3de784",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/169",
+      "retired": 429,
+      "cycles": 3566,
+      "hash": "01701ec9326548b1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/170",
+      "retired": 422,
+      "cycles": 7280,
+      "hash": "38efef7b71ac8810",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/171",
+      "retired": 409,
+      "cycles": 3309,
+      "hash": "9b4f6566fb6db644",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/172",
+      "retired": 701,
+      "cycles": 5447,
+      "hash": "bd9fffb4123b46db",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/173",
+      "retired": 478,
+      "cycles": 3691,
+      "hash": "4042528e1acba1aa",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/174",
+      "retired": 367,
+      "cycles": 2854,
+      "hash": "34f75bc5632aaa17",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/175",
+      "retired": 546,
+      "cycles": 5748,
+      "hash": "9e37d270e34c3f41",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/176",
+      "retired": 445,
+      "cycles": 4768,
+      "hash": "f2472dc215f961f9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/177",
+      "retired": 318,
+      "cycles": 2687,
+      "hash": "ca17555782e71260",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/178",
+      "retired": 384,
+      "cycles": 3284,
+      "hash": "76a78ce952d9db99",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/179",
+      "retired": 321,
+      "cycles": 3328,
+      "hash": "69e2ed8035b303de",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/180",
+      "retired": 647,
+      "cycles": 5865,
+      "hash": "756ed3301cfcca26",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/181",
+      "retired": 545,
+      "cycles": 4179,
+      "hash": "515530ca617566f3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/182",
+      "retired": 501,
+      "cycles": 5219,
+      "hash": "d2683ef1bfab4e14",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/183",
+      "retired": 514,
+      "cycles": 4896,
+      "hash": "953b135a6ad7519e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/184",
+      "retired": 658,
+      "cycles": 5177,
+      "hash": "2532ca839ba415cd",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/185",
+      "retired": 604,
+      "cycles": 5211,
+      "hash": "624573c053d25212",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/186",
+      "retired": 720,
+      "cycles": 8746,
+      "hash": "39ad4d4ae008a8c0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/187",
+      "retired": 601,
+      "cycles": 5382,
+      "hash": "168fa2eca34d4e1a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/188",
+      "retired": 294,
+      "cycles": 3061,
+      "hash": "a28f8a16b3f14736",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/189",
+      "retired": 389,
+      "cycles": 4332,
+      "hash": "29381bbbfe56a330",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/190",
+      "retired": 1195,
+      "cycles": 15920,
+      "hash": "3bc515139d5f06be",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/191",
+      "retired": 426,
+      "cycles": 3826,
+      "hash": "118f82dbb6745a5e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/192",
+      "retired": 737,
+      "cycles": 8413,
+      "hash": "bce18397f2f63f6a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/193",
+      "retired": 802,
+      "cycles": 7818,
+      "hash": "7c8023054b3c91e3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/194",
+      "retired": 478,
+      "cycles": 4054,
+      "hash": "28133da82bba1651",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/195",
+      "retired": 628,
+      "cycles": 6481,
+      "hash": "b4dd536ac4cdb804",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/196",
+      "retired": 571,
+      "cycles": 6165,
+      "hash": "e5b535ce5e3eed19",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/197",
+      "retired": 544,
+      "cycles": 5629,
+      "hash": "cd2b85b47eb63443",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/198",
+      "retired": 612,
+      "cycles": 6622,
+      "hash": "0a8f91dff55bbeef",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/199",
+      "retired": 497,
+      "cycles": 4368,
+      "hash": "2eb7bf8098618ec8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/200",
+      "retired": 382,
+      "cycles": 5397,
+      "hash": "8a6f501553e6b942",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/201",
+      "retired": 324,
+      "cycles": 3303,
+      "hash": "594496b441dfa1b0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/202",
+      "retired": 412,
+      "cycles": 3753,
+      "hash": "2e6670c1b57b2d14",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/203",
+      "retired": 553,
+      "cycles": 8525,
+      "hash": "3a87fa9b37ccb7c0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/204",
+      "retired": 674,
+      "cycles": 6141,
+      "hash": "e70bb1fa51ed4cde",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/205",
+      "retired": 702,
+      "cycles": 6817,
+      "hash": "4c713c222d416b5b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/206",
+      "retired": 582,
+      "cycles": 4542,
+      "hash": "144832c69686afb8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/207",
+      "retired": 506,
+      "cycles": 4397,
+      "hash": "5455e77eaff5159b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/208",
+      "retired": 391,
+      "cycles": 3403,
+      "hash": "29bb4871a2f9557e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/209",
+      "retired": 458,
+      "cycles": 5070,
+      "hash": "582079cb40adb3b8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/210",
+      "retired": 368,
+      "cycles": 4169,
+      "hash": "d992b5cacb1c4147",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/211",
+      "retired": 456,
+      "cycles": 4856,
+      "hash": "9d68b4e598541aaa",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/212",
+      "retired": 593,
+      "cycles": 4771,
+      "hash": "2045971a7234b7f7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/213",
+      "retired": 589,
+      "cycles": 5546,
+      "hash": "85c27063bcdf8718",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/214",
+      "retired": 681,
+      "cycles": 5675,
+      "hash": "8d714a0fbd54a580",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/215",
+      "retired": 633,
+      "cycles": 6122,
+      "hash": "b274aea552e61bc6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/216",
+      "retired": 378,
+      "cycles": 3481,
+      "hash": "ad438ffb3b25ea98",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/217",
+      "retired": 468,
+      "cycles": 3670,
+      "hash": "3f8dc4e29c542630",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/218",
+      "retired": 660,
+      "cycles": 6840,
+      "hash": "d9aada59e6006581",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/219",
+      "retired": 811,
+      "cycles": 8847,
+      "hash": "7157d644ef5e121b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/220",
+      "retired": 660,
+      "cycles": 7594,
+      "hash": "b979b78448d5ef20",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/221",
+      "retired": 616,
+      "cycles": 6787,
+      "hash": "2780f11687e5335e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/222",
+      "retired": 682,
+      "cycles": 5598,
+      "hash": "317432c5aed162f4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/223",
+      "retired": 720,
+      "cycles": 6801,
+      "hash": "c2790e9adb046caf",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/224",
+      "retired": 438,
+      "cycles": 4177,
+      "hash": "960148ef8231cabc",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/225",
+      "retired": 762,
+      "cycles": 9959,
+      "hash": "c8fba0f32f6b841a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/226",
+      "retired": 725,
+      "cycles": 8765,
+      "hash": "e2f53a5e0750390d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/227",
+      "retired": 615,
+      "cycles": 6025,
+      "hash": "c02035c9e440a0b6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/228",
+      "retired": 706,
+      "cycles": 8803,
+      "hash": "329631d379d287e6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/229",
+      "retired": 849,
+      "cycles": 11605,
+      "hash": "7679a8a6cd36c5e5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/230",
+      "retired": 534,
+      "cycles": 4743,
+      "hash": "ed12709f02dc14cf",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/231",
+      "retired": 477,
+      "cycles": 5388,
+      "hash": "78223bd4f571b09b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/232",
+      "retired": 752,
+      "cycles": 7811,
+      "hash": "1e8e9a8f3115ecf2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/233",
+      "retired": 503,
+      "cycles": 5515,
+      "hash": "af086a7e6457c6d2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/234",
+      "retired": 377,
+      "cycles": 3339,
+      "hash": "bd6dffccb9b7950a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/235",
+      "retired": 425,
+      "cycles": 3857,
+      "hash": "d4f279b75a091da0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/236",
+      "retired": 447,
+      "cycles": 3745,
+      "hash": "550932d98defb415",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/237",
+      "retired": 356,
+      "cycles": 3844,
+      "hash": "e234ee3e8a9fd684",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/238",
+      "retired": 505,
+      "cycles": 4209,
+      "hash": "c1b6cbcaa3f0a3f7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/239",
+      "retired": 425,
+      "cycles": 3536,
+      "hash": "d46f16ac4df24c89",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/240",
+      "retired": 357,
+      "cycles": 3381,
+      "hash": "df3a6634108b4ace",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/241",
+      "retired": 756,
+      "cycles": 11012,
+      "hash": "1733c10acef05c5d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/242",
+      "retired": 416,
+      "cycles": 3678,
+      "hash": "9056aebe15e36378",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/243",
+      "retired": 761,
+      "cycles": 6663,
+      "hash": "a44605b2e0180388",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/244",
+      "retired": 453,
+      "cycles": 4578,
+      "hash": "69cd8a4fa8559975",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/245",
+      "retired": 468,
+      "cycles": 4366,
+      "hash": "998b7cf8afaac8a8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/246",
+      "retired": 517,
+      "cycles": 6974,
+      "hash": "f00df821b51157b5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/247",
+      "retired": 435,
+      "cycles": 4167,
+      "hash": "b35dfb7e87f6fa75",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/248",
+      "retired": 457,
+      "cycles": 5753,
+      "hash": "ead519f828ce482c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/249",
+      "retired": 409,
+      "cycles": 4059,
+      "hash": "7a718ecfbe7d0c67",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/250",
+      "retired": 507,
+      "cycles": 4421,
+      "hash": "73182cb632af00c5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/251",
+      "retired": 448,
+      "cycles": 5301,
+      "hash": "aea55d8028118769",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/252",
+      "retired": 509,
+      "cycles": 6675,
+      "hash": "90096bd85542c7f8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/253",
+      "retired": 682,
+      "cycles": 9066,
+      "hash": "20527db950963bcc",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/254",
+      "retired": 516,
+      "cycles": 4633,
+      "hash": "e1a18b5019776d27",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/255",
+      "retired": 455,
+      "cycles": 4341,
+      "hash": "665e1f9afacb71bf",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/256",
+      "retired": 418,
+      "cycles": 4311,
+      "hash": "ce9410b1ff910fd0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/257",
+      "retired": 584,
+      "cycles": 4783,
+      "hash": "7580ab436c163550",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/258",
+      "retired": 469,
+      "cycles": 4548,
+      "hash": "74b14ef3f77e023b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/259",
+      "retired": 389,
+      "cycles": 3523,
+      "hash": "ab952dff14c5fe89",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/260",
+      "retired": 622,
+      "cycles": 8844,
+      "hash": "93f7367a48db3664",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/261",
+      "retired": 393,
+      "cycles": 3077,
+      "hash": "2121a03febfe6544",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/262",
+      "retired": 329,
+      "cycles": 3606,
+      "hash": "aa240e7fc2859fe5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/263",
+      "retired": 509,
+      "cycles": 4491,
+      "hash": "94e1d03efd7d520e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/264",
+      "retired": 502,
+      "cycles": 4327,
+      "hash": "908d461725e91371",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/265",
+      "retired": 408,
+      "cycles": 6017,
+      "hash": "f0e36eaedbdafe7f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/266",
+      "retired": 495,
+      "cycles": 5397,
+      "hash": "8f58172e61d41798",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/267",
+      "retired": 541,
+      "cycles": 4642,
+      "hash": "285328578fed1a93",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/268",
+      "retired": 497,
+      "cycles": 4966,
+      "hash": "7f7b1892aaaac8ec",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/269",
+      "retired": 620,
+      "cycles": 8531,
+      "hash": "af8f066fef0bfc37",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/270",
+      "retired": 679,
+      "cycles": 5300,
+      "hash": "c01e6ba5ee933762",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/271",
+      "retired": 1262,
+      "cycles": 15729,
+      "hash": "31900a341cdee012",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/272",
+      "retired": 594,
+      "cycles": 7012,
+      "hash": "d5db9c9fd5b27f61",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/273",
+      "retired": 505,
+      "cycles": 4758,
+      "hash": "ba3f2cc64909161e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/274",
+      "retired": 554,
+      "cycles": 5571,
+      "hash": "3df133754458c3fe",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/275",
+      "retired": 531,
+      "cycles": 4575,
+      "hash": "ecfdca3c7c1367f2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/276",
+      "retired": 490,
+      "cycles": 4520,
+      "hash": "9933c762f7d70ee3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/277",
+      "retired": 756,
+      "cycles": 8684,
+      "hash": "2aac43f7db1e7d78",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/278",
+      "retired": 675,
+      "cycles": 6718,
+      "hash": "04bfe97e582c64b0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/279",
+      "retired": 456,
+      "cycles": 7736,
+      "hash": "f4f24e465bfd9a94",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/280",
+      "retired": 676,
+      "cycles": 5771,
+      "hash": "11641ee2cdb8a286",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/281",
+      "retired": 688,
+      "cycles": 7201,
+      "hash": "0a4bc9300b3cd9ff",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/282",
+      "retired": 426,
+      "cycles": 3537,
+      "hash": "23a90b64f958743d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/283",
+      "retired": 412,
+      "cycles": 3486,
+      "hash": "3e76c033d6da9337",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/284",
+      "retired": 534,
+      "cycles": 6460,
+      "hash": "88e78399f6716a5d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/285",
+      "retired": 513,
+      "cycles": 4217,
+      "hash": "85e7430544a39bf3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/286",
+      "retired": 675,
+      "cycles": 9023,
+      "hash": "4e93d796a64b9f57",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/287",
+      "retired": 614,
+      "cycles": 5405,
+      "hash": "316de90bc4b34c6f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/288",
+      "retired": 562,
+      "cycles": 4370,
+      "hash": "5c4b3208e7296f92",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/289",
+      "retired": 623,
+      "cycles": 5291,
+      "hash": "1cbefe9157e3452a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/290",
+      "retired": 457,
+      "cycles": 3712,
+      "hash": "ab04aefb0717f489",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/291",
+      "retired": 483,
+      "cycles": 5106,
+      "hash": "9702c93f5a1be0f3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/292",
+      "retired": 494,
+      "cycles": 3699,
+      "hash": "5cd5f0d5de9ca47e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/293",
+      "retired": 360,
+      "cycles": 2736,
+      "hash": "4ff904ca31471c74",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/294",
+      "retired": 460,
+      "cycles": 4521,
+      "hash": "a4b61ba518d856af",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/295",
+      "retired": 525,
+      "cycles": 5668,
+      "hash": "661fb5903161b2d3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/296",
+      "retired": 396,
+      "cycles": 3820,
+      "hash": "2d37eb60bae1dd8c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/297",
+      "retired": 718,
+      "cycles": 5748,
+      "hash": "0270abb194ec7485",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/298",
+      "retired": 595,
+      "cycles": 6393,
+      "hash": "f35f4ca3dabb9ec8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/299",
+      "retired": 554,
+      "cycles": 5230,
+      "hash": "ec60066536c27850",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/300",
+      "retired": 619,
+      "cycles": 5243,
+      "hash": "30dc91448d02014b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/301",
+      "retired": 580,
+      "cycles": 8165,
+      "hash": "42f7385793dbae08",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/302",
+      "retired": 783,
+      "cycles": 10717,
+      "hash": "850253f243a5834b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/303",
+      "retired": 330,
+      "cycles": 2829,
+      "hash": "f5734c2df0ab730c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/304",
+      "retired": 518,
+      "cycles": 4269,
+      "hash": "846c08267e19ec4a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/305",
+      "retired": 449,
+      "cycles": 4750,
+      "hash": "f37541be0d338ad6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/306",
+      "retired": 427,
+      "cycles": 6805,
+      "hash": "f56dbcde3df03ec9",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/307",
+      "retired": 679,
+      "cycles": 6772,
+      "hash": "9b5a7643e8f1cec3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/308",
+      "retired": 359,
+      "cycles": 3596,
+      "hash": "2294182a5c775a28",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/309",
+      "retired": 538,
+      "cycles": 4650,
+      "hash": "8509903763d917a6",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/310",
+      "retired": 553,
+      "cycles": 6692,
+      "hash": "36ea0435aed6baf1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/311",
+      "retired": 385,
+      "cycles": 3160,
+      "hash": "38b3cdd55a50ffef",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/312",
+      "retired": 475,
+      "cycles": 5413,
+      "hash": "0e0a56d0d2df70f2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/313",
+      "retired": 676,
+      "cycles": 5299,
+      "hash": "6d8190d480477af7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/314",
+      "retired": 533,
+      "cycles": 6234,
+      "hash": "2e6467f10b67f899",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/315",
+      "retired": 702,
+      "cycles": 7325,
+      "hash": "972120a6996441f1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/316",
+      "retired": 597,
+      "cycles": 4678,
+      "hash": "a9ed7b12093795b4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/317",
+      "retired": 794,
+      "cycles": 8604,
+      "hash": "c02bcd23dc0a8fc5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/318",
+      "retired": 640,
+      "cycles": 8549,
+      "hash": "c8919e91d70fb290",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/319",
+      "retired": 400,
+      "cycles": 3109,
+      "hash": "b09e4986e0d5040c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/320",
+      "retired": 672,
+      "cycles": 8070,
+      "hash": "8ae717566b6a2e18",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/321",
+      "retired": 428,
+      "cycles": 4482,
+      "hash": "0466e915dc2a318f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/322",
+      "retired": 874,
+      "cycles": 8448,
+      "hash": "e69bbb942a9936cb",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/323",
+      "retired": 554,
+      "cycles": 5688,
+      "hash": "03a7b8245c63c60b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/324",
+      "retired": 635,
+      "cycles": 5189,
+      "hash": "979dd6f9a31fac66",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/325",
+      "retired": 417,
+      "cycles": 4259,
+      "hash": "4bd8f755dd82f406",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/326",
+      "retired": 619,
+      "cycles": 5057,
+      "hash": "558eed145abcaad2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/327",
+      "retired": 341,
+      "cycles": 3229,
+      "hash": "e3ca00c7546ef8b2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/328",
+      "retired": 525,
+      "cycles": 6546,
+      "hash": "50036c05ef31a5f2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/329",
+      "retired": 635,
+      "cycles": 5218,
+      "hash": "170bedbae17ceb59",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/330",
+      "retired": 602,
+      "cycles": 5984,
+      "hash": "e7957a0916e04077",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/331",
+      "retired": 562,
+      "cycles": 4973,
+      "hash": "aa32f4ae9c19bd43",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/332",
+      "retired": 544,
+      "cycles": 4531,
+      "hash": "7d9cdb5e0f4704c7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/333",
+      "retired": 528,
+      "cycles": 4813,
+      "hash": "2cf8f8e8ef49cbae",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/334",
+      "retired": 442,
+      "cycles": 4111,
+      "hash": "2fefc77546c2beb7",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/335",
+      "retired": 645,
+      "cycles": 8217,
+      "hash": "1d6ee4063c3f1925",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/336",
+      "retired": 665,
+      "cycles": 6489,
+      "hash": "57b7e1cd1cfcfa4d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/337",
+      "retired": 458,
+      "cycles": 3495,
+      "hash": "e171fa53aca38fe5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/338",
+      "retired": 447,
+      "cycles": 5388,
+      "hash": "c390dcccca7532c3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/339",
+      "retired": 510,
+      "cycles": 3923,
+      "hash": "27ebef33327dda78",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/340",
+      "retired": 379,
+      "cycles": 3256,
+      "hash": "25b1cc71ea8d7782",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/341",
+      "retired": 909,
+      "cycles": 15610,
+      "hash": "7c465f8babc535f5",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/342",
+      "retired": 424,
+      "cycles": 3214,
+      "hash": "5b85bf49ce1221c1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/343",
+      "retired": 513,
+      "cycles": 5163,
+      "hash": "21dfd3f5d5799e19",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/344",
+      "retired": 465,
+      "cycles": 3540,
+      "hash": "11e1eb69285102fa",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/345",
+      "retired": 803,
+      "cycles": 12264,
+      "hash": "c1dcf86e8afaf228",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/346",
+      "retired": 514,
+      "cycles": 5340,
+      "hash": "5073d7de93b1cce0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/347",
+      "retired": 386,
+      "cycles": 3524,
+      "hash": "88604d1ca617397c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/348",
+      "retired": 747,
+      "cycles": 7460,
+      "hash": "cea28cdb66705cc3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/349",
+      "retired": 537,
+      "cycles": 4263,
+      "hash": "1a1e1eb5b1afeae1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/350",
+      "retired": 436,
+      "cycles": 3739,
+      "hash": "7e13176f45fa4abe",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/351",
+      "retired": 546,
+      "cycles": 7574,
+      "hash": "65e8812af8d11b3d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/352",
+      "retired": 516,
+      "cycles": 4302,
+      "hash": "64d86fe7fd90ee8c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/353",
+      "retired": 1090,
+      "cycles": 14410,
+      "hash": "a43b88d11a9e6d03",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/354",
+      "retired": 493,
+      "cycles": 3827,
+      "hash": "9c3b2e473f1e951e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/355",
+      "retired": 760,
+      "cycles": 10172,
+      "hash": "8d42d48b8bc47b08",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/356",
+      "retired": 613,
+      "cycles": 5466,
+      "hash": "2a1c907076f5c239",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/357",
+      "retired": 495,
+      "cycles": 4902,
+      "hash": "d6e17bc5a8807d1b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/358",
+      "retired": 609,
+      "cycles": 5478,
+      "hash": "79b5c35710705f8f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/359",
+      "retired": 515,
+      "cycles": 4517,
+      "hash": "5ec649961e526b1f",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/360",
+      "retired": 553,
+      "cycles": 5358,
+      "hash": "84855ed86890922c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/361",
+      "retired": 683,
+      "cycles": 7742,
+      "hash": "47c4eb42e36db510",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/362",
+      "retired": 574,
+      "cycles": 6046,
+      "hash": "5aea5aa034fefe43",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/363",
+      "retired": 499,
+      "cycles": 4191,
+      "hash": "b9d3ef782e2b4e18",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/364",
+      "retired": 441,
+      "cycles": 4352,
+      "hash": "33b8e36a5b2ad42b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/365",
+      "retired": 634,
+      "cycles": 7720,
+      "hash": "6fbbe2bb90b3a320",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/366",
+      "retired": 504,
+      "cycles": 3917,
+      "hash": "a0bf40216dcdc342",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/367",
+      "retired": 312,
+      "cycles": 2442,
+      "hash": "affec7e6bf76888d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/368",
+      "retired": 645,
+      "cycles": 7773,
+      "hash": "0ee1e05f1c6b879d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/369",
+      "retired": 520,
+      "cycles": 4541,
+      "hash": "b9299ada2ba982a3",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/370",
+      "retired": 399,
+      "cycles": 3753,
+      "hash": "223ad0f32372771b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/371",
+      "retired": 702,
+      "cycles": 7397,
+      "hash": "1b5496ceae1313d8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/372",
+      "retired": 670,
+      "cycles": 7619,
+      "hash": "20d981a520881e15",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/373",
+      "retired": 380,
+      "cycles": 3882,
+      "hash": "0e3b6e2675eb9367",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/374",
+      "retired": 519,
+      "cycles": 5406,
+      "hash": "25d338f904cfa345",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/375",
+      "retired": 607,
+      "cycles": 4702,
+      "hash": "b75f9b77f4f1c7d8",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/376",
+      "retired": 739,
+      "cycles": 9277,
+      "hash": "637499a3f0336c5d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/377",
+      "retired": 495,
+      "cycles": 5087,
+      "hash": "8f563507304e6ef4",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/378",
+      "retired": 653,
+      "cycles": 7255,
+      "hash": "efcea3e0854b441d",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/379",
+      "retired": 484,
+      "cycles": 5391,
+      "hash": "bb317abc81b5f299",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/380",
+      "retired": 618,
+      "cycles": 7282,
+      "hash": "fcc5dc0b68f13fac",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/381",
+      "retired": 482,
+      "cycles": 3879,
+      "hash": "51824350b6fb8b41",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/382",
+      "retired": 544,
+      "cycles": 4372,
+      "hash": "2f0fff9aceb8080b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/383",
+      "retired": 749,
+      "cycles": 10100,
+      "hash": "78e33e753225dbe2",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/384",
+      "retired": 607,
+      "cycles": 5827,
+      "hash": "b9d3881bcd7c0d2c",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/385",
+      "retired": 488,
+      "cycles": 5339,
+      "hash": "a81408dede63b027",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/386",
+      "retired": 611,
+      "cycles": 7485,
+      "hash": "d7f0ba38090e73af",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/387",
+      "retired": 434,
+      "cycles": 3687,
+      "hash": "78de50f19db6a417",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/388",
+      "retired": 570,
+      "cycles": 4368,
+      "hash": "0debc4f3987e3962",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/389",
+      "retired": 727,
+      "cycles": 7766,
+      "hash": "ed89183ccd5be643",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/390",
+      "retired": 510,
+      "cycles": 4671,
+      "hash": "b9ca535353e7598b",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/391",
+      "retired": 395,
+      "cycles": 4573,
+      "hash": "a96cb2d455b46f5a",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/392",
+      "retired": 584,
+      "cycles": 4517,
+      "hash": "13d49474d5a79c12",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/393",
+      "retired": 426,
+      "cycles": 3802,
+      "hash": "cc902b916a60abc1",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/394",
+      "retired": 550,
+      "cycles": 4531,
+      "hash": "18576265acf5b2f0",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/395",
+      "retired": 376,
+      "cycles": 2859,
+      "hash": "ed9ae2630919a072",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/396",
+      "retired": 687,
+      "cycles": 7520,
+      "hash": "fe52723783b58768",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/397",
+      "retired": 361,
+      "cycles": 2873,
+      "hash": "7ce52f43da39c59e",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/398",
+      "retired": 466,
+      "cycles": 4523,
+      "hash": "2c41044b31240170",
+      "equal": true,
+      "first_difference": null
+    },
+    {
+      "case": "program 20261223/399",
+      "retired": 525,
+      "cycles": 4989,
+      "hash": "dfc5d0cd3b839d85",
+      "equal": true,
+      "first_difference": null
+    }
+  ]
+}

@@ -4,6 +4,7 @@ from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 from secrets import compare_digest, token_urlsafe
 import subprocess
@@ -13,13 +14,14 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 from refresh_demo import DIST, INTEGRATION_B, INTEGRATION_C, PROOF, ROOT, RUNTIME, WAVE, read
-from compiler import (ENGINE_RUN, MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, V2_NETWORK_JOB, V2_SOURCE_JOB, V2_TARGET,
-                      WORKSPACE_JOB, BuildJobs, checked)
+from compiler import (ENGINE_RUN, FLOW_BOARD_JOB, FLOW_JOB, MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, V2_NETWORK_JOB, V2_SOURCE_JOB,
+                      V2_TARGET, WORKSPACE_JOB, BuildJobs, checked, flow_request)
 from workspace import workspace_snapshot, workspace_sources
 from sweep_report import verified_sweep
 
 DEBUG = "k5-debug-20261204T101305Z-0f0947e7"
 WORKSPACE_STEPS = 100_000
+MAX_FLOW_BYTES = 64 << 20                                  # a network of 16 MiB and its example windows, in base64
 TRANSPORT_RUN = "k8-scenario-a-v1-20261204T121247Z-724fc8bf"
 TRANSPORT_RECEIPT_HASH = "dde7c426546054ea61cfd0e56ceda82f23d8b0654f0277a1eb0fe263ec66641f"
 G8_RUN = "k8-g8-board-audit-20261207T035848Z-d94c4f0d"
@@ -353,7 +355,7 @@ def run_workspace_package(package):
 
 
 class Studio(SimpleHTTPRequestHandler):
-    static_routes = {"/", "/index.html", "/showcase.html", "/style.css", "/evidence.js", "/studio.js", "/build.js", "/report.js",
+    static_routes = {"/", "/index.html", "/showcase.html", "/flow.html", "/flow.js", "/style.css", "/evidence.js", "/studio.js", "/build.js", "/report.js",
                      "/scenario-d.webp"}
 
     def __init__(self, *args, **kwargs):
@@ -379,7 +381,7 @@ class Studio(SimpleHTTPRequestHandler):
         route = urlsplit(self.path).path
         if route == "/api/health":
             self.respond({"service": "faultstudio-local", "waveform_check": True, "compiler_jobs": True,
-                          "rtl_report": True, "ppa_available": self.server.hardware is not None,
+                          "rtl_report": True, "board_session": self.server.board, "ppa_available": self.server.hardware is not None,
                           "session_token": self.server.session_token})
         elif route == "/api/target":
             self.respond(self.server.target)
@@ -433,9 +435,16 @@ class Studio(SimpleHTTPRequestHandler):
         is_doctor = self.path == "/api/doctor"
         cancel = re.fullmatch(r"/api/builds/([0-9a-f]{32})/cancel", self.path)
         sim = re.fullmatch(r"/api/builds/([0-9a-f]{32})/simulate", self.path)
-        if ((not is_build and not workspace_build and not is_report and not is_ppa and not is_doctor and not is_transport and not cancel
+        flow_board = re.fullmatch(r"/api/flow/([0-9a-f]{32})/board", self.path)
+        is_flow = self.path == "/api/flow"
+        if is_flow:
+            length = self.headers.get("Content-Length", "")
+            sized = re.fullmatch("[0-9]{1,9}", length) and 0 < int(length) <= MAX_FLOW_BYTES
+        else:
+            sized = self.headers.get("Content-Length", "0") == "0"
+        if ((not is_build and not is_flow and not flow_board and not workspace_build and not is_report and not is_ppa and not is_doctor and not is_transport and not cancel
              and not sim and self.path not in self.server.commands)
-                or self.headers.get("Content-Length", "0") != "0"
+                or not sized
                 or self.headers.get("Transfer-Encoding") is not None
                 or self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none")):
             self.send_error(400)
@@ -445,6 +454,9 @@ class Studio(SimpleHTTPRequestHandler):
         if ((origin is not None and origin != f"http://{self.headers['Host']}")
                 or not token.isascii() or not compare_digest(token, self.server.session_token)):
             self.send_error(403)
+            return
+        if is_flow or flow_board:
+            self.start_flow(flow_board and flow_board[1])
             return
         if workspace_build:
             folder = self.server.workspaces.get(workspace_build[1])
@@ -540,6 +552,23 @@ class Studio(SimpleHTTPRequestHandler):
         except (KeyError, OSError, ValueError, subprocess.SubprocessError):
             self.respond({"verified": False}, status=422)
 
+    def start_flow(self, flow):
+        """A network of the user from the request, or the finished job `flow` on the board."""
+        try:
+            if flow is None:
+                self.connection.settimeout(60)
+                job, source = FLOW_JOB, flow_request(self.rfile.read(int(self.headers["Content-Length"])))
+            else:
+                job, source = FLOW_BOARD_JOB, self.server.builds.get(flow)
+                if (not self.server.board or source is None or source["status"] != "passed"
+                        or source["verification_scope"] != "V2_OWN_NETWORK" or "replay" not in source["report"]):
+                    raise ValueError("this network cannot run on the board now")
+        except (ValueError, KeyError, TypeError, RecursionError) as error:
+            self.respond({"error": f"The request cannot be used: {error}"}, 422)
+            return
+        result = self.server.builds.start(job, source)
+        self.respond(*(({"error": "FaultCC is busy"}, 409) if result is None else (result, 202)))
+
     def build_output(self, job_id, name):
         job = self.server.builds.get(job_id)
         if job is None:
@@ -558,7 +587,7 @@ class Studio(SimpleHTTPRequestHandler):
                     return
                 self.respond(self.server.builds.debug(job))
             elif name in job["artifacts"]:
-                path = ROOT / "evidence" / job["receipt"] / name
+                path = (ROOT / job["folder"] if "folder" in job else ROOT / "evidence" / job["receipt"]) / name
                 raw = checked(path, job["artifacts"][name])
                 self.send_response(200)
                 self.send_header("Content-Type", "application/octet-stream")
@@ -611,6 +640,7 @@ def main():
         server.session_token = token_urlsafe(32)
         server.workspaces = workspaces
         server.wave = committed_wave
+        server.board = bool(os.environ.get("FV_BOARD_RELAY"))      # an open board session (tests/board_relay.py)
         server.specification = args.spec.resolve(strict=True) if args.spec else None
         server.hardware = args.hardware.resolve() if args.hardware else None
         server.report = (runtime, sha256(runtime.read_bytes()).hexdigest())

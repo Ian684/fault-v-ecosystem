@@ -7,7 +7,7 @@ Software for the Fault-V RISC-V processors: simulator, C SDK, neural-network com
 | [FaultSim](packages/fault-sim/README.md) | runs Fault-V 1.0 and 2.0 programs and compares them with recorded RTL |
 | [FaultSDK](packages/fault-sdk/README.md) | builds C programs into packages, UART boot images and board bundles |
 | [FaultNN](packages/fault-nn/README.md) | INT8 kernels, scalar and with the custom instructions |
-| [FaultCC](packages/fault-cc/README.md) | imports networks trained in PyTorch, compiles them and proves that a 2.0 image computes its model for every input stream |
+| [FaultCC](packages/fault-cc/README.md) | imports networks trained in PyTorch, compiles them, and proves that a 2.0 image computes its model for every input stream and how long it takes at most |
 | [FaultOS](packages/fault-os/README.md) | cooperative runtime for several models on one core |
 | [FaultDebug](packages/fault-debug/README.md) | breakpoints, trace comparison, waveforms and profiles |
 | [FaultLab](packages/fault-lab/README.md) | benchmarks, evidence checks and the release check |
@@ -46,17 +46,15 @@ Output folders and files must not exist yet.
 
 ## Bring your own network
 
-A network trained in PyTorch, exported to ONNX, becomes a 2.0 image that is proven to compute the INT8 network for every input:
+A network trained in PyTorch, exported to ONNX, becomes a 2.0 image that is proven to compute the INT8 network for every input, and to be in time for the sensor for every input:
 
 ```powershell
-python -B fv.py cc import examples/bearing-alarm/network.onnx --data examples/bearing-alarm/windows.npz --output network.json
-python -B fv.py v2 compile network.json --hop 256 --variant state --output-dir .tooling/alarm --target fv2-pynq-k4_75
-python -B fv.py v2 prove .tooling/alarm network.json --target fv2-pynq-k4_75
+python -B fv.py v2 check examples/bearing-alarm/network.onnx --data examples/bearing-alarm/windows.npz --sample-rate 16000 --output-dir .tooling/alarm --target fv2-pynq-k4_75
 ```
 
-`import` says how many classes differ from the original file, and refuses a network that the hardware cannot run with the reason. [What it accepts](packages/fault-cc/README.md)
+The report says whether the network fits, how many classes differ from the original file, and the longest time of an answer: 0.204 ms for this bearing alarm, which has 16 ms. A network that the hardware cannot run is refused with the reason. [What it accepts](packages/fault-cc/README.md)
 
-The web workbench opens at http://127.0.0.1:8766/ with `python -B packages/fault-studio/serve.py`.
+The same in the browser: start `python -B packages/fault-studio/serve.py` and open http://127.0.0.1:8766/flow.html. The web workbench is at http://127.0.0.1:8766/.
 
 ## Tests
 

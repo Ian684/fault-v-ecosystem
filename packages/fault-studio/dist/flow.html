@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="選一個訓練好的模型，看它放不放得進晶片、答案差多少、來不來得及，再到實板上執行。">
+  <title>Fault‑V | 放上你的模型</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="flow.js"></script>
+</head>
+<body data-page="flow">
+  <header class="bar shell">
+    <a class="brand" href="showcase.html"><span class="mark" aria-hidden="true"></span>Fault‑V</a>
+    <nav aria-label="頁面"><a href="flow.html" aria-current="page">放上你的模型</a><a href="index.html">波形工作台</a><a href="showcase.html">專案展示</a></nav>
+    <span class="local" id="place">本機展示</span>
+  </header>
+  <main class="shell">
+    <section class="page-head">
+      <div>
+        <p class="eyebrow">Fault‑V 2.0 · PYNQ‑Z2</p>
+        <h1>你的模型，趕得上感測器嗎？</h1>
+        <p class="intro">交出訓練好的模型和一些範例資料，幾秒後就知道：放不放得下、答案差多少、最慢要多久。</p>
+      </div>
+    </section>
+    <p class="notice" id="notice" role="status">正在尋找本機服務</p>
+    <section class="flow-choice" id="choice" hidden aria-label="選擇模型">
+      <div class="console flow-box">
+        <h2>軸承異常警報</h2>
+        <p>工廠馬達旁的加速度計每秒量 16,000 次。模型要在下一段資料到來前判斷軸承正常、外環損傷或內環損傷。訊號是合成的。</p>
+        <button type="button" class="button primary" id="example">試這個例子</button>
+      </div>
+      <form class="console flow-box" id="own">
+        <h2>用自己的模型</h2>
+        <div class="flow-fields">
+          <label>模型（.onnx，可從 PyTorch 匯出）<input type="file" id="model" accept=".onnx" required></label>
+          <label>範例資料（.npy，或含 x 與標籤 y 的 .npz）<input type="file" id="windows" accept=".npy,.npz" required></label>
+          <label>感測器每秒樣本數<input type="number" id="rate" min="1" max="1000000000" step="any" value="16000" required></label>
+          <label>類別名稱，用逗號分開（可留空）<input type="text" id="classes" maxlength="1000" placeholder="正常,異常"></label>
+          <label>每幾個樣本回答一次（可留空）<input type="number" id="hop" min="1" max="1048576" step="1"></label>
+        </div>
+        <button class="button primary">檢查這個模型</button>
+      </form>
+    </section>
+    <div class="flow-progress" id="progress" hidden><p id="status" role="status"></p><button type="button" class="button secondary" id="cancel">取消</button></div>
+    <section id="result" hidden aria-label="檢查結果">
+      <h2 class="verdict" id="verdict"></h2>
+      <div class="flow-cards">
+        <article class="console flow-card" id="fits"><h3>放得下嗎</h3><p class="answer"></p><div class="gauge" aria-hidden="true"><span></span></div><p class="secondary-text"></p></article>
+        <article class="console flow-card" id="in-time"><h3>來得及嗎</h3><p class="answer"></p><div class="gauge" aria-hidden="true"><span></span></div><p class="secondary-text"></p></article>
+        <article class="console flow-card" id="same"><h3>答案差多少</h3><p class="answer"></p><p class="secondary-text"></p></article>
+        <article class="console flow-card" id="proof"><h3>晶片照做嗎</h3><p class="answer"></p><p class="secondary-text"></p></article>
+      </div>
+      <div class="console flow-replay" id="replay">
+        <div class="panel-head"><div><h2>範例資料連續播放</h2><p class="secondary-text" id="replay-text"></p></div><button type="button" class="button secondary" id="play">播放</button></div>
+        <div class="canvas-wrap"><canvas id="stream" role="img" aria-label="感測器訊號、實際狀態與模型的判斷"></canvas></div>
+        <div class="state"><span id="moment">時間 0 ms</span><strong id="now" role="status"></strong></div>
+      </div>
+      <div class="simulation" id="board">
+        <div><h2>在 PYNQ‑Z2 上執行</h2><p class="secondary-text" id="board-status" role="status"></p></div>
+        <button type="button" class="button primary" id="run-board" hidden>送上實板</button>
+      </div>
+      <p class="build-links" id="files" aria-label="下載"></p>
+    </section>
+  </main>
+  <footer class="footer shell"><span>時間上限適用於每一種輸入，也不受執行多久影響。</span><span>MIT License</span></footer>
+</body>
+</html>
