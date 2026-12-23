@@ -25,6 +25,7 @@ Date: 2026-12-23. Status: accepted. No acceptance row changes its status.
 | FaultOS application with the current driver, two RTL boots: cycle and value of all 1,212,879 retirements equal to FaultSim, 8,626,784 cycles | `v1-timed-rtl-20261223T003207Z-8d730264` |
 | The same firmware image with an independent count of the reads, writes and dot products of its 692 DOT4 jobs | `k4-os-v1-20261223T003334Z-684c5197` |
 | First run of the repaired profile, stopped at the FaultOS package | `k9-release-profile-20261223T002139Z-4f2669ea` |
+| Complete profile on a clean checkout of `d60bbe4`: 601 tests on each host, scenarios A, B and C, the 2.0 proof, eight re-audited board runs. Exit 0 in 5 min 12 s | `k9-release-profile-20261223T032109Z-afbc3ea9` |
 
 The application needs 8,230,783 cycles between its two marks. With the driver of 2026-12-04 it needed 8,297,196.
 
