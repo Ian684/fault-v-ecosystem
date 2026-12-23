@@ -1,0 +1,35 @@
+{
+  "run_id": "k6-studio-flow-20261223T150207Z-f469adcd",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "board_session": false,
+  "verified": [
+    "the example: every number on the page is the one of the report",
+    "the replay runs to its end",
+    "without a board session the page says so and offers no run",
+    "an uploaded network: the sensor rate and the hop decide whether it is in time",
+    "a network that is too large gets its size as the answer and no replay",
+    "files that cannot be used are refused with the reason",
+    "no sideways scrolling on a phone",
+    "8 requests that must not start a job are refused"
+  ],
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "ff939e45ea3f41b8e8bf24d04b48918d2dca6e383e9cf0f7e9466d22304be35d",
+    "packages/fault-studio/compiler.py": "6b32ff29917f3a450819a4364ba012b0de642f51c454576b6aeccd7d56396fe4",
+    "packages/fault-studio/dist/flow.html": "eedb7f63f93fd299af25688e947b6d3f0d55e75ac20ce6bc0237e36763cbac40",
+    "packages/fault-studio/dist/flow.js": "3c3f49bb55217d6d5c16ed7a10aa6df8effc371469ce56a3a932da6114727e25",
+    "packages/fault-studio/dist/style.css": "c7f215ad10b4474b2578e6a9a3aeb25f59dcc172cb61fdf9781f82f433ccb318",
+    "packages/fault-cc/check_v2.py": "b62b7e39df47e1f4dde4f0ff9f4e3a90807dc7f50028356caa40e2327fe38315",
+    "packages/fault-cc/time_v2.py": "e81736cb21672d26da235a77b46686187dfab1838ffe2986e593878676b96b58",
+    "packages/fault-cc/trained_onnx.py": "382a10329a4a902c0f044b855483e7f50ae0bcf06caa8a1e3d6c7e291f3d102b",
+    "tests/run_flow_board.py": "a62fe7976753ccdc908517e8899247420ca53a49828b22a9ab69588c45c378a4",
+    "tests/run_studio_flow.cjs": "5546d9184782712b56c7e954f0f7c1a22176196cca1980113f915324e7c82262"
+  },
+  "files_sha256": {
+    "answers.json": "3d709a0230de440990678a2c07ac9c23f4aea4e5e64f4fe69a674005e363b945",
+    "example.png": "2a2b9ae89007c87a7b6824caa5d98d36cf54ccd23d9d7e7c8a10d3193696cc5b",
+    "phone.png": "e8ed2174e169bc5894ab804a720ca341f50d1a2435718aedad9b4ae3177f249a",
+    "rejections.json": "de5d9844e87cf968e2d34e6a6a9d74dc287dd6e51f915d769b77e251760ff811"
+  },
+  "browser": "Playwright Chromium 134.0.6998.35"
+}

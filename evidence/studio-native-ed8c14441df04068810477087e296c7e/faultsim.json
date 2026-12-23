@@ -1,0 +1,46 @@
+{
+  "target": "fv1-asic-core",
+  "package_sha256": "778f4da05730dff48a235a977a208d47e5f953417fe5b1c7f2d2f2d0cbe32d18",
+  "backend": "engine",
+  "logits": [
+    2955,
+    2366,
+    -4197,
+    1637,
+    1713,
+    1606,
+    -1705,
+    -3465,
+    -1638,
+    1283
+  ],
+  "class": "yes",
+  "retirements": 2025026,
+  "network_cycles": 4703867,
+  "lab_input_cycles": 3415040,
+  "cycles_by_function": {
+    "fv_nn_v1_run": 4121984,
+    "fv_native_read_block": 3415040,
+    "repeat": 325632,
+    "fv_native_run_stream": 250768,
+    "fv_nn_v1_products": 4550,
+    "fv_nn_argmax_i32": 805,
+    "valid_i32": 72,
+    "main": 56
+  },
+  "timing": {
+    "model": "accurate",
+    "basis": "held-out",
+    "scope": "fv1-asic-core first fetch through last retirement inclusive, excluding halt",
+    "cycles": 14321500,
+    "gpio_1_to_2_cycles": [
+      8118907
+    ],
+    "engine_busy_cycles": {
+      "dma": 0,
+      "accelerator": 2748922
+    },
+    "cpu_port_wait_cycles": 27166,
+    "uart_frame_cycles": 2171
+  }
+}

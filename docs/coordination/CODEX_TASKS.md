@@ -7,7 +7,7 @@
 - 驗收矩陣：80 項必驗全部 PASS；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
 - 生態系狀態 `ECOSYSTEM_COMPLETE`：發行檢查 `RELEASE_CANDIDATE`、沒有阻擋，owner 已作見證並核准最終報告。程式不檢查「沒有未解的 High 錯誤」這個條件；硬體端判為 High 的計數錯誤已由換韌體解決（ADR 0058）。
 - 2.0 目標兩個都是 ACTIVE：預設 `fv2-pynq-k4_75`，選用 `fv2-pynq-h2t-k4_62`，韌體都是 `adf656b`（ADR 0058）。
-- 實板：最近一次是 2026-12-23 晚上的新韌體重跑（K4_75 17 個、h2t 20 個、控制測試，ADR 0058）和 REL01 的 K4_75 17 個案例（ADR 0044 中繼）。做完已清除，伺服器停止，金鑰刪除。
+- 實板：最近一次是 2026-12-23 深夜的軸承異常警報（ADR 0061），做完已清除。之前是同日晚上的新韌體重跑（K4_75 17 個、h2t 20 個、控制測試，ADR 0058）和 REL01 的 K4_75 17 個案例（ADR 0044 中繼）。做完已清除，伺服器停止，金鑰刪除。
 
 ## 規則（不可違反）
 
@@ -23,7 +23,7 @@
 
 ```
 PY=.tooling/fault-cc-env/Scripts/python.exe
-$PY -B tests/run_unit_tests.py                      # 每個模組一個行程，648 項約 45 秒（E: 是外接 USB 硬碟，忙的時候會慢很多）
+$PY -B tests/run_unit_tests.py                      # 每個模組一個行程，685 項約 50 秒（E: 是外接 USB 硬碟，忙的時候會慢很多）
 $PY -I -B tests/test_g10b_board_audit.py            # 上面會跳過的 8 項 G10b 演練，約 1 分鐘
 $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md"
 ../Fault_V2_Diamond/venv/Scripts/python.exe -B tests/audit_g10_board.py ...   # 需 scipy 的稽核用硬體 venv
@@ -50,6 +50,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 生態系已結案（`ECOSYSTEM_COMPLETE`，2026-12-23）。下面只有之後才會用到的事：
 
+- 線上展示要不要公開（GitHub Pages）。網站用 `python packages/fault-studio/build_site.py <資料夾>` 產生，檢查用 `tests/run_studio_site.cjs`（ADR 0061）。
 - 之後的 push、tag、GitHub release：每次都要 owner 核准。
 - 之後若有新的實板執行寫進驗收表，見證會再次過期：用 `tests/make_board_attestation.py` 的 `draft`、`record` 重作。任何人都不可代 owner 填答案。
 - 之後若改 `FINAL_REPORT.md`，要重新核准，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 重做發行包。
@@ -63,6 +64,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成
 
+- 2026-12-23：結案後的五項：CI 與安裝、`fv cc import`（ADR 0059）、`fv v2 time`（ADR 0060）、`fv v2 check` 與 `flow.html`、線上展示（ADR 0061）。`tests/run_v2_timed.py`、`tests/rtl/tb_v2_timed.svh`、`packages/fault-sim/v2_timed.py` 的雜湊在收據裡，改了要重跑兩個目標的 RTL 比對。
 - 2026-12-23：第二次完整掃描，另外從 GitHub 下載一份測試。修正只在全新下載時出現的錯誤（多層輸出資料夾、沒有 `.tooling`、缺套件時單元測試失敗），重寫 README，補上 `evidence/` 內容的授權說明。以後改 README 的指令或輸出資料夾，請在全新的 clone 裡跑一次。
 - 2026-12-23：兩個 2.0 目標換成修好的韌體 `adf656b`，模擬、證明、上板全部重跑（ADR 0058）。下次換釘選的順序：複製目標檔並設為 `APPROVED_STAGED`、重跑模擬、把新 run ID 寫進 `tests/run_v2_board.py`、`tests/dry_v2_board.py` 離線演練、上板、改成 ACTIVE、更新驗收表和 CLAIMS、提交後才跑 REL01 profile。大量 RTL 模擬請在 C: 的副本上跑。
 - 2026-12-23：owner 的實板見證、REL03、REL04 通過，發行檢查判定為候選。`tests/run_release_preflight.py`、`tests/rehearse_release.py` 和 Studio 的發行檢查現在也能處理沒有未完成項目的狀態。

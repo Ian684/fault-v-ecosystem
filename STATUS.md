@@ -8,7 +8,8 @@
 - **`ECOSYSTEM_COMPLETE`**（2026-12-23）：80 項必驗全部通過，發行檢查是 `RELEASE_CANDIDATE`、沒有阻擋，沒有已知未解的 Critical 或 High 錯誤，owner 已核准最終報告（[核准紀錄](evidence/owner-approval-20261223-rel05-closing/receipt.json)）。
 - 2.0 兩個目標已換成修好計數錯誤的韌體（硬體 `adf656b`），模擬和上板全部重跑通過（[ADR 0058](docs/adr/0058-repin-fixed-firmware.md)）。
 - owner 核准後，`main` 在 2026-12-23 推到公開倉庫 [Ian684/fault-v-ecosystem](https://github.com/Ian684/fault-v-ecosystem)。沒有 tag 或 GitHub release。最終報告裡兩句過時的「沒有 push」已改正並由 owner 核准（[核准紀錄](evidence/owner-approval-20261223-rel05-pushed/receipt.json)）。
-- 生態系最近一次上板是 2026-12-23 晚上（新韌體：K4_75 17 個案例、h2t 20 個案例、控制測試，加上發行流程再跑一次 K4_75），做完已清除，沒有留下檔案、金鑰或權限。
+- 結案後加了五項給使用者的功能（見「最近的變更」），都在公開倉庫的 `main`。最終報告和發行包沒有改，內容仍是結案時的版本。
+- 生態系最近一次上板是 2026-12-23 深夜（軸承異常警報，K4_75，直接執行和從 FaultStudio 頁面執行都通過），做完已清除，沒有留下檔案、金鑰或權限。
 
 沒有未完成的必驗項目。tag 和 GitHub release 沒有做，要 owner 另外核准。整個 Fault-V 2.0 是否結案由硬體專案判定，目前是 `ENGINEERING_COMPLETE / RESEARCH_NOT_SUPPORTED`，這裡不主張 `FAULT_V_2_COMPLETE`。
 
@@ -40,6 +41,14 @@
 其他限制見 [LIMITATIONS.md](LIMITATIONS.md)。
 
 ## 最近的變更
+
+2026-12-23 深夜，結案之後：加了五項功能，不改任何驗收列的狀態，也沒有動最終報告。
+
+- 自動測試與安裝：每次推送都在 GitHub 的 Ubuntu 和 Windows 上跑單元測試；`pip install .` 後在任何資料夾都能用 `fv`。
+- 放自己的模型：`fv cc import` 讀 PyTorch 匯出的 ONNX，轉成 INT8，並說明答案差多少（[ADR 0059](docs/adr/0059-import-trained-networks.md)）。
+- 最慢時間：`fv v2 time` 給出每一種輸入、不論跑多久的時間上限。FaultSim 的 2.0 週期和 RTL 逐指令相同；7,144 段隨機網路的執行都沒有超過上限（[ADR 0060](docs/adr/0060-time-bound.md)）。
+- 一條龍：FaultStudio 的「放上你的模型」頁，從模型檔到 PYNQ-Z2。軸承異常警報最慢 0.204 ms，期限 16 ms；實板兩次開機共 120 個答案，每個字都與模型相同（[ADR 0061](docs/adr/0061-one-stop-flow.md)、[收據](evidence/flow-board-20261223T144654Z-523e3cd7/receipt.json)）。訊號是合成的，不是真實軸承資料。
+- 線上展示：同一頁可以不經安裝在瀏覽器裡執行（[收據](evidence/k6-studio-site-20261223T150207Z-fa837258/receipt.json)）。網站還沒有公開，要 owner 同意。
 
 2026-12-23 深夜：又完整掃了一次專案，這次另外從 GitHub 下載一份，當成別人的電腦來測。找到的錯誤都已修正，不改任何驗收列的狀態。
 

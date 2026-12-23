@@ -8,6 +8,10 @@ The page `flow.html` (**放上你的模型**) takes an ONNX file with example wi
 
 With an open board session (`FV_BOARD_RELAY` and `FV_BOARD_RELAY_DIR` set, [RUNBOOK](../../docs/RUNBOOK.md)) the page also runs the same image on the PYNQ-Z2 and compares every word. `node tests/run_studio_flow.cjs SERVICE_PYTHON COMPILER_PYTHON BROWSER` checks the page. [Receipt with the board](../../evidence/k6-studio-flow-20261223T145204Z-89eea707/receipt.json)
 
+### Online demo
+
+`python packages/fault-studio/build_site.py OUTPUT_DIR` writes the bearing alarm as a website for any web server. The visitor chooses the state of the bearing, and the browser runs the chip's program, the time bound and the proof with Pyodide; there is no server program. `node tests/run_studio_site.cjs PYTHON BROWSER` checks it. [ADR 0061](../../docs/adr/0061-one-stop-flow.md)
+
 ## Waveforms and evidence
 
 To enable a live verification call, start the loopback service in a Python environment with the pinned FaultDebug requirements installed.

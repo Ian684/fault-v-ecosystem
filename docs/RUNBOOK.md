@@ -24,6 +24,8 @@ Used on 2026-12-19 instead of the SSH key and sudo rule. The owner signs in to t
    stored: check what it did before going on, then restart the agent with the line from
    `tests/board_relay.py --bootstrap --first N+1` (the key file is gone after the first start).
    `tests/board_relay_retry_check.py retry|give-up --out <folder>` checks this path on the board.
+   To run an own network, `tests/run_flow_board.py FOLDER` takes a folder of `fv v2 check`; or start FaultStudio with the same
+   two variables and press the board button on `flow.html` (ADR 0061).
 4. Revoke: archive `/var/lib/fv2-board` (tar, `curl -T` to the relay), remove the runner, `/usr/local/share/fv2-board`,
    `/var/lib/fv2-board`, `/run/fv2-board` and the install folder, send the `__exit__` job, stop the relay and delete
    its key.

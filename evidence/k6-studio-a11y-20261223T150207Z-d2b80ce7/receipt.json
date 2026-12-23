@@ -1,0 +1,35 @@
+{
+  "run_id": "k6-studio-a11y-20261223T150207Z-d2b80ce7",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "command": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "E:\\Codex\\fault-v-ecosystem\\tests\\run_studio_a11y.cjs",
+    "E:/Codex/fault-v-ecosystem/.tooling/fault-debug-env/Scripts/python.exe",
+    "E:/Codex/fault-v-ecosystem/.tooling/studio-browser/node_modules/playwright-core",
+    "E:/Codex/fault-v-ecosystem/.tooling/browser-extracted/chrome-win/headless_shell.exe",
+    "E:/Codex/fault-v-ecosystem/.tooling/fault-cc-env/Scripts/python.exe"
+  ],
+  "scope": "own rules on the three Studio pages with Scenario D and the example of flow.html loaded; not a full WCAG audit, no screen reader run",
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "ff939e45ea3f41b8e8bf24d04b48918d2dca6e383e9cf0f7e9466d22304be35d",
+    "packages/fault-studio/dist/index.html": "e01090cdb6566ad70a7a377f2a67424e8dcf8c5016f4eef8ce1a855b2e2276c7",
+    "packages/fault-studio/dist/showcase.html": "a48e48326f955cce579923d564bf07382fc22aac3a4caba2449dadceb4c2654a",
+    "packages/fault-studio/dist/flow.html": "eedb7f63f93fd299af25688e947b6d3f0d55e75ac20ce6bc0237e36763cbac40",
+    "packages/fault-studio/dist/flow.js": "3c3f49bb55217d6d5c16ed7a10aa6df8effc371469ce56a3a932da6114727e25",
+    "packages/fault-studio/dist/report.js": "3baf9b5471beee4d89feb59ad77762aa8b2cf8b7724bd4c97946a772474a671e",
+    "packages/fault-studio/dist/studio.js": "f5962384a3c8451704dd64f11e3d73c3073bd67ba733a7e7f4e45c926409d2b4",
+    "packages/fault-studio/dist/build.js": "cc3e983ea559dd1f28a61e7184ae81472159e4f567b07e84ecbf72bfbead41a5",
+    "packages/fault-studio/dist/style.css": "c7f215ad10b4474b2578e6a9a3aeb25f59dcc172cb61fdf9781f82f433ccb318",
+    "tests/run_studio_a11y.cjs": "a2fbd7b21da71dd6cd9b3c648009dbb13db27d89e076b43797bf2d4470a5ea7e"
+  },
+  "files_sha256": {
+    "report.json": "0cd7456a144cac694e1e6c36434fd190aaf02feff04d1d99d12c3f4d89311112"
+  },
+  "browser": "Playwright Chromium 134.0.6998.35",
+  "summary": {
+    "problems": 0,
+    "controls_caught": 15,
+    "controls": 15
+  }
+}

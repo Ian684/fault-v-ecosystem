@@ -19,7 +19,7 @@
       <div>
         <p class="eyebrow">Fault‑V 2.0 · PYNQ‑Z2</p>
         <h1>你的模型，趕得上感測器嗎？</h1>
-        <p class="intro">交出訓練好的模型和一些範例資料，幾秒後就知道：放不放得下、答案差多少、最慢要多久。</p>
+        <p class="intro" id="intro">交出訓練好的模型和一些範例資料，幾秒後就知道：放不放得下、答案差多少、最慢要多久。</p>
       </div>
     </section>
     <p class="notice" id="notice" role="status">正在尋找本機服務</p>
@@ -41,6 +41,16 @@
         <button class="button primary">檢查這個模型</button>
       </form>
     </section>
+    <form class="console flow-box" id="machine" hidden aria-label="選擇軸承的狀態">
+      <h2>軸承異常警報</h2>
+      <p>選擇中間那一段的軸承狀態。這個網頁會做出振動訊號，並在你的瀏覽器裡一條一條執行晶片的指令。訊號是合成的。模型用 0.25 到 0.6 g 的損傷、每秒 24 到 31 轉訓練；超出這個範圍，或損傷很輕時，就可能漏判。</p>
+      <div class="flow-fields flow-machine">
+        <label>軸承狀態<select id="kind"><option value="outer_race">外環損傷</option><option value="inner_race">內環損傷</option><option value="normal">正常</option></select></label>
+        <label><span>損傷程度 <output id="strength-text"></output></span><input type="range" id="strength" min="0.05" max="0.8" step="0.05" value="0.45"></label>
+        <label><span>馬達每秒轉數 <output id="turns-text"></output></span><input type="range" id="turns" min="15" max="45" step="1" value="28"></label>
+      </div>
+      <button class="button primary" id="run-machine">產生訊號並執行</button>
+    </form>
     <div class="flow-progress" id="progress" hidden><p id="status" role="status"></p><button type="button" class="button secondary" id="cancel">取消</button></div>
     <section id="result" hidden aria-label="檢查結果">
       <h2 class="verdict" id="verdict"></h2>

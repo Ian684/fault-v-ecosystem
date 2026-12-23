@@ -1,0 +1,60 @@
+{
+  "id": "9464e1e7488547f09c3942c4766e09d3",
+  "model": "speech-engine",
+  "status": "passed",
+  "verification_scope": "ENGINE_FAULTSIM",
+  "answer": "yes",
+  "logits": [
+    2955,
+    2366,
+    -4197,
+    1637,
+    1713,
+    1606,
+    -1705,
+    -3465,
+    -1638,
+    1283
+  ],
+  "cycles": 8118907,
+  "network_cycles": 4703867,
+  "lab_input_cycles": 3415040,
+  "functions": {
+    "fv_nn_v1_run": 4121984,
+    "fv_native_read_block": 3415040,
+    "repeat": 325632,
+    "fv_native_run_stream": 250768,
+    "fv_nn_v1_products": 4550,
+    "fv_nn_argmax_i32": 805,
+    "valid_i32": 72,
+    "main": 56
+  },
+  "rtl_boots": 2,
+  "rtl_receipt": "v1-timed-rtl-20261222T222454Z-73c72555",
+  "cpu_backend": "packed",
+  "cpu_cycles": 130766632,
+  "receipt": "studio-native-9464e1e7488547f09c3942c4766e09d3",
+  "target": "fv1-asic-core",
+  "workspace": {
+    "capacity": 4096,
+    "staged_weights": 3072,
+    "rings": 1024,
+    "ring_base_offset": 3072,
+    "remaining": 0
+  },
+  "sections": {
+    ".bss": 12272,
+    ".data": 160,
+    ".text": 3844
+  },
+  "package_sha256": "778f4da05730dff48a235a977a208d47e5f953417fe5b1c7f2d2f2d0cbe32d18",
+  "artifacts": {
+    "model.c": "887999dd679043a41b8ab5c309729d6898855eb926a56df3ee8103171120d310",
+    "firmware.elf": "23fb6f2e860a94d7eeb42b04c9143d03b123dc13bb14cf30f2eb18506f67af50",
+    "firmware.map": "cc22cbe81e9c8ed69eaf1772411ecad6403cc0d57d2253eb9a81a83e89dc9d5c",
+    "firmware.fvp": "778f4da05730dff48a235a977a208d47e5f953417fe5b1c7f2d2f2d0cbe32d18",
+    "uart.bin": "b4b1d472496a911e694e1108c80426e7d1f1ecd4e98da5cb9c8e9716d57364d3",
+    "faultsim.json": "efc2948161462adfedbcf041bcff968a42b5d908f26b97b0ceecec69a92dd937",
+    "deployment.json": "fa910fed74c07bc8eba91f2e1b011922f1420dffd3dba57c3833fc6df01cbad7"
+  }
+}

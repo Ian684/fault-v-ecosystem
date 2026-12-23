@@ -1,5 +1,6 @@
 "use strict";
-// From a trained network to the board. The page shows the report of `fv v2 check`; the local service makes it.
+// From a trained network to the board. The page shows the report of `fv v2 check`. The local service makes it; without the service
+// the browser itself runs the bearing alarm (flow-worker.js).
 
 const get = (id) => document.getElementById(id);
 const count = new Intl.NumberFormat("zh-TW").format;
@@ -240,6 +241,78 @@ get("run-board").addEventListener("click", async () => {
   }
 });
 
+// ----- without the service: the bearing alarm in this browser
+async function inBrowser() {
+  const waiting = new Map(), worker = new Worker("flow-worker.js", { type: "module" }), button = get("run-machine");
+  let last = 0;
+  worker.onmessage = ({ data }) => {
+    const [resolve, reject] = waiting.get(data.id);
+    waiting.delete(data.id);
+    if (data.error) reject(new Error(data.error));
+    else resolve(data.answer);
+  };
+  worker.onerror = (error) => {
+    for (const [, reject] of waiting.values()) reject(new Error(error.message));
+    waiting.clear();
+  };
+  const ask = (name, ...args) => new Promise((resolve, reject) => {
+    last += 1;
+    waiting.set(last, [resolve, reject]);
+    worker.postMessage({ id: last, name, args });
+  });
+  const text = () => {
+    get("strength-text").textContent = get("kind").value === "normal" ? "—" : Number(get("strength").value).toFixed(2) + " g";
+    get("turns-text").textContent = get("turns").value;
+    get("strength").disabled = get("kind").value === "normal";
+  };
+  const play = () => ask("replay", get("kind").value, Number(get("strength").value), Number(get("turns").value), Math.floor(Math.random() * 2 ** 31));
+  get("machine").addEventListener("input", text);
+  text();
+  get("place").textContent = "在你的瀏覽器執行";
+  get("intro").textContent = "用一個軸承異常警報試試看，不必安裝。要檢查自己的模型，請下載原始碼，在自己的電腦上開啟同一頁。";
+  get("notice").hidden = true;
+  get("machine").hidden = false;
+  get("progress").hidden = false;
+  get("cancel").hidden = true;
+  button.disabled = true;
+  let base;
+  const step = async (label, work) => {
+    get("status").textContent = label;
+    return work();
+  };
+  const run = async () => {
+    stop();
+    button.disabled = true;
+    get("progress").hidden = false;
+    try {
+      base ??= await step("第一次要下載 Python（約 10 MB），請稍候", () => ask("start"));
+      const replay = await step("正在執行晶片的指令", play);
+      const { time, proof } = base.done ? base : {
+        time: await step("正在計算每一種輸入的最慢時間", () => ask("time")),
+        proof: await step("正在證明每一種輸入的答案", () => ask("proof")),
+      };
+      base = { ...base, time, proof, done: true };
+      get("progress").hidden = true;
+      show({ ...base, replay });
+      get("replay-text").textContent = get("replay-text").textContent.replace("段範例資料", "段振動訊號") + "時間上限和證明適用於每一種輸入，換訊號不必重算。";
+      get("board-status").textContent = "同一個執行檔在 2026-12-23 上過 PYNQ‑Z2：兩次開機，每次 60 個答案，每個數字都與模型相同。";
+      const link = document.createElement("a");
+      link.href = "https://github.com/Ian684/fault-v-ecosystem/tree/main/evidence/flow-board-20261223T144654Z-523e3cd7";
+      link.textContent = "實板紀錄";
+      get("files").replaceChildren(link);
+    } catch (error) {
+      get("status").textContent = "沒有完成：" + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  get("machine").addEventListener("submit", (event) => {
+    event.preventDefault();
+    run();
+  });
+  run();
+}
+
 (async () => {
   try {
     if (!location.protocol.startsWith("http")) throw new Error();
@@ -248,6 +321,7 @@ get("run-board").addEventListener("click", async () => {
     get("notice").hidden = true;
     get("choice").hidden = false;
   } catch {
-    get("notice").textContent = "這一頁需要本機服務。啟動方式寫在 packages/fault-studio/README.md。";
+    if (location.protocol.startsWith("http") && (await fetch("flow-tools.zip", { method: "HEAD" })).ok) inBrowser();
+    else get("notice").textContent = "這一頁需要本機服務。啟動方式寫在 packages/fault-studio/README.md。";
   }
 })();

@@ -1,0 +1,32 @@
+{
+  "run_id": "k6-studio-site-20261223T150050Z-a2ca7f89",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "verified": [
+    "the browser computes the time bound and the proof of the recorded run",
+    "every answer for four new signals is the one of the model reference, and none takes longer than the bound",
+    "no sideways scrolling on a phone"
+  ],
+  "site_sha256": {
+    "flow-tools.zip": "125fc5fb6275d55f46979faffbf7ed414826bbc3fe269eb4b7c5ce3a184ac208",
+    "flow-worker.js": "82c662e267fe7d64e43e91bc313081c018f3eb5a4120c80d3d323e269283f070",
+    "flow.js": "9e674078d1f894848c296cb525236137f76776cfc8fa9b696f3f3a956cb9ea91",
+    "index.html": "c89707f714c2c4ba718dabae0768ce472e8395edc748c76b68ea68f979ce77c2",
+    "style.css": "c7f215ad10b4474b2578e6a9a3aeb25f59dcc172cb61fdf9781f82f433ccb318",
+    "tests/run_studio_site.cjs": "4be18dcdb1db6a6c03e7693269b481224fdc01792c8d8581bcdec9648df6916b"
+  },
+  "files_sha256": {
+    "first.png": "c55eb2de07b96078e02d37330a4c4e5fa4d8a69866aee27eeb191543bd0cb573",
+    "phone.png": "ea606a516ce19f1102a55d04c7bc9ddbf0700cb622965166370116e752c1e263"
+  },
+  "browser": "Playwright Chromium 134.0.6998.35",
+  "seconds_to_the_first_answer": 10.53,
+  "seconds_for_a_new_signal": 0.738,
+  "answers": 192,
+  "correct_windows": [
+    "12 / 12",
+    "10 / 12",
+    "12 / 12",
+    "8 / 12"
+  ]
+}

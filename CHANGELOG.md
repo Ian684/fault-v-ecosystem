@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Add `fv v2 check` and the FaultStudio page `flow.html`: from a trained network to the answers whether it fits, what changes, whether it is proven and always in time, and then to the PYNQ-Z2. The bearing alarm ran there with every word equal (2026-12-23).
+- Add an online demo without installation: `build_site.py` writes the page with FaultSim, the time bound and the proof in the browser. It is not published (ADR 0061, 2026-12-23).
+- Add `fv v2 check` and the FaultStudio page `flow.html`: from a trained network to the answers whether it fits, what changes, whether it is proven and always in time, and then to the PYNQ-Z2. The bearing alarm ran there with every word equal (ADR 0061, 2026-12-23).
 - Add `fv v2 time`, the longest time of a hop for every input and however long the program runs, and cycles in `fv v2 sim` for compiled 2.0 models (ADR 0060, 2026-12-23).
 - Add `fv cc import`: a network trained in PyTorch, floating point or QDQ, becomes the INT8 network that FaultCC compiles, with a report of the difference. New example `bearing-alarm` (ADR 0059, 2026-12-23).
 - Install with `pip install .` and use `fv` in every folder. GitHub runs the tests on Ubuntu and Windows for every change (2026-12-23).

@@ -142,6 +142,9 @@ input[type="range"] { width: 100%; min-width: 50px; accent-color: var(--accent);
 .flow-fields label { display: flex; flex-direction: column; justify-content: space-between; gap: 7px; font-size: .9rem; line-height: 1.5; color: var(--soft); min-width: 0; }
 .flow-fields input { width: 100%; min-height: 42px; background: var(--panel-dark); color: var(--ink); border: 1px solid #6b8199; border-radius: 6px; padding: 8px 10px; }
 .flow-fields input[type="file"] { padding: 6px; }
+.flow-fields select { width: 100%; min-height: 42px; background: var(--panel-dark); color: var(--ink); border: 1px solid #6b8199; border-radius: 6px; padding: 8px 10px; font: inherit; }
+.flow-machine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flow-fields input[type="range"] { padding: 0; border: 0; background: none; }
 .flow-fields input::file-selector-button { font: inherit; background: #1c3445; color: var(--ink); border: 0; border-radius: 5px; padding: 5px 10px; margin-right: 10px; }
 .flow-progress { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 76px; padding: 14px 0; line-height: 1.7; overflow-wrap: anywhere; }
 .verdict { font-size: clamp(1.6rem, 3.4vw, 2.4rem); padding: 34px 0 18px; scroll-margin-top: 8px; }
@@ -160,5 +163,5 @@ input[type="range"] { width: 100%; min-width: 50px; accent-color: var(--accent);
 .flow-replay .secondary-text, #board .secondary-text { line-height: 1.7; }
 #files { margin: 18px 0 30px; }
 @media (max-width: 1000px) { .flow-cards { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 760px) { .flow-choice, .flow-fields { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .flow-choice, .flow-fields, .flow-machine { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .flow-cards { grid-template-columns: 1fr; } .simulation { flex-wrap: wrap; } }

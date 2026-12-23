@@ -1,0 +1,76 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 firmware.elf-start.o
+ .data          0x00000000        0x0 firmware.elf-start.o
+ .bss           0x00000000        0x0 firmware.elf-start.o
+ .text          0x00000000        0x0 firmware.elf-init.o
+ .data          0x00000000        0x0 firmware.elf-init.o
+ .bss           0x00000000        0x0 firmware.elf-init.o
+ .text          0x00000000        0x0 firmware.elf-main.o
+ .data          0x00000000        0x0 firmware.elf-main.o
+ .bss           0x00000000        0x0 firmware.elf-main.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+IMEM             0x00000000         0x00004000         xr
+DMEM             0x10000000         0x00004000         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD firmware.elf-start.o
+LOAD firmware.elf-init.o
+LOAD firmware.elf-main.o
+LOAD /usr/lib/gcc/riscv64-unknown-elf/13.2.0/rv32i/ilp32/libgcc.a
+
+.text           0x00000000       0x4c
+ *(.text.start)
+ .text.start    0x00000000       0x3c firmware.elf-start.o
+                0x00000000                _start
+                0x00000038                halt
+ *(.text.init .text .text.*)
+ .text.init     0x0000003c        0xc firmware.elf-init.o
+                0x0000003c                init_data
+ .text.startup.main
+                0x00000048        0x4 firmware.elf-main.o
+                0x00000048                main
+                0x0000004c                        . = ALIGN (0x4)
+
+.rela.dyn       0x0000004c        0x0
+ .rela.text.start
+                0x0000004c        0x0 firmware.elf-start.o
+ .rela.text.init
+                0x0000004c        0x0 firmware.elf-start.o
+
+.data           0x10000000        0x0
+                0x10000000                        __data_start = .
+ *(.data .data.* .sdata .sdata.* .rodata .rodata.* .srodata .srodata.*)
+                0x10000000                        . = ALIGN (0x10)
+                0x10000000                        __data_end = .
+
+.bss            0x10000000        0x0
+                0x10000000                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.* COMMON)
+                0x10000000                        . = ALIGN (0x4)
+                0x10000000                        __bss_end = .
+
+/DISCARD/
+ *(.eh_frame .eh_frame.*)
+                0x10004000                        __stack_top = (ORIGIN (DMEM) + LENGTH (DMEM))
+                0x00000001                        ASSERT ((__bss_end <= (__stack_top - 0x400)), DMEM exceeds static budget)
+OUTPUT(firmware.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x1c
+ .riscv.attributes
+                0x00000000       0x1a firmware.elf-start.o
+ .riscv.attributes
+                0x0000001a       0x1a firmware.elf-init.o
+ .riscv.attributes
+                0x00000034       0x1c firmware.elf-main.o
+
+.comment        0x00000000       0x22
+ .comment       0x00000000       0x22 firmware.elf-main.o
+                                 0x23 (size before relaxing)
