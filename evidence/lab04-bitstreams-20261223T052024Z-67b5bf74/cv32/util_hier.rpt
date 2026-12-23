@@ -1,0 +1,56 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
+| Date         : Wed Dec 23 13:49:24 2026
+| Host         : DESKTOP-A7ECHDJ running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 6 -file util_hier.rpt
+| Design       : board_wrapper
+| Device       : xc7z020clg400-1
+| Speed File   : -1
+| Design State : Routed
+--------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++--------------------------------------------------+-------------------------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|                     Instance                     |                         Module                        | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++--------------------------------------------------+-------------------------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| board_wrapper                                    |                                                 (top) |       8619 |       8561 |       0 |   58 | 3331 |     16 |      0 |          7 |
+|   board_i                                        |                                                 board |       8619 |       8561 |       0 |   58 | 3331 |     16 |      0 |          7 |
+|     axi_bus                                      |                                       board_axi_bus_0 |        349 |        292 |       0 |   57 |  422 |      0 |      0 |          0 |
+|       s00_couplers                               |                              s00_couplers_imp_1S6L1EO |        349 |        292 |       0 |   57 |  422 |      0 |      0 |          0 |
+|         auto_pc                                  |                                       board_auto_pc_0 |        349 |        292 |       0 |   57 |  422 |      0 |      0 |          0 |
+|           inst                                   | axi_protocol_converter_v2_1_27_axi_protocol_converter |        349 |        292 |       0 |   57 |  422 |      0 |      0 |          0 |
+|             gen_axilite.gen_b2s_conv.axilite_b2s |                    axi_protocol_converter_v2_1_27_b2s |        349 |        292 |       0 |   57 |  422 |      0 |      0 |          0 |
+|     fabric_reset                                 |                                  board_fabric_reset_0 |         14 |         13 |       0 |    1 |   25 |      0 |      0 |          0 |
+|       U0                                         |                                        proc_sys_reset |         14 |         13 |       0 |    1 |   25 |      0 |      0 |          0 |
+|         (U0)                                     |                                        proc_sys_reset |          0 |          0 |       0 |    0 |    1 |      0 |      0 |          0 |
+|         EXT_LPF                                  |                                                   lpf |          4 |          3 |       0 |    1 |    9 |      0 |      0 |          0 |
+|           (EXT_LPF)                              |                                                   lpf |          2 |          1 |       0 |    1 |    5 |      0 |      0 |          0 |
+|           ACTIVE_LOW_EXT.ACT_LO_EXT              |                                              cdc_sync |          2 |          2 |       0 |    0 |    4 |      0 |      0 |          0 |
+|         SEQ                                      |                                          sequence_psr |         10 |         10 |       0 |    0 |   15 |      0 |      0 |          0 |
+|           (SEQ)                                  |                                          sequence_psr |          5 |          5 |       0 |    0 |    9 |      0 |      0 |          0 |
+|           SEQ_COUNTER                            |                                               upcnt_n |          5 |          5 |       0 |    0 |    6 |      0 |      0 |          0 |
+|     ps7                                          |                                           board_ps7_0 |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|       inst                                       |            processing_system7_v5_5_processing_system7 |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|     shell                                        |                                         board_shell_0 |       8256 |       8256 |       0 |    0 | 2884 |     16 |      0 |          7 |
+|       inst                                       |                                       lab04_shell_top |       8256 |       8256 |       0 |    0 | 2884 |     16 |      0 |          7 |
+|         u_shell                                  |                                           lab04_shell |       8256 |       8256 |       0 |    0 | 2884 |     16 |      0 |          7 |
+|           (u_shell)                              |                                           lab04_shell |       1136 |       1136 |       0 |    0 |  454 |      4 |      0 |          0 |
+|           u_core                                 |                                          cv32e40p_top |       7020 |       7020 |       0 |    0 | 2430 |      0 |      0 |          7 |
+|             (u_core)                             |                                          cv32e40p_top |        233 |        233 |       0 |    0 |    0 |      0 |      0 |          0 |
+|             core_i                               |                                         cv32e40p_core |       6820 |       6820 |       0 |    0 | 2430 |      0 |      0 |          7 |
+|           u_dmem                                 |                                             lab04_ram |          9 |          9 |       0 |    0 |    0 |      4 |      0 |          0 |
+|           u_imem                                 |                                           lab04_ram_4 |         16 |         16 |       0 |    0 |    0 |      4 |      0 |          0 |
+|           u_imem_copy                            |                                           lab04_ram_5 |         84 |         84 |       0 |    0 |    0 |      4 |      0 |          0 |
++--------------------------------------------------+-------------------------------------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+
