@@ -25,7 +25,7 @@ class ReleaseProfileTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve()               # the profile resolves its paths
         self.checkout = self.root / "clean"
         self.evidence = self.checkout / "evidence"
         self.evidence.mkdir(parents=True)

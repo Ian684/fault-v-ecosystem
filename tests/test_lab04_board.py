@@ -107,7 +107,7 @@ class BoardProgram(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name)
+        self.root = Path(folder.name).resolve()             # host.py resolves its own place
         text, data, stream = np.arange(5, dtype="<u4"), np.arange(9, dtype="<u4"), np.arange(4, dtype="<u4") + 77
         for config in ("B4", "B5"):
             np.savez_compressed(self.root / f"{config}.npz", t=text, d=data, x=stream)

@@ -17,6 +17,9 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import board_relay  # noqa: E402
 
+# As the agent starts it. On a Windows without a WSL distribution "bash" is found but only prints how to install one.
+BASH = shutil.which("bash") and subprocess.run(["bash", "-c", "echo works"], capture_output=True).stdout == b"works\n"
+
 
 class DeliveryTests(unittest.TestCase):
     def run_agent(self, failures):
@@ -148,7 +151,7 @@ class InputTests(LocalRelay):
                 self.assertEqual(list((self.folder / "inbox").iterdir()), [])
 
 
-@unittest.skipUnless(shutil.which("bash"), "the agent runs jobs with bash")
+@unittest.skipUnless(BASH, "the agent runs jobs with bash")
 class RelayTests(LocalRelay):
     def agent(self, key):
         keyfile = self.folder / "agent-key"

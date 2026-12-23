@@ -45,7 +45,10 @@ class H2THalTests(unittest.TestCase):
     def setUpClass(cls):
         if sys.platform == "win32":
             wsl = ["wsl", "-d", "Ubuntu-D"]
-            directory = tool_output([*wsl, "--", "wslpath", "-a", ROOT.as_posix()]).strip()
+            try:
+                directory = tool_output([*wsl, "--", "wslpath", "-a", ROOT.as_posix()]).strip()
+            except (OSError, RuntimeError) as exc:
+                raise unittest.SkipTest("needs the WSL distribution Ubuntu-D; the Linux host suite runs it") from exc
             cls.runner, cls.prefix = [*wsl, "--cd", directory, "--"], TOOLCHAIN
         else:
             cls.runner, cls.prefix = [], "riscv64-unknown-elf"

@@ -1,6 +1,7 @@
 """The suite runner must report a failing module, an empty one, and one that needs another module to run first."""
 import contextlib
 import io
+import locale
 from pathlib import Path
 import sys
 import tempfile
@@ -46,9 +47,11 @@ class RunnerTests(unittest.TestCase):
 
     def test_every_skipped_test_is_named_with_its_reason(self):
         code, text = self.suite(["test_a_good.py", "test_e_skips.py", "test_f_skips.py"], "--list-skipped")
+        code_page = locale.getpreferredencoding(False)      # what it cannot write arrives escaped
+        reason = "no \u677f\u5b50".encode(code_page, "backslashreplace").decode(code_page)
         self.assertEqual((code, [line for line in text.splitlines() if line.startswith("SKIPPED")]),
-                         (0, ["SKIPPED test_e_skips.T.test: 'no board'", "SKIPPED test_f_skips.T.test_a: 'no \u677f\u5b50'",
-                              "SKIPPED test_f_skips.T.test_b: 'no \u677f\u5b50'"]))
+                         (0, ["SKIPPED test_e_skips.T.test: 'no board'", f"SKIPPED test_f_skips.T.test_a: '{reason}'",
+                              f"SKIPPED test_f_skips.T.test_b: '{reason}'"]))
         with patch.object(runner, "SKIPPED", runner.re.compile("^$ (.) (.)")), self.assertRaisesRegex(ValueError, "but named 0"):
             self.suite(["test_e_skips.py"], "--list-skipped")
 

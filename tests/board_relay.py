@@ -44,7 +44,9 @@ def _restrict(path):
     # Bytes, because the account name before the SID may be in any code page.
     row = subprocess.run(["whoami", "/user", "/fo", "csv", "/nh"], check=True, capture_output=True).stdout
     sid = row.strip().rsplit(b",", 1)[1].strip(b'"').decode("ascii")
-    subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r", f"*{sid}:F"], check=True, capture_output=True)
+    # /inheritance:r takes away only what the folder gives, so first /reset drops the entries of the file itself.
+    for change in (["/reset"], ["/inheritance:r", "/grant:r", f"*{sid}:F"]):
+        subprocess.run(["icacls", str(path), *change], check=True, capture_output=True)
 
 
 def ensure_key():

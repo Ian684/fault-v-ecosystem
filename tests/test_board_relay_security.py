@@ -23,6 +23,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import board_relay  # noqa: E402
+from test_board_relay import BASH  # noqa: E402
 
 KEY = "5" * 64
 
@@ -178,7 +179,9 @@ class KeyHandling(Relay):
 
     def test_key_file_is_for_the_current_user_only(self):
         path = self.folder / "key"
-        path.unlink()
+        path.write_bytes(b"")
+        if sys.platform == "win32":  # an entry of the file itself, not of its folder: everyone may read
+            subprocess.run(["icacls", str(path), "/grant", "*S-1-1-0:R"], capture_output=True, check=True)
         board_relay.ensure_key()
         key = path.read_text(encoding="ascii")
         self.assertRegex(key, "^[0-9a-f]{64}$")
@@ -211,7 +214,7 @@ class KeyHandling(Relay):
         self.assertNotIn("touch", tokens)
 
 
-@unittest.skipUnless(shutil.which("bash") and shutil.which("curl"), "needs bash and curl")
+@unittest.skipUnless(BASH and shutil.which("curl"), "needs bash and curl")
 class Bootstrap(Relay):
     def run_bootstrap(self, folder):
         command = board_relay.bootstrap_command(folder.as_posix())
