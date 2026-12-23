@@ -1,6 +1,6 @@
 # ADR 0047: owner's board attestation
 
-Date: 2026-12-22. Status: format approved by the owner on 2026-12-22 (「核准格式」, `evidence/owner-approval-20261222-attestation-format`). The attestation itself is not given yet, so the `board` blocker stays.
+Date: 2026-12-22. Status: format approved by the owner on 2026-12-22 (「核准格式」, `evidence/owner-approval-20261222-attestation-format`). The owner gave the attestation on 2026-12-23 (`evidence/owner-board-attestation-20261223T092551Z-f51bac37`), which clears the `board` blocker.
 
 ## Context
 
@@ -11,7 +11,7 @@ Specification §16.3 says a SHA-256 alone cannot show that a run happened on a r
 1. `packages/fault-lab/board_attestation.py` defines the format: five yes/no questions, one sentence in the owner's own words, and a device record (hostname, eth0 MAC, SD card CID, kernel) with its raw output or screenshot.
 2. The owner approves the format first. The approval is an `OWNER_RECORD` receipt with `approves_format_sha256`. Changing a question or a field changes the hash and needs a new approval.
 3. The attestation is a second `OWNER_RECORD` receipt. It lists, with its receipt hash, every physical run behind a PASS or PARTIAL row: runs cited directly, the G8 and G10 hardware runs through the ecosystem's audits of them, and archived runs that a cited re-audit read.
-4. `contracts/board_attestation.lock.json` binds both receipts by hash. The file does not exist until the owner has answered.
+4. `contracts/board_attestation.lock.json` binds both receipts by hash. The file did not exist until the owner answered on 2026-12-23. A new board run behind a row makes it outdated, and the owner is asked again.
 5. `release-check` reports `PHYSICAL_ATTESTATION_REQUIRED` without a lock, `PHYSICAL_ATTESTATION_INVALID` when a record is incomplete, changed or unapproved, and `PHYSICAL_ATTESTATION_OUTDATED` when the ledger cites a physical run that the record does not list.
 6. `tests/make_board_attestation.py` prepares the form and records the answers. It never supplies an answer or a statement. An agent copies the owner's words literally.
 

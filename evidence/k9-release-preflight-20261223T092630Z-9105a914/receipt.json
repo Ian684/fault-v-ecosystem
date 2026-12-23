@@ -1,0 +1,49 @@
+{
+  "run_id": "k9-release-preflight-20261223T092630Z-9105a914",
+  "exit": 0,
+  "release_exit": 1,
+  "release_status": "RELEASE_BLOCKED",
+  "blockers": {
+    "REL03": "PARTIAL",
+    "REL04": "PARTIAL"
+  },
+  "rejected": {
+    "unregistered-release-target": "unknown release target",
+    "removed-required-row": "acceptance matrix differs from the locked specification",
+    "duplicate-id": "acceptance matrix differs from the locked specification",
+    "changed-tier": "acceptance matrix differs from the locked specification",
+    "changed-gate": "acceptance matrix differs from the locked specification",
+    "weakened-condition": "acceptance matrix differs from the locked specification",
+    "receipt-hash": "receipt hash mismatch: k5-bench-validation-20261204T111802Z-0db3cc88",
+    "tampered-raw": "artifact mismatch: k5-bench-validation-20261204T111802Z-0db3cc88/compare.stdout",
+    "missing-raw": "[Errno 2] No such file or directory: 'E:\\\\Codex\\\\fault-v-ecosystem\\\\.tooling\\\\k9-release-preflight-20261223T092630Z-9105a914\\\\k5-bench-validation-20261204T111802Z-0db3cc88\\\\compare.stdout'",
+    "false-pass-failed-command": "FAILED_RECEIPT",
+    "false-pass-string-exit": "FAILED_RECEIPT",
+    "false-pass-stale-status": "UNSUCCESSFUL_RECEIPT",
+    "false-pass-blocked-status": "UNSUCCESSFUL_RECEIPT",
+    "false-pass-old-pin": "STALE_TARGET_RECEIPT",
+    "false-pass-other-contract": "STALE_TARGET_RECEIPT",
+    "false-pass-unknown-target": "UNKNOWN_TARGET_RECEIPT",
+    "false-pass-empty-artifacts": "MISSING_RAW_EVIDENCE",
+    "false-pass-physical-label-only": "INVALID_PHYSICAL_PROVENANCE",
+    "false-pass-mock-board": "INVALID_PHYSICAL_PROVENANCE",
+    "false-pass-rtl-as-board": "INVALID_PHYSICAL_PROVENANCE",
+    "false-pass-board-without-raw": "INVALID_PHYSICAL_PROVENANCE",
+    "v2-manifest-tampered": "V2_CONTRACT_INVALID",
+    "v2-manifest-missing": "V2_CONTRACT_INVALID",
+    "v2-manifest-tampered-fv2-pynq-h2t-k4_62": "V2_CONTRACT_INVALID",
+    "v2-manifest-missing-fv2-pynq-h2t-k4_62": "V2_CONTRACT_INVALID",
+    "v2-not-approved": "APPROVED_V2_CONTRACT_REQUIRED",
+    "v2-absent": "APPROVED_V2_CONTRACT_REQUIRED"
+  },
+  "files_sha256": {
+    "changed-gate.csv": "627fab84730bdee85b1a344b2f16394282ca6d5578de392f1123b4e6ad16976a",
+    "changed-tier.csv": "952d721389d15aea4b3145e75433528f33fa03e27a3acd79c5f60868cab61776",
+    "duplicate-id.csv": "6ecf00db974a9edd72b9b42cd96800981e27442d445de1304538f1ffd8e088fe",
+    "preflight.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight.stdout": "8915b7b2676fd89de6ab51e3c51dff55ef6d7df9067ecb1e2037e14ec8c8af38",
+    "removed-required-row.csv": "98fdac63fe025fc0ddf07de7b8187e4a8977d77f6717910ef76dde33ddb61adc",
+    "unknown-target.stderr": "d1d7d95f573d5c3d4a904337a5aa415fef1e80c71b290c6dc42909bfb0b6d8b2",
+    "weakened-condition.csv": "cfb38fdfafab759f47836641f82f32c79bb85398df6f690c6d1605a646938da1"
+  }
+}

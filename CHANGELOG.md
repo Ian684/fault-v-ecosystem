@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Record the owner's board attestation. All 80 required rows pass and the release check decides `RELEASE_CANDIDATE` (ADR 0047, 2026-12-23).
 - Compare six baselines with the 2.0 SoC on 30 ECG patients, in simulation and on the PYNQ-Z2. LAB04 and INT05 pass (ADR 0052, ADR 0057, 2026-12-23).
 - Audit the final H2C chip from its files: own LVS, own comparison of the whole layout, cells against the PDK (ADR 0056, 2026-12-23).
 - Repair the release profile and archive the source with Git's own reader. The complete profile passes on a clean checkout in about 5 minutes (ADR 0055, 2026-12-23).

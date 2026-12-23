@@ -1,5 +1,7 @@
 # K8 · Integration evidence
 
+State on 2026-12-23: all 12 required rows of K8 pass. [Acceptance matrix](ACCEPTANCE.csv). The text below was written during the work. Where it says that something is open or in progress, that was so on the day of the runs it cites.
+
 ## Scenario A · General developer
 
 FaultSDK built a new C program from the standard command line. The same package replayed in FaultSim, stopped at `main` in FaultDebug and matched the expected UART, GPIO and DMA observations in two pinned v1 ASIC RTL boots. The debugger verified eight initialized bytes and a single step. The RTL bench rejected a bad CRC and its captured waveform was parsed again. [Source](../../examples/scenario-a/main.c) · [Run receipt and tool logs](../../evidence/k8-scenario-a-v1-20261204T120828Z-9ccde073/receipt.json)

@@ -29,11 +29,12 @@ def main():
     (folder / "preflight.stdout").write_bytes(actual.stdout)
     (folder / "preflight.stderr").write_bytes(actual.stderr)
     report = read_json(actual.stdout)
-    if (actual.returncode != 1 or report["status"] != "RELEASE_BLOCKED"
+    blocked = bool(report["blockers"])
+    if (actual.returncode != int(blocked) or report["status"] != ("RELEASE_BLOCKED" if blocked else "RELEASE_CANDIDATE")
             or report["blockers"].get("target") not in {None, "APPROVED_V2_CONTRACT_REQUIRED"}
             or report["blockers"].get("board") not in {None, "PHYSICAL_ATTESTATION_REQUIRED",
                                                          "PHYSICAL_ATTESTATION_OUTDATED"}):
-        raise ValueError("the live release check did not block the incomplete release")
+        raise ValueError("the live release check contradicts its own blockers")
     wrong_target = subprocess.run([*command[:-4], "--target", "fv2-unregistered", *command[-2:]],
                                   cwd=ROOT, capture_output=True, timeout=300)
     (folder / "unknown-target.stderr").write_bytes(wrong_target.stderr)
@@ -141,7 +142,8 @@ def main():
             if status != "APPROVED_V2_CONTRACT_REQUIRED":
                 raise ValueError(f"2.0 contract control {label} yielded {status!r}")
             rejected[label] = status
-    result = {"run_id": run_id, "exit": 0, "release_exit": actual.returncode, "rejected": rejected,
+    result = {"run_id": run_id, "exit": 0, "release_exit": actual.returncode, "release_status": report["status"],
+              "blockers": report["blockers"], "rejected": rejected,
               "files_sha256": {path.name: sha(path.read_bytes()) for path in folder.iterdir()}}
     (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(run_id)

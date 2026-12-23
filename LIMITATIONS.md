@@ -15,4 +15,5 @@
 - `fv v2 prove` covers one compiled image and one stream length. The RTL is not part of the proof. [ADR 0051](docs/adr/0051-proof-for-every-input.md)
 - Speech overhead records cover five speakers. There is no fourth dataset, no 100 MHz run and no measured energy.
 - The board relay was reviewed by an AI with its own tests, not by a human security reviewer.
-- The owner board attestation and the final release approval remain open. The acceptance ledger records the scope of every current result. [Acceptance matrix](docs/acceptance/ACCEPTANCE.csv)
+- The link between the board runs and the owner's board rests on the owner's statement of 2026-12-23. The device record identifies the board of that day only. [ADR 0047](docs/adr/0047-board-attestation.md)
+- The acceptance ledger records the scope of every current result. [Acceptance matrix](docs/acceptance/ACCEPTANCE.csv)
