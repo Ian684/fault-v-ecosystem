@@ -61,6 +61,7 @@ def repeat(hardware, python, commit, folder, name, work):
     require(out.read_bytes() == raw, f"{name}: the program gives another result now")
     record = dict(hardware_commit=commit, folder=folder, sha256=sha(raw), ecosystem_commit=found["ecosystem_commit"],
                   audits=found.get("run_id") or found["pilot"], repeated_byte_for_byte=True)
+    require(found.get("verdict", "PASS") == "PASS", f"{name}: the audit did not pass")
     if "comparisons" in found:
         ours = json.loads(git(ROOT, "show", f"{found['ecosystem_commit']}:evidence/{found['run_id']}/audit.json"))
         require(not (wrong := differences(found["comparisons"], ours["comparisons"])), f"{name}: the two sides differ in {wrong}")
@@ -88,15 +89,20 @@ def main():
     folder.mkdir()
     for (*_, name), (raw, _) in zip(jobs, results):
         (folder / name).write_bytes(raw)
-    receipt = dict(run_id=folder.name, exit=0, evidence_level="SIM",
+    audits = {name: record for (*_, name), (_, record) in zip(jobs, results)}
+    # A review of a board run names that run, so that the owner's board attestation lists it (ADR 0047).
+    board = {audits[name]["audits"]: dict(receipt_sha256=sha(git(ROOT, "show", "{ecosystem_commit}:evidence/{audits}/receipt.json".format(**audits[name]))))
+             for name in audits if name == "extension_board.json"}
+    receipt = dict(run_id=folder.name, exit=0, evidence_level="BOARD_RECORD_REVIEW" if board else "SIM", **(dict(receipts=board) if board else {}),
                    scope="the hardware session's audit of the archived traces, repeated here byte for byte; nothing was simulated again",
-                   auditor="Claude session of the hardware repository, an AI tool", audits={name: r for (*_, name), (_, r) in zip(jobs, results)},
+                   auditor="Claude session of the hardware repository, an AI tool", audits=audits,
                    software_sha256={"tests/check_lab04_audit.py": sha(Path(__file__).read_bytes())},
                    files_sha256={p.name: sha(p.read_bytes()) for p in sorted(folder.iterdir())})
     (folder / "receipt.json").write_text(json.dumps(receipt, indent=1), encoding="utf8")
     print(folder.name)
     for name, record in receipt["audits"].items():
-        print(f"  {name}: {record['audits']}, same bytes again, {record.get('comparisons_that_agree', 'no')} comparisons agree")
+        agree = f", {record['comparisons_that_agree']} comparisons agree" if "comparisons_that_agree" in record else ""
+        print(f"  {name}: {record['audits']}, same bytes again{agree}")
 
 
 if __name__ == "__main__":
