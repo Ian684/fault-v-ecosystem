@@ -154,11 +154,12 @@ int main(void) {
     volatile u32 *ring0 = (volatile u32 *)FV2_RING0_BASE;
     volatile int *logits = (volatile int *)FV2_LBUF;
     u32 t = 0, s0 = 0, hop = 0;
+    int fo __attribute__((unused)) = 0;                         /* frames taken out of t, modulo 65536 * FV2_T; see below */
     for (;;) {
 #if defined(EPOCH_AT) && !defined(B6_DENSE)
         if (hop == EPOCH_AT) {                                  /* G10 gate: the stream restarts here (new epoch) */
             cmd(OP_EPOCH, 0, 0);
-            t = 0; s0 = 0;
+            t = 0; s0 = 0; fo = 0;
 #if FV2_GAP && defined(FAST_GAP)
             for (u32 c = 0; c < FV2_C; c++) fsum[c] = 0;
 #endif
@@ -203,11 +204,16 @@ int main(void) {
 #endif
         cmd(OP_INPUT, 0, FV2_HOP);
         t += FV2_HOP;
+        /* The sequencer takes counts modulo 2^16 and the head ring has FV2_T slots. With powers of two both survive t
+           passing 2^32. Otherwise take 65536 frames out of t in time and keep them in fo for the slots (ADR-0038). */
+#if (FV2_S & (FV2_S - 1)) || (FV2_T & (FV2_T - 1))
+        if (t >= 2u * 65536u * FV2_S) { t -= 65536u * FV2_S; fo = fo + 65536 < 65536 * FV2_T ? fo + 65536 : 0; }
+#endif
 #endif
 #if FV2_GAP && defined(FAST_GAP)
         for (u32 e = 0; e + 1 < FV2_NCONV; e++) cmd(OP_RUN, e, t / fv2_cums[e]);
         {
-            int n0 = (int)((t - FV2_HOP) / FV2_S), n1 = (int)(t / FV2_S);
+            int n1 = (int)(t / FV2_S) + fo, n0 = n1 - FV2_ADV;  /* not from t - FV2_HOP: right also where t passes 2^32 */
             for (int idx = n0; idx < n1; idx++) frame_acc(idx - FV2_T, -1);   /* still resident: overwritten next */
             cmd(OP_RUN, FV2_NCONV - 1, t / fv2_cums[FV2_NCONV - 1]);
             for (int idx = n0; idx < n1; idx++) frame_acc(idx, +1);

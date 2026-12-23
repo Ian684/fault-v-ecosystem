@@ -6,7 +6,8 @@ models   Random networks inside the sequencer's limits go through `fv v2 compile
          in every firmware variant. Every hop must equal fault-nn/stream_v2.py, which is written from the numeric
          contract. Weights and biases must be unchanged after the run, and the stack must stay inside its space.
 faults   Known faults are put into copies of fv2c.py and fv2_main.c. The run fails unless each of them is caught.
-long     The firmware counts samples in 32 bits. Runs across 2^32 samples must behave as lower_v2.restart_before says.
+long     The firmware counts samples in 32 bits. Runs across the point where its counter goes back must stay exact, and
+         two lines of the firmware before the fix (hardware ADR-0038) must be caught there.
 
   wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_v2_bound.py [--seed N]
 """
@@ -42,7 +43,9 @@ RECORDS = ("k7-v2-nn-20261210T144949Z-8bcd8c50", "k7-v2-nn-20261219T140440Z-b849
 JOBS, STEPS, PAINT = 4, 20_000_000, 0xA5A5A5A5
 DMEM, STACK_TOP = 0x10000000, 0x10004000
 WRAP = 1 << 32
-START = "u32 t = 0, s0 = 0, hop = 0;"
+START = "u32 t = 0, s0 = 0, hop = 0;\n    int fo __attribute__((unused)) = 0;"
+OLD_START = ("n0 = n1 - FV2_ADV;", "n0 = (int)((t - FV2_HOP) / FV2_S) + fo;")
+NO_FOLD = ("if (t >= 2u * 65536u * FV2_S) {", "if (0) {")
 # Faults for the self-test: (file, name, text in the bound file, replacement)
 FAULTS = [
     ("fv2c.py", "taps not reversed", "Wt[:, :, ::-1]", "Wt[:, :, ::1]"),
@@ -62,14 +65,14 @@ FAULTS = [
 ]
 
 
-locked = lru_cache(lambda target: fv.staged_v2_target(target, False))
+locked = lru_cache(lambda target: fv.staged_v2_target(target, True))
 
 
 def hex_words(path):
     return [int(word, 16) for word in path.read_text().split()]
 
 
-def execute(manifest, loads, inputs, stop=None, stack=()):
+def execute(manifest, loads, inputs, stop=None, stack=(), steps=STEPS):
     """Run a memory image until the firmware waits for input (or has written `stop` words)."""
     bus = ModelBus(manifest, inputs)
     for addr, word in loads:
@@ -78,7 +81,7 @@ def execute(manifest, loads, inputs, stop=None, stack=()):
     for addr in stack:
         bus.memory.write(addr, PAINT)
     machine = Machine([word for addr, word in loads if addr < DMEM], bus, extensions={"zmmul"})
-    for _ in islice(iter(machine.step, None), STEPS):
+    for _ in islice(iter(machine.step, None), steps):
         if stop and len(bus.output) >= stop:
             break
     return machine, bus
@@ -189,12 +192,14 @@ def random_model(seed, index, work):
     return dict(info, failures=wrong, stack_bytes=max(used for used, _ in stacks), stack_free=min(free for _, free in stacks))
 
 
-def changed_tools(work, folder, file, old, new):
+def changed_tools(work, folder, file, *changes):
     shutil.copytree(work / TARGETS[0], folder)
     text = (folder / file).read_text(encoding="utf-8")
-    if text.count(old) != 1:
-        raise ValueError(f"{file}: a change must fit exactly one place, not {text.count(old)}: {old}")
-    (folder / file).write_text(text.replace(old, new), encoding="utf-8")
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise ValueError(f"{file}: a change must fit exactly one place, not {text.count(old)}: {old}")
+        text = text.replace(old, new)
+    (folder / file).write_text(text, encoding="utf-8")
     return folder
 
 
@@ -202,7 +207,7 @@ def caught(seed, number, work, models):
     """Try models against one planted fault until a check fails."""
     file, name, old, new = FAULTS[number]
     folder = work / f"fault{number}"
-    tools = changed_tools(work, folder, file, old, new)
+    tools = changed_tools(work, folder, file, (old, new))
     for index in range(models):
         model, info, samples, state = random_case(seed, index, folder, tools)
         for variant in variants(info):
@@ -214,8 +219,10 @@ def caught(seed, number, work, models):
     return dict(fault=name, file=file, caught_by=None)
 
 
-def long_stream(name, head, variant, second_stride, hop, frames, expected, work):
-    """Start near 2^32 samples, in the state that so many zero samples leave: empty rings, because no layer has a bias."""
+def long_stream(name, head, variant, second_stride, hop, frames, expected, fault, work):
+    """Start 65536 frames before the counter goes back, in the state that so many zero samples leave: empty rings, because
+    no layer has a bias. The counter goes back at 2^32 samples if the total stride and the number of frames are powers of
+    two (and in the firmware without the fold), otherwise at 131072 frames, where 65536 of them move into `fo`."""
     rng = random.Random(name)
 
     def layer(cin, k):
@@ -230,28 +237,35 @@ def long_stream(name, head, variant, second_stride, hop, frames, expected, work)
                  arch=dict(window=stride * frames, hidden=4, classes=2, head=head,
                            convs=[{k: c[k] for k in ("cin", "cout", "k", "s")} for c in convs]))
     # The sequencer counts frames in 16 bits: after a multiple of 2^16 frames it is where an epoch starts.
-    start = (WRAP - 1) // (stride << 16) * (stride << 16)
-    wrap = (WRAP - start - 1) // hop                                    # the hop in which the counter wraps
+    folds = fault != NO_FOLD and (stride.bit_count() > 1 or frames.bit_count() > 1)
+    end = stride << 17 if folds else WRAP
+    start = (end - 1) // (stride << 16) * (stride << 16)
+    wrap = (end - start - 1) // hop                                     # the hop in which the counter goes back
     hops = wrap + 6
-    tools = changed_tools(work, work / f"long-{name}", "fw2/fv2_main.c", START, START.replace("t = 0", f"t = {start}u"))
+    begin = START.replace("t = 0", f"t = {start}u").replace(")) = 0", f")) = {(frames - 1 << 16) if folds else 0}")
+    tools = changed_tools(work, work / f"long-{name}", "fw2/fv2_main.c", (START, begin), *([fault] if fault else []))
     samples = [0] * ((wrap - 40) * hop) + rng.choices(range(-128, 128), k=(hops - wrap + 40) * hop)
     built = compiled(model, TARGETS[0], variant, hop, min(hops, 4096), tools / "image", tools)
-    _, bus = execute(built.manifest, built.loads, pack(samples))
+    machine, bus = execute(built.manifest, built.loads, pack(samples), steps=3 * STEPS)
     reference = stream_v2.stream(native.parse(model, "0" * 64), samples, hop)
     records = [(r["logits"], r["class"]) for r in hop_records(bus.output, [0, 1])]
     wrong = [h for h, (logits, best, _) in enumerate(reference) if records[h:h + 1] != [(logits, best)]]
     after = wrong == list(range(wrap, hops))
-    result = ("exact" if not wrong else "stops with BADCMD" if after and bus.sequencer.cause == 5
+    result = ("step limit reached" if machine.halt is None else "exact" if not wrong else "stops with BADCMD" if after and bus.sequencer.cause == 5
               else "wrong without an error" if after and not bus.sequencer.cause else f"unexpected: {wrong[:4]}")
-    limit = built.image["restart_before_samples"]
-    return dict(case=name, variant=variant, head=head, total_stride=stride, hop=hop, start_sample=start, hops=hops, wrap_in_hop=wrap,
-                distinct_answers=len({tuple(logits) for logits, *_ in reference}), result=result, restart_before_samples=limit,
-                as_documented=result == expected and (limit is None) == (result == "exact"))
+    return dict(case=name, variant=variant, head=head, total_stride=stride, frames=frames, hop=hop, start_sample=start, hops=hops,
+                counter_goes_back_at=end, wrap_in_hop=wrap, firmware_change=fault and fault[1],
+                distinct_answers=len({tuple(logits) for logits, *_ in reference}), result=result, as_expected=result == expected)
 
 
-LONG = [("gap", "gap", "state", 1, 256, 64, "exact"), ("flat", "flat", "state", 1, 256, 64, "exact"),
-        ("running sum", "gap", "fast_gap", 1, 256, 64, "wrong without an error"),
-        ("stride 12", "gap", "state", 3, 192, 16, "stops with BADCMD")]
+LONG = [("gap", "gap", "state", 1, 256, 64, "exact", None), ("flat", "flat", "state", 1, 256, 64, "exact", None),
+        ("running sum", "gap", "fast_gap", 1, 256, 64, "exact", None),
+        ("48 frames, running sum", "gap", "fast_gap", 1, 128, 48, "exact", None),
+        ("stride 12", "gap", "state", 3, 192, 16, "exact", None),
+        ("stride 12, running sum", "gap", "fast_gap", 3, 192, 16, "exact", None),
+        ("old first frame", "gap", "fast_gap", 1, 256, 64, "wrong without an error", OLD_START),
+        ("no fold, stride 12", "gap", "state", 3, 192, 16, "stops with BADCMD", NO_FOLD),
+        ("no fold, 48 frames, running sum", "gap", "fast_gap", 1, 128, 48, "wrong without an error", NO_FOLD)]
 
 
 def main():
@@ -278,7 +292,7 @@ def main():
         failures = [failure for model in models for failure in model["failures"]]
         failures += [f"{r['run']} {r['case']}: differs from the RTL" for r in records if not r["equal"]]
         failures += [f"injected fault not caught: {fault['fault']}" for fault in faults if not fault["caught_by"]]
-        failures += [f"long stream {item['case']}: {item['result']}" for item in long if not item["as_documented"]]
+        failures += [f"long stream {item['case']}: {item['result']}" for item in long if not item["as_expected"]]
         result.update(
             records=dict(runs=len(records), words=sum(r["words"] for r in records), equal=sum(r["equal"] for r in records)),
             models=dict(heads=dict(Counter(m["head"] for m in models)), hops=sum(m["hops"] * len(variants(m)) for m in models),
@@ -295,7 +309,7 @@ def main():
         sources = [Path(__file__).resolve(), ROOT / "fv.py", ROOT / "tests/fuzz_compiler.py", ROOT / "packages/fault-nn/stream_v2.py",
                    *(ROOT / "packages/fault-sim" / name for name in ("bus.py", "core.py", "custom.py", "seq_v2.py", "soc_v2.py")),
                    *(ROOT / "packages/fault-cc" / name for name in ("lower_v2.py", "native.py")),
-                   *(path for bound in lower_v2.BOUND_SETS for path in bound.rglob("*") if path.is_file())]
+                   *(path for path in lower_v2.BOUND.rglob("*") if path.is_file())]
         result["software_sha256"] = {p.relative_to(ROOT).as_posix(): fv.sha(p.read_bytes()) for p in sorted(sources)}
         result["files_sha256"] = {p.name: fv.sha(p.read_bytes()) for p in folder.iterdir()}
         (folder / "receipt.json").write_text(json.dumps(result, indent=1) + "\n")

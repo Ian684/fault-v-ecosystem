@@ -1,0 +1,97 @@
+{
+  "run_id": "k7-v2-target-staging-20261223T094355Z-67b43109",
+  "exit": 0,
+  "evidence_level": "CONTRACT",
+  "target": "fv2-pynq-k4_75",
+  "scope": "staging verification of the owner-approved 2.0 board target manifest",
+  "checks": {
+    "manifest-hash": {
+      "ok": true,
+      "detail": "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25"
+    },
+    "identity": {
+      "ok": true,
+      "detail": "APPROVED"
+    },
+    "owner-approval": {
+      "ok": true,
+      "detail": "Issued again on 2026-12-23 with the second firmware change of ADR-0038: the sample counter is right for every model shape the compiler accepts. The owner approved the change and the new issue of both manifests in the Fault_V2_Diamond session (reply: \u5957\u7528). It compiles to nothing for models whose total stride and number of frames are powers of two, and every model of this project is one: their firmware images are byte-identical to those built from 161d78a. Hardware, bitstream, ISA and ABI are the ones approved before. The issue before this one, on the same day at 161d78a, had the first change (reply: \u5957\u7528\u4fee\u6b63), which changes only FAST_GAP builds. Those builds have SIM evidence only (evidence/runs/fw2_regress_*); the board receipts cited here were measured with the firmware before it. First approval: 2026-12-10 (ADR-0029), hardware commit f7272017. Two bound files changed between that commit and this one with earlier decisions of the owner: spec/abi_v1.md (one clarifying sentence, ADR-0034) and tools/fv2c.py (5b96f22: refuses models the sequencer cannot run; accepted models compile to the same bytes)."
+    },
+    "approval-adr-in-commit": {
+      "ok": true,
+      "detail": [
+        "v2/docs/research/ADR/ADR-0038-fw2-sample-counter-wrap.md"
+      ]
+    },
+    "hardware-commit-form": {
+      "ok": true,
+      "detail": "adf656b2e80357c9e5ac21145b1f1f9535f130e2"
+    },
+    "hardware-commit-ancestor": {
+      "ok": true,
+      "detail": "adf656b2e80357c9e5ac21145b1f1f9535f130e2 before ea5d701cdceffd747a104b55f4a522f2197a56c3"
+    },
+    "bound-files": {
+      "ok": true,
+      "detail": "16 files, mismatches {}"
+    },
+    "bitstream-source-blobs": {
+      "ok": true,
+      "detail": "36 files, mismatches []"
+    },
+    "bitstream-bytes": {
+      "ok": true,
+      "detail": "K4_75.bit c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf 4045673"
+    },
+    "hwh-bytes": {
+      "ok": true,
+      "detail": "K4_75.hwh c3b4206e5c43b5faf366aae66001de7398297c6b532d413b645aa9bd959d3024 143303"
+    },
+    "build-json": {
+      "ok": true,
+      "detail": "build.json"
+    },
+    "sources-list": {
+      "ok": true,
+      "detail": "sources.sha256"
+    },
+    "built-source-bytes": {
+      "ok": true,
+      "detail": "36 listed, mismatches []"
+    },
+    "restore-bit": {
+      "ok": true,
+      "detail": "demo/fault-v-cnn-demo-v1.0/cnn_build/fault_v_extension_c.bit 5de1d7a35b09d212d4b74240e2a48cb20d2cbe322a2169bc9de46510844ac939; v1 lock 5de1d7a35b09d212d4b74240e2a48cb20d2cbe322a2169bc9de46510844ac939"
+    },
+    "restore-hwh": {
+      "ok": true,
+      "detail": "demo/fault-v-cnn-demo-v1.0/cnn_build/fault_v_extension_c.hwh afc502024d96c8e26d03fd82ea75292b6d54141bf442f8fa1fd9eb2a3108fcd9; v1 lock afc502024d96c8e26d03fd82ea75292b6d54141bf442f8fa1fd9eb2a3108fcd9"
+    },
+    "registers-match-archived-board-identity": {
+      "ok": true,
+      "detail": "manifest {'ID': '0xF2B00100', 'CAND_ID': 4, 'PARAMS': '0x90083128'} 76.923077; archived {'event': 'identity', 'utc': '2026-09-21T02:01:12.382485+00:00', 'id': 4071620864, 'candidate': 4, 'params': 2416455976, 'clock_mhz': 76.923077}"
+    },
+    "k4-bundles-use-this-image": {
+      "ok": true,
+      "detail": "6 bundles"
+    },
+    "generator-matches-bound": {
+      "ok": true,
+      "detail": "working-tree make_target_manifest.py"
+    },
+    "hardware-verify": {
+      "ok": true,
+      "detail": "exit 0"
+    }
+  },
+  "manifest_commit": "ea5d701cdceffd747a104b55f4a522f2197a56c3",
+  "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
+  "k4_bundle_upstream_commits": [
+    "6ac09b8be99bc274d81e01d0cca7c3265d91eb29"
+  ],
+  "files_sha256": {
+    "hardware-verify.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hardware-verify.stdout": "28fc1eea1d57fc9e67b9249619454c46276d4b8b8b9ee2ac07d9f53dd06de01d",
+    "manifest.json": "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25"
+  }
+}

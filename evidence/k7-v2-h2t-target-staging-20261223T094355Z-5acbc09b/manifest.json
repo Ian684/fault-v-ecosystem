@@ -1,0 +1,415 @@
+{
+ "schema": "fv2-target-manifest/1.0.0",
+ "id": "fv2-pynq-h2t-k4_62",
+ "status": "APPROVED",
+ "manifest_version": 4,
+ "status_history": [
+  "2026-12-19 APPROVED_PRE_BOARD at 5aeb87b (owner approval, SIM + Vivado timing only)",
+  "2026-12-19 APPROVED after the board run below passed (ADR-0035)",
+  "2026-12-23 issued again at 161d78a with the firmware fix of ADR-0038 (version 3)",
+  "2026-12-23 issued again at adf656b: firmware right for every model shape (ADR-0038, version 4)"
+ ],
+ "owner_approval": {
+  "approved": true,
+  "by": "project owner",
+  "date": "2026-12-23",
+  "note": "Approved in the Fault_V2_Diamond session (reply: 核准) after the draft v2/docs/proposals/H2T_TARGET_62_DRAFT.md; recorded in ADR-0035. Approval covers the target definition; it is a second, opt-in target. fv2-pynq-k4_75 stays the default and stays pinned. That approval was on 2026-12-19. Issued again on 2026-12-23 with the second firmware change of ADR-0038: the sample counter is right for every model shape the compiler accepts. The owner approved the change and the new issue of both manifests in the Fault_V2_Diamond session (reply: 套用). It compiles to nothing for models whose total stride and number of frames are powers of two, and every model of this project is one: their firmware images are byte-identical to those built from 161d78a. Hardware, bitstream, ISA and ABI are the ones approved before. The issue before this one, on the same day at 161d78a, had the first change (reply: 套用修正), which changes only FAST_GAP builds. Those builds have SIM evidence only (evidence/runs/fw2_regress_*); the board receipts cited here were measured with the firmware before it."
+ },
+ "hardware_repo": "local only: E:/Codex/Fault_V2_Diamond/fault-v (never pushed)",
+ "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
+ "bitstream_build_commit": "2dd55951b6ec82a119544f67fe872b2350d4f955",
+ "evidence_class": "BOARD_MEASURED (board_run below, PYNQ-Z2 at 62.5 MHz), plus SIM (RTL through the unchanged PL wrapper) and Vivado timing for the build",
+ "isa": {
+  "march": "rv32im_zicsr",
+  "xlen": 32,
+  "endianness": "little",
+  "reset_pc": 0,
+  "spec": "v2/spec/h2t_arch.md (v0.5.0)",
+  "privilege": "M and U; no S-mode, no delegation; PMP 16 entries (G=0)",
+  "custom_opcode": "0x0B (custom-0), the same 12 ops, encodings and semantics as fv2-pynq-k4_75",
+  "divide": "DIV, DIVU, REM, REMU (multi-cycle)",
+  "modes": "halt-on-trap ON at reset (mfvhalt CSR 0x7C0 bit 0): every trap halts with the K4_75 halt_cause values; software may clear it (csrci 0x7C0,1) to take precise traps instead",
+  "halt_causes": {
+   "illegal": 1,
+   "instruction_alignment": 2,
+   "fetch_access": 3,
+   "load_alignment": 4,
+   "store_alignment": 5,
+   "load_access": 6,
+   "store_access": 7,
+   "ecall": 8,
+   "ebreak": 9,
+   "internal": 10
+  },
+  "halt_mode_vs_k4_75": "identical except the seven sequencer cases of h2t_arch §2 (owner decision 2026-12-17); on this build (SEQ_CERT 0) that includes: a store to sequencer +0x408/+0x40C halts with store_access (7) on H2T, K4_75 acknowledges it, so CERT firmware (B9) halts at boot here",
+  "interrupts": "CLINT 0x02000000 (msip, mtimecmp, mtime), PLIC 0x0C000000 (8 sources, one M context); MEIP is registered: one cycle after the PLIC state; a claim may return 0 and the handler must then not complete (h2t_arch v0.5.0 §5, §6.2)"
+ },
+ "abi": {
+  "id": "fv2-abi-v1",
+  "c_abi": "ilp32",
+  "spec": "v2/spec/abi_v1.md",
+  "toolchain": "riscv64-unknown-elf-gcc 13.2.0, -march=rv32im_zicsr -mabi=ilp32; fw2 images built for rv32i_zmmul also run (subset)",
+  "memory_map": {
+   "imem": [
+    "0x00000000",
+    16384
+   ],
+   "dmem": [
+    "0x10000000",
+    16384
+   ],
+   "scratchpad": [
+    "0x10010000",
+    4096
+   ],
+   "clint": [
+    "0x02000000",
+    65536
+   ],
+   "plic": [
+    "0x0C000000",
+    4194304
+   ],
+   "program_status": [
+    "0x20000000",
+    4
+   ],
+   "uart": [
+    "0x20000100",
+    12
+   ],
+   "gpio": [
+    "0x20000200",
+    12
+   ],
+   "sequencer_mmio": [
+    "0x20001000",
+    4096
+   ],
+   "stream_io": [
+    "0x20002000",
+    16
+   ]
+  },
+  "not_on_this_board": "the PL wrapper ties gpio_in to 0 and has no UART RX pin: those PLIC sources never fire here; timer, software and sequencer interrupts work"
+ },
+ "boot": "as fv2-pynq-k4_75: same PL wrapper rtl/board/fv2_board_impl.sv, same AXI register map and boot sequence, base 0x43C00000",
+ "numeric": {
+  "id": "faultv2-int8-causal-conv1d-v0",
+  "spec": "v2/spec/numeric_contract.md",
+  "reference": "v2/reference/oracle.py",
+  "note": "unchanged from fv2-pynq-k4_75"
+ },
+ "board": {
+  "device": "PYNQ-Z2, xc7z020clg400-1",
+  "vivado": "2022.2",
+  "build_tag": "H2T5_K4_62_main",
+  "generics": {
+   "CAND_ID": 4,
+   "CPU_REQ_REG": 1,
+   "CPU_REQ_DEC": 1
+  },
+  "fclk0_mhz": 62.5,
+  "requested_mhz": 62.5,
+  "expected_registers": {
+   "ID": "0xF2B00100",
+   "CAND_ID": 4,
+   "PARAMS": "0x90083128"
+  },
+  "bitstream": {
+   "file": "v2/fpga/h2t_board/out/H2T5_K4_62_main/H2T5_K4_62_main.bit (not in Git)",
+   "sha256": "b261e2cc345f433e21514bdecbb09d6afe2451cbb36be7d43ab2135004cfeb2a",
+   "bytes": 4045673
+  },
+  "hwh": {
+   "file": "v2/fpga/h2t_board/out/H2T5_K4_62_main/H2T5_K4_62_main.hwh (not in Git)",
+   "sha256": "8a826300e548ebe7374900283d20d867e82ae47601a665a8779ac60a02e49b5c",
+   "bytes": 143304
+  },
+  "build_dict_sha256": "cf726060717f5263db0ad65cad307ba65a5b625f87bd1b5ad5d5268908f56280",
+  "sources_sha256_file": "d12fba9e1d57d949b61ca55bbb9f947a2bf0fae7ad834410a8d41d7b482f5856",
+  "timing": {
+   "wns_ns": 0.182,
+   "whs_ns": 0.025,
+   "drc_errors": 0,
+   "fails_at_mhz": {
+    "66.67": -0.107,
+    "71.43": -0.563,
+    "76.92": -1.153
+   }
+  },
+  "utilisation": {
+   "LUT": 15610,
+   "FF": 8658,
+   "BRAM": 14,
+   "DSP": 25
+  },
+  "sim_evidence": [
+   "v2/verify/h2t/RESULTS_H2T6.md (board-level SIM through the PL wrapper: C08 CRC 380d3327, 261,089 cycles, H2 and H2T equal per word; IRQ self-test PASS)",
+   "v2/verify/h2t/RESULTS_H2T5.md (SoC regression, formal, FPGA timing table)"
+  ],
+  "board_run": {
+   "status": "PASS (2026-12-19, BOARD_MEASURED, fclk0 62.5 MHz, PL ID 0xF2B00100, PARAMS 0x90083128; board clock unsynchronised, so receipt stamps of runs 2-4 read 2026-09-30)",
+   "runs": [
+    {
+     "name": "run 1, H2T62_speech_test",
+     "by": "owner, v2/verify/h2t/board_run_h2t.ps1",
+     "result": "12,000 windows, 6/6 segments hw_crc = host_crc; PC verify_receipts.py PASS, 0 class / 0 logit mismatches; cycles_per_hop_median 74,883"
+    },
+    {
+     "name": "run 2, C08 (H2T62_c08)",
+     "by": "Claude via the owner's Jupyter login",
+     "result": "hw_crc 380d3327, 144 words = H2T-6 SIM; PC verify PASS 12/12. hw_cycles 951,687 vs SIM 261,089: host-paced input, not comparable"
+    },
+    {
+     "name": "run 3, IRQ self-test",
+     "by": "Claude, v2/verify/h2t/board_irq_host.py",
+     "result": "word 0x600D0007, CRC 448ff8b0, halt_cause 9 (EBREAK) = SIM; hw_cycles 11,123 vs SIM 1,236 (waits for the host input word)"
+    },
+    {
+     "name": "run 4, 30-minute stress (H2T62_speech_test, --repeat=1000 --max-seconds=1800)",
+     "by": "Claude via the owner's Jupyter login",
+     "result": "1,398,000 windows (12,000 distinct), 699/699 segments, 0 class / 0 logit mismatches (PC verify_receipts.py PASS); receipts outside Git, bound by sha256 in the EXTERNAL.txt"
+    }
+   ],
+   "receipts_sha256": {
+    "run1": "912b9b1839b2b8b538720ed745e9b44b49179b7f3b6ab811ab69b09e76a71422",
+    "c08": "3364adf59820312a741b4c05fe74f1c1100c95671a65d38cf44cf7f66852a804",
+    "irq": "07029a0a29d7ee93e66625bf59e68153154282f93cf7fc605516d0dc171532a2",
+    "stress": "4324518d820057aee1a9e359c579582eed7df7225a2efbc5b64e46339f81e389"
+   },
+   "evidence": "bound_files.board_evidence",
+   "not_done": "restoring the 1.0 demo overlay after these runs was not done or verified (the board was left on H2T); the PL configuration is volatile, so a power cycle also clears it"
+  }
+ },
+ "recovery": "as fv2-pynq-k4_75: CTRL=2 in session; restore the 1.0 demo overlay (commit 14f0b9d); the PL configuration is volatile",
+ "scope_limits": [
+  "no board throughput claim: the Python host paces the input (board cycle counts are not SoC cycles)",
+  "62.5 MHz: the 16-entry PMP match limits Fmax; pipelining it would break cycle identity with H2",
+  "certificate mode is not in this build (SEQ_CERT 0), as in fv2-pynq-k4_75"
+ ],
+ "bound_files": {
+  "arch": {
+   "v2/spec/h2t_arch.md": "6fe06d7269de089ed8dc985782834aadb0ba62e3adc11ebec0fcf84e9d3eeb07"
+  },
+  "abi": {
+   "v2/spec/abi_v1.md": "7f33d965ea905276e6b6d7d9e6e7bc6a9c29ab8084b03bc804e4b11e6c95cbfd"
+  },
+  "numeric": {
+   "v2/spec/numeric_contract.md": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041",
+   "v2/spec/theorem_R.md": "0a80c3add78fd850e30bff044429c5c6b8dbcaf855fd4b98891721f7f4e587f0",
+   "v2/spec/cert_theorem.md": "caeb160c16d488c8eaa33d3f0099f05f0a1eae90ef2ca593573c9741473bdb24",
+   "v2/reference/oracle.py": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d"
+  },
+  "compiler": {
+   "v2/tools/fv2c.py": "19ca3118b423e0c3524438e6997e1addeb9a934fd3d950812ef40f9d6e4ffe97"
+  },
+  "firmware": {
+   "v2/runtime/fw2/build.sh": "a0aee68343b6c83a705f775416ea2d6cab29f2ce7573b9f6bc5afa950665f9bd",
+   "v2/runtime/fw2/crt0.S": "957c6e1a4e7fd60a6faafb5e6ac45be2a7c1afcd9281ee91625739b52c3f0c40",
+   "v2/runtime/fw2/link.ld": "5f062b39acf00c0cdeaa51e0cd88bb525f46bdb69e7764bf16fa2bcf5ca3e6da",
+   "v2/runtime/fw2/fv2_main.c": "67b462e04f59511014caa633ec0036d56583365b62ca27ce1b9ab3e16d8135cb"
+  },
+  "irq_selftest": {
+   "v2/verify/h2t/board_irq/start.S": "7d3266aafa9a9f794df4335139335c4202073dd21451a444fcd5102044ee5ba7",
+   "v2/verify/h2t/run_board_sim.py": "a89c1d5f27b8a1a967d7053171d6a53316e6e1a7505a53447adeef88bb53a417"
+  },
+  "board_host": {
+   "v2/verify/board/fv2_host.py": "d94f4bc93d85d7c491161426f4d70f3b5d486f9f3f33b9ee04cbba8bf44364d7",
+   "v2/verify/board/make_bundle.py": "875b7b2dc94a7e24ee7e6392f7ad0df8af56cab568f18fcba530d96cb7a6c614",
+   "v2/verify/board/verify_receipts.py": "a5c36999381f67829bb3b24bf4d98ab4a373c84c5fc5d066f7cbee0fb1120479",
+   "v2/verify/board/board_run.ps1": "bde8a19d4a2786308f90b0c2d2f23dd50d75f6d9358fce8607058adb76d00517",
+   "v2/verify/board/tb_board.sv": "4e30463dfb8c5b0c4325808fd283ca5301bd0fb57331293ce14dd8b72d6950f5",
+   "v2/verify/h2t/make_bundle_h2t.py": "766f153f2aa072e8d24b93720fe02d8b46acec06e6fb854d8f3944f636fc7e65",
+   "v2/verify/h2t/board_run_h2t.ps1": "41b0e56d1d06deb76a3f65f43c257904bd15bf4d691b3f79b5c1895674b03d29",
+   "v2/verify/h2t/board_irq_host.py": "f39799768c5d7395f11f92997b015e8488423d568ade5785b145d21676a9343d"
+  },
+  "board_evidence": {
+   "v2/evidence/h2t_board/board/H2T62_speech_test/receipts_20261219T102947Z.jsonl": "912b9b1839b2b8b538720ed745e9b44b49179b7f3b6ab811ab69b09e76a71422",
+   "v2/evidence/h2t_board/board/H2T62_speech_test/summary_20261219T102947Z.json": "75c724060b64376bd831f7684668ead31102fae715c44631d12046df5fb6ca3f",
+   "v2/evidence/h2t_board/board/H2T62_speech_test/RUN_NOTES.md": "bccaf9cef7e6b58badfd8bf589f8ea38286353a13e1e8b669c102d07596302a5",
+   "v2/evidence/h2t_board/board/H2T62_speech_test/summary_stress_20260930T104617Z.json": "7ea9ce65776856c47d9ecaffde1edac7a2b6c247014d61913cd04e7c9a4d28f4",
+   "v2/evidence/h2t_board/board/H2T62_speech_test/receipts_stress_20260930T104617Z.EXTERNAL.txt": "7027995ffe6b2b48b3a5f96107e6318ceeeb3750191c61554db6dfa3efbac799",
+   "v2/evidence/h2t_board/board/H2T62_c08/receipts_c08_20260930T111741Z.jsonl": "3364adf59820312a741b4c05fe74f1c1100c95671a65d38cf44cf7f66852a804",
+   "v2/evidence/h2t_board/board/H2T62_c08/summary_c08_20260930T111741Z.json": "4693459236f753a9506c749d5533a1683eab47a6c3f58e1607f68d88b3a204c1",
+   "v2/evidence/h2t_board/board/irq/irq_receipt_20260930T111749Z.json": "07029a0a29d7ee93e66625bf59e68153154282f93cf7fc605516d0dc171532a2",
+   "v2/evidence/h2t_board/board/RUN_NOTES_c08_irq_stress.md": "3152bed2b2f9840039de0679e5256c93659e78b29cc66c45573bd787a24d8f3d",
+   "v2/evidence/h2t_board/bundles/H2T62_speech_test.json": "0ec9f6219fa2e9c37e54dec97cb74dcd8676425c44a3056fa91c6ee618d689aa",
+   "v2/evidence/h2t_board/bundles/H2T62_c08.json": "8074e9bf08693fffbd501cb5988ac83c3547c8fa652350eb60515dba989c4caf"
+  },
+  "generator": {
+   "v2/scripts/make_target_manifest_h2t.py": "53b3b112060d2c53c8d74ea2ca09fadc76f47c38aaf5e85f8eb6de1b7c3b675c",
+   "v2/scripts/make_target_manifest.py": "d49df24ba22d44f7b42800a1662aa359fcbfdef4eeda79b14bdd528ec6afbd15",
+   "v2/fpga/g8_board/collect.py": "b88e63c57ea275106fdc16df8b6b4c4665a289f69ab95cf5f314634c6d8dedaf"
+  },
+  "decision": {
+   "v2/docs/research/ADR/ADR-0035-h2t-board-target.md": "3e05dbb2a494684286b47d602b156d13ab99651cd7160976681f9ab717eadd03"
+  }
+ },
+ "bitstream_sources": {
+  "v2/rtl/v1_zmmul_p/fault_v_pkg.sv": {
+   "git_blob_sha256": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507",
+   "built_bytes_sha256": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507"
+  },
+  "v2/rtl/v1_zmmul_p/a_stream_pkg.sv": {
+   "git_blob_sha256": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+   "built_bytes_sha256": "bdbe9b4fff93d1fff2e5f186388c260edb3b5164eeefe5f2396a6688c0fc477b"
+  },
+  "v2/rtl/v1_zmmul_p/alu.sv": {
+   "git_blob_sha256": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418",
+   "built_bytes_sha256": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418"
+  },
+  "v2/rtl/v1_zmmul_p/branch_compare.sv": {
+   "git_blob_sha256": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+   "built_bytes_sha256": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257"
+  },
+  "v2/rtl/h2t/control_fsm.sv": {
+   "git_blob_sha256": "472f892946bdce50378d9862b28c52d1ac246b4aae544076c045120da127ec78",
+   "built_bytes_sha256": "d059c5ff903466586d0874dbc3f8d615ee0effb6a40eed1264167f998f723aa8"
+  },
+  "v2/rtl/v1_zmmul_p/custom_exec.sv": {
+   "git_blob_sha256": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b",
+   "built_bytes_sha256": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b"
+  },
+  "v2/rtl/v1_zmmul_p/decoder.sv": {
+   "git_blob_sha256": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+   "built_bytes_sha256": "ebbb0011c42479b532695ba99390117e3df301b7cee2bc32c52205ba3d1cdde5"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_accelerator.sv": {
+   "git_blob_sha256": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+   "built_bytes_sha256": "b8ce5bd8b03636a8cd2b31592b1285679d85ad6c51a0b80db86f7512cad4b635"
+  },
+  "v2/rtl/h2t/fault_v_cpu.sv": {
+   "git_blob_sha256": "9817021bba9ad03a3e637730cfc78c213160fe8dab42ceac4d8c7baa30326cb7",
+   "built_bytes_sha256": "f37bc92ab47c50a14796f830220a922bf508d7e5af8704d5aea0432a207f24b5"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_dma.sv": {
+   "git_blob_sha256": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+   "built_bytes_sha256": "3bc95580b727d35b657eb2773e9db7ef7bf9cfe65591f24c1eeb16a10c23b158"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv": {
+   "git_blob_sha256": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+   "built_bytes_sha256": "3d5d59177b97169d68f50600b2f25bd830ba57dcd8bfbbe366e8a14847a0f6a2"
+  },
+  "v2/rtl/h2t/fault_v_io.sv": {
+   "git_blob_sha256": "9a721c457b2a9afb239f8c93d7f5b4f1517954a16f0ac9972a899d9df7fe6db4",
+   "built_bytes_sha256": "9a721c457b2a9afb239f8c93d7f5b4f1517954a16f0ac9972a899d9df7fe6db4"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_job_regs.sv": {
+   "git_blob_sha256": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+   "built_bytes_sha256": "4f8b60edf6df72b6598b18b88a119587ae46af3ef5b0cd77d9fdb6978a2a6f02"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_loader.sv": {
+   "git_blob_sha256": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+   "built_bytes_sha256": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv": {
+   "git_blob_sha256": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+   "built_bytes_sha256": "d24859db62410bd37176ce8b50c57741a0f70c4242ae1bff49e474a467cf0cdb"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_memory.sv": {
+   "git_blob_sha256": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+   "built_bytes_sha256": "191a7ee8d702076d0dc0864fd1e376ca03afda798e865315cc7e454aed1acc75"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv": {
+   "git_blob_sha256": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+   "built_bytes_sha256": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b"
+  },
+  "v2/rtl/v1_zmmul_p/imm_gen.sv": {
+   "git_blob_sha256": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+   "built_bytes_sha256": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6"
+  },
+  "v2/rtl/v1_zmmul_p/load_extract.sv": {
+   "git_blob_sha256": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+   "built_bytes_sha256": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f"
+  },
+  "v2/rtl/v1_zmmul_p/pc_reg.sv": {
+   "git_blob_sha256": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+   "built_bytes_sha256": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa"
+  },
+  "v2/rtl/v1_zmmul_p/regfile.sv": {
+   "git_blob_sha256": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+   "built_bytes_sha256": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6"
+  },
+  "v2/rtl/v1_zmmul_p/store_align.sv": {
+   "git_blob_sha256": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+   "built_bytes_sha256": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044"
+  },
+  "v2/rtl/v1_zmmul_p/uart_tx.sv": {
+   "git_blob_sha256": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+   "built_bytes_sha256": "651f51e212d4fa02e391b6a54ae236a152e887197c1246bda3cc216c89ce0d69"
+  },
+  "v2/rtl/feed/fv2_dot_engine2.sv": {
+   "git_blob_sha256": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed",
+   "built_bytes_sha256": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed"
+  },
+  "v2/rtl/state/fv2_ring_chk.sv": {
+   "git_blob_sha256": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+   "built_bytes_sha256": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff"
+  },
+  "v2/rtl/bounds/fv2_cert_unit.sv": {
+   "git_blob_sha256": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571",
+   "built_bytes_sha256": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571"
+  },
+  "v2/rtl/h2t/fv2_seq.sv": {
+   "git_blob_sha256": "ae8f82857b888a9fb48f02965a83d6f3d314870899cae1ac8dda64612960667e",
+   "built_bytes_sha256": "e5379d5acf8baa6009c278b939691f39e14f1d99ce57cd09f6f07e1f0cbff8cf"
+  },
+  "v2/rtl/soc/fv2_mem.sv": {
+   "git_blob_sha256": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313",
+   "built_bytes_sha256": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313"
+  },
+  "v2/rtl/h2t/fv2_mmio.sv": {
+   "git_blob_sha256": "700357a813aee308d281e57dd7334a6c325197b9ef1c2ee416120645e1b1a44e",
+   "built_bytes_sha256": "adf0e54a26a7819556f1f2a774af0bd095045fa6886f4363fda2e5489e0bde75"
+  },
+  "v2/rtl/h2t/fv2_soc.sv": {
+   "git_blob_sha256": "3540012e51cfd278424aeb62a9e76a42039fdce5363761f6320a707e72487125",
+   "built_bytes_sha256": "b9c4d870ceada515e29dcfa897b90594fee6fb467894b0a7e0e6ddf8ab9f7e78"
+  },
+  "v2/rtl/fpga/sky130_sram_fpga.sv": {
+   "git_blob_sha256": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3",
+   "built_bytes_sha256": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3"
+  },
+  "v2/rtl/board/fv2_board_impl.sv": {
+   "git_blob_sha256": "6f78f6a503b978e1eb212f27e7396f8e8e63e51b476060a6cfd78f81f87c8cb5",
+   "built_bytes_sha256": "42a1264f748f7f9c1ac743f703ff13a2729c681df539669bfdc69cd9b3154b1b"
+  },
+  "v2/rtl/h2t/h2t_csr.sv": {
+   "git_blob_sha256": "0b2b8b683f02f7b1f56f1f2b34f97dbd2b610ee25b02d1d8aa38a63ccbd44c17",
+   "built_bytes_sha256": "9b3d3ddaf72cba8f57881cf4c3e8271bf53cdc98365dc838de9be24bc1542be3"
+  },
+  "v2/rtl/h2t/h2t_clint.sv": {
+   "git_blob_sha256": "bf7e4b6f40a428a3479b4a40a871a4643ab4923605585b0778b37f60c0a27949",
+   "built_bytes_sha256": "a98cd69d60b6ab5d72abb2548da4e8e6c968b4b8bb0927b78de3a4d38f733538"
+  },
+  "v2/rtl/h2t/h2t_plic.sv": {
+   "git_blob_sha256": "178c6d01f1eb2a63615be2191333e93bffb949c0417a0d67acf70ad7f7ef9028",
+   "built_bytes_sha256": "f1def3987c5816c61fb30ce282b67749721b1fb0d4073a2e4b3bec1d8e0640fd"
+  },
+  "v2/rtl/h2t/h2t_div.sv": {
+   "git_blob_sha256": "19c46b2f1dcd49ad8f26bd90d51818e21b69c1029a177e02f9cc5ee98805a699",
+   "built_bytes_sha256": "19c46b2f1dcd49ad8f26bd90d51818e21b69c1029a177e02f9cc5ee98805a699"
+  },
+  "v2/rtl/h2t/h2t_pmp.sv": {
+   "git_blob_sha256": "7b9008f04f740b97f6ba2a1b4a9761cdcf002f95125936aa757483e02c5f9a84",
+   "built_bytes_sha256": "56886d7009cdb82201eacb6e5c9a0aa9f29e645a31e73ab03698297aa89195b1"
+  },
+  "v2/rtl/board/fv2_board_payload.v": {
+   "git_blob_sha256": "75d9e25251a6ac265949646689358c9d7197cae6d5daa5fa65907c2531a7b411",
+   "built_bytes_sha256": "8e0381759b59e1f614c8253a14a71124d37af5fb658de3b743d65965279f9eb6"
+  },
+  "v2/fpga/g8_board/pynq_z2_g8.xdc": {
+   "git_blob_sha256": "9995a8b2dc736033a34162885134c1625a963df59fb842d0a2bbb5e2c0259fce",
+   "built_bytes_sha256": "9995a8b2dc736033a34162885134c1625a963df59fb842d0a2bbb5e2c0259fce"
+  },
+  "v2/fpga/g8_board/ps_preset.tcl": {
+   "git_blob_sha256": "a5bdba633670e5a5e25f11e33ddde16476c2332263fcbc004e30fb815865a68b",
+   "built_bytes_sha256": "26b7860df967a5b646976766a8701592dbd2bd2b361230bec09a681c705148eb"
+  },
+  "v2/fpga/h2t_board/build_h2t.tcl": {
+   "git_blob_sha256": "0820696ade8da525c3907172d73d306862382fc2b25127367dc425fd6d3d7325",
+   "built_bytes_sha256": "0820696ade8da525c3907172d73d306862382fc2b25127367dc425fd6d3d7325"
+  }
+ }
+}

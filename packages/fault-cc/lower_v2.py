@@ -8,8 +8,6 @@ from hashlib import sha256
 from pathlib import Path
 
 BOUND = Path(__file__).resolve().parent / "v2_bound"
-# One vendored set per locked 2.0 target (ADR 0041): k4_75 and fv2-pynq-h2t-k4_62, whose fv2c.py differs.
-BOUND_SETS = (BOUND, Path(__file__).resolve().parent / "v2_bound_h2t")
 FILES = {"v2/tools/fv2c.py": "fv2c.py", "v2/runtime/fw2/build.sh": "fw2/build.sh",
          "v2/runtime/fw2/crt0.S": "fw2/crt0.S", "v2/runtime/fw2/link.ld": "fw2/link.ld",
          "v2/runtime/fw2/fv2_main.c": "fw2/fv2_main.c"}
@@ -21,10 +19,9 @@ REFUSED = {"cert": "REJECTED: certified heads need SEQ_CERT=1; the locked target
 def bound_tools(manifest):
     """Paths of the vendored compiler/firmware after checking each against the manifest."""
     declared = {name: digest for group in manifest["bound_files"].values() for name, digest in group.items()}
-    for bound in BOUND_SETS:
-        if all(declared.get(name) == sha256((bound / local).read_bytes()).hexdigest() for name, local in FILES.items()):
-            return bound / "fv2c.py", bound / "fw2" / "build.sh"
-    raise ValueError("ABI_MISMATCH: no vendored compiler/firmware set matches the locked manifest")
+    if all(declared.get(name) == sha256((BOUND / local).read_bytes()).hexdigest() for name, local in FILES.items()):
+        return BOUND / "fv2c.py", BOUND / "fw2" / "build.sh"
+    raise ValueError("ABI_MISMATCH: the vendored compiler and firmware do not match the locked manifest")
 
 
 def _check_frame_bytes(frame_bytes):
@@ -71,16 +68,6 @@ def dense_chunks(ir):
         field += (layer["taps"] - 1) * step
         step *= layer["stride"]
     return ir["frames"] + max(0, -(-(field - total) // total))
-
-
-def restart_before(ir, kind):
-    """Samples before which the host must restart the stream, or None if it may run for ever.
-
-    The bound firmware counts samples in 32 bits. When the count wraps, FAST_GAP skips one update of its running sum
-    and every later class is wrong without an error, and a total stride that is not a power of two ends in BADCMD
-    (tests/fuzz_v2_bound.py runs both). The other two variants are for comparisons and get the same limit.
-    """
-    return None if kind == "state" and ir["stride"].bit_count() == 1 else 1 << 32
 
 
 def variant(ir, kind, hop, hops, epoch_at=None):

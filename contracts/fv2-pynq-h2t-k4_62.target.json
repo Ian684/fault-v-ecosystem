@@ -2,19 +2,21 @@
  "schema": "fv2-target-manifest/1.0.0",
  "id": "fv2-pynq-h2t-k4_62",
  "status": "APPROVED",
- "manifest_version": 2,
+ "manifest_version": 4,
  "status_history": [
   "2026-12-19 APPROVED_PRE_BOARD at 5aeb87b (owner approval, SIM + Vivado timing only)",
-  "2026-12-19 APPROVED after the board run below passed (ADR-0035)"
+  "2026-12-19 APPROVED after the board run below passed (ADR-0035)",
+  "2026-12-23 issued again at 161d78a with the firmware fix of ADR-0038 (version 3)",
+  "2026-12-23 issued again at adf656b: firmware right for every model shape (ADR-0038, version 4)"
  ],
  "owner_approval": {
   "approved": true,
   "by": "project owner",
-  "date": "2026-12-19",
-  "note": "Approved in the Fault_V2_Diamond session (reply: 核准) after the draft v2/docs/proposals/H2T_TARGET_62_DRAFT.md; recorded in ADR-0035. Approval covers the target definition; it is a second, opt-in target. fv2-pynq-k4_75 stays the default and stays pinned."
+  "date": "2026-12-23",
+  "note": "Approved in the Fault_V2_Diamond session (reply: 核准) after the draft v2/docs/proposals/H2T_TARGET_62_DRAFT.md; recorded in ADR-0035. Approval covers the target definition; it is a second, opt-in target. fv2-pynq-k4_75 stays the default and stays pinned. That approval was on 2026-12-19. Issued again on 2026-12-23 with the second firmware change of ADR-0038: the sample counter is right for every model shape the compiler accepts. The owner approved the change and the new issue of both manifests in the Fault_V2_Diamond session (reply: 套用). It compiles to nothing for models whose total stride and number of frames are powers of two, and every model of this project is one: their firmware images are byte-identical to those built from 161d78a. Hardware, bitstream, ISA and ABI are the ones approved before. The issue before this one, on the same day at 161d78a, had the first change (reply: 套用修正), which changes only FAST_GAP builds. Those builds have SIM evidence only (evidence/runs/fw2_regress_*); the board receipts cited here were measured with the firmware before it."
  },
  "hardware_repo": "local only: E:/Codex/Fault_V2_Diamond/fault-v (never pushed)",
- "hardware_commit": "80e8693ff69b4ec47e313c1ad172cc0c2a0c5bba",
+ "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
  "bitstream_build_commit": "2dd55951b6ec82a119544f67fe872b2350d4f955",
  "evidence_class": "BOARD_MEASURED (board_run below, PYNQ-Z2 at 62.5 MHz), plus SIM (RTL through the unchanged PL wrapper) and Vivado timing for the build",
  "isa": {
@@ -206,7 +208,7 @@
    "v2/runtime/fw2/build.sh": "a0aee68343b6c83a705f775416ea2d6cab29f2ce7573b9f6bc5afa950665f9bd",
    "v2/runtime/fw2/crt0.S": "957c6e1a4e7fd60a6faafb5e6ac45be2a7c1afcd9281ee91625739b52c3f0c40",
    "v2/runtime/fw2/link.ld": "5f062b39acf00c0cdeaa51e0cd88bb525f46bdb69e7764bf16fa2bcf5ca3e6da",
-   "v2/runtime/fw2/fv2_main.c": "124680d1d7f755e314637937aaf45e8426b3d8a92b67536655a77379b67f6a53"
+   "v2/runtime/fw2/fv2_main.c": "67b462e04f59511014caa633ec0036d56583365b62ca27ce1b9ab3e16d8135cb"
   },
   "irq_selftest": {
    "v2/verify/h2t/board_irq/start.S": "7d3266aafa9a9f794df4335139335c4202073dd21451a444fcd5102044ee5ba7",

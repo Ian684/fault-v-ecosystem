@@ -25,7 +25,7 @@ class V2TargetTests(unittest.TestCase):
     def test_locked_manifest_verifies(self):
         result = verify_v2_targets(None, self.dir)["fv2-pynq-k4_75"]
         self.assertEqual(result["status"], "ACTIVE")
-        self.assertEqual(result["hardware_commit"], "f7272017389aeddd950f2be43f3a36c1217891fd")
+        self.assertEqual(result["hardware_commit"], "adf656b2e80357c9e5ac21145b1f1f9535f130e2")
 
     def test_tampered_manifest_rejected(self):
         path = self.dir / "fv2-pynq-k4_75.target.json"
@@ -73,7 +73,7 @@ class V2TargetTests(unittest.TestCase):
         self.assertEqual(staged_v2_target("fv2-pynq-k4_75", False)[0]["status"], "ACTIVE")
 
     def test_second_target_is_active(self):
-        # ADR 0041 staged the H2T target; ADR 0045 activated it after its board run. Both are ACTIVE now and the
+        # Both are ACTIVE on the firmware of ADR 0058. The
         # staged refusal is still covered by test_staged_target_needs_explicit_opt_in.
         result = verify_v2_targets(None, self.dir)
         self.assertEqual(result["fv2-pynq-h2t-k4_62"]["status"], "ACTIVE")

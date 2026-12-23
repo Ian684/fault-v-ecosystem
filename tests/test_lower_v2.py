@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages/fault-cc"))
@@ -83,11 +84,6 @@ class LowerV2Test(unittest.TestCase):
         self.assertEqual(flags, f"-DB6_DENSE -DB6_NCH={lower_v2.dense_chunks(ir())}")
         self.assertEqual(ranges[0], (0, 8))
 
-    def test_a_stream_that_must_be_restarted(self):
-        # The firmware counts samples in 32 bits; only software state with a power of two as stride survives the wrap.
-        for stride, kind, limit in ((4, "state", None), (6, "state", 1 << 32), (4, "fast_gap", 1 << 32), (4, "dense", 1 << 32)):
-            self.assertEqual(lower_v2.restart_before({"stride": stride}, kind), limit)
-
     def test_refusals(self):
         for kind, reason in (("cert", "SEQ_CERT=0"), ("b7", "software state"), ("joint", "UNSUPPORTED: firmware variant joint")):
             with self.assertRaisesRegex(ValueError, reason):
@@ -113,16 +109,12 @@ class LowerV2Test(unittest.TestCase):
             copy = Path(folder) / "v2_bound"
             shutil.copytree(lower_v2.BOUND, copy)
             (copy / "fw2/fv2_main.c").write_bytes((copy / "fw2/fv2_main.c").read_bytes() + b"\n")
-            original, lower_v2.BOUND_SETS = lower_v2.BOUND_SETS, (copy, *lower_v2.BOUND_SETS[1:])
-            try:
-                with self.assertRaisesRegex(ValueError, "ABI_MISMATCH"):
-                    lower_v2.bound_tools(MANIFEST)
-            finally:
-                lower_v2.BOUND_SETS = original
+            with mock.patch.object(lower_v2, "BOUND", copy), self.assertRaisesRegex(ValueError, "ABI_MISMATCH"):
+                lower_v2.bound_tools(MANIFEST)
 
     @unittest.skipUnless(importlib.util.find_spec("numpy"), "fv2c needs numpy")
-    def test_h2t_scratch_boundary_and_packed_fields(self):
-        from v2_bound_h2t import fv2c
+    def test_scratch_boundary_and_packed_fields(self):
+        from v2_bound import fv2c
         layout = fv2c.Layout(0)
         layout.alloc("last", 1024)
         layout.place()
@@ -135,14 +127,12 @@ class LowerV2Test(unittest.TestCase):
         info, _ = fv2c.compile_model(lower_v2.lower(ir("flat")), 4)
         self.assertEqual([a for a, _ in info["cfg"] if a >= 0x40], list(range(0x40, 0x58)))
 
-    def test_bound_tools_pick_the_set_of_each_target(self):
-        # ADR 0042: the second target binds a different fv2c.py, so its own vendored set is chosen.
+    def test_both_targets_bind_the_same_tools(self):
         h2t = json.loads((ROOT / "contracts/fv2-pynq-h2t-k4_62.target.json").read_text(encoding="utf-8"))
-        self.assertEqual(lower_v2.bound_tools(MANIFEST)[0].parent.name, "v2_bound")
-        self.assertEqual(lower_v2.bound_tools(h2t)[0].parent.name, "v2_bound_h2t")
+        self.assertEqual(lower_v2.bound_tools(MANIFEST), lower_v2.bound_tools(h2t))
         other = json.loads(json.dumps(h2t))
         other["bound_files"]["compiler"]["v2/tools/fv2c.py"] = "0" * 64
-        with self.assertRaisesRegex(ValueError, "no vendored"):
+        with self.assertRaisesRegex(ValueError, "ABI_MISMATCH"):
             lower_v2.bound_tools(other)
 
 

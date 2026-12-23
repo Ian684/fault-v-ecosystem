@@ -1,0 +1,397 @@
+{
+ "schema": "fv2-target-manifest/1.0.0",
+ "id": "fv2-pynq-k4_75",
+ "status": "APPROVED",
+ "owner_approval": {
+  "approved": true,
+  "by": "project owner",
+  "date": "2026-12-23",
+  "note": "Issued again on 2026-12-23 with the second firmware change of ADR-0038: the sample counter is right for every model shape the compiler accepts. The owner approved the change and the new issue of both manifests in the Fault_V2_Diamond session (reply: 套用). It compiles to nothing for models whose total stride and number of frames are powers of two, and every model of this project is one: their firmware images are byte-identical to those built from 161d78a. Hardware, bitstream, ISA and ABI are the ones approved before. The issue before this one, on the same day at 161d78a, had the first change (reply: 套用修正), which changes only FAST_GAP builds. Those builds have SIM evidence only (evidence/runs/fw2_regress_*); the board receipts cited here were measured with the firmware before it. First approval: 2026-12-10 (ADR-0029), hardware commit f7272017. Two bound files changed between that commit and this one with earlier decisions of the owner: spec/abi_v1.md (one clarifying sentence, ADR-0034) and tools/fv2c.py (5b96f22: refuses models the sequencer cannot run; accepted models compile to the same bytes)."
+ },
+ "hardware_repo": "local only: E:/Codex/Fault_V2_Diamond/fault-v (never pushed)",
+ "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
+ "evidence_class": "BOARD_MEASURED for the G8 receipts it cites; everything else is SIM or SYNTH as stated",
+ "isa": {
+  "march": "rv32i_zmmul",
+  "xlen": 32,
+  "endianness": "little",
+  "reset_pc": 0,
+  "base": "the Fault-V 1.0 RV32I decoder, unchanged except four Zmmul rows (v2/rtl/v1_zmmul_p/decoder.sv)",
+  "zmmul": [
+   "MUL",
+   "MULH",
+   "MULHSU",
+   "MULHU"
+  ],
+  "zmmul_note": "pipelined multiply states ST_MUL_A/B/C (ADR-0019); no divide, no CSRs, no interrupts",
+  "custom_opcode": "0x0B (custom-0)",
+  "custom": {
+   "funct7=0": {
+    "0": "DOT4",
+    "1": "MUL16",
+    "2": "ADDSAT",
+    "3": "QNT8"
+   },
+   "funct7=1": {
+    "0": "DOT4ACC",
+    "1": "MAC16",
+    "2": "ADD8SAT",
+    "3": "SUB8SAT",
+    "4": "RQNT8",
+    "5": "DOT2SAT",
+    "6": "DOT8",
+    "7": "DOT4SU"
+   }
+  },
+  "custom_semantics": "identical to Fault-V 1.0 (same custom_exec.sv role); see the 1.0 contract",
+  "halt_causes": {
+   "illegal": 1,
+   "instruction_alignment": 2,
+   "fetch_access": 3,
+   "load_alignment": 4,
+   "store_alignment": 5,
+   "load_access": 6,
+   "store_access": 7,
+   "ecall": 8,
+   "ebreak": 9,
+   "internal": 10
+  }
+ },
+ "abi": {
+  "id": "fv2-abi-v1",
+  "c_abi": "ilp32",
+  "spec": "v2/spec/abi_v1.md",
+  "toolchain": "riscv64-unknown-elf-gcc 13.2.0, -march=rv32i_zmmul -mabi=ilp32 -O2 -ffreestanding -nostdlib -nostartfiles, linked with v2/runtime/fw2/link.ld + crt0.S, -lgcc",
+  "memory_map": {
+   "imem": [
+    "0x00000000",
+    16384
+   ],
+   "dmem": [
+    "0x10000000",
+    16384
+   ],
+   "scratchpad": [
+    "0x10010000",
+    4096
+   ],
+   "program_status": [
+    "0x20000000",
+    4
+   ],
+   "sequencer_mmio": [
+    "0x20001000",
+    4096
+   ],
+   "stream_io": [
+    "0x20002000",
+    16
+   ]
+  },
+  "firmware_region": "top 2048 B of DMEM (.data/.rodata/.bss/stack, >= 768 B stack asserted by link.ld)",
+  "user_firmware": "any ilp32 image that fits IMEM (.text) and the firmware DMEM region; images are word lists (imem.hex 4096 w, dmem.hex 4096 w, scratch.hex 1024 w)"
+ },
+ "boot": {
+  "method": "AXI4-Lite word loader in the PL wrapper (rtl/board/fv2_board_impl.sv), SoC held in reset",
+  "sequence": [
+   "CTRL=2 (hold SoC in reset, clear FIFOs, counters, CRC, sticky errors)",
+   "for each word: BOOT_ADDR=<CPU byte address>, BOOT_DATA=<word> (IMEM 0x0.., DMEM 0x10000000.., scratchpad 0x10010000..)",
+   "check STAT[1] boot_busy=0 and STAT[7] boot_error=0",
+   "CTRL=1 (release reset, run from PC 0)"
+  ],
+  "rejections": "a boot write while running, while busy or to a bad address is dropped and sets sticky boot_error; the AXI bus never stalls",
+  "end_of_program": "EBREAK -> STAT[0] halted, STAT[23:16] halt_cause=9; firmware errors write 0xEE000000|status to the stream then EBREAK"
+ },
+ "numeric": {
+  "id": "faultv2-int8-causal-conv1d-v0",
+  "spec": "v2/spec/numeric_contract.md",
+  "reference": "v2/reference/oracle.py (independent of the hardware; every SIM/board hop compared bit-exact)",
+  "rules": [
+   "int8 activations and weights, int32 bias and accumulators",
+   "global-time causal convolution, zero only at negative indices, epoch restarts at reset",
+   "requantisation = 1.0 RQNT8: acc*M exact (M int16, 0<sh<=31), round half away from zero, clamp [-128,127], then ReLU",
+   "FC2 logits exact int32, class = argmax with ties to the lowest index",
+   "hop must be a positive multiple of the total stride S, else REJECTED (never approximated)"
+  ],
+  "known_gap": "the numeric_contract.md header still reads 'DRAFT for G0'; the semantics bound here are the ones the G1 freeze and all later gates used (oracle.py at this commit)"
+ },
+ "stream": {
+  "input": "IN_DATA (0x10): one 32-bit word = 4 int8 samples, sample t in byte (t mod 4); FIFO depth 512 words; the SoC reads them from stream_io +0x0",
+  "output_record": "per hop K+2 words: 0xF2000000|hop_index, K int32 logits, class (fw2 protocol, abi_v1.md section 5)",
+  "segments": "each segment starts from reset + boot (new epoch); hop index restarts at 0"
+ },
+ "counters": {
+  "pl_registers": {
+   "0x00": "CTRL",
+   "0x04": "STAT",
+   "0x08": "BOOT_ADDR",
+   "0x0C": "BOOT_DATA",
+   "0x10": "IN_DATA",
+   "0x14": "IN_LEVEL",
+   "0x18": "OUT_TS (cycle stamp of head word)",
+   "0x1C": "OUT_DATA (pops)",
+   "0x20": "OUT_LEVEL",
+   "0x24": "CYCLE_LO",
+   "0x28": "CYCLE_HI (latched on CYCLE_LO read)",
+   "0x2C": "OUT_CRC (zlib CRC-32 of every result word, little-endian bytes)",
+   "0x30": "OUT_COUNT",
+   "0x34": "IN_CONSUMED",
+   "0x38": "PROGRAM_STATUS",
+   "0x3C": "ID",
+   "0x40": "CAND_ID",
+   "0x44": "PARAMS",
+   "0x48": "SEQ_BUSY_CYCLES",
+   "0x4C": "IN_PUSHED"
+  },
+  "base_address": "0x43C00000 (PS M_AXI_GP0), span 0x10000",
+  "cycle_domain": "all counters count FCLK0 cycles of the PL SoC while CTRL.run=1",
+  "not_on_board": "the engine MAC counter of G10 (ADR-0028 4a) exists only in the SIM testbench"
+ },
+ "board": {
+  "device": "PYNQ-Z2, xc7z020clg400-1",
+  "vivado": "2022.2",
+  "candidate": "K4_75",
+  "generics": [
+   "CAND_ID:4",
+   "CPU_REQ_REG:1",
+   "CPU_REQ_DEC:1"
+  ],
+  "fclk0_mhz": 76.923077,
+  "requested_mhz": 75,
+  "expected_registers": {
+   "ID": "0xF2B00100",
+   "CAND_ID": 4,
+   "PARAMS": "0x90083128"
+  },
+  "bitstream": {
+   "file": "v2/fpga/g8_board/out/K4_75/K4_75.bit (not in Git)",
+   "sha256": "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf",
+   "bytes": 4045673
+  },
+  "hwh": {
+   "file": "v2/fpga/g8_board/out/K4_75/K4_75.hwh (not in Git)",
+   "sha256": "c3b4206e5c43b5faf366aae66001de7398297c6b532d413b645aa9bd959d3024",
+   "bytes": 143303
+  },
+  "build_json_sha256": "3a8e78e950156aba2e78f0b45435ce3497090374f3c818685e7902b36bf05410",
+  "sources_sha256_file": "0e0576a837353f317801de827f897989f30577c22fdc33e950703d5c85729a48",
+  "timing": {
+   "wns_ns": 0.302,
+   "whs_ns": 0.036,
+   "drc_errors": 0
+  },
+  "utilisation": {
+   "LUT": 10743,
+   "FF": 5996,
+   "BRAM": 14,
+   "DSP": 25
+  },
+  "programming": "PYNQ Overlay(<bit>) with the .hwh beside it, as root (verify/board/fv2_host.py); volatile PL configuration only, no QSPI/SD boot image is written",
+  "board_evidence": [
+   "v2/evidence/g8/board/K4_75_speech_test/ (12,000 windows 0 mismatches; 30-minute stress 1,420,000 windows, 710 reset/stream cycles, 0 mismatches)",
+   "G08_REPORT.md 5.1"
+  ]
+ },
+ "recovery": {
+  "in_session": [
+   "on identity mismatch (bit/hwh sha256, ID, CAND_ID, PARAMS, FCLK0), missing end record, timeout, sticky error or repeated MMIO error: stop the job, keep every log and receipt",
+   "write CTRL=2: SoC held in reset, FIFOs/counters/errors cleared; the bus cannot hang because rejected writes are dropped"
+  ],
+  "restore_1_0": {
+   "method": "load the 1.0 demo overlay with PYNQ Overlay(), then run its own demo check",
+   "commit": "14f0b9de02012fca4645cbf0fea5003b7c27914c",
+   "bit": {
+    "path": "demo/fault-v-cnn-demo-v1.0/cnn_build/fault_v_extension_c.bit",
+    "sha256": "5de1d7a35b09d212d4b74240e2a48cb20d2cbe322a2169bc9de46510844ac939"
+   },
+   "hwh": {
+    "path": "demo/fault-v-cnn-demo-v1.0/cnn_build/fault_v_extension_c.hwh",
+    "sha256": "afc502024d96c8e26d03fd82ea75292b6d54141bf442f8fa1fd9eb2a3108fcd9"
+   },
+   "verified": "2026-12-05 on the same board right after K4_75: demo.py --live --stress-rounds 5, 20/20 PASS (v2/evidence/g8/board/demo_v10/)"
+  },
+  "cold": "power-cycle the board: the PL configuration is volatile, so K4_75 is gone after reboot (what the PYNQ image loads at boot was not checked here)",
+  "access_cleanup": "the owner removes the temporary G8 access on the board: sudo rm /etc/sudoers.d/fv2 and the fv2board line in ~/.ssh/authorized_keys"
+ },
+ "scope_limits": [
+  "this target is the G8 board candidate K4_75 (2.0 SoC with the v1_zmmul_p host core, sequencer, ring checker, dot engine and certificate unit); later G9 ASIC and G10 B0-B10 baselines are SIM/SYNTH/ROUTED only and are not part of this board target",
+  "no board throughput claim: the Python host limits the board to about 1.2 ms per hop (G8)",
+  "the board has no RTC; receipt times come from the PC"
+ ],
+ "bound_files": {
+  "abi": {
+   "v2/spec/abi_v1.md": "7f33d965ea905276e6b6d7d9e6e7bc6a9c29ab8084b03bc804e4b11e6c95cbfd"
+  },
+  "numeric": {
+   "v2/spec/numeric_contract.md": "986901c01b6d6a95763c8205d39f81bde3a26286181108cbe7dd759a7fd19041",
+   "v2/spec/theorem_R.md": "0a80c3add78fd850e30bff044429c5c6b8dbcaf855fd4b98891721f7f4e587f0",
+   "v2/spec/cert_theorem.md": "caeb160c16d488c8eaa33d3f0099f05f0a1eae90ef2ca593573c9741473bdb24",
+   "v2/reference/oracle.py": "787357d7cdc8133b610d175f87374de224b3957e887ad5f555877fb7911daa8d"
+  },
+  "compiler": {
+   "v2/tools/fv2c.py": "19ca3118b423e0c3524438e6997e1addeb9a934fd3d950812ef40f9d6e4ffe97"
+  },
+  "firmware": {
+   "v2/runtime/fw2/build.sh": "a0aee68343b6c83a705f775416ea2d6cab29f2ce7573b9f6bc5afa950665f9bd",
+   "v2/runtime/fw2/crt0.S": "957c6e1a4e7fd60a6faafb5e6ac45be2a7c1afcd9281ee91625739b52c3f0c40",
+   "v2/runtime/fw2/link.ld": "5f062b39acf00c0cdeaa51e0cd88bb525f46bdb69e7764bf16fa2bcf5ca3e6da",
+   "v2/runtime/fw2/fv2_main.c": "67b462e04f59511014caa633ec0036d56583365b62ca27ce1b9ab3e16d8135cb"
+  },
+  "board_host": {
+   "v2/verify/board/fv2_host.py": "d94f4bc93d85d7c491161426f4d70f3b5d486f9f3f33b9ee04cbba8bf44364d7",
+   "v2/verify/board/make_bundle.py": "875b7b2dc94a7e24ee7e6392f7ad0df8af56cab568f18fcba530d96cb7a6c614",
+   "v2/verify/board/verify_receipts.py": "a5c36999381f67829bb3b24bf4d98ab4a373c84c5fc5d066f7cbee0fb1120479",
+   "v2/verify/board/board_run.ps1": "bde8a19d4a2786308f90b0c2d2f23dd50d75f6d9358fce8607058adb76d00517",
+   "v2/verify/board/tb_board.sv": "4e30463dfb8c5b0c4325808fd283ca5301bd0fb57331293ce14dd8b72d6950f5"
+  },
+  "generator": {
+   "v2/scripts/make_target_manifest.py": "d49df24ba22d44f7b42800a1662aa359fcbfdef4eeda79b14bdd528ec6afbd15"
+  }
+ },
+ "bitstream_sources": {
+  "v2/rtl/v1_zmmul_p/fault_v_pkg.sv": {
+   "git_blob_sha256": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507",
+   "built_bytes_sha256": "3747da30f48933215dd1e4360c4d4e8e05a727d1ac1ab48640f683bac1de8507"
+  },
+  "v2/rtl/v1_zmmul_p/a_stream_pkg.sv": {
+   "git_blob_sha256": "2e363749625bd3451aa4fde5416a237311b52b9a93c1aba728e8086b81fae7ea",
+   "built_bytes_sha256": "bdbe9b4fff93d1fff2e5f186388c260edb3b5164eeefe5f2396a6688c0fc477b"
+  },
+  "v2/rtl/v1_zmmul_p/alu.sv": {
+   "git_blob_sha256": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418",
+   "built_bytes_sha256": "b308172915a89020f75c9ca382be13cb7530280bfffa0e07cd4633162d62b418"
+  },
+  "v2/rtl/v1_zmmul_p/branch_compare.sv": {
+   "git_blob_sha256": "4b8412982e0af35eafa0d7effcacf0b8ba37bc9538e3e17d88543164935c0eef",
+   "built_bytes_sha256": "52db9f67cf32df68aad79c7463f92e13cb3d01c340c870009dd528ec8722c257"
+  },
+  "v2/rtl/v1_zmmul_p/control_fsm.sv": {
+   "git_blob_sha256": "fbac271b049e87353c1c5324923a73938dd8533bf13cf37a76db3b7033c05ee4",
+   "built_bytes_sha256": "fbac271b049e87353c1c5324923a73938dd8533bf13cf37a76db3b7033c05ee4"
+  },
+  "v2/rtl/v1_zmmul_p/custom_exec.sv": {
+   "git_blob_sha256": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b",
+   "built_bytes_sha256": "a8cbf06ede9276ef475a564101cce66dce17c77ad70ff4d8ff48c6820c5e988b"
+  },
+  "v2/rtl/v1_zmmul_p/decoder.sv": {
+   "git_blob_sha256": "bf28b3084b1907674e2223d4fee82984e04334e084f42df22265c9a9bdec40d3",
+   "built_bytes_sha256": "ebbb0011c42479b532695ba99390117e3df301b7cee2bc32c52205ba3d1cdde5"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_accelerator.sv": {
+   "git_blob_sha256": "b9516f44d596847fc71561764290e508ef2f5fbf6ececdf8d88e6c7dbef82e8f",
+   "built_bytes_sha256": "b8ce5bd8b03636a8cd2b31592b1285679d85ad6c51a0b80db86f7512cad4b635"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_cpu.sv": {
+   "git_blob_sha256": "1cf6acfbf9d06f79083574ec47efb051ce1d25e4c7135bccea2a1be952726b51",
+   "built_bytes_sha256": "1cf6acfbf9d06f79083574ec47efb051ce1d25e4c7135bccea2a1be952726b51"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_dma.sv": {
+   "git_blob_sha256": "68a1a0e3e5a77bad2dfdcef99b411a5a37a42fb32354c3acaf22b2f7f1ef4a5c",
+   "built_bytes_sha256": "3bc95580b727d35b657eb2773e9db7ef7bf9cfe65591f24c1eeb16a10c23b158"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_dot_pipeline.sv": {
+   "git_blob_sha256": "f63c41bae2d3cd8f159d0d46192e9866e35cb3a6c1dc894d44dd29ce3ab12509",
+   "built_bytes_sha256": "3d5d59177b97169d68f50600b2f25bd830ba57dcd8bfbbe366e8a14847a0f6a2"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_io.sv": {
+   "git_blob_sha256": "b20d76f181ed3b15266bbbb529b929590634bd28958178e7faa368a7f2f72700",
+   "built_bytes_sha256": "1aa4d3388c73e4add74b4adfeeebf2fbe137f6cb97be607daf9dc7bdd09b5f04"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_job_regs.sv": {
+   "git_blob_sha256": "edad19502318b1e30763574b5fcb12a688155d40dc86893f056b73d53b962a5a",
+   "built_bytes_sha256": "4f8b60edf6df72b6598b18b88a119587ae46af3ef5b0cd77d9fdb6978a2a6f02"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_loader.sv": {
+   "git_blob_sha256": "82d9bbbe7a10e5beaba22ea107a213a93d29e94ede023ba9bad096bb5bdfecfb",
+   "built_bytes_sha256": "c331ccab26b6b3be5c7b4b5330decf966dad54567d65dfc63b14663ca4b6ed9e"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_mem_arbiter.sv": {
+   "git_blob_sha256": "8a377791ecf0eb64d3e0b0df359acd0d23cf839e6512715351fe968871ba9892",
+   "built_bytes_sha256": "d24859db62410bd37176ce8b50c57741a0f70c4242ae1bff49e474a467cf0cdb"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_memory.sv": {
+   "git_blob_sha256": "cc8d5f58aba417ace90467309c2116fa8ebdc6b446e48c9e8505b556f749f5d7",
+   "built_bytes_sha256": "191a7ee8d702076d0dc0864fd1e376ca03afda798e865315cc7e454aed1acc75"
+  },
+  "v2/rtl/v1_zmmul_p/fault_v_uart_rx.sv": {
+   "git_blob_sha256": "51fad86aa86066e8e94fbd56da882e89541060e4922a3fe7181876b107e2f2bc",
+   "built_bytes_sha256": "fd71d35660f5b71d5b9bc53387000a379b556e2995c2beccfc255b2834a9ac0b"
+  },
+  "v2/rtl/v1_zmmul_p/imm_gen.sv": {
+   "git_blob_sha256": "37c91a41062a37da9030ff2df4fed5e6d5deed86194f6739a2ecff09d8322429",
+   "built_bytes_sha256": "43a53e3e78666a4a8a86d2507f07c383fd5a49509a1793b69ca06fb5274309d6"
+  },
+  "v2/rtl/v1_zmmul_p/load_extract.sv": {
+   "git_blob_sha256": "589cece3fab85bd7e5428349054a9c46fc6992a84d624add0cfb347f3141539e",
+   "built_bytes_sha256": "96b815e158eb5d568f37ed84279ed17ef1ca5971e741c1771ee9f240edfe067f"
+  },
+  "v2/rtl/v1_zmmul_p/pc_reg.sv": {
+   "git_blob_sha256": "8198ac6e8c4fa8327311d3630961a0e10fc256a7dfb50c370120c00084948e8b",
+   "built_bytes_sha256": "064722ed9b68651f439c253ac851a1b27a63c9f2da32ff41d46b2eba7389c5fa"
+  },
+  "v2/rtl/v1_zmmul_p/regfile.sv": {
+   "git_blob_sha256": "1b173bf6ba5f407d31ea4ef246bc7e5e231add98c87d1d90f502fe3fb64712d0",
+   "built_bytes_sha256": "3370e26757d0ccd07e612b197734b5e42c8053bd0914589e23384802868e58a6"
+  },
+  "v2/rtl/v1_zmmul_p/store_align.sv": {
+   "git_blob_sha256": "d4fa0f3521b1d6b952cc79c13fc967d7c977ac222d74367231fd763b523b3d64",
+   "built_bytes_sha256": "9a04ab3124f741700ed1b929ec5296297fbfe34a8e78ff91908f13deb1fc0044"
+  },
+  "v2/rtl/v1_zmmul_p/uart_tx.sv": {
+   "git_blob_sha256": "22af02223c9d7c4e4cbe10bf4cfa83ccb6ae180ffafd3a3d1e0a4b304f2e07bb",
+   "built_bytes_sha256": "651f51e212d4fa02e391b6a54ae236a152e887197c1246bda3cc216c89ce0d69"
+  },
+  "v2/rtl/feed/fv2_dot_engine2.sv": {
+   "git_blob_sha256": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed",
+   "built_bytes_sha256": "76d27f66e088ad1959d92e66a231d23e205ae1a2522ff252f10c1ceb80df24ed"
+  },
+  "v2/rtl/state/fv2_ring_chk.sv": {
+   "git_blob_sha256": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff",
+   "built_bytes_sha256": "7a7d2f5d3d918aab1e5b67f7230b71dc06d80ea3fa0efd2df481fa3609fc47ff"
+  },
+  "v2/rtl/bounds/fv2_cert_unit.sv": {
+   "git_blob_sha256": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571",
+   "built_bytes_sha256": "24fb0012d9eafaad708c5393414eb50e187a4248cb2ea2949a4be4053d969571"
+  },
+  "v2/rtl/state/fv2_seq.sv": {
+   "git_blob_sha256": "69f28460dc0e54056ffe47285ca3fca45caa31a04ac07219fdb065c638d5d58c",
+   "built_bytes_sha256": "69f28460dc0e54056ffe47285ca3fca45caa31a04ac07219fdb065c638d5d58c"
+  },
+  "v2/rtl/soc/fv2_mem.sv": {
+   "git_blob_sha256": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313",
+   "built_bytes_sha256": "384867b42b32a8d199ae2f0475125034e2f288e288a8821bd1c8d3c2b0647313"
+  },
+  "v2/rtl/soc/fv2_mmio.sv": {
+   "git_blob_sha256": "ae33047cad08da7d66662ccd512d2c208ab2cb8eb88ac99a2f2ca4f4b44c838b",
+   "built_bytes_sha256": "ae33047cad08da7d66662ccd512d2c208ab2cb8eb88ac99a2f2ca4f4b44c838b"
+  },
+  "v2/rtl/soc/fv2_soc.sv": {
+   "git_blob_sha256": "1144c02e9a15d5074117cc65e8ef44786b3dc4dad0aac8ddd15e537e0561e333",
+   "built_bytes_sha256": "6aa090233bdf24f0fadaaf5bf106f7fc6e89a55c8b90024bb1cb1b12c8015687"
+  },
+  "v2/rtl/fpga/sky130_sram_fpga.sv": {
+   "git_blob_sha256": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3",
+   "built_bytes_sha256": "990b8e0079cc8d304f0cde13be7bbbd7e3275496d1a79709e9bbdeb3950e8fc3"
+  },
+  "v2/rtl/board/fv2_board_impl.sv": {
+   "git_blob_sha256": "6f78f6a503b978e1eb212f27e7396f8e8e63e51b476060a6cfd78f81f87c8cb5",
+   "built_bytes_sha256": "42a1264f748f7f9c1ac743f703ff13a2729c681df539669bfdc69cd9b3154b1b"
+  },
+  "v2/rtl/board/fv2_board_payload.v": {
+   "git_blob_sha256": "75d9e25251a6ac265949646689358c9d7197cae6d5daa5fa65907c2531a7b411",
+   "built_bytes_sha256": "8e0381759b59e1f614c8253a14a71124d37af5fb658de3b743d65965279f9eb6"
+  },
+  "v2/fpga/g8_board/pynq_z2_g8.xdc": {
+   "git_blob_sha256": "9995a8b2dc736033a34162885134c1625a963df59fb842d0a2bbb5e2c0259fce",
+   "built_bytes_sha256": "9995a8b2dc736033a34162885134c1625a963df59fb842d0a2bbb5e2c0259fce"
+  },
+  "v2/fpga/g8_board/ps_preset.tcl": {
+   "git_blob_sha256": "a5bdba633670e5a5e25f11e33ddde16476c2332263fcbc004e30fb815865a68b",
+   "built_bytes_sha256": "26b7860df967a5b646976766a8701592dbd2bd2b361230bec09a681c705148eb"
+  },
+  "v2/fpga/g8_board/build.tcl": {
+   "git_blob_sha256": "f661d9bfc83b9dcb8c19cf669f04fb5fcc2516f8610fb89f842f8c1148d48eff",
+   "built_bytes_sha256": "f661d9bfc83b9dcb8c19cf669f04fb5fcc2516f8610fb89f842f8c1148d48eff"
+  }
+ }
+}

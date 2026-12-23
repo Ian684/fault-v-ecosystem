@@ -45,3 +45,7 @@ python -B tests/run_unit_tests.py
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/fuzz_v2_bound.py
 python -B tests/run_job_hal.py --hardware $hw --vivado $vivado --busy
 ```
+
+## Follow-up (2026-12-23)
+
+The hardware project fixed the sample counter and issued both target manifests again. We pin them since [ADR 0058](0058-repin-fixed-firmware.md): no image needs a restart, and `restart_before_samples` is gone from `image.json`.

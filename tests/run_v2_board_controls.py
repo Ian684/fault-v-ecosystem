@@ -10,59 +10,62 @@
   hops of input proves unread records existed at the reset. (OUT_CRC covers all written words, so it is not judged
   against the words read.) The first attempt 012758Z (kept) judged OUT_COUNT as words read and lost the runner's
   exit code to local shell expansion.
-- lock_contention (SDK07): the board lock /run/lock/fault-v-board.lock is held by another process; the runner must
-  refuse without creating a receipt (so it never reached the PL).
+- lock_contention (SDK07): the runner's board lock is held by another process; the runner must refuse without creating
+  a receipt (so it never reached the PL). There is no log of a refused run, so the control names the log of the normal
+  run right after it.
 - deadline (SDK07): the SDK bundle with one more result than the program produces; the runner must stop at its
   deadline with end ok=false "deadline after N results" (N = what the program produced, PL identity checked, no
   boot record), leaving the SoC in reset.
 After each control the normal SDK case runs again and must pass (recovery). Judged only against the references
 of tests/run_v2_board.py (stream_v2, the SDK oracle), never against the runner's own claims.
-Usage: python tests/run_v2_board_controls.py
+Runs through the owner's root shell (ADR 0044). Usage: python tests/run_v2_board_controls.py
 """
+import argparse
 from datetime import datetime, timezone
 import json
 import subprocess
 from uuid import uuid4
 
-from run_v2_board import (HOST, KEY, REMOTE_FOLDER, ROOT, RUNNER, RUNNER_SHA256, SSH, TARGET, audit, bundle, linux, plan, safe,
-                          records, remote, sha)
+import board_relay
+from run_v2_board import (REMOTE_FOLDER, ROOT, RUNNER, RUNNER_SHA256, TARGET, audit, bundle, new_folder, plan, records, remote,
+                          safe, send, sha)
 
-LOCK = "/run/lock/fault-v-board.lock"
-# The hardened runner names the refusal; runner 3c6af13f (2026-12-11 receipt) printed the generic file-access text.
-BUSY_MESSAGE = ("fv2_board_run: rejected: file access failed" if RUNNER_SHA256.startswith("3c6af13f")
-                else "fv2_board_run: rejected: board is busy")
+LOCK = "/run/fv2-board/lock"                             # LOCK_PATH of the runner
+BUSY_MESSAGE = "fv2_board_run: rejected: board is busy"
 READ_HOPS = 10
 
 
-def upload(local, label):
-    code, out, _ = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
-    folder = out.strip()
-    if code or not REMOTE_FOLDER.fullmatch(folder):
-        raise ValueError("cannot create a remote folder")
-    copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(local)}/{name}" for name in
-                             ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
-                            capture_output=True, timeout=300)
-    if copied.returncode:
-        raise ValueError(f"{label}: upload failed")
-    return folder
+def run_runner(local, name, prefix="", timeout=900):
+    """Upload one bundle and run it: exit code, output and the runner's receipt (None if it wrote none)."""
+    folder, name = new_folder(), safe(name)
+    try:
+        send(local, folder)
+        code, out, err = remote(f"{prefix}sudo -n /usr/bin/python3 {RUNNER} {safe(folder, REMOTE_FOLDER)} {name} --program",
+                                timeout=timeout)
+        exists, raw, _ = remote(f"test -f /var/lib/fv2-board/{name} && cat /var/lib/fv2-board/{name}")
+    finally:
+        remote(f"rm -r -- {safe(folder, REMOTE_FOLDER)}")
+    return code, out + err, (raw if exists == 0 else None)
 
 
-def run_runner(folder, name, prefix="", timeout=900):
-    folder, name = safe(folder, REMOTE_FOLDER), safe(name)
-    code, out, err = remote(f"{prefix}sudo -n /usr/bin/python3 {RUNNER} {folder} {name} --program; echo rc=\\$?",  # \$: WSL's shell would expand $? locally
-                            timeout=timeout)
-    rc = int(out.strip().rsplit("rc=", 1)[1]) if "rc=" in out else None
-    exists, raw, _ = remote(f"test -f /var/lib/fv2-board/{name} && cat /var/lib/fv2-board/{name}")
-    remote(f"rm -r -- {folder}")
-    return rc, out, err, (raw if exists == 0 else None)
+def header(run_id):
+    """What the release checker wants to know about a control run on the board."""
+    if not board_relay.enabled():
+        raise SystemExit("this control needs the relay to the owner's root shell (docs/RUNBOOK.md)")
+    lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
+    entry = next(item for item in lock["v2_targets"] if item["id"] == TARGET)
+    return {"run_id": run_id, "exit": 1, "kind": "control", "evidence_level": "BOARD_MEASURED", "target": TARGET,
+            "target_status": entry["status"], "contract_sha256": entry["contract_sha256"],
+            "hardware_commit": entry["hardware_commit"], "runner": RUNNER,
+            "authorization": "ADR 0044: relay through the owner's root Jupyter shell; owner approval per session"}
 
 
 def main():
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     run_id = datetime.now(timezone.utc).strftime("k8-v2-board-controls-%Y%m%dT%H%M%SZ-") + uuid4().hex[:8]
     evidence, scratch = ROOT / "evidence" / run_id, ROOT / ".tooling" / run_id
+    report = {**header(run_id), "acceptance_rows": ["INT07", "SDK07"], "controls": {}}
     evidence.mkdir()
-    report = {"run_id": run_id, "exit": 1, "evidence_level": "BOARD_MEASURED", "target": TARGET,
-              "acceptance_rows": ["INT07", "SDK07"], "runner": RUNNER, "controls": {}}
     failures = []
     try:
         code, out, _ = remote(f"sha256sum {RUNNER}; date -u +%Y-%m-%dT%H:%M:%SZ")
@@ -82,7 +85,7 @@ def main():
             local = scratch / f"normal-{label}"
             files = bundle(local, mode, rtl, inputs, results)
             name = f"{run_id}-normal-{label}.jsonl"
-            rc, out, err, raw = run_runner(upload(local, label), name)
+            rc, _, raw = run_runner(local, name)
             (evidence / f"normal-{label}.jsonl").write_text(raw or "", encoding="utf-8", newline="\n")
             events = [json.loads(line) for line in (raw or "").splitlines() if line.strip()]
             found = audit("sdk", case, events, expect, files, inputs, mode) if events else {"verdict": "FAIL"}
@@ -95,7 +98,7 @@ def main():
         local = scratch / "reset_boundary"
         files = bundle(local, mode, rtl, inputs, results)
         name = f"{run_id}-reset_boundary.jsonl"
-        rc, out, err, raw = run_runner(upload(local, "reset_boundary"), name)
+        rc, _, raw = run_runner(local, name)
         (evidence / "reset_boundary.jsonl").write_text(raw or "", encoding="utf-8", newline="\n")
         events = [json.loads(line) for line in (raw or "").splitlines() if line.strip()]
         boots = [e for e in events if e["event"] == "boot"]
@@ -127,20 +130,20 @@ def main():
         local = scratch / "lock_contention"
         files = bundle(local, mode, rtl, inputs, results)
         name = f"{run_id}-lock.jsonl"
-        folder = upload(local, "lock")
-        holder = f"(flock -n {LOCK} sleep 20 &) ; sleep 2; flock -n {LOCK} true && echo lock_free || echo lock_held; "
-        rc, out, err, raw = run_runner(folder, name, prefix=holder)
+        holder = (f"(flock -n {LOCK} sleep 20 >/dev/null 2>&1 &) ; sleep 2; flock -n {LOCK} true && echo lock_free"
+                  " || echo lock_held; ")
+        rc, out, raw = run_runner(local, name, prefix=holder)
         (evidence / "lock_contention.stdout").write_text(out, encoding="utf-8", newline="\n")
         remote("sleep 20")                                     # let the holder release the lock
         ok = ("lock_held" in out and rc == 2 and BUSY_MESSAGE in out and raw is None)
         report["controls"]["lock_contention"] = {"lock_held_by_other": "lock_held" in out, "runner_exit": rc,
-                                                 "receipt_created": raw is not None,
+                                                 "file": "normal-lock.jsonl", "receipt_created": raw is not None,
                                                  "verdict": "PASS" if ok else "FAIL", "after": normal("lock")}
         # 3. deadline (SDK07)
         local = scratch / "deadline"
         files = bundle(local, mode, rtl, inputs, results + 1)
         name = f"{run_id}-deadline.jsonl"
-        rc, out, err, raw = run_runner(upload(local, "deadline"), name, timeout=600)
+        rc, _, raw = run_runner(local, name, timeout=600)
         (evidence / "deadline.jsonl").write_text(raw or "", encoding="utf-8", newline="\n")
         events = [json.loads(line) for line in (raw or "").splitlines() if line.strip()]
         kinds = [e["event"] for e in events]

@@ -102,6 +102,24 @@ def remote(command, timeout=300):
     return done.returncode, done.stdout.decode("utf-8", "replace"), done.stderr.decode("utf-8", "replace")
 
 
+def new_folder():
+    code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
+    folder = out.strip()
+    if code or not REMOTE_FOLDER.fullmatch(folder):
+        raise ValueError(f"cannot create a remote folder: {err}")
+    return folder
+
+
+def send(local, folder):
+    """Copy one bundle into a folder of new_folder()."""
+    paths = [local / name for name in ("manifest.json", "load.hex", "stream.bin")]
+    if board_relay.enabled():
+        return board_relay.upload(paths, folder)
+    copied = subprocess.run([*SSH, "scp", "-q", *KEY, *map(linux, paths), f"{HOST}:{folder}/"], capture_output=True, timeout=300)
+    if copied.returncode:
+        raise ValueError(f"upload failed: {copied.stderr.decode(errors='replace')}")
+
+
 def words_of(path):
     return [int(line, 16) for line in path.read_text(encoding="ascii").split()]
 
@@ -350,22 +368,10 @@ def main():
             files = bundle(scratch / case, mode, rtl, inputs, results, target, expect.get("rtl_stream"))
             if files["load.hex"] != expect["load_sha256"]:
                 raise ValueError(f"{case}: bundle load list differs from the RTL receipt")
-            code, out, err = remote("mktemp -d /home/xilinx/fv2_run_XXXXXXXX")
-            folder = out.strip()
-            if code or not REMOTE_FOLDER.fullmatch(folder):
-                raise ValueError(f"cannot create a remote folder: {err}")
+            folder = new_folder()
             completed = False
             try:
-                if relay:
-                    board_relay.upload([scratch / case / name for name in ("manifest.json", "load.hex", "stream.bin")],
-                                       folder)
-                    copied = subprocess.CompletedProcess([], 0)
-                else:
-                    copied = subprocess.run([*SSH, "scp", "-q", *KEY, *(f"{linux(scratch / case)}/{name}" for name in
-                                             ("manifest.json", "load.hex", "stream.bin")), f"{HOST}:{folder}/"],
-                                            capture_output=True, timeout=300)
-                if copied.returncode:
-                    raise ValueError(f"upload failed: {copied.stderr.decode(errors='replace')}")
+                send(scratch / case, folder)
                 receipt_name = receipt_file(run_id, index, case)
                 code, out, err = remote(f"sudo -n /usr/bin/python3 {RUNNER} {safe(folder, REMOTE_FOLDER)} {receipt_name}"
                                         " --program", timeout=900)

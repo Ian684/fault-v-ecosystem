@@ -99,6 +99,10 @@ def compile_model(model, hop, P=1, W=16, fw_bytes=2048, cert=None):
         cin = c["cout"]
     if len(convs) > NR - 1:
         raise CompileError("unsupported graph: more conv layers than rings")
+    # ring 0 holds 1-byte frames: a CONV window starts at frame (n+1)*s0 - k0, and its byte offset in ring 0 must be a
+    # multiple of 4 or the sequencer raises sticky ALIGN (fv2_ring_chk misalign). k0 % 4 == 0 is checked above.
+    if convs[0]["s"] % 4:
+        raise CompileError(f"conv0: stride {convs[0]['s']} must be a multiple of 4 (ring 0 byte frames; else ALIGN)")
     S = int(np.prod([c["s"] for c in convs]))
     Wn = model["arch"]["window"]
     if Wn % S:
@@ -212,6 +216,14 @@ def compile_model(model, hop, P=1, W=16, fw_bytes=2048, cert=None):
     cfg = []
     for r, R in enumerate(rings):
         cfg += [(r * 4, R["base"]), (r * 4 + 1, R["C"]), (r * 4 + 2, R["fb"])]
+    # sequencer field widths (fv2_seq: r_fb 8 bits; l_k 16, l_s 8, l_cout 11, l_g 11): reject instead of truncating
+    for r, R in enumerate(rings):
+        if not 0 < R["fb"] < 2 ** 8:
+            raise CompileError(f"ring {r}: frame bytes {R['fb']} do not fit the 8-bit sequencer field")
+    for e, Ly in enumerate(layers):
+        for f, bits in (("k", 16), ("s", 8), ("cout", 11), ("g", 11)):
+            if not 0 <= Ly[f] < 2 ** bits:
+                raise CompileError(f"layer {e}: {f} = {Ly[f]} does not fit the {bits}-bit sequencer field")
     for e, Ly in enumerate(layers):
         b = 0x40 + e * 8
         cfg += [(b, Ly["kind"] | Ly["inp"] << 2 | Ly["out"] << 5 | Ly["relu"] << 8 | Ly["rq"] << 9
@@ -241,6 +253,9 @@ def compile_model(model, hop, P=1, W=16, fw_bytes=2048, cert=None):
     if cert is not None:
         if gap:
             raise CompileError("certified head: flat heads only (ADR-0021)")
+        if H != 16:
+            # the certificate unit has CH = 16 hidden units (fv2_seq parameter CH; S_CDRAIN waits for CH steps)
+            raise CompileError(f"certified head: hidden size {H} != CH = 16 (the sequencer would deadlock in CERT drain)")
         B2 = np.array(f2["bias"], dtype=np.int64)
         tab = []
         X = lambda sel, row, j, d: tab.append((sel << 14 | row << 7 | j, int(d) & 0xFFFFFFFF))

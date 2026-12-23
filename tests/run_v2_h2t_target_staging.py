@@ -23,7 +23,7 @@ MANIFEST_PATH = "v2/contracts/fv2-pynq-h2t-k4_62.target.json"
 BUILD = "v2/fpga/h2t_board/out/H2T5_K4_62_main"
 STAGING = ROOT / "contracts/staging/fv2-pynq-h2t-k4_62.target.json"
 DEFAULT = ROOT / "contracts/fv2-pynq-k4_75.target.json"
-DEFAULT_SHA256 = "a77f2a9a8297c2d899c46ae62a6fc637250f65e28e4bff910ce3f887db502855"
+DEFAULT_SHA256 = "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25"
 ADR = "v2/docs/research/ADR/ADR-0035-h2t-board-target.md"
 SHARED_MAP = ("imem", "dmem", "scratchpad", "program_status", "sequencer_mmio", "stream_io")
 
@@ -74,7 +74,7 @@ def main():
         check("identity", (manifest["schema"], manifest["id"], manifest["status"]) ==
               ("fv2-target-manifest/1.0.0", TARGET, "APPROVED"), manifest["status"])
         approval = manifest["owner_approval"]
-        check("owner-approval", approval["approved"] is True and approval["date"] == "2026-12-19"
+        check("owner-approval", approval["approved"] is True and approval["date"] == "2026-12-23"
               and "ADR-0035" in approval["note"] and "opt-in" in approval["note"], approval["note"])
         adr = blob(commit, ADR)
         check("approval-adr-bound", sha(adr) == manifest["bound_files"]["decision"][ADR], ADR)

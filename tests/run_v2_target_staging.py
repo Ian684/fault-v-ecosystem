@@ -64,10 +64,10 @@ def main():
         check("identity", (manifest["schema"], manifest["id"], manifest["status"]) ==
               ("fv2-target-manifest/1.0.0", "fv2-pynq-k4_75", "APPROVED"), manifest["status"])
         approval = manifest["owner_approval"]
-        check("owner-approval", approval["approved"] is True and approval["date"] == "2026-12-10"
-              and "ADR-0029" in approval["note"], approval["note"])
+        check("owner-approval", approval["approved"] is True and approval["date"] == "2026-12-23"
+              and "ADR-0029" in approval["note"] and "ADR-0038" in approval["note"], approval["note"])
         adr = [line for line in git("show", "--name-only", "--format=", commit, binary=False).splitlines()
-               if "ADR-0029" in line]
+               if "ADR-0038" in line]
         check("approval-adr-in-commit", len(adr) == 1, adr)
 
         hardware_commit = manifest["hardware_commit"]

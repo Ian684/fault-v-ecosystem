@@ -307,7 +307,6 @@ def compile_v2(args, entry, manifest):
     image = {"target": entry["id"], "contract_sha256": entry["contract_sha256"], "target_status": entry["status"],
              "model_source_sha256": ir["source_sha256"], "variant": args.variant, "firmware_flags": flags,
              "hop": args.hop, "epoch_at": epoch_at, "classes": ir["classes"], "imem_words": program_words,
-             "restart_before_samples": lower_v2.restart_before(ir, args.variant),
              "output_record": manifest["stream"]["output_record"],
              "host_feed": [list(item) for item in ranges], "load_sha256": sha((out / "load.hex").read_bytes())}
     (out / "image.json").write_text(json.dumps(image, indent=2) + "\n", encoding="ascii")

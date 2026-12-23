@@ -135,14 +135,14 @@ def main():
         manifest = read_json((CONTRACTS / entry["manifest"]).read_bytes())
         report.update(hardware_commit=entry["hardware_commit"], contract_sha256=entry["contract_sha256"],
                       target_status=entry["status"])
-        reference, stream, classes, hops = board.nn_reference(CASE)
+        reference, stream, classes, hops, *_ = board.nn_reference(CASE)
         nn = board.receipt(board.NN_RUN)
         if sha(json.dumps(reference).encode()) != nn["models"][CASE]["reference_sha256"]:
             raise ValueError("recomputed reference differs from the RTL receipt")
         record = classes + 2
         expected = [w for h, (logits, best, _) in enumerate(reference)
                     for w in [0xF2000000 | h, *(v & 0xFFFFFFFF for v in logits), best]]
-        source = ROOT / ".tooling" / board.NN_RUN / CASE
+        source = ROOT / "evidence" / board.NN_RUN / CASE
         if board.words_of(source / "stream.hex") != stream:
             raise ValueError("RTL stream differs from the recomputed stream")
         for name in ("load_addr.hex", "load_word.hex", "stream.hex"):

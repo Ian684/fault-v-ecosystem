@@ -208,7 +208,8 @@ def main():
                 boots.append({"words": len(words), "status": status, "equals_expected": matches,
                               "first_difference": first, "hardware_abort_info": None if info is None else f"{info:08x}",
                               "words_sha256": sha(b"".join(v.to_bytes(4, "little") for v in words))})
-            for name in ("gcc.stdout", "gcc.stderr", "verilator-run.stdout", "verilator-run.stderr"):
+            inputs = ("load_addr.hex", "load_word.hex", "stream.hex") if work.name == "hal" else ()     # for the board run
+            for name in ("gcc.stdout", "gcc.stderr", "verilator-run.stdout", "verilator-run.stderr", *inputs):
                 if (work / name).exists():
                     target = evidence / work.name / name
                     target.parent.mkdir(parents=True, exist_ok=True)

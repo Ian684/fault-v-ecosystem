@@ -68,7 +68,7 @@ python fv.py cc run build/firmware.fvp --target fv1-asic-core
 
 ## Fault-V 2.0
 
-`fv v2 compile` takes the same ONNX or native network and writes an image for the 2.0 sequencer: `model.json`, `fv2_model.h`, `load.hex` and `image.json`. The lowering and the streaming firmware are the hardware project's own files, vendored byte for byte in `v2_bound` and `v2_bound_h2t` and bound by the locked manifest: do not edit them. Variants are `state`, `fast_gap`, `epoch` and `dense`; certified heads and software state are refused because the locked target does not provide them.
+`fv v2 compile` takes the same ONNX or native network and writes an image for the 2.0 sequencer: `model.json`, `fv2_model.h`, `load.hex` and `image.json`. The lowering and the streaming firmware are the hardware project's own files, vendored byte for byte in `v2_bound` and bound by the locked manifests of both targets: do not edit them. Variants are `state`, `fast_gap`, `epoch` and `dense`; certified heads and software state are refused because the locked target does not provide them.
 
 ```sh
 python -B fv.py v2 compile model.onnx --hop 64 --variant state --output-dir build/v2 --target fv2-pynq-k4_75
@@ -76,7 +76,7 @@ python -B fv.py v2 compile model.onnx --hop 64 --variant state --output-dir buil
 
 `fv v2 sim build/v2 --input samples.hex` runs the image in FaultSim: the bound firmware instruction by instruction, with a functional sequencer. It prints the output words, the logits and class of every hop, and a sequencer error if there was one. The words are the same as in RTL (`tests/run_v2_nn.py`) and on the board (`fv v2 board-prepare`); cycles are not modelled. [Module port](../../docs/adr/0023-v2-module-port.md)
 
-`image.json` gives `restart_before_samples`. `null` means that the stream may run for ever. The firmware counts samples in 32 bits, so `fast_gap`, and every network whose total stride is not a power of two, must be restarted before 2^32 samples (74 hours at 16 kHz). After that `fast_gap` gives wrong classes without an error. [ADR 0050](../../docs/adr/0050-gate-tests-and-sequencer-model.md)
+A stream may run for ever: the bound firmware counts its samples in 32 bits, but its answers stay exact when that counter goes back (`tests/fuzz_v2_bound.py`). [ADR 0058](../../docs/adr/0058-repin-fixed-firmware.md)
 
 ### Proof for every input
 

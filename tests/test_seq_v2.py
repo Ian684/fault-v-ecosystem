@@ -28,14 +28,14 @@ LENGTH, RANGE, OVERLAP = 1, 2, 3
 
 class CompiledModelTests(unittest.TestCase):
     def simulate(self, loads, stream, classes, target=TARGET, **options):
-        entry, _ = fv.staged_v2_target(target, False)
+        entry, _ = fv.staged_v2_target(target, True)
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             (folder / "image.json").write_text(json.dumps({"target": target, "contract_sha256": entry["contract_sha256"],
                                                            "classes": classes}))
             (folder / "load.hex").write_text("".join(f"{addr:08x} {word:08x}\n" for addr, word in loads))
             (folder / "input.hex").write_text(stream)
-            args = dict(action="sim", target=target, allow_staged_target=False, image_dir=folder,
+            args = dict(action="sim", target=target, allow_staged_target=True, image_dir=folder,
                         input=folder / "input.hex", max_steps=None)
             return fv.run_v2(SimpleNamespace(**{**args, **options}))
 
@@ -77,16 +77,12 @@ class CompiledModelTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "does not start a hop record"):
                 hop_records(wrong, ["no", "yes"])
 
-    def test_streams_that_must_restart(self):
-        for kind, stride, limit in (("state", 256, None), ("state", 192, 1 << 32), ("fast_gap", 256, 1 << 32)):
-            self.assertEqual(lower_v2.restart_before({"stride": stride}, kind), limit)
-
 
 class RuleTests(unittest.TestCase):
     """Rings: 0 has eight frames of four bytes, 1 two of four bytes, 2 eight of one byte, 4 four of two bytes; 3 is empty."""
 
     def setUp(self):
-        self.bus = ModelBus(fv.staged_v2_target(TARGET, False)[1])
+        self.bus = ModelBus(fv.staged_v2_target(TARGET, True)[1])
         for word in range(200):
             self.write(word, 0)
         for ring, geometry in {0: (0, 8, 4), 1: (16, 2, 4), 2: (24, 8, 1), 4: (32, 4, 2)}.items():
