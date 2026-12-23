@@ -25,7 +25,12 @@ jobs:
       - run: python -m pip install -r packages/fault-cc/requirements.txt -r packages/fault-debug/requirements.txt
       - name: RISC-V GCC (Linux only; on Windows the tests that build programs are skipped)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-unknown-elf
+        run: |                                              # a package server that hangs: stop and try again
+          for try in 1 2 3; do
+            sudo timeout -k 10 120 apt-get update && sudo timeout -k 10 180 apt-get install -y gcc-riscv64-unknown-elf && exit 0
+            sudo dpkg --configure -a
+          done
+          exit 1
       - run: python -B fv.py contract verify
       - run: python -B tests/run_unit_tests.py --list-skipped
       - name: Install the wheel and compare it with this checkout
