@@ -50,7 +50,8 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 - 要不要把 2.0 的釘選換成新版韌體（`ea5d701` 的兩份目標檔）。建議先不換：現有的實板證據綁在舊版，等下一次上板前再換。
 - 實板見證的回答（ADR 0047）。格式已核准（`owner-approval-20261222-attestation-format`），改題目或欄位就要重新核准。最後一次上板之後，用 `tests/make_board_attestation.py draft` 產生清單給 owner 看完，再請 owner 回答五題、寫一句陳述、附設備紀錄。owner 2026-12-22 先答過五題「是」（`owner-answers-20261222-board-attestation-early`），那份不能拿來用，要重新問。任何人都不可代 owner 填答案。
-- REL03（candidate 驗證）與 REL04（最終發行包）要等實板見證，最後一次 REL05 由 owner 核准。FINAL_REPORT 還寫著 76 PASS，要更新並由 owner 重新核准。
+- 見證之後的順序（2026-12-23 在 `273b39f` 上演練通過）：`make_board_attestation.py record`；REL03 改為 PASS；更新 FINAL_REPORT（現在還寫著 76 PASS）並由 owner 核准一次，因為它在發行包裡；提交後用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 產生發行包，REL04 改為 PASS。push 和發布要另外核准。
+- FINAL_REPORT 的更新稿和見證表格在 `.tooling/final-report-20261223/`、`.tooling/attestation-20261223/`（不在 Git 裡）。2026-12-23 讀出的設備紀錄在 `E:/Codex/board-archive-20261223-lab04/device-record.txt`。
 - 下一次上板的同意。中繼 agent 用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
 
 ### C. ecosystem 可以自己做的小項目（非必要）

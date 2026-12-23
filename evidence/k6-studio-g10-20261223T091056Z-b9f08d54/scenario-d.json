@@ -1,0 +1,427 @@
+{
+  "policy": {
+    "run": "k8-g6-policy-audit-20261207T090757Z-cf0975cf",
+    "commit": "072a43f3a1f33f589c3a7bce1f5848f851a5d9bb",
+    "schemes": {
+      "pair": {
+        "head_cycles": {
+          "ALWAYS_FULL": 2147,
+          "CERT_FULL": 5601,
+          "FIXED_CLASS": 5539,
+          "DYNAMIC": 2147
+        },
+        "derived_hop_cycles": {
+          "ALWAYS_FULL": 14590,
+          "CERT_FULL": 18044,
+          "FIXED_CLASS": 17982,
+          "DYNAMIC": 14590
+        },
+        "derived_speedup": {
+          "ALWAYS_FULL": 1,
+          "CERT_FULL": 0.8086,
+          "FIXED_CLASS": 0.8114,
+          "DYNAMIC": 1
+        },
+        "measured_window_counts": {
+          "ALWAYS_FULL": 20,
+          "CERT_FULL": 20,
+          "FIXED_CLASS": 68
+        },
+        "early_exits": 0
+      },
+      "class": {
+        "head_cycles": {
+          "ALWAYS_FULL": 2147,
+          "CERT_FULL": 3010,
+          "FIXED_CLASS": 2948,
+          "DYNAMIC": 2147
+        },
+        "derived_hop_cycles": {
+          "ALWAYS_FULL": 14590,
+          "CERT_FULL": 15453,
+          "FIXED_CLASS": 15391,
+          "DYNAMIC": 14590
+        },
+        "derived_speedup": {
+          "ALWAYS_FULL": 1,
+          "CERT_FULL": 0.9442,
+          "FIXED_CLASS": 0.948,
+          "DYNAMIC": 1
+        },
+        "measured_window_counts": {
+          "ALWAYS_FULL": 20,
+          "CERT_FULL": 20,
+          "FIXED_CLASS": 68
+        },
+        "early_exits": 0
+      }
+    }
+  },
+  "fpga": {
+    "run": "k8-g7-dse-audit-20261207T090349Z-628db0de",
+    "commit": "072a43f3a1f33f589c3a7bce1f5848f851a5d9bb",
+    "total": 13,
+    "valid": {
+      "C01": [
+        9745,
+        "322.4"
+      ],
+      "C02": [
+        9745,
+        "322.4"
+      ],
+      "C03": [
+        9738,
+        "333.6"
+      ],
+      "C04": [
+        9779,
+        "342.6"
+      ],
+      "C06": [
+        9456,
+        "332.0"
+      ],
+      "C07": [
+        13032,
+        "343.7"
+      ],
+      "C08": [
+        12268,
+        "335.0"
+      ],
+      "C09": [
+        9850,
+        "373.9"
+      ],
+      "C13": [
+        9744,
+        "332.5"
+      ]
+    },
+    "frontier": [
+      "C01",
+      "C02",
+      "C06"
+    ]
+  },
+  "g10": {
+    "run": "k5-g10-audit-20261212T062506Z-794d17ec",
+    "hardware_commit": "20e361e99f9f44355050eedb76a7a62f004b4a6c",
+    "evidence_level": "SIM",
+    "records": 1992,
+    "status_counts": {
+      "OK": 1356,
+      "REJECTED_CAPACITY": 330,
+      "NOT_APPLICABLE": 306
+    },
+    "pairs_checked": 178,
+    "pairs_matched_exactly": 137,
+    "pairs_without_numeric_result": 41,
+    "rows": {
+      "R01": {
+        "pair": {
+          "key": [
+            "B6",
+            "B10",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 34.49512667433594,
+          "ci95": [
+            34.39695663570073,
+            34.62958056353117
+          ]
+        },
+        "verdict": "SUPPORTED"
+      },
+      "R02": {
+        "pair": {
+          "key": [
+            "B10",
+            "B9",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 0.9798936965486729,
+          "ci95": [
+            0.9797735448239266,
+            0.9803397328991545
+          ]
+        },
+        "verdict": "NOT_SUPPORTED"
+      },
+      "R03": {
+        "pair": {
+          "key": [
+            "B7",
+            "B10",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 1.0961432459512275,
+          "ci95": [
+            1.0930184168153465,
+            1.1007372418832473
+          ]
+        },
+        "verdict": "NOT_SUPPORTED"
+      },
+      "R05": {
+        "pair": {
+          "key": [
+            "B6",
+            "B10",
+            "kws10_primary_flat",
+            256,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 34.49512667433594,
+          "ci95": [
+            34.39695663570073,
+            34.62958056353117
+          ]
+        },
+        "verdict": "SUPPORTED"
+      }
+    },
+    "r04": {
+      "verdict": "NOT_SUPPORTED",
+      "utilization_verdict": "SUPPORTED",
+      "pareto_verdict": "NOT_SUPPORTED",
+      "fed_utilization": 0.8985865239467545
+    },
+    "mac_per_hop": {
+      "B6": 1461408,
+      "B10": 52384
+    }
+  },
+  "g10_board": {
+    "run": "k8-g10-board-audit-20261212T145559Z-e9875c7f",
+    "hardware_commit": "76ef32fbde99a8f33657fc7f54ef5591af8ae114",
+    "evidence_level": "BOARD_RECORD_REVIEW",
+    "board": "PYNQ-Z2",
+    "build": "K4_50",
+    "bit_sha256": "d2ac044e3fcd87552c8289a328df2a0929aa2d54bac6524cf28ce53db7e16d92",
+    "cell": {
+      "model": "kws10_primary_flat",
+      "hop": 256
+    },
+    "hops": {
+      "B10": 13312,
+      "B7": 13312,
+      "B6": 13312
+    },
+    "sim_l2_equal": {
+      "B10": 13312,
+      "B7": 13312
+    },
+    "pair": {
+      "median": 1.0961432459512275,
+      "ci95": [
+        1.0930184168153465,
+        1.1007372418832473
+      ],
+      "n_units": 30,
+      "n_ok": 30
+    },
+    "r03": "NOT_SUPPORTED"
+  },
+  "g10b": {
+    "hardware_commit": "b52a28558424e7041dd082898687d89ae43bf611",
+    "board_commit": "4bf3529a658fba43091d223b549087f0bd38e31f",
+    "records": 720,
+    "status_counts": {
+      "OK": 720
+    },
+    "units": 30,
+    "rows": {
+      "G10b-R": {
+        "pair": {
+          "key": [
+            "B6",
+            "B10",
+            "ecg5_flat",
+            32,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 18.69251101321586,
+          "ci95": [
+            18.69251101321586,
+            18.69251101321586
+          ]
+        },
+        "verdict": "SUPPORTED"
+      },
+      "G10b-J": {
+        "pair": {
+          "key": [
+            "B7",
+            "B10",
+            "ecg5_flat",
+            32,
+            "l2"
+          ],
+          "n_units": 30,
+          "n_ok": 30,
+          "median": 0.840704845814978,
+          "ci95": [
+            0.840704845814978,
+            0.840704845814978
+          ]
+        },
+        "verdict": "NOT_SUPPORTED"
+      }
+    },
+    "accuracy": {
+      "dataset": "PTB-XL 1.0.3",
+      "records": 1650,
+      "patients": 1481,
+      "windows": 11550,
+      "int8_acc": 0.6767099567099567,
+      "ci95": [
+        0.6560665665857206,
+        0.6963963983045232
+      ],
+      "macro_f1": 0.4538595707333192,
+      "classes": [
+        "NORM",
+        "MI",
+        "STTC",
+        "CD",
+        "HYP"
+      ],
+      "confusion": {
+        "ecg5_flat": [
+          [
+            5831,
+            129,
+            269,
+            152,
+            3
+          ],
+          [
+            865,
+            546,
+            257,
+            122,
+            2
+          ],
+          [
+            720,
+            96,
+            838,
+            39,
+            1
+          ],
+          [
+            472,
+            93,
+            117,
+            601,
+            5
+          ],
+          [
+            312,
+            7,
+            46,
+            27,
+            0
+          ]
+        ],
+        "ecg5_gap": [
+          [
+            5758,
+            210,
+            306,
+            110,
+            0
+          ],
+          [
+            766,
+            685,
+            255,
+            86,
+            0
+          ],
+          [
+            743,
+            145,
+            775,
+            29,
+            2
+          ],
+          [
+            434,
+            111,
+            141,
+            601,
+            1
+          ],
+          [
+            297,
+            15,
+            45,
+            27,
+            8
+          ]
+        ]
+      }
+    },
+    "board": {
+      "bit_sha256": "d2ac044e3fcd87552c8289a328df2a0929aa2d54bac6524cf28ce53db7e16d92",
+      "fclk0_mhz": 50,
+      "hops": {
+        "B10": 4680,
+        "B7": 4680,
+        "B6": 4680
+      },
+      "sim_l2_equal": {
+        "B10": 4680,
+        "B7": 4680
+      },
+      "pair": {
+        "median": 0.840704845814978,
+        "ci95": [
+          0.840704845814978,
+          0.840704845814978
+        ],
+        "n_units": 30,
+        "verdict": "NOT_SUPPORTED"
+      },
+      "x": {
+        "records": 2198,
+        "hops_checked": 342888,
+        "distinct_full_windows": 274750,
+        "class_mismatches": 0,
+        "logit_mismatches": 0,
+        "verdict": "SUPPORTED"
+      }
+    },
+    "overhead": {
+      "ecg_cells": 720,
+      "ecg_hops": 52560,
+      "speech_cells": 15,
+      "report_values": 63
+    },
+    "runs": {
+      "sim": "k5-g10b-audit-20261221T111136Z-1d95988b",
+      "accuracy": "k5-g10b-accuracy-20261221T123512Z-29503649",
+      "board": "k8-g10b-board-audit-20261221T130748Z-0c4e47f1",
+      "overhead": "k8-lab11-overhead-audit-20261221T141803Z-cf7cb45b"
+    }
+  }
+}
