@@ -34,9 +34,10 @@ def run(module, verbose):
         text, code = decoded(exc.stdout) + "\ntimed out after 600 s", 1
     ran = re.findall(r"^Ran (\d+) tests? in", text, re.M)
     skipped = re.findall(r"^OK \(.*skipped=(\d+)", text, re.M)
-    count = int(ran[-1]) if ran else 0
-    return {"module": module, "passed": code == 0 and count > 0, "tests": count,
-            "skipped": int(skipped[-1]) if skipped else 0, "names": SKIPPED.findall(text),
+    count, skips = (int(found[-1]) if found else 0 for found in (ran, skipped))
+    # A class that its setUpClass skips counts as one skip and no test.
+    return {"module": module, "passed": code == 0 and count + skips > 0, "tests": count,
+            "skipped": skips, "names": SKIPPED.findall(text),
             "seconds": time.perf_counter() - start, "text": text}
 
 

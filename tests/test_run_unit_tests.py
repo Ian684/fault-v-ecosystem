@@ -18,7 +18,10 @@ MODULES = {"test_a_good.py": HEAD + "sys.path.append('added by a')\n",
            "test_d_empty.py": "",
            "test_e_skips.py": HEAD + "self.skipTest('no board')\n",
            "test_f_skips.py": "import unittest\n\n\n@unittest.skip('no \u677f\u5b50')\nclass T(unittest.TestCase):\n"
-                              "    def test_a(self):\n        \"\"\"First line.\"\"\"\n\n    def test_b(self):\n        pass\n"}
+                              "    def test_a(self):\n        \"\"\"First line.\"\"\"\n\n    def test_b(self):\n        pass\n",
+           # unittest counts no test at all when setUpClass skips the class
+           "test_g_skips.py": "import unittest\n\n\nclass T(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                              "        raise unittest.SkipTest('no WSL')\n\n    def test(self):\n        pass\n"}
 
 
 class RunnerTests(unittest.TestCase):
@@ -44,6 +47,9 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("Ran 2 tests in 2 modules", text)
         self.assertIn("skipped 1\nOK\n", text)
         self.assertNotIn("SKIPPED", text)
+        code, text = self.suite(["test_g_skips.py"], "--list-skipped")
+        self.assertEqual(code, 0)
+        self.assertIn("SKIPPED test_g_skips.T: 'no WSL'", text)
 
     def test_every_skipped_test_is_named_with_its_reason(self):
         code, text = self.suite(["test_a_good.py", "test_e_skips.py", "test_f_skips.py"], "--list-skipped")
