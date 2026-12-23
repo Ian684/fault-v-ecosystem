@@ -1,0 +1,18 @@
+{
+  "run_id": "owner-approval-20261223-lab04-registration",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-23T05:04:39.070139+00:00",
+  "decision_record": "docs/adr/0052-lab04-registration.md",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-23",
+  "question": "你要核准 LAB04 的登記（雜湊開頭 `e88da2bb`），讓我打開 30 位病患的測試資料、跑 B3 到 B5 的模擬嗎？",
+  "shown_to_owner": "**B3、B4、B5 的模擬約 1.5 到 2 小時，程式都寫好了，你核准就能跑。** 時間幾乎都花在 B3，B4 不到 10 分鐘，B5 約 2 分鐘。\n\n全部都做的話，久的是上板和 B0：\n\n| | 模擬 | 上板 |\n|---|---|---|\n| B3、B4、B5 | 約 1.5 到 2 小時 | 三個核心各要做一個 bitstream，準備約 3 到 5 小時，再加一次你在場的上板 |\n| B0、B1、B2 | 先花約 2 小時寫程式、試跑、登記。B1 加 B2 跑約 1 小時，B0 跑約 18 小時 | 三個可以共用一個 bitstream，但也要重新做 |\n\n- **B0 可以縮短**：照 G10 的做法，每位病患只跑 10 步，約 2.5 小時。\n- **這些數字有多準**：B3 到 B5 的模擬時間是用試跑的速度算的。B0 到 B2 是從軸承資料換算，誤差會比較大。寫程式和準備上板的時間只是我的估計。\n\n**更正上一則的一句話**：我說 B4、B5 換成真的記憶體可能會更慢。這對晶片上的 SRAM 成立，但板子上的記憶體可以做到和模擬一樣，都是晚一個週期回應。所以上板的週期數應該和模擬相同，多半只是再確認一次。\n\n我建議這樣排：\n1. 先核准現在的登記，跑完 B3 到 B5，LAB04 就不會延後。\n2. B0 到 B2 另外登記一次，接著跑。\n3. 上板放最後。硬體端還要用板子測修好的韌體。\n\n【影響 ecosystem】沒有改任何檔案，釘選和契約都不變。\n\n你要核准 LAB04 的登記（雜湊開頭 `e88da2bb`），讓我打開 30 位病患的測試資料、跑 B3 到 B5 的模擬嗎？請回「核准登記」，想連 B0 到 B2 一起做就回「核准，加做 B0–B2」。",
+  "shown_utc": "2026-12-23T04:59:59.643Z",
+  "owner_message_utc": "2026-12-23T05:02:43.771Z",
+  "owner_messages": [
+    "都做，但希望今天可以跑完"
+  ],
+  "repository_head_at_approval": "010a513f780074740c966c6b4ed82a032145f2bc",
+  "approves_registration_sha256": "e88da2bb935be69b7c01ccaf6a2fa3c3a92d84557aa88f7da3acc8b63c309209",
+  "note": "The question names this contract, the test data of the 30 patients and the simulations of B3 to B5. The owner answered \"do all of it\", so the contract is approved as it stands, with its three proposals. The same words also order B0 to B2 and the board, which this contract does not cover: they need a registration of their own, and this receipt approves none."
+}
