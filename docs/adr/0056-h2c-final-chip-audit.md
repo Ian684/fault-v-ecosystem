@@ -51,6 +51,8 @@ The unit tests of `layout_compare.py` write their own small netlists and GDS fil
 1. The hardware's own proof that the wrapper contains the core used the netlist of routing run `h2c_r106`, not the signed-off netlist of so3. Our comparison used the signed-off one and found no difference.
 2. The SRAM in the chip is not the unchanged OpenRAM macro. One strip of met2 (0.14 x 42.62 um) in `control_logic_r` is missing. A script of week 25 (`trim_orphan_macro.py`) removed it because it is connected to nothing. The H2C documents name the changed file but do not mention the change.
 
+The hardware side answered both on the same day (its commit `d773ce5`, folder `p5_h2c_identity_20261223T051457Z_bb27e8`). It compared the two netlists: the same 116,562 cells with signal pins and the same nets, only fill, decoupling and tap cells differ. Its H2C documents now name the missing strip, with the same position and size that our layout comparison found.
+
 ## Limits
 
 - The chip cannot be submitted as it is, because of the OpenRAM macros.

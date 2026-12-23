@@ -238,6 +238,31 @@ wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B t
 wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_lab04_registered.py --verify evidence/$runId
 ```
 
+The other baselines and the board ([ADR 0057](adr/0057-lab04-own-cores-and-board.md)): `contracts/lab04_extension.json` adds B0, B1 and B2 in simulation and all six baselines on the PYNQ-Z2. It needs the finished LAB04 run. Rehearse the whole chain first; that uses a few hops of the tune fold and no board. The simulations then take about an hour, the four bitstreams about 40 minutes with 3 GB of memory.
+
+```powershell
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/rehearse_lab04_board.py
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_lab04_own.py --run --jobs 7
+python -B tests/run_lab04_bitstreams.py --vivado D:/Xilinx/Vivado/2022.2/bin
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/make_lab04_board_bundle.py --simulated evidence/$ownRun --bitstreams evidence/$buildRun $bundle
+```
+
+Board session, only with the owner's approval: copy the bundle into the `serve` folder of `tests/board_relay.py` and start that server; it only moves files here. In the owner's root terminal in Jupyter:
+
+```bash
+mkdir /root/lab04 && cd /root/lab04 && curl -sfO http://192.168.2.1:48232/SHA256SUMS && sha256sum SHA256SUMS   # compare with the host
+for f in $(awk '{print $2}' SHA256SUMS); do curl -sfO http://192.168.2.1:48232/$f; done; sha256sum -c SHA256SUMS
+nohup python3 host.py out > host.log 2>&1 &              # about 25 minutes; host.log gets one line for each baseline
+tar czf lab04-out.tgz out host.log && sha256sum lab04-out.tgz && curl -T lab04-out.tgz http://192.168.2.1:48232/
+rm -r /root/lab04                                        # after the host has the archive with the same hash
+```
+
+Stop the server, unpack the archive and audit it:
+
+```powershell
+wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/audit_lab04_board.py --receipts $out --bundle $bundle --approval $words
+```
+
 INT05: the H2C chip is final. Two scripts check it, each in under a minute; the names of the receipts are at the top of each file. After a change of `tests/layout_compare.py`, of the receipts or of the frozen archive, run both. The second one needs about 6 GB of memory for a short time.
 
 ```powershell
