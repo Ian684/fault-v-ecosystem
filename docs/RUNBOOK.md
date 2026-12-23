@@ -8,7 +8,8 @@ Used on 2026-12-19 instead of the SSH key and sudo rule. The owner signs in to t
 1. Host: `FV_BOARD_RELAY_DIR=<scratch>/relay python -B tests/board_relay.py --host 192.168.2.1 --port 48232`
    (writes a random `key` and serves `agent.py`). `python -B tests/make_board_session.py --out <stage> --relay
    http://192.168.2.1:48232` stages the runner, both bitstreams, the HWH files and `relay_install.sh`; copy
-   `<stage>/relay/*` into `<relay>/serve`.
+   `<stage>/relay/*` into `<relay>/serve`. Take a new `<relay>` folder for each session: a used one still holds its old
+   jobs, and the board refuses them under the new key.
 2. Board root shell: type the line that `make_board_session.py --relay` printed. It checks the installer's hash, downloads
    the files, checks each one, refuses if an earlier session was not removed, and installs the runner to `/usr/local/sbin/fv2_board_run.py` and the bitstreams to
    `/usr/local/share/fv2-board/` and `/usr/local/share/fv2-board/h2t/`, then start the agent with the line that
