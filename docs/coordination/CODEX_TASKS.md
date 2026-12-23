@@ -29,8 +29,10 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 ../Fault_V2_Diamond/venv/Scripts/python.exe -B tests/audit_g10_board.py ...   # 需 scipy 的稽核用硬體 venv
 ```
 
-乾淨 checkout 發行流程：`git worktree add --detach .tooling/release-<commit>`，再跑
-`.tooling/fault-debug-env/Scripts/python.exe -B tests/run_release_profile.py --checkout .tooling/release-<commit> --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin --spec <spec>`。
+乾淨 checkout 發行流程（ADR 0055，約 10 分鐘，不碰板子）：先 `git clone -q --shared --no-checkout E:/Codex/fault-v-ecosystem <C: 上的新資料夾>`，
+在裡面 `git checkout -q --detach <commit>`（約 25 秒；放在 E: 要很多分鐘），再跑
+`.tooling/fault-debug-env/Scripts/python.exe -B tests/run_release_profile.py --checkout <那個資料夾> --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin --spec <spec>`。
+改了 `fault_v_job.h`、排程器或 FaultOS 範例，要先在 WSL 跑 `tests/run_v1_timed.py --faultos`，把新的 run ID 寫進 `OS_RTL`。
 
 ## 剩下的任務
 

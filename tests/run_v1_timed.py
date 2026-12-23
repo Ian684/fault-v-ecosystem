@@ -10,7 +10,8 @@ Then known errors are put into the simulator. The run fails unless the random pr
 
   wsl -d Ubuntu-D -u anton --cd /mnt/e/Codex/fault-v-ecosystem --exec python3 -B tests/run_v1_timed.py
       [--programs 120] [--seed N] [--jobs 4] [--trial]       about 1 minute
-      --networks [--jobs 4] [--trial]                        the four networks, about 5 minutes
+      --networks [--jobs 4] [--trial]                        the four networks, about 2 minutes
+      --faultos [--trial]                                    the FaultOS application of `fv os build`, about 1 minute
 """
 import argparse
 from collections import Counter
@@ -48,6 +49,7 @@ MMIO = PROFILE["mmio"]
 NETWORKS = ("kws10_primary_flat", "kws10_gap", "pu3_flat", "pu3_gap")           # the longest first
 ONNX = ROOT / "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
 HOST = "k3-cc-native-20261204T094530Z-81baa670"     # the answers of the independent reference
+MODEL_FIT = "k4-os-model-fit-20261204T100125Z-30784f6b"     # the two trained classifiers of the FaultOS application
 
 # Random programs. x1 and x2 point to 768 bytes of DMEM and of scratch: one third for each engine and one for the CPU.
 DMEM, SCRATCH, IO = 0x10000000, 0x10010000, 0x20000000
@@ -420,6 +422,26 @@ def compare_networks(pool, program, folder, out):
     return rows
 
 
+def compare_faultos(pool, program, folder, out):
+    """Two classifiers and a third task on one scheduler. The application compares every logit with the answers of the host."""
+    app = Path(folder) / "faultos"
+    subprocess.run([sys.executable, "-B", ROOT / "fv.py", "os", "build", "--target", "fv1-asic-core", "--models",
+                    ROOT / "evidence" / MODEL_FIT / "receipt.json", "--output-dir", app], check=True, capture_output=True, timeout=300)
+    from firmware import inspect
+    raw = (app / "firmware.fvp").read_bytes()
+    _, rom = inspect(raw, PROFILE, LOCK)
+    words = [int.from_bytes(rom[i:i + 4], "little") for i in range(0, len(rom), 4)]
+    (lines, records), expected = pool.map(network_part, [(part, "faultos", words, b"", 1, program, folder) for part in ("rtl", "model")])
+    found = differences(expected, records)
+    if (records[0]["uart"], records[0]["program_status"], records[0]["gpio"], records[0]["cause"]) != (b"I".hex(), 1, 7, 9):
+        found.append("the application reports an error")
+    (out / "faultos.rtl.txt").write_text("\n".join(lines) + "\n", encoding="ascii")
+    (out / "firmware.fvp").write_bytes(raw)
+    steps = expected.pop("steps")
+    return {"package_sha256": sha256(raw).hexdigest(), "boots": len(records), **expected,
+            "hashes_compared": len(records) * (len(steps) + 1), "differences": found}
+
+
 def compare_programs(pool, program, folder, out, seeds):
     runs = list(pool.map(compare_random, [(seed, program, folder) for seed in seeds]))
     rows = [row for row, _ in runs]
@@ -444,7 +466,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--programs", type=int, default=120)
     parser.add_argument("--seed", type=int, default=SEED)
-    parser.add_argument("--networks", action="store_true", help="the four frozen networks instead of random programs")
+    programs = parser.add_mutually_exclusive_group()
+    programs.add_argument("--networks", action="store_true", help="the four frozen networks instead of random programs")
+    programs.add_argument("--faultos", action="store_true", help="the FaultOS application instead of random programs")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--trial", action="store_true", help="keep no evidence")
     args = parser.parse_args()
@@ -465,6 +489,9 @@ def main():
                 if args.networks:
                     result["networks"] = compare_networks(pool, program, tmp, out)
                     failed = any(row["differences"] for row in result["networks"].values())
+                elif args.faultos:
+                    result["faultos"] = compare_faultos(pool, program, tmp, out)
+                    failed = bool(result["faultos"]["differences"])
                 else:
                     found, failed = compare_programs(pool, program, tmp, out, range(args.seed * 1000, args.seed * 1000 + args.programs))
                     result.update(found)
@@ -477,7 +504,10 @@ def main():
             sources = [Path(__file__).resolve(), BENCH, *(ROOT / "tests" / name for name in ("audit_v1_timed.py", "isa_cases.py")),
                        *(ROOT / "packages/fault-sim" / name for name in ("v1_timed.py", "v1_cycles.py", "soc.py", "core.py", "bus.py", "custom.py")),
                        *(ROOT / "packages/fault-cc" / name for name in ("deploy.py", "native.py", "native_engine.c", "native_onnx.py")),
-                       *(ROOT / "packages/fault-nn" / name for name in ("fault_nn_v1.c", "fault_nn_v1.h", "fault_nn.c", "fault_nn.h"))]
+                       *(ROOT / "packages/fault-nn" / name for name in ("fault_nn_v1.c", "fault_nn_v1.h", "fault_nn.c", "fault_nn.h")),
+                       *(ROOT / "packages/fault-os" / name for name in ("build_app.py", "fault_os.c", "fault_os.h", "fault_os_job.c",
+                                                                        "fault_os_job.h")),
+                       ROOT / "packages/fault-sdk/fault_v_job.h", ROOT / "examples/cooperative-runtime/inference.c"]
             result["software_sha256"] = {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest() for p in sources}
             result["files_sha256"] = {p.relative_to(out).as_posix(): sha256(p.read_bytes()).hexdigest()
                                       for p in sorted(out.rglob("*")) if p.is_file()}

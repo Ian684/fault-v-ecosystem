@@ -56,8 +56,11 @@ class ReleaseProfileTests(unittest.TestCase):
                  "compile-v2": ({}, b"x", "differs from the RTL-verified one or is not proven"),
                  "prove-v2": ({"result": "NOT_PROVEN"}, None, "or is not proven"),
                  "os-build": ({"package_sha256": "x"}, None, "FaultOS package differs"),
-                 "os-sim": ({"halt": [1]}, None, "did not complete in FaultSim")}
+                 "os-sim": ({"halt": [1]}, None, "did not complete in FaultSim"),
+                 "os-sim ": ({"retirements": 1}, None, "does not run as it did"),
+                 "os-sim  ": ({"timing": {"cycles": 1}}, None, "does not run as it did")}
         for step, (change, file, reason) in wrong.items():
+            step = step.strip()
             with self.subTest(step):
                 shutil.rmtree(self.evidence)
                 self.evidence.mkdir()
@@ -92,6 +95,8 @@ class ReleaseProfileTests(unittest.TestCase):
         archive(HOST, "receipt.json")
         archive(profile.ENGINE, "receipt.json", "pu3_gap/gpio-input.bin")
         archive(profile.V2_CASE[0], "receipt.json")
+        archive(profile.OS_RTL, "receipt.json")
+        system = json.loads((self.evidence / profile.OS_RTL / "receipt.json").read_bytes())["faultos"]
         rtl = json.loads((self.evidence / profile.ENGINE / "receipt.json").read_bytes())["networks"]["pu3_gap"]
         case = json.loads((self.evidence / profile.V2_CASE[0] / "receipt.json").read_bytes())["models"]["pu3_gap"]
         load = b"a load list\n"
@@ -113,8 +118,9 @@ class ReleaseProfileTests(unittest.TestCase):
                       ("clock-pu3_gap", {"logits": rtl["logits"], "timing": {"gpio_1_to_2_cycles": rtl["windows"]}}),
                       ("compile-v2", {"imem_words": 1}, ("--output-dir", "load.hex", load)),
                       ("prove-v2", {"result": "PROVEN", "load_sha256": case["load_sha256"], "claim": "every input"}),
-                      ("os-build", {"package_sha256": profile.OS_PACKAGE}),
-                      ("os-sim", {"halt": [9], "output": {"uart_data": 73, "program_status": 1}, "retirements": 10}),
+                      ("os-build", {"package_sha256": system["package_sha256"]}),
+                      ("os-sim", {"halt": [9], "output": {"uart_data": 73, "program_status": 1},
+                                  "retirements": system["retired"], "timing": {"cycles": system["cycles"]}}),
                       ("integration-negative", "negative"),
                       ("release-check", {"status": "RELEASE_BLOCKED", "blockers": blockers, "evidence_receipts_verified": 1}),
                       *([("physical", "physical")] * len(profile.PHYSICAL)), ("g8", "g8"), ("g10", "g10")])

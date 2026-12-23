@@ -6,8 +6,8 @@ From a separate, clean local checkout at the current commit this runs:
      CPU backend and once for the DOT4 engine. The package bytes must equal the packages that ran on the RTL, and
      the engine packages must give the logits and the cycles of the RTL on FaultSim's clock;
      then a 2.0 compile, whose load list must equal the one of the RTL run, and its proof for every input;
-  3. the public FaultOS build of the Scenario C application with the checkout's fv.py, run in FaultSim,
-     whose package must equal the RTL-verified source build used by Studio;
+  3. the public FaultOS build of the Scenario C application with the checkout's fv.py. The package must equal the
+     one that ran on the RTL, and it must finish on FaultSim's clock after the instructions and cycles of the RTL;
   4. the cross-module negative suite (INT07) from the checkout;
   5. `fv lab release-check` from the checkout, whose status must match its blockers and which must find every
      cited raw file (REL02 R2);
@@ -34,6 +34,7 @@ AUDIT = "k8-scenario-b-audit-20261210T035958Z-8e1892f5"
 ENGINE = LAB_INPUTS                                     # the RTL run of the engine packages
 V2_TARGET = "fv2-pynq-k4_75"
 V2_CASE = ("k7-v2-nn-20261210T144949Z-8bcd8c50", "pu3_gap", 64)        # 2.0 RTL run, network, hop
+OS_RTL = "v1-timed-rtl-20261223T003207Z-8d730264"        # the RTL run of the FaultOS application
 MODEL_FIT = "k4-os-model-fit-20261204T100125Z-30784f6b"
 PHYSICAL = {  # archived board receipt -> audit mode
     "k8-k4-physical-a-20261207T060841Z-cb5c3eb0": [],
@@ -47,7 +48,6 @@ V2_BOARD = {  # archived 2.0 board-record audit -> script
     "k8-g8-board-audit-20261207T035848Z-d94c4f0d": "tests/audit_g8_board.py",
     "k8-g10-board-audit-20261212T145559Z-e9875c7f": "tests/audit_g10_board.py",
 }
-OS_PACKAGE = "b40374fbf3cc38a67ae511e4756ed500c74f6ba625534e6916be45f25eee95d7"  #  the Studio and CLI Scenario C package, k6-studio-compiler-20261210T042342Z-24de65de
 
 
 def board_audit_result(folder):
@@ -187,16 +187,19 @@ def main():
         result["v2_proof"] = {"network": name, "rtl_run": run, "load_sha256": case["load_sha256"],
                               "imem_words": built["imem_words"], "claim": proof["claim"]}
 
-        out = work / "faultos"
+        out, rtl = work / "faultos", archived(OS_RTL)["faultos"]
         build = fv("os-build", "os", "build", "--target", "fv1-asic-core", "--models",
                    checkout / "evidence" / MODEL_FIT / "receipt.json", "--output-dir", out)
-        if build["package_sha256"] != OS_PACKAGE:
-            raise ValueError("clean-checkout FaultOS package differs from the Studio and CLI package")
-        sim = fv("os-sim", "sim", "run", out / "firmware.fvp", "--target", "fv1-asic-core", "--max-steps", 2_000_000)
+        if build["package_sha256"] != rtl["package_sha256"]:
+            raise ValueError("clean-checkout FaultOS package differs from the RTL-verified package")
+        sim = fv("os-sim", "sim", "run", out / "firmware.fvp", "--target", "fv1-asic-core", "--max-steps", 2_000_000,
+                 "--cycles", "accurate")
         if sim["halt"][0] != 9 or sim["output"]["uart_data"] != 73 or sim["output"]["program_status"] != 1:
             raise ValueError("FaultOS application did not complete in FaultSim")
-        result["scenario_c"] = {"package_sha256": build["package_sha256"], "retirements": sim["retirements"],
-                                "output": sim["output"]}
+        if (sim["retirements"], sim["timing"]["cycles"]) != (rtl["retired"], rtl["cycles"]):
+            raise ValueError("the FaultOS application does not run as it did on the RTL")
+        result["scenario_c"] = {"package_sha256": build["package_sha256"], "rtl_run": OS_RTL,
+                                "retirements": sim["retirements"], "cycles": sim["timing"]["cycles"], "output": sim["output"]}
 
         negative = call("integration-negative", [sys.executable, "-B", str(checkout / "tests/run_integration_negative.py"),
                                                  "--compiler-python", python], checkout)
