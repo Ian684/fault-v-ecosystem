@@ -1,0 +1,20 @@
+slowest: test_prove_v2.py 19 s, test_lab11_overhead_audit.py 15 s, test_cc_depthwise.py 10 s
+skipped: test_debug_offline.py 4, test_g10b_board_audit.py 8, test_h2c_signoff_audit.py 3, test_h2c_wrapper_audit.py 1
+SKIPPED test_debug_offline.WaveformTests.test_fixtures_of_the_command_line_run: 'PyVCD is not installed'
+SKIPPED test_debug_offline.WaveformTests.test_limits: 'PyVCD is not installed'
+SKIPPED test_debug_offline.WaveformTests.test_refusals: 'PyVCD is not installed'
+SKIPPED test_debug_offline.WaveformTests.test_result: 'PyVCD is not installed'
+SKIPPED test_g10b_board_audit.Rehearsal.test_clean_synthetic_receipt_passes: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_dropped_hop: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_failed_end: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_flipped_logit: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_board_params: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_class: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_clock: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_crc: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_h2c_signoff_audit.H2cSignoffAudit.test_a_control_that_is_accepted_or_refused_for_another_reason_is_an_error: 'needs the hardware repository'
+SKIPPED test_h2c_signoff_audit.H2cSignoffAudit.test_an_easier_deck_or_an_old_report_is_refused: 'needs the hardware repository'
+SKIPPED test_h2c_signoff_audit.H2cSignoffAudit.test_every_changed_receipt_is_refused: 'needs the hardware repository and its data'
+SKIPPED test_h2c_wrapper_audit.Receipts.test_every_changed_receipt_is_refused: 'needs numpy and the hardware repository'
+Ran 647 tests in 75 modules, 32 s, skipped 16
+OK

@@ -1,0 +1,622 @@
+{
+  "run_id": "k7-v2-board-reaudit-20261223T112327Z-6965dd2f",
+  "exit": 0,
+  "evidence_level": "BOARD_RECORD_REVIEW",
+  "target": "fv2-pynq-k4_75",
+  "scope": "offline bundle-bound re-audit of archived 2.0 board JSONL (REL02 delta D4)",
+  "receipts": {
+    "k7-v2-board-20261223T105430Z-f9d0459b": {
+      "receipt_sha256": "106e617104efcf5386ad9455befe4ccb96b6ae42fe09b56d257e083c39d6a360",
+      "cases": {
+        "sdk": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "round_robin": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "priority_aging": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "directed_negative": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "os_seq": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        }
+      }
+    },
+    "k7-v2-board-20261223T112052Z-aa7aa210": {
+      "receipt_sha256": "83d6493dd6abd573b2f3ab67f36958d632e1338d462b3fb174969f67a2b4d21b",
+      "cases": {
+        "sdk": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_gap-fast_gap": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "kws10_primary_flat-epoch": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-dense": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_gap-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "pu3_flat-full_scale": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "round_robin": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "priority_aging": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "directed_negative": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        },
+        "os_seq": {
+          "verdict": "PASS",
+          "bundle_bound": true,
+          "boots": [
+            {
+              "boot": 0,
+              "verdict": "PASS",
+              "counters_agree": true
+            },
+            {
+              "boot": 1,
+              "verdict": "PASS",
+              "counters_agree": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cli_rebuild": {
+    "sdk": true,
+    "pu3_gap": true,
+    "pu3_flat": true,
+    "kws10_gap": true,
+    "kws10_primary_flat": true,
+    "pu3_gap-fast_gap": true,
+    "kws10_gap-fast_gap": true,
+    "pu3_gap-epoch": true,
+    "kws10_primary_flat-epoch": true,
+    "pu3_gap-dense": true,
+    "pu3_flat-dense": true,
+    "pu3_gap-full_scale": true,
+    "pu3_flat-full_scale": true,
+    "round_robin": null,
+    "priority_aging": null,
+    "directed_negative": null
+  },
+  "controls": {
+    "os_seq one word flipped": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "os_seq wrong pstat": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "untouched": {
+      "expected": "PASS",
+      "verdict": "PASS"
+    },
+    "other bundle hash": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "boot renumbered": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "short push": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "wrong CRC": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "extra word": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    },
+    "error status": {
+      "expected": "FAIL",
+      "verdict": "FAIL"
+    }
+  },
+  "contract_sha256": "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25",
+  "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
+  "rtl_nn_receipt": "k7-v2-nn-20261223T094515Z-ba8ad617"
+}
