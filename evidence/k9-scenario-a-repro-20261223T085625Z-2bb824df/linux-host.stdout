@@ -1,0 +1,92 @@
+FAILED test_check_lab04_audit.py
+test_every_field_counts (test_check_lab04_audit.Differences.test_every_field_counts) ... ok
+test_a_program_that_stops (test_check_lab04_audit.Repeat.test_a_program_that_stops) ... ok
+test_refusals (test_check_lab04_audit.Repeat.test_refusals) ... 
+  test_refusals (test_check_lab04_audit.Repeat.test_refusals) [the two sides differ] ... ERROR
+  test_refusals (test_check_lab04_audit.Repeat.test_refusals) [a run failed] ... ERROR
+test_the_same_bytes_and_the_same_numbers (test_check_lab04_audit.Repeat.test_the_same_bytes_and_the_same_numbers) ... ERROR
+
+======================================================================
+ERROR: test_refusals (test_check_lab04_audit.Repeat.test_refusals) [the two sides differ]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/test_check_lab04_audit.py", line 76, in test_refusals
+    self.repeat(answer, program)
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/test_check_lab04_audit.py", line 57, in repeat
+    return check.repeat(self.repository, Path(sys.executable), "HEAD", "results", "audit.json", self.work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/check_lab04_audit.py", line 66, in repeat
+    ours = json.loads(git(ROOT, "show", f"{found['ecosystem_commit']}:evidence/{found['run_id']}/audit.json"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/check_lab04_audit.py", line 38, in git
+    return subprocess.run(["git", "-C", str(repository), *args], env=ENV, check=True, capture_output=True).stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464', 'show', '7aa3ad8bc1d1e892b4762023e018136d5d801df1:evidence/lab04-registered-20261223T052023Z-6eee3e7a/audit.json']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_refusals (test_check_lab04_audit.Repeat.test_refusals) [a run failed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/test_check_lab04_audit.py", line 76, in test_refusals
+    self.repeat(answer, program)
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/test_check_lab04_audit.py", line 57, in repeat
+    return check.repeat(self.repository, Path(sys.executable), "HEAD", "results", "audit.json", self.work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/check_lab04_audit.py", line 66, in repeat
+    ours = json.loads(git(ROOT, "show", f"{found['ecosystem_commit']}:evidence/{found['run_id']}/audit.json"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/check_lab04_audit.py", line 38, in git
+    return subprocess.run(["git", "-C", str(repository), *args], env=ENV, check=True, capture_output=True).stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464', 'show', '7aa3ad8bc1d1e892b4762023e018136d5d801df1:evidence/lab04-registered-20261223T052023Z-6eee3e7a/audit.json']' returned non-zero exit status 128.
+
+======================================================================
+ERROR: test_the_same_bytes_and_the_same_numbers (test_check_lab04_audit.Repeat.test_the_same_bytes_and_the_same_numbers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/test_check_lab04_audit.py", line 60, in test_the_same_bytes_and_the_same_numbers
+    raw, record = self.repeat()
+                  ^^^^^^^^^^^^^
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/test_check_lab04_audit.py", line 57, in repeat
+    return check.repeat(self.repository, Path(sys.executable), "HEAD", "results", "audit.json", self.work)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/check_lab04_audit.py", line 66, in repeat
+    ours = json.loads(git(ROOT, "show", f"{found['ecosystem_commit']}:evidence/{found['run_id']}/audit.json"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464/tests/check_lab04_audit.py", line 38, in git
+    return subprocess.run(["git", "-C", str(repository), *args], env=ENV, check=True, capture_output=True).stdout
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464', 'show', '7aa3ad8bc1d1e892b4762023e018136d5d801df1:evidence/lab04-registered-20261223T052023Z-6eee3e7a/audit.json']' returned non-zero exit status 128.
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.688s
+
+FAILED (errors=3)
+
+
+slowest: test_prove_v2.py 21 s, test_lab11_overhead_audit.py 16 s, test_cc_depthwise.py 12 s
+skipped: test_debug_offline.py 4, test_g10b_board_audit.py 8, test_h2c_signoff_audit.py 3, test_h2c_wrapper_audit.py 1
+SKIPPED test_debug_offline.WaveformTests.test_fixtures_of_the_command_line_run: 'PyVCD is not installed'
+SKIPPED test_debug_offline.WaveformTests.test_limits: 'PyVCD is not installed'
+SKIPPED test_debug_offline.WaveformTests.test_refusals: 'PyVCD is not installed'
+SKIPPED test_debug_offline.WaveformTests.test_result: 'PyVCD is not installed'
+SKIPPED test_g10b_board_audit.Rehearsal.test_clean_synthetic_receipt_passes: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_dropped_hop: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_failed_end: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_flipped_logit: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_board_params: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_class: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_clock: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_g10b_board_audit.Rehearsal.test_wrong_crc: 'needs python -I, the built bundles and the K4_50 build.json'
+SKIPPED test_h2c_signoff_audit.H2cSignoffAudit.test_a_control_that_is_accepted_or_refused_for_another_reason_is_an_error: 'needs the hardware repository'
+SKIPPED test_h2c_signoff_audit.H2cSignoffAudit.test_an_easier_deck_or_an_old_report_is_refused: 'needs the hardware repository'
+SKIPPED test_h2c_signoff_audit.H2cSignoffAudit.test_every_changed_receipt_is_refused: 'needs the hardware repository and its data'
+SKIPPED test_h2c_wrapper_audit.Receipts.test_every_changed_receipt_is_refused: 'needs numpy and the hardware repository'
+Ran 648 tests in 75 modules, 36 s, skipped 16
+FAILED: test_check_lab04_audit.py

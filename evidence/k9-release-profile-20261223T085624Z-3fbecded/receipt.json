@@ -1,0 +1,66 @@
+{
+  "run_id": "k9-release-profile-20261223T085624Z-3fbecded",
+  "exit": 1,
+  "evidence_level": "RTL",
+  "scope": "v1 clean-checkout profile: host suites on Windows and Linux, Scenario A RTL, Scenario B public compile of four networks for the CPU and for the DOT4 engine, a 2.0 compile with its proof, Scenario C public FaultOS build and FaultSim run, INT07 negative suite, release-check, K4 physical-record and 2.0 board-record re-audits from the checkout",
+  "steps": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    },
+    "scenario-a": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_scenario_a_repro.py",
+        "--checkout",
+        "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin",
+        "--wsl",
+        "Ubuntu-D",
+        "--compiler-python",
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 1
+    }
+  },
+  "commit": "e7e1464d9bceb73abfca746f48e21b17b891161f",
+  "error": "scenario-a exited 1",
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "cec9d26efd8cc89923fbd7707923f3deba957cf80fa5ee2fe85e5f2a5be4578c",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "cec9d26efd8cc89923fbd7707923f3deba957cf80fa5ee2fe85e5f2a5be4578c",
+    "scenario-a.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scenario-a.stdout": "de55812968c6f0e72ad8467c0ee8c170bbe6e373e61f271e0b599ce65e01bcae"
+  }
+}

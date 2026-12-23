@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_lab04_audit as check  # noqa: E402
@@ -30,27 +31,38 @@ class Differences(unittest.TestCase):
 
 
 class Repeat(unittest.TestCase):
-    """A small repository in place of the hardware's: its audit program writes the file that lies next to it."""
+    """One small repository in place of both real ones: a clean checkout does not have the history that they need.
+    The audit program in it writes the file that lies next to it."""
     PROGRAM = "import pathlib, sys\npathlib.Path(sys.argv[-1]).write_bytes((pathlib.Path(__file__).parent / 'answer').read_bytes())\n"
 
     def setUp(self):
         self.repository = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.repository, ignore_errors=True)
         self.work = self.repository / "work"
-        self.found = dict(ecosystem_commit="7aa3ad8bc1d1e892b4762023e018136d5d801df1", run_id="lab04-registered-20261223T052023Z-6eee3e7a",
-                          comparisons=copy.deepcopy(OURS))
+        root = mock.patch.object(check, "ROOT", self.repository)
+        root.start()
+        self.addCleanup(root.stop)
+        self.git("init", "-q")
+        self.commit("evidence/run/audit.json", json.dumps(dict(comparisons=OURS)))
+        self.found = dict(ecosystem_commit=self.git("rev-parse", "HEAD").decode().strip(), run_id="run", comparisons=copy.deepcopy(OURS))
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.repository), "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                               "-c", "core.autocrlf=false", *args], check=True, capture_output=True).stdout
+
+    def commit(self, name, text):
+        path = self.repository / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf8", newline="\n")
+        self.git("add", name)
+        self.git("commit", "-q", "-m", "t")
 
     def repeat(self, answer=None, program=None):
         """Commit the program and its result, then change the working copy as asked and repeat the audit."""
-        folder = self.repository / check.PROGRAMS
-        for path in (folder, self.repository / "results", self.work):
-            path.mkdir(parents=True, exist_ok=True)
-        raw = json.dumps(self.found).encode()
-        (folder / "audit.py").write_text(self.PROGRAM, encoding="utf8", newline="\n")
-        (self.repository / "results/audit.json").write_bytes(raw)
-        git = ["git", "-C", str(self.repository), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.autocrlf=false"]
-        for command in (["init", "-q"], ["add", check.PROGRAMS, "results"], ["commit", "-q", "-m", "t"]):
-            subprocess.run([*git, *command], check=True, capture_output=True)
+        folder, raw = self.repository / check.PROGRAMS, json.dumps(self.found).encode()
+        self.work.mkdir()
+        self.commit(f"{check.PROGRAMS}/audit.py", self.PROGRAM)
+        self.commit("results/audit.json", raw.decode())
         (folder / "answer").write_bytes(raw if answer is None else answer)
         if program:
             (folder / "audit.py").write_text(program, encoding="utf8", newline="\n")
