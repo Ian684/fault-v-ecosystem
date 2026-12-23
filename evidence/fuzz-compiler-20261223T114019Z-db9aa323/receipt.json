@@ -1,0 +1,185 @@
+{
+ "run_id": "fuzz-compiler-20261223T114019Z-db9aa323",
+ "exit": 0,
+ "seed": 2312,
+ "evidence_level": "SIM",
+ "boundary": "generated C on the host with sanitizers, and as v1 firmware in FaultSim; no RTL",
+ "models": {
+  "head": 160,
+  "conv": 120,
+  "engine": 120
+ },
+ "comparisons": 3600,
+ "operators": {
+  "QLinearMatMul": 239,
+  "ArgMax": 126,
+  "MatMulInteger": 132,
+  "Add": 317
+ },
+ "storage": {
+  "reuse": 84,
+  "sequential": 76
+ },
+ "heads": {
+  "gap": 36,
+  "gap stream": 28,
+  "flat stream": 28,
+  "flat": 28
+ },
+ "engine_jobs": 547284,
+ "firmware": {
+  "executed": 37,
+  "does_not_fit": 11,
+  "instructions": 68829444,
+  "longest": 13538949
+ },
+ "faults": [
+  {
+   "fault": "ties away from zero",
+   "family": "head",
+   "caught_by": "head4",
+   "how": "status 201",
+   "models_tried": 5
+  },
+  {
+   "fault": "lower clamp at -127",
+   "family": "head",
+   "caught_by": "head6",
+   "how": "status 201",
+   "models_tried": 7
+  },
+  {
+   "fault": "upper clamp at 126",
+   "family": "head",
+   "caught_by": "head6",
+   "how": "status 201",
+   "models_tried": 7
+  },
+  {
+   "fault": "no Add",
+   "family": "head",
+   "caught_by": "head1",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "all tensors share one place",
+   "family": "head",
+   "caught_by": "head3",
+   "how": "runtime error: signed integer overflow: 183272952 * 82 cannot be represented in type 'int'",
+   "models_tried": 4
+  },
+  {
+   "fault": "first ring part dropped",
+   "family": "conv",
+   "caught_by": "conv0",
+   "how": "status 202",
+   "models_tried": 1
+  },
+  {
+   "fault": "one frame late",
+   "family": "conv",
+   "caught_by": "conv0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "no ReLU",
+   "family": "conv",
+   "caught_by": "conv0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "hidden bias lost",
+   "family": "conv",
+   "caught_by": "conv0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "stride phase kept",
+   "family": "conv",
+   "caught_by": "conv0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "samples not repeated",
+   "family": "engine",
+   "caught_by": "engine0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "frames repeated one frame too near",
+   "family": "engine",
+   "caught_by": "engine0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "window ends one frame early",
+   "family": "engine",
+   "caught_by": "engine0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "no ReLU",
+   "family": "engine",
+   "caught_by": "engine0",
+   "how": "status 200",
+   "models_tried": 1
+  },
+  {
+   "fault": "a final window inside the ring starts at 0",
+   "family": "engine",
+   "caught_by": "engine0",
+   "how": "status 401",
+   "models_tried": 1
+  },
+  {
+   "fault": "shorter first block of a hidden unit",
+   "family": "engine",
+   "caught_by": "engine3",
+   "how": "status 201",
+   "models_tried": 4
+  }
+ ],
+ "failures": [],
+ "software_sha256": {
+  "packages/fault-cc/colink_v2.py": "da7e4f3602b9de2b288b59facf0c896d00c26407eefb344493615e289f579b4c",
+  "packages/fault-cc/deploy.py": "2d61f3b5dc6bdb7156a4387849565fe6e6335893b121d07800bce25555c637c1",
+  "packages/fault-cc/importer.py": "3d3bf1ff1e2c223182b6482caef553b85c46de884a374a05145d03cb3538a826",
+  "packages/fault-cc/lower_c.py": "2cf2f7cc345b1e234b1cd22b070394fd6615338c9a50fdc5418759f4b62184f0",
+  "packages/fault-cc/lower_v2.py": "1489d9039c0300a49581b21a74959db437c527049b325c4111c16640500d90cc",
+  "packages/fault-cc/native.py": "05cb82ffbb17e7c0ac82977ce17e2ef4d9c17aaa127be32d82c4f7a9a0325c14",
+  "packages/fault-cc/native_buffered.c": "a1047b201f0ec18e79ebae6799d2535cdde8e177ab59adac5203f11bdae60e21",
+  "packages/fault-cc/native_engine.c": "7c3529acfbcc10bdaec0e39d33b2d996087e66b5597750463caa259341c3641f",
+  "packages/fault-cc/native_kernel.c": "cb2028df81a6d43637b201f3d2aff3b39f2e0865dd893a0fda844b147daf90b6",
+  "packages/fault-cc/native_onnx.py": "0ae29667d42acefd38318a3d6d958c505483658beb4c861faf3a9fe178777c21",
+  "packages/fault-cc/native_stream.c": "d360c827ff6f24539a0e42ce46a1c5ed9c21548ec2e7a86888359106015ca51a",
+  "packages/fault-cc/proof_terms.py": "b563f8275d366962faae6150ff6746e7c0215054e674156e42f803b95f5e1944",
+  "packages/fault-cc/prove_v2.py": "1fe8ac88bc277732e33efc0b9e14c43bbc3b42bb308c2b715fa2d35c66779226",
+  "packages/fault-cc/workspace.py": "7da67a2c8ea6aba854e664948eeff5ca327bf85a3267e0e1ee0b305162c7c6e8",
+  "packages/fault-lab/int8_reference.py": "681c1b4c0cb5ed50197a4c88127a7ce73de4fb2ac949984880945255b3b326ad",
+  "packages/fault-nn/fault_nn.c": "3235cc96e9fa2c222ef437fdf2357e965741630da52f62a1d1e6cdd5f59fb6fa",
+  "packages/fault-nn/fault_nn.h": "fd43641edde64ccfdefb2c85d8267a19a8105af3935130ab0c89b16601b0161b",
+  "packages/fault-nn/fault_nn_dma.h": "245c1a5a4815efaab89ef5d47a08bfd528de1344e49e5a7065f8a2e0656f0862",
+  "packages/fault-nn/fault_nn_v1.c": "bacb463875f7ac0cfacb1ef0dc9bdbaf412f3f012c8b735c40a86d790f833fb7",
+  "packages/fault-nn/fault_nn_v1.h": "5bd78dff1e7439ab1b3ab01f17319b43946aa4bd8e6b64781fd1b5c1b4c45269",
+  "packages/fault-sdk/build_soc.py": "5be12d9f9e3178f543ef337637dca5deedfbdeb245910665e94becca226e6f60",
+  "packages/fault-sim/core.py": "509c355307aabb484bafefa523bdd8f13c97e72976593a9665115b781afe4aa0",
+  "packages/fault-sim/soc.py": "867fe6dc85ee099618b353cb837b11885ad380ce14da7a77f08a2ebe2e7a7af3",
+  "packages/fault-sim/v1_timed.py": "bcdbaa4e68291e69ca950a22028bb1812d83eba73b8a7a2f6f155d1c6f8e3089",
+  "tests/fuzz_compiler.py": "30eb828f195a75392866e27f5c6e81d18e7cf25ac70816283f79f9532f3331a2",
+  "tests/host_v1/check_kernels.c": "8a61d5bca550c681064a1658de5937823fdcf05375deef2d854729675039ccb5",
+  "tests/host_v1/engine.c": "61f7193e1f3dda0bf0ac9e2917db6b0be5adbff3fa1cc33a8a2bf6a238da7976",
+  "tests/host_v1/fault_v_isa.h": "b761cbfb876a10a87db06cc97e6696c787a40749fd7803565bbf62cb02e71734",
+  "tests/host_v1/mmio.h": "d5d2f3ac455073c28528a0af5e47fe269860a2c756097545d90a88530ca88f0c"
+ },
+ "files_sha256": {
+  "models.json": "1e2ff49e9c2915e6a84657c768477812177b3fae20b8da8647dab7fbef144d59"
+ }
+}
