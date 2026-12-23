@@ -4,8 +4,8 @@
 
 ## 現況
 
-- 驗收矩陣：80 項必驗 78 PASS、2 PARTIAL（REL03、REL04）；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
-- 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋是上面 2 項加外部輸入 `board`（實板見證）。每一項在等誰，加 `--explain` 就會列出，文字來自 ACCEPTANCE.csv 該列 limitations 結尾的「Waiting on:」。
+- 驗收矩陣：80 項必驗全部 PASS；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
+- 發行檢查 `RELEASE_CANDIDATE`，沒有阻擋。只差 owner 核准最後版的 FINAL_REPORT。
 - 2.0 目標兩個都是 ACTIVE：預設 `fv2-pynq-k4_75` @ `f7272017`，選用 `fv2-pynq-h2t-k4_62` @ `80e8693`（ADR 0045）。
 - 實板：最近一次是 2026-12-23 的 LAB04 六種基準（ADR 0057）和 REL01 的 K4_75 17 個案例（ADR 0044 中繼）。做完已清除，伺服器停止，金鑰刪除。
 
@@ -49,9 +49,8 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 ### B. 等 owner
 
 - 要不要把 2.0 的釘選換成新版韌體（`ea5d701` 的兩份目標檔）。建議先不換：現有的實板證據綁在舊版，等下一次上板前再換。
-- 實板見證的回答（ADR 0047）。格式已核准（`owner-approval-20261222-attestation-format`），改題目或欄位就要重新核准。最後一次上板之後，用 `tests/make_board_attestation.py draft` 產生清單給 owner 看完，再請 owner 回答五題、寫一句陳述、附設備紀錄。owner 2026-12-22 先答過五題「是」（`owner-answers-20261222-board-attestation-early`），那份不能拿來用，要重新問。任何人都不可代 owner 填答案。
-- 見證之後的順序（2026-12-23 在 `273b39f` 上演練通過）：`make_board_attestation.py record`；REL03 改為 PASS；更新 FINAL_REPORT（現在還寫著 76 PASS）並由 owner 核准一次，因為它在發行包裡；提交後用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 產生發行包，REL04 改為 PASS。push 和發布要另外核准。
-- FINAL_REPORT 的更新稿和見證表格在 `.tooling/final-report-20261223/`、`.tooling/attestation-20261223/`（不在 Git 裡）。2026-12-23 讀出的設備紀錄在 `E:/Codex/board-archive-20261223-lab04/device-record.txt`。
+- 核准最後版的 FINAL_REPORT（REL05）。更新稿在 `.tooling/final-report-20261223/`（不在 Git 裡）。核准後：存 `evidence/owner-approval-<date>-rel05-<tag>/`、換掉 FINAL_REPORT、更新 REL05 和 STATUS，提交，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 從那個 commit 產生最後的發行包。push 和發布要另外核准。
+- 實板見證已完成（`owner-board-attestation-20261223T092551Z-f51bac37`，20 次執行）。之後若有驗收列引用新的實板執行，見證會變成 `PHYSICAL_ATTESTATION_OUTDATED`，要請 owner 重新回答。任何人都不可代 owner 填答案。
 - 下一次上板的同意。中繼 agent 用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
 
 ### C. ecosystem 可以自己做的小項目（非必要）
@@ -62,6 +61,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成
 
+- 2026-12-23：owner 的實板見證、REL03、REL04 通過，發行檢查判定為候選。`tests/run_release_preflight.py` 現在也能檢查候選狀態。
 - 2026-12-23：LAB04 正式比較和 INT05 通過（ADR 0052），B0 到 B2 和六種基準的實板執行（ADR 0057）。報告是 `docs/acceptance/LAB04_REPORT.md`，重跑硬體端稽核的工具是 `tests/check_lab04_audit.py`。
 - 2026-12-23：H2C 定案版的稽核 `tests/audit_h2c_wrapper.py`，直接讀網表和版圖的 `tests/layout_compare.py`（ADR 0056）。
 - 2026-12-23：發行流程修好，乾淨複本約 5 分鐘跑完（ADR 0055）；FaultOS 範例用現在的驅動在 RTL 上重跑過。

@@ -4,16 +4,14 @@
 
 ## 現在的狀態
 
-- 必驗 80 項：78 PASS、2 PARTIAL（REL03、REL04，都是最後的發行步驟）。選配 8 項：6 PASS、2 REJECTED_OPTIONAL（O03、O04）。
-- 發行預檢：`RELEASE_BLOCKED`，沒有收據錯誤。擋住的是下表兩列加實板見證。
+- 必驗 80 項全部 PASS。選配 8 項：6 PASS、2 REJECTED_OPTIONAL（O03、O04）。
+- 發行檢查：`RELEASE_CANDIDATE`，沒有阻擋。候選的意思是技術和證據都齊了，還差 owner 核准最後版的 FINAL_REPORT；核准後才能寫 `ECOSYSTEM_COMPLETE`。
 - 只在本機開發，沒有 remote，沒有 push、tag 或發布。
 - 生態系最近一次上板是 2026-12-23（LAB04 的六種基準，加上發行流程的 K4_75 17 個案例），做完已清除，沒有留下檔案、金鑰或權限。
 
 | 還沒完成 | 在等誰 | 等什麼 |
 |---|---|---|
-| REL03 發行判定 | 實板見證 | 見證完成後正式判定候選 |
-| REL04 最後的發行包 | REL03 | REL03 通過後產生發行包，由 owner 核准 |
-| 實板見證 | owner | 格式已核准（[ADR 0047](docs/adr/0047-board-attestation.md)）。最後一次上板後，看過清單再回答五題、寫一句陳述、附上設備紀錄 |
+| FINAL_REPORT 最後版（REL05 再核准） | owner | 現有的報告還寫著 76 PASS。更新稿核准後，用那個 commit 產生最後的發行包 |
 
 同樣的內容可以隨時重算：`python -B fv.py lab release-check --target fv1-asic-core --spec <規格檔> --explain`，或在 FaultStudio 按「核對發行進度」。
 
@@ -44,11 +42,12 @@
 
 ## 最近的變更
 
-2026-12-23 下午：LAB04 和 INT05 改為 PASS。
+2026-12-23 下午：最後四項 LAB04、INT05、REL03、REL04 改為 PASS。
 
 - **LAB04 正式比較**（[報告](docs/acceptance/LAB04_REPORT.md)，[ADR 0052](docs/adr/0052-lab04-registration.md)）。你先核准登記，才打開測試資料。B3、B4、B5 各跑 30 位病患、4 個格子，共 360 次模擬，全部算對。B10 在 12 組中有 11 組週期比較少，另一組平手。硬體端用自己的參考模型和統計重算，12 組都一致；我把它的稽核程式重跑一次，輸出逐位元組相同（[收據](evidence/lab04-independent-audit-20261223T083209Z-dce02707/receipt.json)）。
 - **多做的部分**（[ADR 0057](docs/adr/0057-lab04-own-cores-and-board.md)，不算驗收）：1.0 晶片的三種用法 B0、B1、B2 也跑同樣的格子；六種基準的 720 次執行再到 PYNQ-Z2 上跑一次，每個數值和它的時脈週期都和模擬相同，硬體端的稽核也一致（[實板收據](evidence/lab04-board-20261223T084854Z-57f608fc/receipt.json)）。
 - INT05 缺的最後一塊就是這個比較，所以一起通過。
+- **REL03、REL04 也改為 PASS**：你看過 20 次實板執行的清單，回答五題、寫了陳述並附上設備紀錄（[見證](evidence/owner-board-attestation-20261223T092551Z-f51bac37/receipt.json)）。發行檢查改判為候選，27 個竄改測試仍然全部被拒絕。原始碼包重建兩次雜湊相同，解開後 552 個檔案逐一核對。
 - **發行流程重跑**（REL01）：乾淨 checkout 跑完全部步驟，兩邊各 648 項單元測試，並從 checkout 新跑一次 K4_75 實板，17 個案例各開機兩次，全部通過（[流程](evidence/k9-release-profile-20261223T085908Z-54942077/receipt.json)，[實板](evidence/k7-v2-board-20261223T090306Z-7b387817/receipt.json)）。第一次停在我新加的測試，它在 Linux 的乾淨 checkout 讀不到 Git 歷史；已改正，失敗紀錄保留。
 
 2026-12-23 上午（不改任何驗收列的狀態）：
@@ -73,7 +72,7 @@
 
 - 八個套件和 `fv.py` 掃描一遍並修正，新增隨機對照測試（[ADR 0049](docs/adr/0049-random-tests-and-package-scan.md)）；發行關卡的每個拒絕條件都有測試，2.0 序列器有了可執行的模型（[ADR 0050](docs/adr/0050-gate-tests-and-sequencer-model.md)）。
 - LAB04 心電圖試跑（[ADR 0048](docs/adr/0048-lab04-ecg-pilot.md)），只用開發資料。
-- 實板見證的格式由 owner 核准（[ADR 0047](docs/adr/0047-board-attestation.md)），還沒有正式見證。
+- owner 在 2026-12-23 為 20 次實板執行作了見證（[ADR 0047](docs/adr/0047-board-attestation.md)）。設備紀錄只能識別當天那塊板子，過去的執行靠 owner 的陳述。
 - 發現硬體端韌體的長時間計數限制，硬體端已在 2026-12-23 修正。
 
 2026-12-21：G10b 上板與重算完成，O07、LAB11 改為 PASS，FINAL_REPORT 經 owner 核准。
