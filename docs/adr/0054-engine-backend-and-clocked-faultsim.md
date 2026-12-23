@@ -35,7 +35,7 @@ At 25 MHz the speech window of 0.512 s now takes 0.325 s, input included.
 | --- | --- |
 | The four networks on the RTL, two boots each: cycle and value of every retirement, answers equal to the independent reference | `v1-timed-rtl-20261222T222454Z-73c72555` |
 | 120 random programs with CPU, DMA, engine, UART and GPIO at once: all equal in every retirement. 12 errors planted in the model: each one is noticed | `v1-timed-rtl-20261222T222713Z-e5471a42` |
-| 85 archived RTL logs, 158,574,806 retirements, among them the four older network runs: no log differs | `v1-timed-audit-20261222T222943Z-c0f9d5a3` |
+| 85 archived RTL logs, 158,574,806 retirements, among them the four older network runs: same number of retirements, cycles between marks, UART bytes and engine requests, and the same cycle for each of the 174,428 retirements that the logs list | `v1-timed-audit-20261222T222943Z-c0f9d5a3` |
 | Random networks for all backends against references that share no code with the compiler, with planted faults | `fuzz-compiler-20261222T222943Z-96b6d703` |
 | The kernels against the portable ones on the host with sanitizers, 12 planted faults | `tests/test_nn_v1.py` |
 | Slow, silent and wrong lab input on the archived package | `tests/test_cc_engine.py` |

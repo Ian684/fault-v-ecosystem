@@ -56,7 +56,7 @@
   - 56 種改過的輸入全部被拒絕。這顆晶片因為用了 OpenRAM，不能直接送件。
 - 核心簽核 so3 的稽核（[ADR 0053](docs/adr/0053-h2c-core-signoff-audit.md)，[收據](evidence/k8-h2c-signoff-audit-20261223T040700Z-27514d6e/receipt.json)）：12,565 個比對點證明 RTL 和簽核網表相同，網表跑 4 個語音 hop 的答案和我們自己的參考程式一樣，面積從網表重數。
 - **1.0 晶片用 DOT4 引擎跑神經網路**（[ADR 0054](docs/adr/0054-engine-backend-and-clocked-faultsim.md)，[收據](evidence/v1-timed-rtl-20261222T222454Z-73c72555/receipt.json)）：`fv cc compile --backend engine`。語音網路快 25 倍、軸承網路快 18 倍以上（只算網路本身，RTL 模擬）。25 MHz 時，0.512 秒的語音含輸入只要 0.325 秒，跟得上即時。還沒有上板跑過。
-- **FaultSim 有時鐘了**（同一份 ADR）：CPU、DMA、DOT4 引擎搶記憶體的時間都照 RTL 的規則計算。85 份舊 RTL 紀錄共 1.586 億條指令，逐條的週期和數值都相同。
+- **FaultSim 有時鐘了**（同一份 ADR）：CPU、DMA、DOT4 引擎搶記憶體的時間都照 RTL 的規則計算。四個網路、120 個隨機程式和 FaultOS 範例逐條比對，每條指令的週期和數值都和 RTL 相同。另外 85 份舊 RTL 紀錄（共 1.586 億條指令）的指令數、標記之間的週期和輸出也全部相符。
 - `fv v2 prove`（[ADR 0051](docs/adr/0051-proof-for-every-input.md)）：證明一份編譯好的 2.0 映像對**每一種輸入**都和模型一致，不一致時給出真的會出錯的輸入。40 個隨機網路的 137 份映像和 12 份跑過 RTL 的映像都證明成功；故意改壞的沒有一份被誤判為正確（[收據](evidence/prove-v2-20261222T172639Z-f405d3ec/receipt.json)）。
 - **發行流程修好了**（[ADR 0055](docs/adr/0055-release-flow-clean-checkout.md)）。它從 12-21 起就跑不完，沒有人發現。原因是測試分行程、有些檔案不在 Git，以及 FaultOS 範例換了新驅動後沒有在 RTL 上重跑。現在乾淨複本 5 分 12 秒跑完，兩台主機各 601 項測試（[收據](evidence/k9-release-profile-20261223T032109Z-afbc3ea9/receipt.json)）。
 - 測試補強：模擬器、除錯器、韌體檢查、編譯器讀檔和 Studio 建置的拒絕條件，逐一拿掉都會有測試發現；沒有的都看過並記在 [RUNBOOK](docs/RUNBOOK.md)。單元測試從 451 項增加到 620 項。
