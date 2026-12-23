@@ -134,6 +134,7 @@ def main():
             raise ValueError(f"{name} exited {proc.returncode}")
         return proc.stdout
 
+    before = {path.name for path in (checkout / "evidence").iterdir()}
     try:
         commit = call("main-head", ["git", "rev-parse", "HEAD"], ROOT).decode().strip()
         if (call("checkout-head", ["git", "rev-parse", "HEAD"], checkout).decode().strip() != commit
@@ -255,6 +256,10 @@ def main():
         result["exit"] = 0
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         result["error"] = str(exc)
+    # The checkout is removed later, so the runs made in it are kept here, failed ones too.
+    for run in (checkout / "evidence").iterdir():
+        if run.name not in before and not (ROOT / "evidence" / run.name).exists():
+            shutil.copytree(run, ROOT / "evidence" / run.name)
     result["files_sha256"] = {path.name: sha(path.read_bytes()) for path in sorted(folder.iterdir())}
     (folder / "receipt.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({key: result[key] for key in ("run_id", "exit", "error") if key in result}))

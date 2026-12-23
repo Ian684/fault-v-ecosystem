@@ -16,6 +16,7 @@ Date: 2026-12-23. Status: accepted. No acceptance row changes its status.
 - Everything a check reads is in Git or is built by the check. The input windows come from the evidence folder.
 - A package is compared with the receipt of an RTL run, not with a hash in the source of the check. That holds for the CPU packages, the DOT4-engine packages, the 2.0 image and the FaultOS application. For the engine packages and FaultOS, the cycles on FaultSim's clock must also equal the RTL.
 - `tests/run_v1_timed.py --faultos` is that RTL run for the FaultOS application. After a change of the application, the scheduler or the driver, run it and put the new run ID into `OS_RTL`.
+- The runs made in the checkout are copied into this repository at the end, also after a failure, because the checkout is removed later.
 - A fast clean checkout is a shared clone on the internal disk: `git clone --shared --no-checkout`, then `git checkout --detach <commit>`. It takes 25 seconds. A worktree on the external disk takes many minutes.
 
 ## Result

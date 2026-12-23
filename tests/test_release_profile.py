@@ -58,7 +58,8 @@ class ReleaseProfileTests(unittest.TestCase):
                  "os-build": ({"package_sha256": "x"}, None, "FaultOS package differs"),
                  "os-sim": ({"halt": [1]}, None, "did not complete in FaultSim"),
                  "os-sim ": ({"retirements": 1}, None, "does not run as it did"),
-                 "os-sim  ": ({"timing": {"cycles": 1}}, None, "does not run as it did")}
+                 "os-sim  ": ({"timing": {"cycles": 1}}, None, "does not run as it did"),
+                 "release-check": ({"status": "RELEASE_CANDIDATE"}, None, "contradicts itself")}
         for step, (change, file, reason) in wrong.items():
             step = step.strip()
             with self.subTest(step):
@@ -69,6 +70,7 @@ class ReleaseProfileTests(unittest.TestCase):
                 result = self.check_profile(False, step, change, file)
                 self.assertEqual(result["exit"], 1)
                 self.assertRegex(result["error"], reason)
+        self.assertTrue((self.root / "evidence/negative/receipt.json").is_file())           # made in the checkout before the last failure
 
     def test_a_test_that_no_host_ran(self):
         windows = b"SKIPPED test_a.T.test: 'r'\r\nSKIPPED test_own.T.test: 'r'\r\nSKIPPED test_b.T.test: 'r'\r\nOK\r\n"
@@ -102,10 +104,8 @@ class ReleaseProfileTests(unittest.TestCase):
         load = b"a load list\n"
         case["load_sha256"] = sha256(load).hexdigest()
         put(self.evidence / profile.V2_CASE[0], models={"pu3_gap": case})
-        put(self.evidence / "negative", exit=0)
         for old in profile.PHYSICAL:
             put(self.evidence / old, run_id=old)
-        put(self.evidence / "physical", run_id="physical")
         blockers = {"board": "required"}
         if not enabled:
             blockers["h2"] = "required"
@@ -129,6 +129,8 @@ class ReleaseProfileTests(unittest.TestCase):
             step, output, *written = next(steps)
             if step == wrong:
                 output = {**output, **change}
+            if step in ("integration-negative", "physical", "g8", "g10"):
+                put(self.evidence / output, run_id=output, **({"exit": 0} if output == "negative" else {}))
             for option, name, content in written:
                 folder = Path(command[command.index(option) + 1])
                 folder.mkdir()
@@ -153,6 +155,8 @@ class ReleaseProfileTests(unittest.TestCase):
             live.assert_not_called()
         self.remote.assert_not_called()
         self.assertEqual(set(result["v2_board_reaudit"]), set(profile.V2_BOARD))
+        # Runs made in the checkout are kept here, and what it had before is not copied.
+        self.assertEqual({path.name for path in (self.root / "evidence").iterdir()}, {"scenario", result["run_id"], "negative", "physical", "g8", "g10"})
         self.assertEqual(result["scenario_b"]["pu3_gap"]["engine"]["cycles"], rtl["windows"])
         if not enabled:
             self.assertNotIn("board", result)
