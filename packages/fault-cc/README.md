@@ -31,6 +31,18 @@ The native C host harness verifies the four frozen speech and bearing networks t
 
 Native lowering reports ring offsets and sizes plus minimum target memory. Use `--enforce-target-memory` to reject an over-capacity target before writing C. The report accounts for scratch rings, staged weights where applicable, parameters, output words and the SDK stack reservation. The final SDK link checks alignment, application data and executable size.
 
+## Networks trained in PyTorch
+
+`fv cc import` reads the ONNX file that PyTorch or ONNX Runtime writes, in floating point or with QuantizeLinear/DequantizeLinear pairs (QDQ), and writes the INT8 network for `fv v2 compile`:
+
+```sh
+python -B fv.py cc import network.onnx --data windows.npz --classes good,worn --output network.json
+```
+
+It accepts one to four Conv1D layers with ReLU and a head of two fully connected layers, on all frames or on their mean. Batch normalization, groups, dilation and ReLU6 are fine. The first stride must be a multiple of 4, and padding is only possible before the window: in a stream, the next samples come after it. Everything else is refused with the reason.
+
+`--data` holds windows (`.npy`, or `.npz` with `x` and, if known, the class numbers `y`). A floating-point file needs it: half of the windows set the ranges, the other half measures the result. The report says how many classes differ from the original file, how far the logits are apart, and which changes cannot alter an answer. A QDQ file keeps its own integers. If too many classes change, train with quantization and import the QDQ file. [ADR 0059](../../docs/adr/0059-import-trained-networks.md)
+
 ## Exact causal ONNX
 
 Export a frozen native causal Conv1D network to standard ONNX opset 13, then import or lower the validated graph through FaultCC.

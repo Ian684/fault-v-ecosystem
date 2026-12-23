@@ -394,7 +394,7 @@ class NativeModelTests(Files):
         limit = 2**31 - 128 * 2                      # conv0 filter 0 has weights 1 and -1
         refusals(self, self.load, native_model, [
             ("format or head", put("faultv2-int8-causal-conv1d-v1", "format")), ("format or head", put("max", "arch", "head")),
-            ("three Conv1D", lambda m: m["convs"].pop()), ("three Conv1D", lambda m: m["arch"]["convs"].pop()),
+            ("one to four Conv1D", lambda m: m["convs"].pop()), ("one to four Conv1D", lambda m: m["arch"]["convs"].pop()),
             *((f"model {label}$", put(value, "arch", key)) for key, label, high in (
                 ("window", "window", 16384), ("hidden", "hidden width", 64), ("classes", "classes", 64))
               for value in (0, high + 1, True, 2.0, "2", None)),

@@ -7,7 +7,7 @@ Software for the Fault-V RISC-V processors: simulator, C SDK, neural-network com
 | [FaultSim](packages/fault-sim/README.md) | runs Fault-V 1.0 and 2.0 programs and compares them with recorded RTL |
 | [FaultSDK](packages/fault-sdk/README.md) | builds C programs into packages, UART boot images and board bundles |
 | [FaultNN](packages/fault-nn/README.md) | INT8 kernels, scalar and with the custom instructions |
-| [FaultCC](packages/fault-cc/README.md) | compiles ONNX models and proves that a 2.0 image computes its model for every input stream |
+| [FaultCC](packages/fault-cc/README.md) | imports networks trained in PyTorch, compiles them and proves that a 2.0 image computes its model for every input stream |
 | [FaultOS](packages/fault-os/README.md) | cooperative runtime for several models on one core |
 | [FaultDebug](packages/fault-debug/README.md) | breakpoints, trace comparison, waveforms and profiles |
 | [FaultLab](packages/fault-lab/README.md) | benchmarks, evidence checks and the release check |
@@ -22,6 +22,8 @@ Python 3.11 or later, and a RISC-V GCC to build programs (`riscv64-unknown-elf-g
 ```powershell
 python -m pip install -r packages/fault-cc/requirements.txt -r packages/fault-debug/requirements.txt
 ```
+
+The commands below run from the checkout. To get `fv` as a command that works in every folder, install it: `python -m pip install ".[onnx,debug]"`. FaultStudio and FaultLab need the checkout.
 
 ## Build a program, run it and replay the trace
 
@@ -40,7 +42,21 @@ python -B fv.py firmware pack --target fv1-asic-core --elf firmware.elf --output
 python -B fv.py firmware inspect firmware.fvp --target fv1-asic-core
 ```
 
-Output folders and files must not exist yet. The web workbench opens at http://127.0.0.1:8766/ with `python -B packages/fault-studio/serve.py`.
+Output folders and files must not exist yet.
+
+## Bring your own network
+
+A network trained in PyTorch, exported to ONNX, becomes a 2.0 image that is proven to compute the INT8 network for every input:
+
+```powershell
+python -B fv.py cc import examples/bearing-alarm/network.onnx --data examples/bearing-alarm/windows.npz --output network.json
+python -B fv.py v2 compile network.json --hop 256 --variant state --output-dir .tooling/alarm --target fv2-pynq-k4_75
+python -B fv.py v2 prove .tooling/alarm network.json --target fv2-pynq-k4_75
+```
+
+`import` says how many classes differ from the original file, and refuses a network that the hardware cannot run with the reason. [What it accepts](packages/fault-cc/README.md)
+
+The web workbench opens at http://127.0.0.1:8766/ with `python -B packages/fault-studio/serve.py`.
 
 ## Tests
 

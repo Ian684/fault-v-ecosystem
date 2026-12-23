@@ -51,8 +51,8 @@ def parse(model, identity):
     arch = model["arch"]
     if model["format"] != FORMAT or arch["head"] not in ("flat", "gap"):
         raise ValueError("unsupported native model format or head")
-    if len(model["convs"]) != 3 or len(arch["convs"]) != 3:
-        raise ValueError("native model requires three Conv1D layers")
+    if not 1 <= len(model["convs"]) <= 4 or len(arch["convs"]) != len(model["convs"]):
+        raise ValueError("native model requires one to four Conv1D layers")
     window = integer(arch["window"], 1, 16384, "window")
     hidden = integer(arch["hidden"], 1, 64, "hidden width")
     classes = integer(arch["classes"], 1, 64, "classes")
@@ -171,6 +171,8 @@ def emit_model(ir, external_scratch=None, *, stream_head=False, engine=False):
     if engine and stream_head:
         raise ValueError("the engine backend has no streaming head")
     convs = ir["convs"]
+    if len(convs) != 3:
+        raise ValueError("the v1 backends need three Conv1D layers; fv v2 compile takes one to four")
     frames = ir["frames"]
     channels = convs[-1]["channels"]
     widths = [layer["taps"] for layer in convs] + [1 if stream_head else frames]

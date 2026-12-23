@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fault-v"
+version = "0.1.0"
+description = "Simulator, C SDK and neural-network compiler for the Fault-V RISC-V processors"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "docs/THIRD_PARTY.md"]
+
+[project.optional-dependencies]
+onnx = ["onnx==1.20.1", "numpy==2.4.2"]
+debug = ["pyvcd==0.5.0"]
+
+[project.scripts]
+fv = "fault_v.fv:main"
+
+[project.urls]
+Source = "https://github.com/Ian684/fault-v-ecosystem"
+Hardware = "https://github.com/Ian684/fault-v"

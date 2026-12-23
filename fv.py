@@ -29,6 +29,8 @@ def sha(data):
 def use(*packages):
     """Make the modules of these packages importable; the first one is searched first."""
     sys.path[:0] = [str(ROOT / "packages" / name) for name in packages]
+    if str(ROOT) not in sys.path:                    # an installed fv: the packages import this file as "fv"
+        sys.path.append(str(ROOT))
 
 
 def hex_words(path):
@@ -256,6 +258,17 @@ def native_model(path):
     import native
     import native_onnx
     return (native_onnx if path.suffix == ".onnx" else native).import_model(path)
+
+
+def import_trained(args):
+    use("fault-cc")
+    from trained_onnx import MAX_FILE, convert, load
+    with args.model.open("rb") as stream:
+        raw = stream.read(MAX_FILE + 1)
+    network, report = convert(raw, args.data and load(args.data), args.classes and args.classes.split(","))
+    with args.output.open("x", encoding="ascii", newline="\n") as stream:
+        json.dump(network, stream)
+    return {"network_sha256": sha(args.output.read_bytes()), **report}
 
 
 def compile_v2(args, entry, manifest):
@@ -576,6 +589,12 @@ def main():
     export_cc = cc.add_parser("export-onnx")
     export_cc.add_argument("model", type=Path)
     export_cc.add_argument("--output", type=Path, required=True)
+    import_cc = cc.add_parser("import", help="trained ONNX network (floating point or QDQ) -> INT8 network and a report")
+    import_cc.add_argument("model", type=Path)
+    import_cc.add_argument("--data", type=Path, help=".npy windows, or .npz with x and, if known, the class numbers y; "
+                           "sets the ranges of a floating-point network and measures the difference")
+    import_cc.add_argument("--classes", help="names of the outputs, separated by commas")
+    import_cc.add_argument("--output", type=Path, required=True, help="new file for the network, for fv v2 compile")
     compile_cc = cc.add_parser("compile")
     compile_cc.add_argument("model", type=Path)
     compile_cc.add_argument("--target", required=True)
@@ -723,6 +742,8 @@ def main():
             profile, lock = load_profile(args.target)
             receipt = read_json(args.evidence.read_bytes()) if args.evidence else None
             result = select(profile, lock, args.operator, args.shape, receipt)
+        elif args.command == "cc" and args.action == "import":
+            result = import_trained(args)
         elif args.command == "cc" and args.action == "export-onnx":
             import onnx
             use("fault-cc")

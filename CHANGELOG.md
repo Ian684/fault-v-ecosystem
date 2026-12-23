@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `fv cc import`: a network trained in PyTorch, floating point or QDQ, becomes the INT8 network that FaultCC compiles, with a report of the difference. New example `bearing-alarm` (ADR 0059, 2026-12-23).
+- Install with `pip install .` and use `fv` in every folder. GitHub runs the tests on Ubuntu and Windows for every change (2026-12-23).
 - Test a fresh download of the public repository. Output folders may be nested, FaultStudio builds networks without an existing `.tooling`, and unit tests that need a missing package or the author's archives are skipped. New README, a plain MIT `LICENSE`, and the terms of the model weights and data excerpts in `docs/THIRD_PARTY.md` (2026-12-23).
 - Push `main` to the public GitHub repository, as the owner asked (2026-12-23).
 - Close the ecosystem: the owner attested the 15 board runs behind the ledger and approved the final report (`ECOSYSTEM_COMPLETE`, 2026-12-23).
