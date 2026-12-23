@@ -27,16 +27,10 @@ sys.path.insert(0, str(ROOT / "tests"))
 import run_v2_board as board  # noqa: E402
 from run_v2_nn import CASES as NN_CASES, MODELS, ONNX  # noqa: E402
 
-RECEIPTS = {"k7-v2-board-20261210T114342Z-2d1e9a06": "b74aa3072788813d3dc5d4b13a42d67fe3e5c85aefaa5863d8493eab05da240f",
-            "k7-v2-board-20261210T115444Z-447ef5c5": "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14",
-            "k7-v2-board-20261211T011249Z-6a1dfc76": "7d5229e384aebb4035b92097d4984558dc2f63b310d8062517e98f97bfb4290a",
-            # 2026-12-13 session: the 16 standard cases pass; its os_seq record failed only on the old pstat rule
-            # and is re-audited from the rerun below instead.
-            "k7-v2-board-20261213T132314Z-d81702d1": "7468c7c7d9946df1051990c74ece9bd14bcefef8febaaf4537c9e00fb15c7a39"}
-# Guarded FaultOS sequencer HAL on the board (OS03), rerun after the pstat expectation fix.
-OS_SEQ_RECEIPTS = {"k7-v2-board-20261213T132744Z-404e3776": "cb029d50e5580915c59e95d7873f5bbdcd40746c472f8420cd880b57f426b16e"}
+# The full board run on the pin of ADR 0058. Runs on earlier pins were re-audited by earlier versions of this file.
+RECEIPTS = {}
 SDK_SOURCE = ROOT / "examples/v2-zmmul/main.c"
-NN_EVIDENCE = "k7-v2-nn-20261210T144949Z-8bcd8c50"
+NN_EVIDENCE = "k7-v2-nn-20261223T094515Z-ba8ad617"
 
 
 def sha(data):
@@ -63,7 +57,7 @@ def extra_receipts(ids, target):
     extra = {}
     for run in ids:
         if (not re.fullmatch(r"k7-v2-board-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}", run)
-                or run in RECEIPTS or run in OS_SEQ_RECEIPTS or run in extra):
+                or run in RECEIPTS or run in extra):
             raise ValueError(f"invalid or duplicate board run: {run}")
         folder = ROOT / "evidence" / run
         raw = (folder / "receipt.json").read_bytes()
@@ -145,7 +139,7 @@ def main():
             seq_plan = {case: rest for case, *rest in board.plan(type("A", (), {"cases": ["os_seq"]})())}
             mode, rtl, inputs, results, expect = seq_plan["os_seq"]
             seq_files = board.bundle(scratch / "bundle" / "os_seq", mode, rtl, inputs, results)
-            for run, digest in (OS_SEQ_RECEIPTS | extra).items():
+            for run, digest in (RECEIPTS | extra).items():
                 folder = ROOT / "evidence" / run
                 raw = (folder / "receipt.json").read_bytes()
                 if sha(raw) != digest:

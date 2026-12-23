@@ -75,7 +75,7 @@ def fault(seed, number, work, models):
     """Models against one planted fault, until one gives a counterexample."""
     file, name, old, new = FAULTS[number]
     folder = work / f"fault{number}"
-    tools, tried = changed_tools(work, folder, file, old, new), Counter()
+    tools, tried = changed_tools(work, folder, file, (old, new)), Counter()
     for index in range(models):
         model, info, samples, state = random_case(seed, index, folder, tools)
         for variant in variants(info):

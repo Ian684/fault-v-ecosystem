@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 OS = ROOT / "packages/fault-os"
 # Sparse worktrees can point at the original read-only archive.
-ARCHIVE = Path(os.environ.get("FV_EVIDENCE", ROOT / "evidence")) / "k7-v2-nn-20261210T144949Z-8bcd8c50"
+ARCHIVE = Path(os.environ.get("FV_EVIDENCE", ROOT / "evidence")) / "k7-v2-nn-20261223T094515Z-ba8ad617"
 
 
 class SequencerInit(unittest.TestCase):

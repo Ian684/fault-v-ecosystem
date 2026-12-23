@@ -23,7 +23,7 @@ import proof_terms  # noqa: E402
 import prove_v2  # noqa: E402
 import stream_v2  # noqa: E402
 
-RUN = ROOT / "evidence/k7-v2-nn-20261210T144949Z-8bcd8c50"
+RUN = ROOT / "evidence/k7-v2-nn-20261223T094515Z-ba8ad617"
 MODELS = ROOT / "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
 NAMES = ("add", "sll", "slt", "sltu", "xor", "srl", "or", "and")
 
@@ -136,7 +136,7 @@ class ImageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.target = json.loads((RUN / "receipt.json").read_text(encoding="utf-8"))["target"]
-        cls.entry, cls.manifest = fv.staged_v2_target(cls.target, False)
+        cls.entry, cls.manifest = fv.staged_v2_target(cls.target, True)
 
     def recorded(self, case, variant, epoch_at=None):
         addresses, words = ([int(word, 16) for word in (RUN / case / name).read_text().split()]
@@ -221,7 +221,7 @@ class ImageTests(unittest.TestCase):
             image = {"target": self.target, "contract_sha256": self.entry["contract_sha256"], "variant": "state", "hop": 64,
                      "epoch_at": None, "classes": ["a", "b", "c"]}
             (folder / "image.json").write_text(json.dumps(image))
-            args = SimpleNamespace(action="prove", target=self.target, allow_staged_target=False, image_dir=folder, hops=2,
+            args = SimpleNamespace(action="prove", target=self.target, allow_staged_target=True, image_dir=folder, hops=2,
                                    model=MODELS / "pu3_flat/model.onnx", counterexample=folder / "bad.hex")
             for change, code in ((0, 0), (1 << 6, 1)):
                 (folder / "load.hex").write_text("".join(f"{addr:08x} {word ^ change * (addr == 0x10002000):08x}\n" for addr, word in loads))

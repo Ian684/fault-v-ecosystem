@@ -1,0 +1,20 @@
+{
+  "run_id": "k7-v2-mutations-20261223T094515Z-d9cf5272",
+  "exit": 1,
+  "evidence_level": "SIM",
+  "target": "fv2-pynq-k4_75",
+  "harness": "tests/run_v2_nn.py --cases pu3_gap pu3_flat pu3_gap-full_scale pu3_flat-full_scale",
+  "mutants": {},
+  "control": {
+    "run_id": "k7-v2-nn-20261223T094515Z-5d11be4f",
+    "exit": 0,
+    "receipt_sha256": "f06284d5ca5566b773d2fe73c01040c8757eeb2ace9c7e90ac756563fe02ca4f"
+  },
+  "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
+  "contract_sha256": "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25",
+  "target_status": "APPROVED_STAGED",
+  "error": "list index out of range",
+  "files_sha256": {
+    "round_truncates.json": "32586f7756ec81e43d8c502983894c3024656cf89bcfd5174e23ced4f189bbda"
+  }
+}

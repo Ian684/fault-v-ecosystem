@@ -1,0 +1,26 @@
+{
+  "source": "faultsim",
+  "target": "fv2-pynq-h2t-k4_62",
+  "target_status": "APPROVED_STAGED",
+  "results": [
+    {
+      "op": "watch",
+      "kind": "read",
+      "address": 268435472,
+      "size": 4
+    },
+    {
+      "op": "run",
+      "pc": 368,
+      "halt": null,
+      "retirements": 114,
+      "reason": "watchpoint",
+      "access": {
+        "kind": "read",
+        "address": 268435472,
+        "size": 4,
+        "value": 7
+      }
+    }
+  ]
+}

@@ -230,7 +230,7 @@ class ReleaseProfileTests(unittest.TestCase):
         self.assertIn("ADR 0043: the owner types the board credentials", self.h2t_authorization(False))
 
     def test_extras_cannot_replace_pins_or_escape(self):
-        for bad in [*review.RECEIPTS, *review.OS_SEQ_RECEIPTS, "../outside", ""]:
+        for bad in [*review.RECEIPTS, "../outside", ""]:
             with self.assertRaises(ValueError):
                 review.extra_receipts([bad], {})
 

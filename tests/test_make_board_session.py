@@ -61,6 +61,19 @@ class BoardSessionKitTests(unittest.TestCase):
             self.assertGreater(session.index("Step 'revoke'"), session.index("finally"))
             self.assertIn("-Interactive", session[session.index("Step 'install'"):][:40])
 
+    def test_relay_stage_checks_every_byte_it_installs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out, _ = self.build(Path(temp))
+            files = (out / "FILES").read_text().split()
+            line = kit.stage_relay(out, files, "http://192.168.2.1:48232")
+            script = (out / "relay/relay_install.sh").read_bytes()
+            self.assertIn(f"echo '{sha256(script).hexdigest()}  relay_install.sh' | sha256sum -c --quiet && sh", line)
+            sums = dict(reversed(row.split("  ")) for row in script.decode().split("\nEND")[0].split("<<'END'\n")[1].split("\n"))
+            self.assertEqual(set(sums), {"fv2_board_run.py", "fv2.bit", "fv2.hwh", "h2t-fv2.bit", "h2t-fv2.hwh"})
+            for name, digest in sums.items():
+                self.assertEqual(sha256((out / "relay" / name).read_bytes()).hexdigest(), digest, name)
+                self.assertEqual((out / "relay" / name).read_bytes(), (out / name.replace("h2t-", "h2t/")).read_bytes())
+
     def test_bitstream_differing_from_its_lock_is_refused(self):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaisesRegex(SystemExit, "differs from its locked manifest"):

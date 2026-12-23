@@ -41,24 +41,22 @@ RUNNER_SHA256 = sha256((ROOT / "packages/fault-sdk/v2_board_run.py").read_bytes(
 # Every string interpolated into a remote command passes this allow-list (it crosses WSL's shell and the board's).
 SAFE_REMOTE = re.compile(r"[A-Za-z0-9_./-]+")
 REMOTE_FOLDER = re.compile(r"/home/xilinx/fv2_run_[A-Za-z0-9]{8}")
-SDK_RUN, NN_RUN, OS_RUN = ("k7-v2-sdk-20261210T100039Z-d0888f1b", "k7-v2-nn-20261210T144949Z-8bcd8c50",
-                           "k7-v2-os-20261210T101504Z-d1e484bb")
-RECEIPT_SHA256 = {SDK_RUN: "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948",
-                  NN_RUN: "bcd80d2acbcfa416a8d17ab928f46c126b13f9a41b81feca66ed57ee4af5f635",
-                  OS_RUN: "c838644f2344e8ed5158189d5d5917b58eea87cc21a860ab93d50fdd0fc07c1b"}
+SDK_RUN, NN_RUN, OS_RUN = ("k7-v2-sdk-20261223T095341Z-f649e074", "k7-v2-nn-20261223T094515Z-ba8ad617",
+                           "k7-v2-os-20261223T095430Z-5d1b9a5d")
+RECEIPT_SHA256 = {SDK_RUN: "935cee01e0cca127ec8747ea2403e1a6cba80af48961159cab20024b9ccfac15",
+                  NN_RUN: "595fb7f21e956c039f0a9ea0e7df7cf297d3198015c8a4785716d0a009e00e3a",
+                  OS_RUN: "a1326bce9ea96c9d7998110b1ea83160c019b2c343ba6929b27ee32ca895436f"}
 OS_CASES = ("round_robin", "priority_aging", "directed_negative")
 # FaultOS sequencer HAL with the init guard (OS03): the load list of the guarded RTL run, judged against stream_v2.
-OS_SEQ_RUN = "k7-v2-os-seq-20261213T123906Z-cd6cafb4"
-RECEIPT_SHA256[OS_SEQ_RUN] = "381dd3f3af9f2144ab544bf42605f47f8210336f2257f1174bb33641a3f5c629"
+OS_SEQ_RUN = "k7-v2-os-seq-20261223T095941Z-19c6d84e"
+RECEIPT_SHA256[OS_SEQ_RUN] = "1f6cec47e50ebbca5ff98de0bb2b38fe9778517684e69397479e0830a0ebb69f"
 # Second locked target (ADR 0041-0043): the same module cases from its own RTL receipts, plus INT04 and O02.
 H2T_TARGET = "fv2-pynq-h2t-k4_62"
-H2T_RUNS = {"sdk": "k7-v2-sdk-20261219T140215Z-5a1977c4", "nn": "k7-v2-nn-20261219T140440Z-b849c0bb",
-            "os": "k7-v2-os-20261219T140311Z-b37be502", "os_seq": "k7-v2-os-seq-20261219T140658Z-2acc8373",
-            "int04": "k8-v2-int04-20261219T150141Z-9d5966e7", "o02": "o02-board-path-20261219T145639Z-396e8c52"}
-H2T_INPUTS = "k9-h2t-board-inputs-20261219"          # os_seq load lists (the OS-seq runner keeps them in scratch)
-RECEIPT_SHA256.update({H2T_RUNS["sdk"]: "fe0e858fb57ab23a359329de741994ef20d11d8a84640974dc53aa9b3378e1ed", H2T_RUNS["nn"]: "c61c02d531e9f6ddad839341f1ba25f7dd2d16864fbc3e1f2008216bbe9b1167", H2T_RUNS["os"]: "b134eea0e0e36ed94789b7d3034b40857b69c39926b83042c61718da7efcf6aa",
-                       H2T_RUNS["os_seq"]: "ff59a1be10c5152f812e385d843b6cdeaed8fa666e5381990e4c0e8084e81e0b", H2T_RUNS["int04"]: "7e79a5025ed1f0772979936f2f0d38757b6df62f9eec5e7d8dcfc9771cca685f", H2T_RUNS["o02"]: "7c16ade0dfeed40c8889482455d4b5926e00dc4d8d0fddf0202fcf798fef5099",
-                       H2T_INPUTS: "96058be74902b7b9bee4b5006c4ccefb7c52532278d71b1b9dfed6f2edc9c2a8"})
+H2T_RUNS = {"sdk": "k7-v2-sdk-20261223T095357Z-6ff0559d", "nn": "k7-v2-nn-20261223T094515Z-7e844469",
+            "os": "k7-v2-os-20261223T095518Z-0b50d4f3", "os_seq": "k7-v2-os-seq-20261223T100026Z-ac314704",
+            "int04": "k8-v2-int04-20261223T094515Z-6a1e9df4", "o02": "o02-board-path-20261223T095805Z-ae7b14d5"}
+RECEIPT_SHA256.update({H2T_RUNS["sdk"]: "e2ec5abcb4f0764858eb080b62ed04b481ccd9134e9c9fe953c96c2de9f94100", H2T_RUNS["nn"]: "efbe037c0aefdda342fea9b9f59308e47c4fe23e30343172daea333b72deb646", H2T_RUNS["os"]: "ed2a9db6363e5a1e8ab15a62a1c0eac879cf99b69eaa2b2504e3ae55b24f6305",
+                       H2T_RUNS["os_seq"]: "4942e7f108adc196bd58945c33f0fe3e8c782e182b937a961887f37a7b0f7cdc", H2T_RUNS["int04"]: "a4dad66d33d6bcf1f9ef479d73bbc98a4d8425eab8495d8658a07f6690d21acb", H2T_RUNS["o02"]: "f3a54526dea0ed87a69d2fae0ca1e6f25c1e12641fe3544beccd8521373bc4d2"})
 SSH = ["wsl", "-d", "Ubuntu-D", "--"]
 # The board's host key is pinned (the ed25519 key already trusted in the earlier 2.0 sessions): no trust on first use.
 def linux(path):
@@ -149,8 +147,7 @@ def nn_reference(case):
 
 def plan(args, runs=None):
     """(case, kind, rtl scratch folder, inputs, result count, expectation) for every selected case."""
-    runs = runs or {"sdk": SDK_RUN, "nn": NN_RUN, "os": OS_RUN, "os_seq": OS_SEQ_RUN,
-                    "os_seq_folder": ROOT / "evidence/k9-rel01-offline-20261217"}
+    runs = runs or {"sdk": SDK_RUN, "nn": NN_RUN, "os": OS_RUN, "os_seq": OS_SEQ_RUN}
     SDK_RUN_, NN_RUN_, OS_RUN_ = runs["sdk"], runs["nn"], runs["os"]
     sdk, nn, os_ = receipt(SDK_RUN_), receipt(NN_RUN_), receipt(OS_RUN_)
     cases = []
@@ -190,7 +187,7 @@ def plan(args, runs=None):
             raise ValueError("os_seq: recomputed reference differs from the RTL receipt")
         stream = [(x[i] & 255) | (x[i + 1] & 255) << 8 | (x[i + 2] & 255) << 16 | (x[i + 3] & 255) << 24
                   for i in range(0, len(x), 4)]
-        cases.append(("os_seq", "halt", runs["os_seq_folder"], stream, len(expected),
+        cases.append(("os_seq", "halt", ROOT / "evidence" / runs["os_seq"] / "hal", stream, len(expected),
                       {"markers": expected, "results": len(expected), "load_sha256": seq["builds"]["hal"]["load_sha256"],
                        # crt0 calls main then EBREAKs; this firmware never writes PROGRAM_STATUS, so it stays at reset 0
                        # (the RTL study did not check it). The first board run (k7-v2-board-20261213T132314Z-d81702d1)
@@ -204,8 +201,7 @@ H2T_CASES = ["sdk", *(c for c, *_ in NN_CASES), *OS_CASES, "os_seq", "int04_inte
 
 def plan_h2t(args):
     """The second target's cases: module cases from its RTL receipts, INT04 (two models + non-AI) and O02."""
-    receipt(H2T_INPUTS)
-    cases = plan(args, {**H2T_RUNS, "os_seq_folder": ROOT / "evidence" / H2T_INPUTS / "os_seq"})
+    cases = plan(args, H2T_RUNS)
     if any(c.startswith("int04") for c in args.cases):
         int04 = receipt(H2T_RUNS["int04"])
         exp = run_v2_int04.expectations(run_v2_int04.load_irs())
@@ -336,7 +332,7 @@ def main():
               "target_status": entry["status"], "contract_sha256": entry["contract_sha256"],
               "hardware_commit": entry["hardware_commit"], "authorization": "ADR 0024 (owner: 上版的部分我授權給你); 2026-12-11 session: owner issued a new key and installed the revised runner; 2026-12-13 session: owner approved board runs (實版也可以), installed runner 0bb81f54 and a new agent key",
               "rtl_receipts": ([SDK_RUN, NN_RUN, OS_RUN, OS_SEQ_RUN] if target == TARGET
-                               else [*H2T_RUNS.values(), H2T_INPUTS]), "runner": RUNNER, "cases": {}}
+                               else [*H2T_RUNS.values()]), "runner": RUNNER, "cases": {}}
     relay = board_relay.enabled()
     if relay:
         report["authorization"] = ("ADR 0044: HMAC-signed relay through the owner's root Jupyter shell. "

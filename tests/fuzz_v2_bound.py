@@ -39,7 +39,7 @@ from fuzz_compiler import random_conv  # noqa: E402
 from seq_v2 import CAUSES, ModelBus, hop_records  # noqa: E402
 
 TARGETS = ("fv2-pynq-k4_75", "fv2-pynq-h2t-k4_62")
-RECORDS = ("k7-v2-nn-20261210T144949Z-8bcd8c50", "k7-v2-nn-20261219T140440Z-b849c0bb")
+RECORDS = ("k7-v2-nn-20261223T094515Z-ba8ad617", "k7-v2-nn-20261223T094515Z-7e844469")
 JOBS, STEPS, PAINT = 4, 20_000_000, 0xA5A5A5A5
 DMEM, STACK_TOP = 0x10000000, 0x10004000
 WRAP = 1 << 32

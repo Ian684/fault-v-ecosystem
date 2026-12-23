@@ -11,7 +11,10 @@ Writes a fresh staging folder (default .tooling/board-session-<UTC>) with:
                             password once to log in and once per sudo
   session.ps1               the whole session in order (see its header); the owner only types the password
   SHA256SUMS
-Nothing is sent anywhere by this script. Usage: python tests/make_board_session.py [--out DIR]
+With --relay URL (ADR 0044) it also writes relay/: the same runner and bitstreams under plain file names and
+relay_install.sh, and prints the line for the owner's root shell that fetches, checks and installs them. Copy relay/ into
+serve/ of the relay folder.
+Nothing is sent anywhere by this script. Usage: python tests/make_board_session.py [--out DIR] [--relay URL]
 """
 import argparse
 from datetime import datetime, timezone
@@ -53,6 +56,46 @@ sha256sum /usr/local/sbin/fv2_board_run.py /usr/local/share/fv2-board/fv2.bit /u
 [ -f /usr/local/share/fv2-board/h2t/fv2.bit ] && sha256sum /usr/local/share/fv2-board/h2t/fv2.bit /usr/local/share/fv2-board/h2t/fv2.hwh
 echo "INSTALL OK"
 """
+
+RELAY_INSTALL = """#!/bin/sh
+# Runs ON THE BOARD in the owner's root shell (ADR 0044): fetch the runner and the bitstreams, check and install them.
+# $1 is the relay. Stops if an earlier session was not removed.
+set -eu
+cd "$(dirname "$0")"
+for old in /usr/local/share/fv2-board /usr/local/sbin/fv2_board_run.py /var/lib/fv2-board; do
+  if [ -e "$old" ]; then echo "already there: $old"; exit 1; fi
+done
+cat > SHA256SUMS <<'END'
+SUMS
+END
+while read -r _ name; do curl -sf -o "$name" "$1/$name"; done < SHA256SUMS
+sha256sum -c SHA256SUMS
+install -d -m 755 -o root -g root /usr/local/share/fv2-board /usr/local/share/fv2-board/h2t
+install -m 644 -o root -g root fv2.bit fv2.hwh /usr/local/share/fv2-board/
+for name in fv2.bit fv2.hwh; do
+  install -m 644 -o root -g root "h2t-$name" "/usr/local/share/fv2-board/h2t/$name"
+done
+install -m 755 -o root -g root fv2_board_run.py /usr/local/sbin/fv2_board_run.py
+echo "INSTALL OK"
+"""
+
+
+def stage_relay(out, files, url):
+    """Write relay/ and return the line for the owner's root shell. It checks the installer before it runs."""
+    folder = out / "relay"
+    folder.mkdir()
+    sums = []
+    for name in files:
+        if name.endswith((".bit", ".hwh", ".py")):
+            plain = name.replace("/", "-")
+            data = (out / name).read_bytes()
+            (folder / plain).write_bytes(data)
+            sums.append(f"{sha(data)}  {plain}")
+    script = RELAY_INSTALL.replace("SUMS\nEND", "\n".join(sums) + "\nEND").encode("ascii")
+    (folder / "relay_install.sh").write_bytes(script)
+    return (f" umask 077; mkdir -p /root/fv2_install && cd /root/fv2_install && curl -sf -O {url}/relay_install.sh && "
+            f"echo '{sha(script)}  relay_install.sh' | sha256sum -c --quiet && sh relay_install.sh {url}")
+
 
 COMMON = """set -eu
 cd "$(dirname "$0")"
@@ -151,6 +194,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     cli.add_argument("--out", type=Path, default=ROOT / ".tooling" / f"board-session-{stamp}")
+    cli.add_argument("--relay", metavar="URL", help="also stage a session through the owner's root shell")
     args = cli.parse_args()
     spec = importlib.util.spec_from_file_location("release_check_stage", ROOT / "packages/fault-lab/release_check.py")
     release_check = importlib.util.module_from_spec(spec)
@@ -189,6 +233,8 @@ def main():
                         else "Write-Host 'fv2-pynq-h2t-k4_62 skipped: the reviewed runner does not support it yet'"))
     (out / "session.ps1").write_text(session, encoding="utf-8-sig", newline="\r\n")
     print(json.dumps({"stage": str(out), "targets": targets, "files": files, "archive": archive}, indent=1))
+    if args.relay:
+        print(stage_relay(out, files, args.relay.rstrip("/")))
     return 0
 
 

@@ -41,11 +41,11 @@ V2_TARGET = "fv2-pynq-k4_75"
 V2_SOURCE_JOB, V2_NETWORK_JOB = "v2-source", "v2-network"
 V2_SOURCE = "examples/v2-zmmul/main.c"
 # SDK user C that passed FaultSim and two 2.0 RTL boots; its oracle hash binds the Studio run's outputs.
-V2_SDK_RUN, V2_SDK_SHA256 = "k7-v2-sdk-20261210T100039Z-d0888f1b", "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948"
+V2_SDK_RUN, V2_SDK_SHA256 = "k7-v2-sdk-20261223T095341Z-f649e074", "935cee01e0cca127ec8747ea2403e1a6cba80af48961159cab20024b9ccfac15"
 V2_SDK_INPUTS = [16, 0, 1, 0xFFFFFFFF, 0x80000000, 0x7FFFFFFF, 0x00010001, 0xFF7F8001, 0x12345678,
                  0xDEADBEEF, 0x01020304, 0x80808080, 0x7F7F7F7F, 0x0000FFFF, 0xFFFF0000, 0x55AA55AA, 0xC0FFEE00]
 # Model cases that matched the contract reference on every hop of two 2.0 RTL boots.
-V2_NN_RUN, V2_NN_SHA256 = "k7-v2-nn-20261210T144949Z-8bcd8c50", "bcd80d2acbcfa416a8d17ab928f46c126b13f9a41b81feca66ed57ee4af5f635"
+V2_NN_RUN, V2_NN_SHA256 = "k7-v2-nn-20261223T094515Z-ba8ad617", "595fb7f21e956c039f0a9ea0e7df7cf297d3198015c8a4785716d0a009e00e3a"
 V2_NETWORK = ("pu3_gap", 64)
 V2_BOARD_RUN, V2_BOARD_SHA256 = ("k7-v2-board-20261210T115444Z-447ef5c5",
                                  "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14")

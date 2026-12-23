@@ -19,8 +19,8 @@ import lower_v2  # noqa: E402
 from seq_v2 import ModelBus, hop_records  # noqa: E402
 
 TARGET = "fv2-pynq-k4_75"
-RUNS = {"k7-v2-nn-20261210T144949Z-8bcd8c50": ("pu3_flat", "pu3_flat-dense", "pu3_gap-epoch", "pu3_gap-fast_gap"),
-        "k7-v2-nn-20261219T140440Z-b849c0bb": ("pu3_gap",)}
+RUNS = {"k7-v2-nn-20261223T094515Z-ba8ad617": ("pu3_flat", "pu3_flat-dense", "pu3_gap-epoch", "pu3_gap-fast_gap"),
+        "k7-v2-nn-20261223T094515Z-7e844469": ("pu3_gap",)}
 EPOCH, INPUT, RUN, RELEASE = range(4)
 STALE, OVERWRITE, ALIGN, ENGINE, BADCMD = range(1, 6)
 LENGTH, RANGE, OVERLAP = 1, 2, 3

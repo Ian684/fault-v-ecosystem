@@ -17,8 +17,7 @@ import run_v2_board_reaudit as review
 def main():
     source = board.ROOT
     archive = source / "evidence"
-    standard = "k7-v2-board-20261213T132314Z-d81702d1"
-    hal = "k7-v2-board-20261213T132744Z-404e3776"
+    standard = next(iter(review.RECEIPTS))
     folder = "/home/xilinx/fv2_run_1234abcd"
     result = {"steps": {}}
     current = {}
@@ -36,7 +35,7 @@ def main():
         if command.startswith("cat /var/lib/fv2-board/"):
             case = current["case"]  # receipt names may be truncated; the case is the last bundle built
             assert board.RUNNER_RECEIPT_NAME.fullmatch(command.rsplit("/", 1)[1]), command
-            return 0, (archive / (hal if case == "os_seq" else standard) / f"{case}.jsonl").read_text(), ""
+            return 0, (archive / standard / f"{case}.jsonl").read_text(), ""
         if command.startswith("sudo -n ") or command == "rm -r -- " + folder:
             return 0, "", ""
         raise AssertionError(command)
@@ -63,7 +62,7 @@ def main():
         (root / "evidence").mkdir()
         (checkout / "contracts").mkdir(parents=True)
         shutil.copy(source / "contracts/target.lock.json", checkout / "contracts")
-        for run in [*review.RECEIPTS, *review.OS_SEQ_RECEIPTS, *board.RECEIPT_SHA256, "k9-rel01-offline-20261217"]:
+        for run in [*review.RECEIPTS, *board.RECEIPT_SHA256]:
             for path in (archive / run).rglob("*"):
                 if path.name == "receipt.json" or path.suffix in (".hex", ".jsonl"):
                     target = evidence / path.relative_to(archive)
@@ -76,9 +75,9 @@ def main():
             profile.run_board(checkout, sys.executable, call, result)
         audit = json.loads((root / "evidence" / result["board_reaudit"]["run_id"] / "receipt.json").read_bytes())
         new = result["board"]["run_id"]
-        assert set(audit["receipts"]) == {*review.RECEIPTS, *review.OS_SEQ_RECEIPTS, new}
+        assert set(audit["receipts"]) == {*review.RECEIPTS, new}
         assert len(audit["receipts"][new]["cases"]) == 17
-        print("Offline replay passed: 5 pinned records plus 17 mocked cases including os_seq. No board access.")
+        print("Offline replay passed: the pinned record plus 17 mocked cases. No board access.")
 
 
 if __name__ == "__main__":

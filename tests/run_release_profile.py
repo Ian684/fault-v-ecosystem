@@ -33,7 +33,7 @@ from run_scenario_b_gpio import LAB_INPUTS, tune_window
 AUDIT = "k8-scenario-b-audit-20261210T035958Z-8e1892f5"
 ENGINE = LAB_INPUTS                                     # the RTL run of the engine packages
 V2_TARGET = "fv2-pynq-k4_75"
-V2_CASE = ("k7-v2-nn-20261210T144949Z-8bcd8c50", "pu3_gap", 64)        # 2.0 RTL run, network, hop
+V2_CASE = ("k7-v2-nn-20261223T094515Z-ba8ad617", "pu3_gap", 64)        # 2.0 RTL run, network, hop
 OS_RTL = "v1-timed-rtl-20261223T003207Z-8d730264"        # the RTL run of the FaultOS application
 MODEL_FIT = "k4-os-model-fit-20261204T100125Z-30784f6b"
 PHYSICAL = {  # archived board receipt -> audit mode
