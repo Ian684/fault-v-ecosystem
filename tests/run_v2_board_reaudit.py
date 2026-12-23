@@ -28,7 +28,8 @@ import run_v2_board as board  # noqa: E402
 from run_v2_nn import CASES as NN_CASES, MODELS, ONNX  # noqa: E402
 
 # The full board run on the pin of ADR 0058. Runs on earlier pins were re-audited by earlier versions of this file.
-RECEIPTS = {}
+RECEIPTS = {"k7-v2-board-20261223T105430Z-f9d0459b":
+            "106e617104efcf5386ad9455befe4ccb96b6ae42fe09b56d257e083c39d6a360"}
 SDK_SOURCE = ROOT / "examples/v2-zmmul/main.c"
 NN_EVIDENCE = "k7-v2-nn-20261223T094515Z-ba8ad617"
 

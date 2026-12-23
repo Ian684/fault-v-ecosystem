@@ -1,6 +1,6 @@
 # ADR 0058: both 2.0 targets on the fixed firmware
 
-Date: 2026-12-23. Status: decided by the owner in chat (「換新韌體重驗」). The targets are `APPROVED_STAGED` until their RTL and board runs have passed on the new pin.
+Date: 2026-12-23. Status: decided by the owner in chat (「換新韌體重驗」). Both targets are ACTIVE again since the evening of the same day; the runs are listed under Activation.
 
 ## 給 owner 的中文摘要
 
@@ -34,6 +34,25 @@ Date: 2026-12-23. Status: decided by the owner in chat (「換新韌體重驗」
 - **RTL and board:** every 2.0 test of this project runs again on both targets. None of these streams comes near 2^32 samples, so they show that nothing else broke, not that the counter is right.
 - **The counter itself:** `tests/fuzz_v2_bound.py` starts the real firmware in FaultSim shortly before the counter goes back and compares every hop with the independent reference. Six model shapes must stay exact. Three runs with the lines from before the fix must fail, two of them without an error message and one with `BADCMD`.
 - **On the board:** the hardware project ran the fixed firmware on the same PYNQ-Z2, once past 2^32 samples (its receipt `EV-FW2-BOARD`). That is its evidence, not ours.
+
+## Activation
+
+The lock names these runs with their hashes. All pass on the new pin.
+
+| | `fv2-pynq-k4_75` | `fv2-pynq-h2t-k4_62` |
+|---|---|---|
+| SDK on the RTL | `k7-v2-sdk-20261223T095341Z-f649e074` | `k7-v2-sdk-20261223T095357Z-6ff0559d` |
+| 12 model cases on the RTL | `k7-v2-nn-20261223T094515Z-ba8ad617` | `k7-v2-nn-20261223T094515Z-7e844469` |
+| FaultOS on the RTL | `k7-v2-os-20261223T095430Z-5d1b9a5d` | `k7-v2-os-20261223T095518Z-0b50d4f3` |
+| Sequencer HAL on the RTL | `k7-v2-os-seq-20261223T095941Z-19c6d84e` | `k7-v2-os-seq-20261223T100026Z-ac314704` |
+| Debug | `k7-v2-debug-20261223T095040Z-e3cb4328` | `k7-v2-debug-20261223T095259Z-636bc276` |
+| RTL mutants caught, 9 of 9 | `k7-v2-mutations-20261223T095941Z-2fa0f135` | `k7-v2-mutations-20261223T095941Z-6396e259` |
+| INT04, O02 on the RTL | not on this target | `k8-v2-int04-20261223T094515Z-6a1e9df4`, `o02-board-path-20261223T095805Z-ae7b14d5` |
+| PYNQ-Z2 | `k7-v2-board-20261223T105430Z-f9d0459b`, 17 of 17 | `k8-v2-h2t-board-20261223T105707Z-8e1f482d`, 20 of 20 |
+
+The owner agreed to the board session in chat (「同意上板」) and signed in. It used the relay of ADR 0044. In the same session
+the controls for reset, lock and deadline passed (`k8-v2-board-controls-20261223T110017Z-be4555f5`), and the runner refused
+a changed bitstream before it programmed the chip (`k8-v2-board-bitstream-negative-20261223T110324Z-a8064509`).
 
 ## What it does not show
 

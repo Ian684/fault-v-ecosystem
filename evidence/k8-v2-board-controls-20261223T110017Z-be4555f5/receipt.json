@@ -1,0 +1,98 @@
+{
+  "run_id": "k8-v2-board-controls-20261223T110017Z-be4555f5",
+  "exit": 0,
+  "kind": "control",
+  "evidence_level": "BOARD_MEASURED",
+  "target": "fv2-pynq-k4_75",
+  "target_status": "APPROVED_STAGED",
+  "contract_sha256": "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25",
+  "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
+  "runner": "/usr/local/sbin/fv2_board_run.py",
+  "authorization": "ADR 0044: relay through the owner's root Jupyter shell; owner approval per session",
+  "acceptance_rows": [
+    "INT07",
+    "SDK07"
+  ],
+  "controls": {
+    "reset_boundary": {
+      "runner_exit": 0,
+      "results_read": 50,
+      "boots": [
+        {
+          "boot": 0,
+          "hops": 10,
+          "first_hop": 0,
+          "matches_reference_from_hop_0": true,
+          "out_count": 65,
+          "words_read": 50,
+          "count_covers_this_boot_only": true,
+          "consumed_words": 288,
+          "pushed_words": 384,
+          "unread_record_at_reset": true,
+          "status": "00000108"
+        },
+        {
+          "boot": 1,
+          "hops": 10,
+          "first_hop": 0,
+          "matches_reference_from_hop_0": true,
+          "out_count": 65,
+          "words_read": 50,
+          "count_covers_this_boot_only": true,
+          "consumed_words": 288,
+          "pushed_words": 384,
+          "unread_record_at_reset": true,
+          "status": "00000108"
+        }
+      ],
+      "verdict": "PASS",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    },
+    "lock_contention": {
+      "lock_held_by_other": true,
+      "runner_exit": 2,
+      "file": "normal-lock.jsonl",
+      "receipt_created": false,
+      "verdict": "PASS",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    },
+    "deadline": {
+      "runner_exit": 1,
+      "events": [
+        "begin",
+        "identity",
+        "end"
+      ],
+      "end": {
+        "event": "end",
+        "utc": "2026-10-04T10:54:14.496070+00:00",
+        "ok": false,
+        "error": "deadline after 81 results, STAT 0x90101"
+      },
+      "verdict": "PASS",
+      "after": {
+        "runner_exit": 0,
+        "verdict": "PASS"
+      }
+    }
+  },
+  "board": {
+    "runner_sha256": "548b17b70643ea423533a4afa8bc9bce64eac1467be9089ea570071d6946d52b",
+    "board_clock_utc": "2026-10-04T10:51:18Z",
+    "host_utc": "2026-12-23T11:00:18.349879+00:00"
+  },
+  "files_sha256": {
+    "deadline.jsonl": "5d7009a36b20bdd1ddd3e461f1ec273d2f9094632ea2c43891e0039050e58584",
+    "lock_contention.stdout": "178b8be802847c41826ecfa8a02a7eec921b8847ef189aa942c34d997b06341e",
+    "normal-deadline.jsonl": "3c3b477f922beebb92ab07411e5341a8429314222c771d61f01127d82652fd25",
+    "normal-lock.jsonl": "c95f1d74bec21cd3f67e781127646cbfa58374457ac3a7d7b92812f87f7abb8f",
+    "normal-reset.jsonl": "b3a4a478ee7ee9a584113fff03205ed0854f831dc24f26127bacabbce6352650",
+    "reset_boundary.jsonl": "ba65f27e7ce8a7bb321a0f07abb895b4cb34dd28336e315bfb7dcfe94e99b771"
+  }
+}

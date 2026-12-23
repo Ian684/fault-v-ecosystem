@@ -69,7 +69,7 @@ async function main() {
     assert.equal(report.verified, true);
     assert.equal(report.status, "ACTIVE");
     assert.equal(report.evidence_level, "BOARD_MEASURED");
-    assert.deepEqual([report.board.passed, report.board.total], [16, 16]);
+    assert.deepEqual([report.board.passed, report.board.total], [17, 17]);
     receipt.lock_status = report.status;
     const profile = await (await page.request.get(service + "api/v2-profile")).json();
     assert.equal(profile.target, "fv2-pynq-k4_75");
@@ -104,7 +104,7 @@ async function main() {
       return gaps[Math.floor(gaps.length / 2)].toLocaleString("en-US");
     };
     const table = () => page.locator("#v2-cases tr").evaluateAll((list) => list.map((tr) => [...tr.children].map((c) => c.textContent)));
-    for (const [entry, cases] of [[targets[1], 20], [targets[0], 16]]) {
+    for (const [entry, cases] of [[targets[1], 20], [targets[0], 17]]) {
       await select.selectOption(entry.id);
       await page.getByText(entry.id + " · ACTIVE").waitFor();
       const runs = await Promise.all(entry.activation.rtl_receipts.map(receiptOf));
@@ -132,7 +132,7 @@ async function main() {
       await page.getByText("RTL 突變 " + mutations.killed + "/" + Object.keys(mutations.mutants).length + " 被抓到", { exact: false }).waitFor();
       await page.locator("#v2-panel").screenshot({ path: path.join(output, "v2-panel-" + entry.id + ".png") });
     }
-    receipt.verified.push("2.0 panel of both locked targets: every cell, 16 and 20 board cases and the median cycles per hop on the RTL and the board, recomputed in the test from receipts and raw records");
+    receipt.verified.push("2.0 panel of both locked targets: every cell, 17 and 20 board cases and the median cycles per hop on the RTL and the board, recomputed in the test from receipts and raw records");
     await page.route("**/api/v2/" + targets[1].id, async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.fulfill({ status: 422, json: { verified: false } });

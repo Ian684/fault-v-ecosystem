@@ -111,27 +111,73 @@
   "v2_targets": [
     {
       "id": "fv2-pynq-k4_75",
-      "status": "APPROVED_STAGED",
-      "status_note": "Re-pinned to firmware adf656b (ADR 0058). RTL and board evidence on this pin is being collected.",
+      "status": "ACTIVE",
+      "status_note": "Active 2.0 build target since 2026-12-10 (ADR 0025), on firmware adf656b since 2026-12-23 (ADR 0058): SDK/CC/Sim/OS/OS-seq/NN/Debug/Lab passed on its RTL and all 17 board cases passed.",
       "manifest": "fv2-pynq-k4_75.target.json",
       "contract_sha256": "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25",
       "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
       "manifest_commit": "ea5d701cdceffd747a104b55f4a522f2197a56c3",
       "manifest_path": "v2/contracts/fv2-pynq-k4_75.target.json",
       "approval": "ADR-0029 in the hardware repository (owner, 2026-12-10)",
-      "staging_receipt": "k7-v2-target-staging-20261210T093541Z-25e5b1cb"
+      "staging_receipt": "k7-v2-target-staging-20261223T094355Z-67b43109",
+      "activation": {
+        "adr": "docs/adr/0058-repin-fixed-firmware.md",
+        "board_receipt": "k7-v2-board-20261223T105430Z-f9d0459b",
+        "rtl_receipts": [
+          "k7-v2-sdk-20261223T095341Z-f649e074",
+          "k7-v2-nn-20261223T094515Z-ba8ad617",
+          "k7-v2-os-20261223T095430Z-5d1b9a5d",
+          "k7-v2-os-seq-20261223T095941Z-19c6d84e",
+          "k7-v2-debug-20261223T095040Z-e3cb4328",
+          "k7-v2-mutations-20261223T095941Z-2fa0f135"
+        ],
+        "receipt_sha256": {
+          "k7-v2-board-20261223T105430Z-f9d0459b": "106e617104efcf5386ad9455befe4ccb96b6ae42fe09b56d257e083c39d6a360",
+          "k7-v2-sdk-20261223T095341Z-f649e074": "935cee01e0cca127ec8747ea2403e1a6cba80af48961159cab20024b9ccfac15",
+          "k7-v2-nn-20261223T094515Z-ba8ad617": "595fb7f21e956c039f0a9ea0e7df7cf297d3198015c8a4785716d0a009e00e3a",
+          "k7-v2-os-20261223T095430Z-5d1b9a5d": "a1326bce9ea96c9d7998110b1ea83160c019b2c343ba6929b27ee32ca895436f",
+          "k7-v2-os-seq-20261223T095941Z-19c6d84e": "1f6cec47e50ebbca5ff98de0bb2b38fe9778517684e69397479e0830a0ebb69f",
+          "k7-v2-debug-20261223T095040Z-e3cb4328": "290e6329c223941a3e7cc079f9d35dba2682708f07af4df5f30fd12f04736fbc",
+          "k7-v2-mutations-20261223T095941Z-2fa0f135": "01f536f45c2b5cbf7ffaf15edb1f77a9dcbdf53a8785a6cdd831d74179aa57a7"
+        }
+      }
     },
     {
       "id": "fv2-pynq-h2t-k4_62",
-      "status": "APPROVED_STAGED",
-      "status_note": "Re-pinned to firmware adf656b (ADR 0058). RTL and board evidence on this pin is being collected.",
+      "status": "ACTIVE",
+      "status_note": "Second 2.0 target, active since 2026-12-19 (ADR 0045), on firmware adf656b since 2026-12-23 (ADR 0058): SDK/CC/OS/OS-seq/Debug/Lab passed on its RTL and all 20 board cases passed (incl. INT04 and O02). fv2-pynq-k4_75 stays the default.",
       "manifest": "fv2-pynq-h2t-k4_62.target.json",
       "contract_sha256": "bb8c0138d66e4258e1354a158d1a86ef3d20ac28c2ec514b935b483ab62acc6c",
       "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
       "manifest_commit": "ea5d701cdceffd747a104b55f4a522f2197a56c3",
       "manifest_path": "v2/contracts/fv2-pynq-h2t-k4_62.target.json",
       "approval": "ADR-0035 in the hardware repository (owner, 2026-12-19); ecosystem adoption decided by the owner 2026-12-19",
-      "staging_receipt": "k7-v2-h2t-target-staging-20261219T135446Z-7f82d2ab"
+      "staging_receipt": "k7-v2-h2t-target-staging-20261223T094355Z-5acbc09b",
+      "activation": {
+        "adr": "docs/adr/0058-repin-fixed-firmware.md",
+        "board_receipt": "k8-v2-h2t-board-20261223T105707Z-8e1f482d",
+        "rtl_receipts": [
+          "k7-v2-sdk-20261223T095357Z-6ff0559d",
+          "k7-v2-nn-20261223T094515Z-7e844469",
+          "k7-v2-os-20261223T095518Z-0b50d4f3",
+          "k7-v2-os-seq-20261223T100026Z-ac314704",
+          "k7-v2-debug-20261223T095259Z-636bc276",
+          "k7-v2-mutations-20261223T095941Z-6396e259",
+          "k8-v2-int04-20261223T094515Z-6a1e9df4",
+          "o02-board-path-20261223T095805Z-ae7b14d5"
+        ],
+        "receipt_sha256": {
+          "k8-v2-h2t-board-20261223T105707Z-8e1f482d": "b9fd00e0e3b836aea65f98f9202c15da49dceb53d36f1f1b8d816e4db9c89402",
+          "k7-v2-sdk-20261223T095357Z-6ff0559d": "e2ec5abcb4f0764858eb080b62ed04b481ccd9134e9c9fe953c96c2de9f94100",
+          "k7-v2-nn-20261223T094515Z-7e844469": "efbe037c0aefdda342fea9b9f59308e47c4fe23e30343172daea333b72deb646",
+          "k7-v2-os-20261223T095518Z-0b50d4f3": "ed2a9db6363e5a1e8ab15a62a1c0eac879cf99b69eaa2b2504e3ae55b24f6305",
+          "k7-v2-os-seq-20261223T100026Z-ac314704": "4942e7f108adc196bd58945c33f0fe3e8c782e182b937a961887f37a7b0f7cdc",
+          "k7-v2-debug-20261223T095259Z-636bc276": "b9491b24c5c23baec847d755cb2388beb37447a7c34ac7197265a822d1d5e840",
+          "k7-v2-mutations-20261223T095941Z-6396e259": "a0f7c0e7b1ae1b926de06877aeae68ca65caace947840eb764e45afff7b32983",
+          "k8-v2-int04-20261223T094515Z-6a1e9df4": "a4dad66d33d6bcf1f9ef479d73bbc98a4d8425eab8495d8658a07f6690d21acb",
+          "o02-board-path-20261223T095805Z-ae7b14d5": "f3a54526dea0ed87a69d2fae0ca1e6f25c1e12641fe3544beccd8521373bc4d2"
+        }
+      }
     }
   ]
 }

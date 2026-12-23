@@ -137,7 +137,7 @@ window.FAULT_V_DEMO = {
   "compiler": {
     "receipts": {
       "engine": "v1-timed-rtl-20261222T222454Z-73c72555",
-      "proof": "prove-v2-20261222T172639Z-f405d3ec"
+      "proof": "prove-v2-20261223T100411Z-535533c4"
     },
     "bearing_cycles": 1102539,
     "speech_cycles": 8118907,
@@ -146,19 +146,19 @@ window.FAULT_V_DEMO = {
     "speech_seconds": "0.325",
     "proof_records": 12,
     "proof_flips": 160,
-    "proof_differs": 126,
-    "proof_undecided": 22,
-    "proof_unaffected": 12
+    "proof_differs": 124,
+    "proof_undecided": 20,
+    "proof_unaffected": 16
   },
   "v2": {
     "receipts": {
-      "v2_board": "k7-v2-board-20261210T115444Z-447ef5c5",
+      "v2_board": "k7-v2-board-20261223T105430Z-f9d0459b",
       "g8": "k8-g8-board-audit-20261207T035848Z-d94c4f0d",
       "g10": "k8-g10-board-audit-20261212T145559Z-e9875c7f",
       "g10b": "k8-g10b-board-audit-20261221T130748Z-0c4e47f1",
       "g10b_accuracy": "k5-g10b-accuracy-20261221T123512Z-29503649"
     },
-    "v2_cases": "16\uff0f16",
+    "v2_cases": "17\uff0f17",
     "g8_windows": 12000,
     "g8_minutes": 30,
     "g8_mismatches": 0,

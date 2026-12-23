@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages/fault-lab"))
 from run_schema import census, classify  # noqa: E402
 
-SAMPLE = "k7-v2-board-20261210T115444Z-447ef5c5"
+SAMPLE = "k7-v2-board-20261223T105430Z-f9d0459b"
 
 
 def main():

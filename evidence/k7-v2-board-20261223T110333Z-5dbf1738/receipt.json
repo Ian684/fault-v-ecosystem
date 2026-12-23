@@ -1,0 +1,80 @@
+{
+  "run_id": "k7-v2-board-20261223T110333Z-5dbf1738",
+  "exit": 0,
+  "evidence_level": "BOARD_MEASURED",
+  "target": "fv2-pynq-k4_75",
+  "target_status": "APPROVED_STAGED",
+  "contract_sha256": "1c6eeb44ced7f8d369ed1cc37cf9e2b7a0d5647f98afe2b85aab127effb29a25",
+  "hardware_commit": "adf656b2e80357c9e5ac21145b1f1f9535f130e2",
+  "authorization": "ADR 0044: HMAC-signed relay through the owner's root Jupyter shell. Nothing installed persistently. Owner approval required per session.",
+  "rtl_receipts": [
+    "k7-v2-sdk-20261223T095341Z-f649e074",
+    "k7-v2-nn-20261223T094515Z-ba8ad617",
+    "k7-v2-os-20261223T095430Z-5d1b9a5d",
+    "k7-v2-os-seq-20261223T095941Z-19c6d84e"
+  ],
+  "runner": "/usr/local/sbin/fv2_board_run.py",
+  "cases": {
+    "sdk": {
+      "identity": [
+        4071620864,
+        4,
+        2416455976
+      ],
+      "end": true,
+      "error": null,
+      "boots": [
+        {
+          "boot": 0,
+          "status": "00090101",
+          "pstat": 1,
+          "words": 81,
+          "consumed": 17,
+          "pushed": 17,
+          "seconds": 0.004,
+          "stamps_increase": true,
+          "counters_agree": true,
+          "matches_oracle": true,
+          "verdict": "PASS"
+        },
+        {
+          "boot": 1,
+          "status": "00090101",
+          "pstat": 1,
+          "words": 81,
+          "consumed": 17,
+          "pushed": 17,
+          "seconds": 0.004,
+          "stamps_increase": true,
+          "counters_agree": true,
+          "matches_oracle": true,
+          "verdict": "PASS"
+        }
+      ],
+      "bundle_bound": true,
+      "verdict": "PASS",
+      "runner_exit": 0,
+      "bundle_sha256": {
+        "load.hex": "833d622853e2ed0959deff406f807534524cb40bcd11c82a64169148a32e0c5d",
+        "stream.bin": "cbdee5aced03b2bb4d886c825ebaa88f388b4592fbb16b43dd87f3efa72672ac"
+      },
+      "remote_folder": "/home/xilinx/fv2_run_A0vI8OcE",
+      "rtl_receipt": "k7-v2-sdk-20261223T095341Z-f649e074"
+    }
+  },
+  "board": {
+    "runner_sha256": "548b17b70643ea423533a4afa8bc9bce64eac1467be9089ea570071d6946d52b",
+    "board_clock_utc": "2026-10-04T10:54:33Z",
+    "kernel": "4.19.0-xilinx-v2019.1",
+    "host_utc": "2026-12-23T11:03:33.944232+00:00",
+    "sudo_rules": [],
+    "transport": "owner root shell relay (ADR 0044)"
+  },
+  "cleanup": {
+    "sdk": "ok"
+  },
+  "files_sha256": {
+    "sdk.jsonl": "c53d8de9d1826a06b13f992eb60f2e418c99b5604ab05523158e2f81061a5fc9",
+    "sdk.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

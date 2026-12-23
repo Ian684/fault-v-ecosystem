@@ -201,7 +201,7 @@ class BuildTests(unittest.TestCase):
                 self.refuses("paderborn", "build or functional verification failed")
 
     def test_v2_source(self):
-        folder = "evidence/studio-v2-source-354f0a5f643744a68e36bf6c7d55972f"
+        folder = "evidence/studio-v2-source-ccb5ad1ac141471f90ac42d504e648f3"
         self.pin(f"{SDK}/receipt.json", "contracts/target.lock.json")
         built = ("main.c", "firmware.elf", "firmware.map", "load.hex", "image.json")
         self.files = archived(folder, *built)
@@ -220,7 +220,7 @@ class BuildTests(unittest.TestCase):
                           pins=[f"{SDK}/receipt.json"], files=())
 
     def test_v2_network(self):
-        folder = "evidence/studio-v2-network-7df2685a268247a797249e22d3849dfa"
+        folder = "evidence/studio-v2-network-59ed6fad0524427f8c580453d6a3a7cc"
         case = json.loads((ROOT / NN / "receipt.json").read_bytes())["models"]["pu3_gap"]
         board = json.loads((ROOT / BOARD / "receipt.json").read_bytes())["cases"]["pu3_gap"]
         self.pin(f"{NN}/receipt.json", f"{BOARD}/receipt.json", f"{GRAPHS}/pu3_gap/model.onnx")

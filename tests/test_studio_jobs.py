@@ -92,7 +92,7 @@ class JobTests(unittest.TestCase):
                 jobs.v2_proof("image", "graph", "a", lambda *_, **options: json.dumps({**proof, **change}))
 
     def test_report_of_each_locked_v2_target(self):
-        for target, cases, own_runs in (("fv2-pynq-k4_75", 16, []),
+        for target, cases, own_runs in (("fv2-pynq-k4_75", 17, ["os_seq"]),
                                         ("fv2-pynq-h2t-k4_62", 20, ["os_seq", "int04_interleaved", "int04_solo", "o02"])):
             report = serve.v2_report(target)
             self.assertEqual((report["target"], report["board"]["passed"], report["board"]["total"]), (target, cases, cases))

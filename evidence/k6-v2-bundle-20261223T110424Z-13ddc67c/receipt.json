@@ -1,0 +1,44 @@
+{
+  "run_id": "k6-v2-bundle-20261223T110424Z-13ddc67c",
+  "exit": 0,
+  "evidence_level": "BOARD_RECORD_REVIEW",
+  "target": "fv2-pynq-k4_75",
+  "scope": "CLI board-prepare / board-ingest for 2.0; archived board JSONL, no board access",
+  "board_receipt": "k7-v2-board-20261223T105430Z-f9d0459b",
+  "cases": {
+    "pu3_gap": {
+      "bundle_equals_board_bundle": true,
+      "bundle": {
+        "load.hex": "d9c34120b4172eb5dbc50ddba875991164f18f4c27836faeac80664dd0f23e37",
+        "stream.bin": "cfd647fe271f6538114eabde54ee06bcb76a514443280e2292918fd4f8f344a5"
+      },
+      "expected_words": 200,
+      "ingest_exit": 0,
+      "ingest_verdict": "PASS"
+    },
+    "kws10_gap": {
+      "bundle_equals_board_bundle": true,
+      "bundle": {
+        "load.hex": "8835be0cfe2160818790c8b6759490a954f8399c9b7c785cf670c117057b19d8",
+        "stream.bin": "6e2eac829c629c5de3bc161aa7eceaec393f01881337b4eca783d51d083d33a4"
+      },
+      "expected_words": 240,
+      "ingest_exit": 0,
+      "ingest_verdict": "PASS"
+    }
+  },
+  "negatives": {
+    "other case's JSONL": {
+      "exit": 1,
+      "verdict": "FAIL"
+    },
+    "one expected word altered": {
+      "exit": 1,
+      "verdict": "FAIL"
+    },
+    "begin names another bundle": {
+      "exit": 1,
+      "verdict": "FAIL"
+    }
+  }
+}

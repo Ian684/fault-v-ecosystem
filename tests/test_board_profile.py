@@ -12,10 +12,10 @@ from run_sdk_smoke import module_at
 
 profile = module_at("tested_board_profile", ROOT / "packages/fault-debug/board_profile.py")
 K4 = ROOT / "evidence/k8-k4-physical-a-20261207T061638Z-3625f0ff"
-V2 = {"fv2-pynq-k4_75": (ROOT / "evidence/k7-v2-board-20261210T115444Z-447ef5c5",
-                         ROOT / "evidence/k7-v2-nn-20261210T102409Z-03684fef"),
-      "fv2-pynq-h2t-k4_62": (ROOT / "evidence/k8-v2-h2t-board-20261220T084949Z-7871b5d0",
-                             ROOT / "evidence/k7-v2-nn-20261219T140440Z-b849c0bb")}
+V2 = {"fv2-pynq-k4_75": (ROOT / "evidence/k7-v2-board-20261223T105430Z-f9d0459b",
+                         ROOT / "evidence/k7-v2-nn-20261223T094515Z-ba8ad617"),
+      "fv2-pynq-h2t-k4_62": (ROOT / "evidence/k8-v2-h2t-board-20261223T105707Z-8e1f482d",
+                             ROOT / "evidence/k7-v2-nn-20261223T094515Z-7e844469")}
 
 
 def locked(target):
@@ -128,7 +128,7 @@ class V2Tests(unittest.TestCase):
                                      (index, 200, expected))
                 self.assertTrue(all(item["boots_identical_words"] for item in result["cases"].values()))
                 self.assertEqual((result["target"], result["clock_mhz"], len(result["cases"])),
-                                 (target, *((76.923077, 16) if target == "fv2-pynq-k4_75" else (62.5, 20))))
+                                 (target, *((76.923077, 17) if target == "fv2-pynq-k4_75" else (62.5, 20))))
                 self.assertNotIn("hops", result["cases"]["sdk"]["boots"][0])
                 with tempfile.TemporaryDirectory() as folder:                       # no log of the models, one of a program
                     (Path(folder) / "sdk").mkdir()

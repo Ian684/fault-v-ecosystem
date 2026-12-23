@@ -2,7 +2,7 @@
 
 For pu3_gap and kws10_gap: `fv v2 compile` builds the image, `fv v2 board-prepare` makes the bundle from it and the
 RTL-verified input stream, and the bundle must hash exactly as the bundle the board ran (archived receipt
-k7-v2-board-20261210T115444Z-447ef5c5). `fv v2 board-ingest` must then accept that run's JSONL when the expected
+k7-v2-board-20261223T105430Z-f9d0459b). `fv v2 board-ingest` must then accept that run's JSONL when the expected
 words are the RTL bench's output for the same image (boot 0 of the RTL NN evidence, which never touched the board).
 Negatives: the JSONL of a different case against this bundle, one altered expected word, and a JSONL whose begin
 record names another bundle hash must all be refused (exit 1). No board access.
@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from run_v2_nn import CASES as NN_CASES, MODELS, ONNX  # noqa: E402
 
-BOARD = "k7-v2-board-20261210T115444Z-447ef5c5"
-BOARD_SHA = "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14"
-NN_RTL = "k7-v2-nn-20261210T102409Z-03684fef"
+BOARD = "k7-v2-board-20261223T105430Z-f9d0459b"
+BOARD_SHA = "106e617104efcf5386ad9455befe4ccb96b6ae42fe09b56d257e083c39d6a360"
+NN_RTL = "k7-v2-nn-20261223T094515Z-ba8ad617"
 CASES = ("pu3_gap", "kws10_gap")
 
 
@@ -59,7 +59,7 @@ def main():
                 expected = [line.split()[4] for line in rtl.read_text(encoding="ascii").splitlines()
                             if line.startswith("V2_OUT 0 ")]
                 (scratch / f"expected-{case}.hex").write_text("\n".join(expected) + "\n", encoding="ascii")
-                stream = ROOT / ".tooling" / NN_RTL / case / "stream.hex"
+                stream = ROOT / "evidence" / NN_RTL / case / "stream.hex"
                 code, out, err = fv("v2", "board-prepare", image, "--input", stream, "--mode", "stream",
                                     "--results", len(expected), "--output-dir", bundle)
                 if code:

@@ -31,7 +31,7 @@ async function start(extra) {
 }
 
 async function expectedShowcase() {
-  const board = await receiptOf("k7-v2-board-20261210T115444Z-447ef5c5");
+  const board = await receiptOf("k7-v2-board-20261223T105430Z-f9d0459b");
   const g8 = await receiptOf("k8-g8-board-audit-20261207T035848Z-d94c4f0d");
   const g10 = await receiptOf("k8-g10-board-audit-20261212T145559Z-e9875c7f");
   const g10b = await receiptOf("k8-g10b-board-audit-20261221T130748Z-0c4e47f1");
@@ -40,7 +40,7 @@ async function expectedShowcase() {
   const engine = (await receiptOf("v1-timed-rtl-20261222T222454Z-73c72555")).networks;
   const { models } = await receiptOf("k8-scenario-b-audit-20261210T035958Z-8e1892f5");
   const [before] = (await receiptOf(models.kws10_primary_flat.firmware_run)).kernel_cycles;
-  const proof = await receiptOf("prove-v2-20261222T172639Z-f405d3ec");
+  const proof = await receiptOf("prove-v2-20261223T100411Z-535533c4");
   return { board, g8, g10, g10b, accuracy, sim, engine, before, proof };
 }
 

@@ -47,8 +47,8 @@ V2_SDK_INPUTS = [16, 0, 1, 0xFFFFFFFF, 0x80000000, 0x7FFFFFFF, 0x00010001, 0xFF7
 # Model cases that matched the contract reference on every hop of two 2.0 RTL boots.
 V2_NN_RUN, V2_NN_SHA256 = "k7-v2-nn-20261223T094515Z-ba8ad617", "595fb7f21e956c039f0a9ea0e7df7cf297d3198015c8a4785716d0a009e00e3a"
 V2_NETWORK = ("pu3_gap", 64)
-V2_BOARD_RUN, V2_BOARD_SHA256 = ("k7-v2-board-20261210T115444Z-447ef5c5",
-                                 "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14")
+V2_BOARD_RUN, V2_BOARD_SHA256 = ("k7-v2-board-20261223T105430Z-f9d0459b",
+                                 "106e617104efcf5386ad9455befe4ccb96b6ae42fe09b56d257e083c39d6a360")
 
 
 def checked(path, digest):

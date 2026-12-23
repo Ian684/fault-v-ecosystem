@@ -73,8 +73,7 @@ class V2TargetTests(unittest.TestCase):
         self.assertEqual(staged_v2_target("fv2-pynq-k4_75", False)[0]["status"], "ACTIVE")
 
     def test_second_target_is_active(self):
-        # Both are ACTIVE on the firmware of ADR 0058. The
-        # staged refusal is still covered by test_staged_target_needs_explicit_opt_in.
+        # Both are ACTIVE on the firmware of ADR 0058. test_staged_target_needs_explicit_opt_in covers the refusal.
         result = verify_v2_targets(None, self.dir)
         self.assertEqual(result["fv2-pynq-h2t-k4_62"]["status"], "ACTIVE")
         self.assertEqual(result["fv2-pynq-k4_75"]["status"], "ACTIVE")
