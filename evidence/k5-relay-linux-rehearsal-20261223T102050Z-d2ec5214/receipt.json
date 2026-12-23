@@ -1,0 +1,45 @@
+{
+  "run_id": "k5-relay-linux-rehearsal-20261223T102050Z-d2ec5214",
+  "exit": 0,
+  "evidence_level": "HOST",
+  "scope": "relay session on Windows and WSL Linux; not a board run",
+  "error": null,
+  "agent_sha256": "d538b6572be5e7a874feca28d59de8caf636950d3f467927b1f39cf969ad6548",
+  "checks": {
+    "a changed agent is not started": true,
+    "the typed line starts the agent and it outlives the shell": true,
+    "the key is not in the process list, the shell history or the folder": true,
+    "a job runs": true,
+    "exit code, output and error text come back": true,
+    "a job over its time limit is stopped": true,
+    "a 4 MB file arrives intact": true,
+    "a damaged file is refused": true,
+    "a result file comes back once and cannot be replaced": true,
+    "delivery retry": true,
+    "delivery give-up": true,
+    "after five failed deliveries the agent stops and says so": true,
+    "it continues with the next job after a restart": true,
+    "the end job stops the agent": true,
+    "no agent is left running": true
+  },
+  "notes": {
+    "a job runs": [
+      "PRETTY_NAME=\"Ubuntu 24.04.3 LTS\"",
+      "Python 3.12.3",
+      "anton"
+    ],
+    "delivery retry": "PASS",
+    "delivery give-up": "PENDING_BOARD_LOG",
+    "it continues with the next job after a restart": 11
+  },
+  "source_sha256": {
+    "board_relay.py": "99d7eb3108a931162e99d66c65474e698ce835170434f5b93f6db09afb9a75b8",
+    "board_relay_retry_check.py": "0bd35bef109d34cb6fbd99ea284537eb0685173ab37933214c0eb57fc1afdcd8",
+    "rehearse_board_relay.py": "01f9a2acfadf4894b2347f34987976f97e46b0d6ff2c1bc99b023be9705a85a7"
+  },
+  "files_sha256": {
+    "agent.log": "5fabcf02373248d3a02c219ed4a30d7940054fe35fb77555c7b2f91be19442c7",
+    "give-up.json": "82ab9c23128dcf2d4f63199c09c575ef195deac89220fd0836c5a9605fd71969",
+    "retry.json": "f19e4dcfd8487574268b3fa41c62b052d67ee69e3d713d0217891d1bac971e19"
+  }
+}

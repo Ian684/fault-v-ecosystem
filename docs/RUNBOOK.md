@@ -6,9 +6,11 @@ Used on 2026-12-19 instead of the SSH key and sudo rule. The owner signs in to t
 (http://192.168.2.99:9090) and opens a terminal (root on this image).
 
 1. Host: `FV_BOARD_RELAY_DIR=<scratch>/relay python -B tests/board_relay.py --host 192.168.2.1 --port 48232`
-   (writes a random `key` and serves `agent.py`). Copy the runner, both bitstreams and HWH files into `<relay>/serve`.
-2. Board root shell: download them with `curl`, check every file with `sha256sum -c` against
-   `.tooling/board-session-*/SHA256SUMS`, install the runner to `/usr/local/sbin/fv2_board_run.py` and the bitstreams to
+   (writes a random `key` and serves `agent.py`). `python -B tests/make_board_session.py --out <stage> --relay
+   http://192.168.2.1:48232` stages the runner, both bitstreams, the HWH files and `relay_install.sh`; copy
+   `<stage>/relay/*` into `<relay>/serve`.
+2. Board root shell: type the line that `make_board_session.py --relay` printed. It checks the installer's hash, downloads
+   the files, checks each one, refuses if an earlier session was not removed, and installs the runner to `/usr/local/sbin/fv2_board_run.py` and the bitstreams to
    `/usr/local/share/fv2-board/` and `/usr/local/share/fv2-board/h2t/`, then start the agent with the line that
    `python -B tests/board_relay.py --bootstrap` prints (same `FV_BOARD_RELAY` and `FV_BOARD_RELAY_DIR`). The line
    checks `agent.py` against the host's hash before running it, writes the key to a 0600 file that the agent deletes
