@@ -1,0 +1,50 @@
+{
+  "run_id": "k8-g8-board-audit-20261223T090300Z-f6370fc8",
+  "exit": 0,
+  "evidence_level": "BOARD_RECORD_REVIEW",
+  "scope": "Frozen G8 K4_75 speech, independent host recompute of recorded physical output",
+  "upstream_commit": "6ac09b8be99bc274d81e01d0cca7c3265d91eb29",
+  "board": "PYNQ-Z2",
+  "files_sha256": {
+    "audit.json": "ae6b80d1edcec30d22afec6d7c2662a7cb1024d070b4d38f1777d8cd48aaafbe"
+  },
+  "manifest_crlf_restored_for_original_hash": [
+    "board/K4_75_speech_test/manifest_20261205T122925Z.json",
+    "builds/K4_75/build.json"
+  ],
+  "bundle_sha256": {
+    "bit": "c7637854ee5887e1a43d6dafcbabd6dcff1b5d9d77621628370f24f5c45949bf",
+    "hwh": "c3b4206e5c43b5faf366aae66001de7398297c6b532d413b645aa9bd959d3024",
+    "imem": "7a780e0674197c2b770655a623c411507f2c915f0b3e61e5d8c7977794c33b4a",
+    "dmem": "4d1f9857b3a12563bcf50edf91516c6d44aecc891464239c8eb77b9d9f411208",
+    "scratch": "34620534259419cdf1fdf55e34005501bd3ac89757b5e22ca075f9b2b5f8ffd2",
+    "stream": "639a6de6a67734d28dd77e2fa773ba9a1ce8660453a1018cf87f0983dbfd3380"
+  },
+  "model_sha256": "478419981b90922688fd71c6d0b8df8fea6da97db3d9d63da726d26d9d686416",
+  "archived_run_sha256": "d81f9b563a78659f9debba23b00f7ae5f71901c9ea6bfb724dcd76e2a3db5c8e",
+  "external_stress_sha256": "422e30e00bbc1ff69ac888dcc937af091a087a4bec7730955cc08f689f88dc6a",
+  "held_out_audio": {
+    "speakers": 27,
+    "clips_used": 375,
+    "samples": 3072000,
+    "test_list_sha256": "2d17c6b3faf63be43eda93cfeb0c747cfd79b7b236282039dbac65a2cb5f1df5",
+    "validation_list_sha256": "5747407275538b4056e823982f0db1fc993776ab532048196a19be701bdc87d2"
+  },
+  "normal": {
+    "windows": 12000,
+    "distinct_windows": 12000,
+    "segments": 6,
+    "wall_seconds": 15.0,
+    "time_capped": false
+  },
+  "sustained": {
+    "windows": 1420000,
+    "distinct_windows": 12000,
+    "segments": 710,
+    "wall_seconds": 1801.8,
+    "time_capped": true
+  },
+  "replays": 1408000,
+  "class_mismatches": 0,
+  "logit_mismatches": 0
+}

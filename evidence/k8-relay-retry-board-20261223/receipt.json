@@ -1,0 +1,25 @@
+{
+ "run_id": "k8-relay-retry-board-20261223",
+ "exit": 0,
+ "evidence_level": "BOARD_RECORD",
+ "recorded_utc": "2026-12-23T09:08:13.962987+00:00",
+ "purpose": "the check of k8-relay-retry-board-20261220 again, with the agent of 2026-12-22 (key file, separate signatures for jobs and answers)",
+ "owner_approval": "你要上板就直接上，我核准，已經登入硬體端已經在用了",
+ "transport": "owner root Jupyter shell + HMAC relay (ADR 0044)",
+ "agent_sha256": "d538b6572be5e7a874feca28d59de8caf636950d3f467927b1f39cf969ad6548",
+ "observed": {
+  "retry": "job 89 was delivered on a later attempt and its command ran once",
+  "give_up": "job 91 ran once, its answer could not be stored, and the agent stopped after five attempts; the board's process list no longer had it"
+ },
+ "software_sha256": {
+  "tests/board_relay_retry_check.py": "0bd35bef109d34cb6fbd99ea284537eb0685173ab37933214c0eb57fc1afdcd8",
+  "tests/board_relay.py": "99d7eb3108a931162e99d66c65474e698ce835170434f5b93f6db09afb9a75b8"
+ },
+ "files_sha256": {
+  "agent.log": "3f765496b13045b771e7793691818c766b77e823f683a0037c271b81e4d39bd3",
+  "agent.py": "d538b6572be5e7a874feca28d59de8caf636950d3f467927b1f39cf969ad6548",
+  "give-up.json": "ef163ae43e466a43d958ee1927b570e5f1664433a9facf87d330aab18f9bfcba",
+  "retry.json": "719c306eefbaec97e8a690d156059c1ca616342a73d7cbed2020e58f6961b8b3",
+  "retry_count": "dc4e0d12b0bc48acf6c7a82864307fac78ea3d286bd89bb2752075f3e870ea1e"
+ }
+}

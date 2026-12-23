@@ -1,0 +1,184 @@
+{
+  "run_id": "k9-scenario-a-repro-20261223T085909Z-4b673e33",
+  "exit": 0,
+  "scope": "v1 scenario A clean checkout, Windows and WSL host tests",
+  "commands": {
+    "main-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "checkout-head": {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    },
+    "checkout-clean": {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain=v1"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    },
+    "windows-host": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_unit_tests.py",
+        "--list-skipped"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    },
+    "wsl-path": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--",
+        "wslpath",
+        "-a",
+        "C:/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "linux-host": {
+      "argv": [
+        "wsl",
+        "-d",
+        "Ubuntu-D",
+        "--cd",
+        "/mnt/c/Users/anton/AppData/Local/Temp/claude/s/902234916739/scratchpad/rel-e7e1464",
+        "--",
+        "python3",
+        "-B",
+        "tests/run_unit_tests.py",
+        "--list-skipped"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "windows-test_g10b_board_audit": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "tests/test_g10b_board_audit.py"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    },
+    "windows-test_debug_offline": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_debug_offline.py"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    },
+    "main-run": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_scenario_a.py",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin"
+      ],
+      "cwd": "E:\\Codex\\fault-v-ecosystem",
+      "exit": 0
+    },
+    "clean-run": {
+      "argv": [
+        "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-debug-env\\Scripts\\python.exe",
+        "-B",
+        "tests/run_scenario_a.py",
+        "--hardware",
+        "E:\\Codex\\Fault_V2_Diamond\\fault-v",
+        "--vivado",
+        "D:\\Xilinx\\Vivado\\2022.2\\bin"
+      ],
+      "cwd": "C:\\Users\\anton\\AppData\\Local\\Temp\\claude\\s\\902234916739\\scratchpad\\rel-e7e1464",
+      "exit": 0
+    }
+  },
+  "commit": "12403858d1def65f91b4e3ceb4f4d829b39601c8",
+  "host_test_counts": {
+    "windows": 648,
+    "wsl": 648
+  },
+  "skipped_on_both_hosts_run_separately": [
+    "test_debug_offline.WaveformTests.test_fixtures_of_the_command_line_run",
+    "test_debug_offline.WaveformTests.test_limits",
+    "test_debug_offline.WaveformTests.test_refusals",
+    "test_debug_offline.WaveformTests.test_result",
+    "test_g10b_board_audit.Rehearsal.test_clean_synthetic_receipt_passes",
+    "test_g10b_board_audit.Rehearsal.test_dropped_hop",
+    "test_g10b_board_audit.Rehearsal.test_failed_end",
+    "test_g10b_board_audit.Rehearsal.test_flipped_logit",
+    "test_g10b_board_audit.Rehearsal.test_wrong_board_params",
+    "test_g10b_board_audit.Rehearsal.test_wrong_class",
+    "test_g10b_board_audit.Rehearsal.test_wrong_clock",
+    "test_g10b_board_audit.Rehearsal.test_wrong_crc"
+  ],
+  "runs": [
+    "k8-scenario-a-v1-20261223T090025Z-099155f8",
+    "k8-scenario-a-v1-20261223T090049Z-e568b528"
+  ],
+  "matching": {
+    "source_sha256": "d55c46bec07c1996d29296580db58fec11fda36cca6fa3a96e8faaa902e2ff96",
+    "firmware_sha256": "c9bd41adfd83f7c122422212d041a4259a807d0e7e52766bc7a345a8c1ca4125",
+    "package_sha256": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2",
+    "uart_sha256": "afd964749ff740179874be8d0aad14f28d1b3db15be6de844a5229af92f5cba9",
+    "expected_io": {
+      "gpio_out": 14,
+      "uart_data": 65,
+      "program_status": 1
+    },
+    "custom_dot4_results": [
+      10,
+      4
+    ]
+  },
+  "files_sha256": {
+    "checkout-clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkout-head.stdout": "6556d67af4f7bce60c56d61f91eb618e21b6fbe3ee248b9827acb2103c701414",
+    "clean-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clean-run.stdout": "b79b6113d072de9750b0b7c80966778543e8ef75d2fd495e8c45a3c1975bbe08",
+    "linux-host.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "linux-host.stdout": "b2b122841baec28dbebde8d710a928537fa0627692cd0544f53e11af886ab820",
+    "main-head.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-head.stdout": "6556d67af4f7bce60c56d61f91eb618e21b6fbe3ee248b9827acb2103c701414",
+    "main-run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "main-run.stdout": "7ad67343a8fdeafbaa23184c345f40cb54c1efcf02f03133f10ef6fdfaa09b33",
+    "windows-host.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "windows-host.stdout": "8ace09d4f39347efdb5c4cb018c39978bda710e3a66b3fb1a57187b2fb889ba2",
+    "windows-test_debug_offline.stderr": "cf00d35b2196ef2b445f23e97a0c8856398d20739345e37552153fb67d958926",
+    "windows-test_debug_offline.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "windows-test_g10b_board_audit.stderr": "35ce94c5f114a22e31aaaf795df20443f1c86a408238bf9b6f5ea7d6597a0c78",
+    "windows-test_g10b_board_audit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wsl-path.stdout": "83f1c14787effcdfe7133961880b551e6b1a569a81c822aaba8fcd9a9717c0e5"
+  }
+}

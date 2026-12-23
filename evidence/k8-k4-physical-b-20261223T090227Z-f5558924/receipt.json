@@ -1,0 +1,96 @@
+{
+  "run_id": "k8-k4-physical-b-20261223T090227Z-f5558924",
+  "exit": 0,
+  "evidence_level": "BOARD_MEASURED",
+  "scope": "Scenario B frozen Paderborn GAP FIFO",
+  "upstream_commit": "6ac09b8be99bc274d81e01d0cca7c3265d91eb29",
+  "rtl_receipt_sha256": "c8cc0c3ee2e5e14d0961991cad197157913ac1a31f3e3f46cd11760ea859b230",
+  "board": {
+    "event": "identity",
+    "utc": "2026-09-21T01:47:01.218158+00:00",
+    "id": 4071620864,
+    "candidate": 4,
+    "params": 2416455976,
+    "clock_mhz": 76.923077
+  },
+  "boots": [
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:47:01.451382+00:00",
+      "boot": 0,
+      "status": 590089,
+      "pstat": 1
+    },
+    {
+      "event": "boot",
+      "utc": "2026-09-21T01:47:01.681220+00:00",
+      "boot": 1,
+      "status": 590089,
+      "pstat": 1
+    }
+  ],
+  "files_sha256": {
+    "physical.jsonl": "6f8ad46158b2567879756283ef2689d753d7d2ea47b20a89e2a1b3dc485ed559"
+  },
+  "fifo": [
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:47:01.451076+00:00",
+      "boot": 0,
+      "entries": [
+        [
+          11837180,
+          789
+        ],
+        [
+          11837189,
+          4294964202
+        ],
+        [
+          11837198,
+          291
+        ],
+        [
+          11837224,
+          0
+        ],
+        [
+          11837239,
+          78
+        ]
+      ],
+      "crc": 2028626206
+    },
+    {
+      "event": "fifo",
+      "utc": "2026-09-21T01:47:01.680945+00:00",
+      "boot": 1,
+      "entries": [
+        [
+          11820316,
+          789
+        ],
+        [
+          11820325,
+          4294964202
+        ],
+        [
+          11820334,
+          291
+        ],
+        [
+          11820360,
+          0
+        ],
+        [
+          11820375,
+          78
+        ]
+      ],
+      "crc": 2028626206
+    }
+  ],
+  "model": "pu3_gap",
+  "model_sha256": "024c1e5264a480573015cab0b3ca2ba1ee563974b436a64bfe193005f85027ce",
+  "input_sha256": "5ac70f38244983ac5fe0588dcc272520f9dad55220ff26cc36a7bb9710f11c52"
+}

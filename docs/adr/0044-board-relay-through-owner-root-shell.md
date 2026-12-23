@@ -48,4 +48,4 @@ The agent-run security review (evidence/k5-relay-security-review-20261222) fixed
 - Dot names and `.part` names are refused.
 - `upload()` quotes the shell values it builds.
 
-The key still crosses the cable inside the plain-HTTP Jupyter websocket, so the private-link trust assumption above is unchanged. The new agent has not run on the board yet.
+The key still crosses the cable inside the plain-HTTP Jupyter websocket, so the private-link trust assumption above is unchanged. The new agent first ran on the board on 2026-12-23 (k7-v2-board-20261223T090306Z-7b387817), and its retry was checked there (k8-relay-retry-board-20261223).

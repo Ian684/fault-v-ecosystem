@@ -1,0 +1,293 @@
+{
+  "source": "faultsim",
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "package_sha256": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2",
+  "results": [
+    {
+      "op": "break",
+      "address": 128
+    },
+    {
+      "op": "run",
+      "pc": 128,
+      "halt": null,
+      "retirements": 30,
+      "reason": "breakpoint"
+    },
+    {
+      "op": "memory",
+      "address": 268435456,
+      "bytes": [
+        1,
+        2,
+        3,
+        4,
+        255,
+        254,
+        3,
+        4
+      ]
+    },
+    {
+      "op": "step",
+      "pc": 132,
+      "halt": null,
+      "retirements": 31,
+      "reason": "step"
+    },
+    {
+      "op": "history",
+      "commits": [
+        {
+          "pc": 0,
+          "instruction": 268452119,
+          "rd": 2,
+          "value": 268451840,
+          "write": true,
+          "index": 0
+        },
+        {
+          "pc": 4,
+          "instruction": 65811,
+          "rd": 2,
+          "value": 268451840,
+          "write": true,
+          "index": 1
+        },
+        {
+          "pc": 8,
+          "instruction": 54526191,
+          "rd": 1,
+          "value": 12,
+          "write": true,
+          "index": 2
+        },
+        {
+          "pc": 60,
+          "instruction": 268436119,
+          "rd": 5,
+          "value": 268435516,
+          "write": true,
+          "index": 3
+        },
+        {
+          "pc": 64,
+          "instruction": 4232217235,
+          "rd": 5,
+          "value": 268435456,
+          "write": true,
+          "index": 4
+        },
+        {
+          "pc": 68,
+          "instruction": 67306295,
+          "rd": 6,
+          "value": 67305472,
+          "write": true,
+          "index": 5
+        },
+        {
+          "pc": 72,
+          "instruction": 538116883,
+          "rd": 6,
+          "value": 67305985,
+          "write": true,
+          "index": 6
+        },
+        {
+          "pc": 76,
+          "instruction": 6463523,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 7
+        },
+        {
+          "pc": 80,
+          "instruction": 4358803,
+          "rd": 5,
+          "value": 268435460,
+          "write": true,
+          "index": 8
+        },
+        {
+          "pc": 84,
+          "instruction": 67371831,
+          "rd": 6,
+          "value": 67371008,
+          "write": true,
+          "index": 9
+        },
+        {
+          "pc": 88,
+          "instruction": 4025680659,
+          "rd": 6,
+          "value": 67370751,
+          "write": true,
+          "index": 10
+        },
+        {
+          "pc": 92,
+          "instruction": 6463523,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 11
+        },
+        {
+          "pc": 96,
+          "instruction": 4358803,
+          "rd": 5,
+          "value": 268435464,
+          "write": true,
+          "index": 12
+        },
+        {
+          "pc": 100,
+          "instruction": 787,
+          "rd": 6,
+          "value": 0,
+          "write": true,
+          "index": 13
+        },
+        {
+          "pc": 104,
+          "instruction": 6463523,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 14
+        },
+        {
+          "pc": 108,
+          "instruction": 4358803,
+          "rd": 5,
+          "value": 268435468,
+          "write": true,
+          "index": 15
+        },
+        {
+          "pc": 112,
+          "instruction": 787,
+          "rd": 6,
+          "value": 0,
+          "write": true,
+          "index": 16
+        },
+        {
+          "pc": 116,
+          "instruction": 6463523,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 17
+        },
+        {
+          "pc": 120,
+          "instruction": 4358803,
+          "rd": 5,
+          "value": 268435472,
+          "write": true,
+          "index": 18
+        },
+        {
+          "pc": 124,
+          "instruction": 32871,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 19
+        },
+        {
+          "pc": 12,
+          "instruction": 268436119,
+          "rd": 5,
+          "value": 268435468,
+          "write": true,
+          "index": 20
+        },
+        {
+          "pc": 16,
+          "instruction": 4358803,
+          "rd": 5,
+          "value": 268435472,
+          "write": true,
+          "index": 21
+        },
+        {
+          "pc": 20,
+          "instruction": 268436247,
+          "rd": 6,
+          "value": 268435476,
+          "write": true,
+          "index": 22
+        },
+        {
+          "pc": 24,
+          "instruction": 197395,
+          "rd": 6,
+          "value": 268435476,
+          "write": true,
+          "index": 23
+        },
+        {
+          "pc": 28,
+          "instruction": 6457443,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 24
+        },
+        {
+          "pc": 32,
+          "instruction": 172067,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 25
+        },
+        {
+          "pc": 36,
+          "instruction": 4358803,
+          "rd": 5,
+          "value": 268435476,
+          "write": true,
+          "index": 26
+        },
+        {
+          "pc": 40,
+          "instruction": 4284477551,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 27
+        },
+        {
+          "pc": 28,
+          "instruction": 6457443,
+          "rd": 0,
+          "value": 0,
+          "write": false,
+          "index": 28
+        },
+        {
+          "pc": 44,
+          "instruction": 88080623,
+          "rd": 1,
+          "value": 48,
+          "write": true,
+          "index": 29
+        },
+        {
+          "pc": 128,
+          "instruction": 268436919,
+          "rd": 11,
+          "value": 268435456,
+          "write": true,
+          "index": 30
+        }
+      ]
+    }
+  ]
+}

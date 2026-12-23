@@ -7,7 +7,7 @@
 - 驗收矩陣：80 項必驗 78 PASS、2 PARTIAL（REL03、REL04）；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
 - 發行預檢 `RELEASE_BLOCKED`，沒有收據錯誤；阻擋是上面 2 項加外部輸入 `board`（實板見證）。每一項在等誰，加 `--explain` 就會列出，文字來自 ACCEPTANCE.csv 該列 limitations 結尾的「Waiting on:」。
 - 2.0 目標兩個都是 ACTIVE：預設 `fv2-pynq-k4_75` @ `f7272017`，選用 `fv2-pynq-h2t-k4_62` @ `80e8693`（ADR 0045）。
-- 實板：最近一次是 2026-12-23 的 LAB04 六種基準（ADR 0057）。
+- 實板：最近一次是 2026-12-23 的 LAB04 六種基準（ADR 0057）和 REL01 的 K4_75 17 個案例（ADR 0044 中繼）。做完已清除，伺服器停止，金鑰刪除。
 
 ## 規則（不可違反）
 
@@ -51,7 +51,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 - 要不要把 2.0 的釘選換成新版韌體（`ea5d701` 的兩份目標檔）。建議先不換：現有的實板證據綁在舊版，等下一次上板前再換。
 - 實板見證的回答（ADR 0047）。格式已核准（`owner-approval-20261222-attestation-format`），改題目或欄位就要重新核准。最後一次上板之後，用 `tests/make_board_attestation.py draft` 產生清單給 owner 看完，再請 owner 回答五題、寫一句陳述、附設備紀錄。owner 2026-12-22 先答過五題「是」（`owner-answers-20261222-board-attestation-early`），那份不能拿來用，要重新問。任何人都不可代 owner 填答案。
 - REL03（candidate 驗證）與 REL04（最終發行包）要等實板見證，最後一次 REL05 由 owner 核准。FINAL_REPORT 還寫著 76 PASS，要更新並由 owner 重新核准。
-- 下一次上板的同意。新版中繼 agent 還沒在板上跑過，要用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
+- 下一次上板的同意。中繼 agent 用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
 
 ### C. ecosystem 可以自己做的小項目（非必要）
 

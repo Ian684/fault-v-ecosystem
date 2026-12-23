@@ -1,0 +1,47 @@
+{
+  "type": "halt",
+  "schema": "fault-v-trace/1",
+  "target": "fv1-asic-core",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "package_sha256": "dd49526cf79cd7e00735aab0519b01fd89e357132498c1e54c73e62e1a186e5a",
+  "seq": 98,
+  "halt": [
+    9,
+    56,
+    0
+  ],
+  "output": {
+    "gpio_out": 14,
+    "uart_data": 65,
+    "program_status": 1
+  },
+  "retirements": 98,
+  "dma_transactions": [
+    [
+      "read",
+      268435456,
+      67305985
+    ],
+    [
+      "write",
+      268500992,
+      67305985
+    ],
+    [
+      "read",
+      268435460,
+      67370751
+    ],
+    [
+      "write",
+      268500996,
+      67370751
+    ]
+  ],
+  "accelerator_transactions": [],
+  "timing": {
+    "model": "functional",
+    "cycles": null
+  },
+  "replay_verified": true
+}
