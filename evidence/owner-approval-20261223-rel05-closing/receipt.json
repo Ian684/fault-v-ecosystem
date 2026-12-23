@@ -1,0 +1,34 @@
+{
+  "run_id": "owner-approval-20261223-rel05-closing",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-23T11:36:36.155669+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-23",
+  "question": "你要核准這版最終報告，並回答見證的五題嗎？（稿子先以檔案傳給 owner：80 項必驗全部 PASS、兩個 2.0 目標換成新韌體並重新上板、15 次實板執行的見證；不包含 push 或公開發布）",
+  "owner_messages": [
+    "核准報告，我來答五題"
+  ],
+  "repository_head_at_approval": "8a1e96cf32573c8aa9b052d767740b2298edcaf4",
+  "source_of_changes": "draft by Claude after both 2.0 targets moved to the fixed firmware (ADR 0058); applied only after the owner gave the attestation it mentions (owner-board-attestation-20261223T113603Z-58fe25c8)",
+  "earlier_approval_not_used": "The owner approved an earlier closing draft the same day, before the firmware change (sha256 b8e08c56…). It was never applied.",
+  "covers": [
+    "the closing FINAL_REPORT",
+    "building the final local package"
+  ],
+  "does_not_cover": [
+    "push",
+    "tag or release on a remote",
+    "any publication"
+  ],
+  "rel05": {
+    "final_report_sha256_before": "52ad1e16560bd7e36640ff137bf80d36765e42f077a59fe852bba168828007a7",
+    "final_report_sha256_approved": "2baae233bacc6670d7f4e0a412f0afe6d76d623bd9b0d173c6d7149b5517efc7",
+    "final_report_sha256_after_status_update": "5813af9faff5fd64288c3ffaed0edb33eb328089cb13d47418b1a1b05f74eb8e",
+    "note": "The owner approved the draft as sent. After approval the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "52ad1e16560bd7e36640ff137bf80d36765e42f077a59fe852bba168828007a7",
+    "FINAL_REPORT.approved.md": "2baae233bacc6670d7f4e0a412f0afe6d76d623bd9b0d173c6d7149b5517efc7",
+    "FINAL_REPORT.after-rel05.md": "5813af9faff5fd64288c3ffaed0edb33eb328089cb13d47418b1a1b05f74eb8e"
+  }
+}
