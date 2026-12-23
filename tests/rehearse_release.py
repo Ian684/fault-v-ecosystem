@@ -104,6 +104,8 @@ def main():
         step("clone HEAD", run(["git", "rev-parse", "--short", "HEAD"], clone).strip() + " (uncommitted changes are not included)")
         status, blockers = check()
         step("before", f"{status} {blockers}")
+        # Rehearse the whole path again when the owner has already answered; only the clone loses its lock.
+        (clone / "contracts/board_attestation.lock.json").unlink(missing_ok=True)
 
         rows = read_ledger(clone)
         assumed = [row["id"] for row in rows if row["tier"] == "E" and row["status"] != "PASS"]
@@ -115,7 +117,7 @@ def main():
         status, blockers = check()
         if (status, blockers) != ("RELEASE_BLOCKED", {"board": "PHYSICAL_ATTESTATION_REQUIRED"}):
             raise RuntimeError(f"only the attestation should be left: {status} {blockers}")
-        step("assume PASS", f"{', '.join(assumed)}; only the attestation is left")
+        step("assume PASS", f"{', '.join(assumed) or 'no row is open'}; only the attestation is left")
 
         maker = [*python, clone / "tests/make_board_attestation.py", "--spec", spec, "--root", clone]
         form = work / "form"

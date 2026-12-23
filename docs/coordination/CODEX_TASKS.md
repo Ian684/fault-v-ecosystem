@@ -61,7 +61,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成
 
-- 2026-12-23：owner 的實板見證、REL03、REL04 通過，發行檢查判定為候選。`tests/run_release_preflight.py` 現在也能檢查候選狀態。
+- 2026-12-23：owner 的實板見證、REL03、REL04 通過，發行檢查判定為候選。`tests/run_release_preflight.py`、`tests/rehearse_release.py` 和 Studio 的發行檢查現在也能處理沒有未完成項目的狀態。
 - 2026-12-23：LAB04 正式比較和 INT05 通過（ADR 0052），B0 到 B2 和六種基準的實板執行（ADR 0057）。報告是 `docs/acceptance/LAB04_REPORT.md`，重跑硬體端稽核的工具是 `tests/check_lab04_audit.py`。
 - 2026-12-23：H2C 定案版的稽核 `tests/audit_h2c_wrapper.py`，直接讀網表和版圖的 `tests/layout_compare.py`（ADR 0056）。
 - 2026-12-23：發行流程修好，乾淨複本約 5 分鐘跑完（ADR 0055）；FaultOS 範例用現在的驅動在 RTL 上重跑過。
