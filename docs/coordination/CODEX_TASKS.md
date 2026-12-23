@@ -1,6 +1,6 @@
 # 交接給 Codex 的剩餘任務
 
-最後更新：2026-12-23，分支基準 main（本機，沒有 remote）。這份文件由 Claude 維護，每完成一項就更新。較早的完成紀錄在 [CODEX_TASKS_ARCHIVE_2026-12.md](CODEX_TASKS_ARCHIVE_2026-12.md)。
+最後更新：2026-12-23，分支基準 main（2026-12-23 由 owner 核准推到公開倉庫 Ian684/fault-v-ecosystem）。這份文件由 Claude 維護，每完成一項就更新。較早的完成紀錄在 [CODEX_TASKS_ARCHIVE_2026-12.md](CODEX_TASKS_ARCHIVE_2026-12.md)。
 
 ## 現況
 
@@ -11,7 +11,7 @@
 
 ## 規則（不可違反）
 
-- 不 push、不做任何遠端 git。commit 用明確的 `git add <paths>`，trailer `Co-Authored-By: Codex gpt-6.3-astra`。
+- 沒有 owner 當次同意，不 push、不做任何遠端 git。倉庫是公開的，提交前確認沒有不該公開的內容。commit 用明確的 `git add <paths>`，trailer `Co-Authored-By: Codex gpt-6.3-astra`。
 - 硬體 repo `E:/Codex/Fault_V2_Diamond/fault-v` 只讀，用 `git -C ... show <commit>:<path>`；資料夾 `E:/Codex/Fault_V2_Diamond/data` 可直接讀。
 - evidence 只增不刪，失敗紀錄要保留。被測實作不可當自己的 oracle。
 - 已 PASS 的列不改狀態。改 `FINAL_REPORT.md` 前要 owner 核准，核准存成 `evidence/owner-approval-<date>-rel05-<tag>/`（before/approved/after-rel05 + receipt.json），再更新 REL05。
@@ -50,7 +50,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 生態系已結案（`ECOSYSTEM_COMPLETE`，2026-12-23）。下面只有之後才會用到的事：
 
-- push、tag、公開發布：要 owner 另外核准。
+- 之後的 push、tag、GitHub release：每次都要 owner 核准。
 - 之後若有新的實板執行寫進驗收表，見證會再次過期：用 `tests/make_board_attestation.py` 的 `draft`、`record` 重作。任何人都不可代 owner 填答案。
 - 之後若改 `FINAL_REPORT.md`，要重新核准，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 重做發行包。
 - 下一次上板的同意。中繼 agent 用 `tests/board_relay.py --bootstrap` 印出的指令啟動。

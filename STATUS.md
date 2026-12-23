@@ -7,10 +7,10 @@
 - 必驗 80 項全部 PASS。選配 8 項：6 PASS、2 REJECTED_OPTIONAL（O03、O04）。
 - **`ECOSYSTEM_COMPLETE`**（2026-12-23）：80 項必驗全部通過，發行檢查是 `RELEASE_CANDIDATE`、沒有阻擋，沒有已知未解的 Critical 或 High 錯誤，owner 已核准最終報告（[核准紀錄](evidence/owner-approval-20261223-rel05-closing/receipt.json)）。
 - 2.0 兩個目標已換成修好計數錯誤的韌體（硬體 `adf656b`），模擬和上板全部重跑通過（[ADR 0058](docs/adr/0058-repin-fixed-firmware.md)）。
-- 只在本機開發，沒有 remote，沒有 push、tag 或發布。
+- owner 核准後，`main` 在 2026-12-23 推到公開倉庫 [Ian684/fault-v-ecosystem](https://github.com/Ian684/fault-v-ecosystem)。沒有 tag 或 GitHub release。最終報告是推送前核准的，裡面「沒有 push」的描述指當時的狀態。
 - 生態系最近一次上板是 2026-12-23 晚上（新韌體：K4_75 17 個案例、h2t 20 個案例、控制測試，加上發行流程再跑一次 K4_75），做完已清除，沒有留下檔案、金鑰或權限。
 
-沒有未完成的必驗項目。push、tag 和公開發布不在這次結案內，要 owner 另外核准。整個 Fault-V 2.0 是否結案由硬體專案判定，目前是 `ENGINEERING_COMPLETE / RESEARCH_NOT_SUPPORTED`，這裡不主張 `FAULT_V_2_COMPLETE`。
+沒有未完成的必驗項目。tag 和 GitHub release 沒有做，要 owner 另外核准。整個 Fault-V 2.0 是否結案由硬體專案判定，目前是 `ENGINEERING_COMPLETE / RESEARCH_NOT_SUPPORTED`，這裡不主張 `FAULT_V_2_COMPLETE`。
 
 同樣的內容可以隨時重算：`python -B fv.py lab release-check --target fv1-asic-core --spec <規格檔> --explain`，或在 FaultStudio 按「核對發行進度」。
 

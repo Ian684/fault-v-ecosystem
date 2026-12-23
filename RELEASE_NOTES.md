@@ -1,6 +1,6 @@
 # Local release
 
-All 80 required rows of the acceptance matrix pass. The local release check decides `RELEASE_CANDIDATE` from the ledger, the evidence and the owner's board attestation. The owner approved the final report on 2026-12-23, so the ecosystem state is `ECOSYSTEM_COMPLETE`. Nothing has been pushed or published. [Status](STATUS.md)
+All 80 required rows of the acceptance matrix pass. The local release check decides `RELEASE_CANDIDATE` from the ledger, the evidence and the owner's board attestation. The owner approved the final report on 2026-12-23, so the ecosystem state is `ECOSYSTEM_COMPLETE`. The `main` branch was pushed to [GitHub](https://github.com/Ian684/fault-v-ecosystem) the same day; there is no tag or GitHub release. [Status](STATUS.md)
 
 - FaultSim and FaultSDK cover the pinned v1 UART boot path, v1 MMIO, DMA and DOT4. FaultCC and FaultNN connect frozen speech and bearing graphs to generated C, FaultSim and v1 RTL. With `--backend engine` the speech network answers a 0.512 s window in 0.325 s at 25 MHz, input included (RTL simulation, ADR 0054).
 - FaultOS runs the two AI workloads and a non-AI monitor on the cooperative runtime. FaultDebug inspects functional traces and recorded v1 RTL waveforms.

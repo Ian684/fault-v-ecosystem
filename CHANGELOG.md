@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Push `main` to the public GitHub repository, as the owner asked (2026-12-23).
 - Close the ecosystem: the owner attested the 15 board runs behind the ledger and approved the final report (`ECOSYSTEM_COMPLETE`, 2026-12-23).
 - Move both 2.0 targets to the firmware with the corrected sample counter and repeat all their evidence, in simulation and on the PYNQ-Z2 (ADR 0058, 2026-12-23).
 - Record the owner's board attestation. All 80 required rows pass and the release check decides `RELEASE_CANDIDATE` (ADR 0047, 2026-12-23).
