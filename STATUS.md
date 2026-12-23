@@ -5,15 +5,12 @@
 ## 現在的狀態
 
 - 必驗 80 項全部 PASS。選配 8 項：6 PASS、2 REJECTED_OPTIONAL（O03、O04）。
-- 發行檢查：`RELEASE_BLOCKED`，只剩一項：換韌體後有新的實板執行，owner 要重新作見證。做完會回到 `RELEASE_CANDIDATE`，再核准最後的報告才能寫 `ECOSYSTEM_COMPLETE`。
+- **`ECOSYSTEM_COMPLETE`**（2026-12-23）：80 項必驗全部通過，發行檢查是 `RELEASE_CANDIDATE`、沒有阻擋，沒有已知未解的 Critical 或 High 錯誤，owner 已核准最終報告（[核准紀錄](evidence/owner-approval-20261223-rel05-closing/receipt.json)）。
 - 2.0 兩個目標已換成修好計數錯誤的韌體（硬體 `adf656b`），模擬和上板全部重跑通過（[ADR 0058](docs/adr/0058-repin-fixed-firmware.md)）。
 - 只在本機開發，沒有 remote，沒有 push、tag 或發布。
 - 生態系最近一次上板是 2026-12-23 晚上（新韌體：K4_75 17 個案例、h2t 20 個案例、控制測試，加上發行流程再跑一次 K4_75），做完已清除，沒有留下檔案、金鑰或權限。
 
-| 還沒完成 | 在等誰 | 等什麼 |
-|---|---|---|
-| 實板見證 | owner | 看過新的執行清單，再回答五題、寫一句陳述、附設備紀錄截圖（ADR 0047） |
-| FINAL_REPORT 最後版（REL05 再核准） | owner | 先前的核准是針對舊韌體的版本，沒有套用。見證完成後請 owner 核准新版，再產生最後的發行包 |
+沒有未完成的必驗項目。push、tag 和公開發布不在這次結案內，要 owner 另外核准。整個 Fault-V 2.0 是否結案由硬體專案判定，目前是 `ENGINEERING_COMPLETE / RESEARCH_NOT_SUPPORTED`，這裡不主張 `FAULT_V_2_COMPLETE`。
 
 同樣的內容可以隨時重算：`python -B fv.py lab release-check --target fv1-asic-core --spec <規格檔> --explain`，或在 FaultStudio 按「核對發行進度」。
 
@@ -51,6 +48,7 @@
 - 上板：k4_75 17/17（[收據](evidence/k7-v2-board-20261223T105430Z-f9d0459b/receipt.json)）、h2t 20/20（[收據](evidence/k8-v2-h2t-board-20261223T105707Z-8e1f482d/receipt.json)），每案兩次開機；重置、鎖、逾時和改過的 bitstream 等控制測試也通過。紀錄已封存，板子已清乾淨。
 - 發行流程在新的 commit 重跑通過：兩台主機各 647 項單元測試，並再跑一次 K4_75 實板 17/17（[流程](evidence/k9-release-profile-20261223T111700Z-9ba7eb7e/receipt.json)）。第一次停在驗收表還寫著舊紀錄，更新後重跑，失敗紀錄保留。
 - 換韌體的變更由實作者自己驗證，沒有另外的獨立審查。
+- owner 為 15 次實板執行重新作見證（[見證](evidence/owner-board-attestation-20261223T113603Z-58fe25c8/receipt.json)），並核准最終報告。最後的發行包從含有這些紀錄的 commit 產生。
 
 2026-12-23 下午：最後四項 LAB04、INT05、REL03、REL04 改為 PASS。
 

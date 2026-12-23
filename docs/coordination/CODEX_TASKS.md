@@ -5,7 +5,7 @@
 ## 現況
 
 - 驗收矩陣：80 項必驗全部 PASS；8 項選配 6 PASS（O01、O02、O05、O06、O07、O08）、2 REJECTED_OPTIONAL（O03、O04）。
-- 發行檢查只剩實板見證（換韌體後要重作），見 B 節。程式不檢查「沒有未解的 High 錯誤」這個條件；硬體端判為 High 的計數錯誤已由換韌體解決（ADR 0058）。
+- 生態系狀態 `ECOSYSTEM_COMPLETE`：發行檢查 `RELEASE_CANDIDATE`、沒有阻擋，owner 已作見證並核准最終報告。程式不檢查「沒有未解的 High 錯誤」這個條件；硬體端判為 High 的計數錯誤已由換韌體解決（ADR 0058）。
 - 2.0 目標兩個都是 ACTIVE：預設 `fv2-pynq-k4_75`，選用 `fv2-pynq-h2t-k4_62`，韌體都是 `adf656b`（ADR 0058）。
 - 實板：最近一次是 2026-12-23 晚上的新韌體重跑（K4_75 17 個、h2t 20 個、控制測試，ADR 0058）和 REL01 的 K4_75 17 個案例（ADR 0044 中繼）。做完已清除，伺服器停止，金鑰刪除。
 
@@ -48,8 +48,11 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ### B. 等 owner
 
-- **實板見證要重作**：換韌體後有新的實板執行（ADR 0058），發行檢查顯示 `PHYSICAL_ATTESTATION_OUTDATED`。用 `tests/make_board_attestation.py --spec <規格> draft --out <資料夾>` 產生清單，owner 回答五題、寫一句陳述、附設備紀錄截圖，再用 `record` 存檔。任何人都不可代 owner 填答案。
-- FINAL_REPORT 最後版：owner 在 2026-12-23 核准的是舊韌體的版本，沒有套用（稿子在 `.tooling/final-report-20261223/`，不在 Git 裡）。新版要再核准：存 `evidence/owner-approval-<date>-rel05-<tag>/`、換掉 FINAL_REPORT、更新 REL05 和 STATUS，提交，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 從那個 commit 產生最後的發行包。push 和發布要另外核准。
+生態系已結案（`ECOSYSTEM_COMPLETE`，2026-12-23）。下面只有之後才會用到的事：
+
+- push、tag、公開發布：要 owner 另外核准。
+- 之後若有新的實板執行寫進驗收表，見證會再次過期：用 `tests/make_board_attestation.py` 的 `draft`、`record` 重作。任何人都不可代 owner 填答案。
+- 之後若改 `FINAL_REPORT.md`，要重新核准，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 重做發行包。
 - 下一次上板的同意。中繼 agent 用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
 
 ### C. ecosystem 可以自己做的小項目（非必要）

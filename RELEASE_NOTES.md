@@ -1,4 +1,4 @@
-# Local release candidate
+# Local release
 
 All 80 required rows of the acceptance matrix pass. The local release check decides `RELEASE_CANDIDATE` from the ledger, the evidence and the owner's board attestation. The owner approved the final report on 2026-12-23, so the ecosystem state is `ECOSYSTEM_COMPLETE`. Nothing has been pushed or published. [Status](STATUS.md)
 
