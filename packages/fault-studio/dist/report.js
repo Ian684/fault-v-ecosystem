@@ -346,7 +346,7 @@ function bindRelease() {
     PHYSICAL_ATTESTATION_INVALID: "見證紀錄無效", SPECIFICATION_NOT_CHECKED: "未核對規格" };
   bindCheck("load-release", {
     path: "/api/release", busy: "核對驗收表與收據，第一次可能要一分鐘…", failed: "無法核對發行進度",
-    done: (report) => report.status === "RELEASE_CANDIDATE" ? "可列為發行候選，等 owner 核准"
+    done: (report) => report.status === "RELEASE_CANDIDATE" ? "可列為發行候選，結案由 owner 核准"
       : `還不能發行，${Object.keys(report.explanation).length} 項未完成`,
     show: (report) => {
       const { E, O } = report.status_counts;

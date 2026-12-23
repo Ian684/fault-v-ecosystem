@@ -82,7 +82,8 @@ async function main() {
       open.forEach((r, k) => assert.equal(`${rows[k][2]}: ${rows[k][3]}`, r[3]));
       const text = await page.locator("#release-counts").textContent();
       assert.ok(text.startsWith(`必驗 ${count("E")} 項中 ${count("E", "PASS")} 項通過 · 選配 ${count("O")} 項中 ${count("O", "PASS")} 項通過、${count("O", "REJECTED_OPTIONAL")} 項不採用`), text);
-      assert.equal(await page.locator("#release-status").textContent(), `還不能發行，${wanted.length} 項未完成`);
+      assert.equal(await page.locator("#release-status").textContent(),
+        wanted.length ? `還不能發行，${wanted.length} 項未完成` : "可列為發行候選，結案由 owner 核准");
       if (withSpec) await page.locator("#release-title").locator("xpath=ancestor::section").screenshot({ path: path.join(folder, "release.png") });
       checked(`release panel ${withSpec ? "with" : "without"} the specification: ${wanted.length} open items`);
       await page.close();
