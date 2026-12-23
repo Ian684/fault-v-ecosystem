@@ -16,9 +16,14 @@ from refresh_demo import ROOT, read
 from workspace import WORKSPACE_SOURCE
 
 MODELS = {"speech": "speech_flat_head.onnx", "paderborn": "paderborn_flat_head.onnx"}
-NETWORKS = {"speech-network": "kws10_primary_flat", "paderborn-network": "pu3_gap"}
-# Backends whose packages passed FaultSim and two RTL boots (k8-scenario-b-audit-20261210T035958Z-8e1892f5).
-NETWORK_BACKENDS = {"kws10_primary_flat": "packed", "pu3_gap": "scalar"}
+# Network and backend of each full-network job. Every package passed FaultSim and two RTL boots: those that run on the CPU
+# in CPU_AUDIT, those on the DOT4 engine (ADR 0054) in ENGINE_RUN, which also has their cycles.
+NETWORKS = {"speech-network": ("kws10_primary_flat", "packed"), "paderborn-network": ("pu3_gap", "scalar"),
+            "speech-engine": ("kws10_primary_flat", "engine"), "paderborn-engine": ("pu3_gap", "engine")}
+CPU_AUDIT = ("k8-scenario-b-audit-20261210T035958Z-8e1892f5",
+             "dbf9414d65437ac45ff26cf87bcb1039c482d87344944ca89b283e78706b6f12")
+ENGINE_RUN = ("v1-timed-rtl-20261222T222454Z-73c72555",
+              "526c27cd36ddee1d03d7230d257daec6b63b5f47fcf2dec34b0e411e186515ff")
 NETWORK_RUN = "k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
 NETWORK_SHA256 = "f269965c85b157af43eb4ebad49b107d0614c4ef3b4c6e51cc27fd5a5e4e6a72"
 NATIVE_INPUTS = "k3-cc-native-20261204T094530Z-81baa670"
@@ -52,6 +57,16 @@ def checked(path, digest):
     if sha256(raw).hexdigest() != digest:
         raise ValueError("artifact digest mismatch")
     return raw
+
+
+def engine_cycles(name):
+    """RTL record of a network on the DOT4 engine, and the backend and RTL cycles of its package that runs on the CPU."""
+    def receipt(run, digest):
+        return json.loads(checked(ROOT / "evidence" / run / "receipt.json", digest))
+
+    cpu = receipt(*CPU_AUDIT)["models"][name]
+    cycles, = receipt(cpu["firmware_run"], cpu["firmware_receipt_sha256"])["kernel_cycles"]
+    return receipt(*ENGINE_RUN)["networks"][name], "packed" if "packed" in cpu["public_compile_command"] else "scalar", cycles
 
 
 def stop_compiler(process):
@@ -279,7 +294,7 @@ class BuildJobs:
                     artifacts=keep(run, {**files, "build.json": stdout, "faultsim.json": sim_stdout}))
 
     def build_network(self, job, model, execute):
-        name = NETWORKS[model]
+        name, backend = NETWORKS[model]
         folder = ROOT / "evidence" / NETWORK_RUN
         pinned = json.loads(checked(folder / "receipt.json", NETWORK_SHA256))["models"][name]
         graph = folder / name / "model.onnx"
@@ -288,20 +303,35 @@ class BuildJobs:
         checked(sample, pinned["input_sha256"])
         run = "studio-native-" + job
         work = ROOT / ".tooling" / run
-        backend = ("--backend", "packed") if NETWORK_BACKENDS[name] == "packed" else ()
         manifest = json.loads(execute("FaultCC", self.cli("cc", "compile", graph, "--target", TARGET, "--mode", "full",
-                                                          "--input", sample, "--out", work, *backend)))
+                                                          "--input", sample, "--out", work, "--backend", backend)))
         manifest_raw = (work / "deployment.json").read_bytes()
         if (json.loads(manifest_raw) != manifest or manifest["ir"]["source_sha256"] != pinned["onnx_sha256"]
                 or manifest["gpio"]["input_sha256"] != pinned["input_sha256"]):
             raise ValueError("full-network deployment identity differs")
         files = {item: checked(work / item, manifest["files_sha256"][item])
                  for item in ("model.c", "firmware.elf", "firmware.map", "firmware.fvp", "uart.bin")}
+        verified = {"verification_scope": "SDK_BUILD"}
+        if backend == "engine":
+            verified, files["faultsim.json"] = self.time_engine(name, work, execute)
         artifacts = keep(run, {**files, "deployment.json": manifest_raw})
-        return dict(verification_scope="SDK_BUILD", receipt=run,
-                    target=manifest["target"], workspace=manifest["memory"]["scratch"],
+        return dict(verified, receipt=run, target=manifest["target"], workspace=manifest["memory"]["scratch"],
                     sections={item["name"]: item["size"] for item in manifest["segments"]},
                     package_sha256=artifacts["firmware.fvp"], artifacts=artifacts)
+
+    def time_engine(self, name, work, execute):
+        """Run the package on FaultSim's clock: answer and cycles must be those of the same package on the RTL."""
+        rtl, cpu_backend, cpu_cycles = engine_cycles(name)
+        stdout = execute("FaultSim", self.cli("cc", "run", work / "firmware.fvp", "--target", TARGET))
+        seen = json.loads(stdout)
+        if ((seen["package_sha256"], seen["logits"], seen["timing"]["gpio_1_to_2_cycles"])
+                != (rtl["package_sha256"], rtl["logits"], rtl["windows"])):
+            raise ValueError("the engine package does not run as it did on the RTL")
+        cycles, = rtl["windows"]
+        return dict(verification_scope="ENGINE_FAULTSIM", answer=seen["class"], logits=seen["logits"], cycles=cycles,
+                    network_cycles=seen["network_cycles"], lab_input_cycles=seen["lab_input_cycles"],
+                    functions=seen["cycles_by_function"], rtl_boots=rtl["boots"], rtl_receipt=ENGINE_RUN[0],
+                    cpu_backend=cpu_backend, cpu_cycles=cpu_cycles), stdout
 
     def staged(self, *args):
         return self.cli("v2", *args, "--target", V2_TARGET)
@@ -348,13 +378,23 @@ class BuildJobs:
                 # REL02 delta D10: the load list must be the one the RTL run simulated, not just the CLI's.
                 or sha256(files["load.hex"]).hexdigest() != nn["load_sha256"]):
             raise ValueError("2.0 compile differs from the RTL-verified case")
+        proof, files["proof.json"] = self.v2_proof(work, graph, nn["load_sha256"], execute)
         board = self.v2_board_bundle(name, work, execute)
         return dict(verification_scope="V2_COMPILE", receipt=run, target=V2_TARGET, network=name,
                     target_status=self.v2_status(),
                     hop=hop, variant=image["variant"], classes=image["classes"], imem_words=image["imem_words"],
                     output_record=image["output_record"], lowered_sha256=lowered, rtl_receipt=V2_NN_RUN,
                     rtl_hops_matching=[b["hops_matching_reference"] for b in nn["boots"]], rtl_hops=nn["hops"],
+                    proof=proof,
                     board=board, artifacts=keep(run, files))
+
+    def v2_proof(self, image, graph, load_sha256, execute):
+        """ADR 0051: not only the recorded windows but every input stream gives the words of the model."""
+        stdout = execute("2.0 proof", self.staged("prove", image, graph), verdict=True)
+        proof = json.loads(stdout)
+        if (proof["result"], proof["load_sha256"]) != ("PROVEN", load_sha256):
+            raise ValueError(f"2.0 image not proven: {proof.get('reason', proof['result'])}")
+        return {key: proof[key] for key in ("result", "hops", "samples", "claim")}, stdout
 
     def v2_board_bundle(self, name, image, execute):
         """Board prepare/ingest for the compiled image, offline: the bundle made from this compile must hash as the

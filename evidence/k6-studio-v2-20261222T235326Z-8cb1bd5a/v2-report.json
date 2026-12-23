@@ -1,0 +1,275 @@
+{
+  "verified": true,
+  "target": "fv2-pynq-k4_75",
+  "targets": [
+    "fv2-pynq-k4_75",
+    "fv2-pynq-h2t-k4_62"
+  ],
+  "status": "ACTIVE",
+  "evidence_level": "BOARD_MEASURED",
+  "hardware_commit": "f7272017389aeddd950f2be43f3a36c1217891fd",
+  "board": {
+    "run": "k7-v2-board-20261210T115444Z-447ef5c5",
+    "passed": 16,
+    "total": 16,
+    "cases": {
+      "sdk": {
+        "boots": [
+          true,
+          true
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_gap": {
+        "boots": [
+          40,
+          40
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_flat": {
+        "boots": [
+          40,
+          40
+        ],
+        "verdict": "PASS"
+      },
+      "kws10_gap": {
+        "boots": [
+          20,
+          20
+        ],
+        "verdict": "PASS"
+      },
+      "kws10_primary_flat": {
+        "boots": [
+          20,
+          20
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_gap-fast_gap": {
+        "boots": [
+          40,
+          40
+        ],
+        "verdict": "PASS"
+      },
+      "kws10_gap-fast_gap": {
+        "boots": [
+          20,
+          20
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_gap-epoch": {
+        "boots": [
+          40,
+          40
+        ],
+        "verdict": "PASS"
+      },
+      "kws10_primary_flat-epoch": {
+        "boots": [
+          20,
+          20
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_gap-dense": {
+        "boots": [
+          12,
+          12
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_flat-dense": {
+        "boots": [
+          12,
+          12
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_gap-full_scale": {
+        "boots": [
+          40,
+          40
+        ],
+        "verdict": "PASS"
+      },
+      "pu3_flat-full_scale": {
+        "boots": [
+          40,
+          40
+        ],
+        "verdict": "PASS"
+      },
+      "round_robin": {
+        "boots": [
+          true,
+          true
+        ],
+        "verdict": "PASS"
+      },
+      "priority_aging": {
+        "boots": [
+          true,
+          true
+        ],
+        "verdict": "PASS"
+      },
+      "directed_negative": {
+        "boots": [
+          true,
+          true
+        ],
+        "verdict": "PASS"
+      }
+    }
+  },
+  "sdk": {
+    "run": "k7-v2-sdk-20261210T100039Z-d0888f1b",
+    "boots": [
+      true,
+      true
+    ],
+    "registers": {
+      "ID": [
+        "f2b00100"
+      ],
+      "CAND_ID": [
+        "00000004"
+      ],
+      "PARAMS": [
+        "90083128"
+      ]
+    }
+  },
+  "nn": {
+    "run": "k7-v2-nn-20261210T102409Z-03684fef",
+    "cases": [
+      {
+        "case": "pu3_gap",
+        "variant": "state",
+        "hops": 40,
+        "matching": [
+          40,
+          40
+        ]
+      },
+      {
+        "case": "pu3_flat",
+        "variant": "state",
+        "hops": 40,
+        "matching": [
+          40,
+          40
+        ]
+      },
+      {
+        "case": "kws10_gap",
+        "variant": "state",
+        "hops": 20,
+        "matching": [
+          20,
+          20
+        ]
+      },
+      {
+        "case": "kws10_primary_flat",
+        "variant": "state",
+        "hops": 20,
+        "matching": [
+          20,
+          20
+        ]
+      },
+      {
+        "case": "pu3_gap-fast_gap",
+        "variant": "fast_gap",
+        "hops": 40,
+        "matching": [
+          40,
+          40
+        ]
+      },
+      {
+        "case": "kws10_gap-fast_gap",
+        "variant": "fast_gap",
+        "hops": 20,
+        "matching": [
+          20,
+          20
+        ]
+      },
+      {
+        "case": "pu3_gap-epoch",
+        "variant": "epoch",
+        "hops": 40,
+        "matching": [
+          40,
+          40
+        ]
+      },
+      {
+        "case": "kws10_primary_flat-epoch",
+        "variant": "epoch",
+        "hops": 20,
+        "matching": [
+          20,
+          20
+        ]
+      },
+      {
+        "case": "pu3_gap-dense",
+        "variant": "dense",
+        "hops": 12,
+        "matching": [
+          12,
+          12
+        ]
+      },
+      {
+        "case": "pu3_flat-dense",
+        "variant": "dense",
+        "hops": 12,
+        "matching": [
+          12,
+          12
+        ]
+      },
+      {
+        "case": "pu3_gap-full_scale",
+        "variant": "full_scale",
+        "hops": 40,
+        "matching": [
+          40,
+          40
+        ]
+      },
+      {
+        "case": "pu3_flat-full_scale",
+        "variant": "full_scale",
+        "hops": 40,
+        "matching": [
+          40,
+          40
+        ]
+      }
+    ]
+  },
+  "os": {
+    "run": "k7-v2-os-20261210T101504Z-d1e484bb",
+    "cases": {
+      "round_robin": "PASS",
+      "priority_aging": "PASS",
+      "directed_negative": "PASS"
+    },
+    "job_hal": "REJECTED: the v1 DMA/DOT4 job HAL has no engines in the 2.0 user ABI"
+  },
+  "mutations": {
+    "run": "k7-v2-mutations-20261210T103218Z-09f35889",
+    "killed": 9,
+    "total": 9
+  }
+}

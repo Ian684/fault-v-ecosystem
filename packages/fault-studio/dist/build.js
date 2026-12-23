@@ -10,41 +10,56 @@ if (location.protocol === "http:") {
 }
 
 async function initV2() {
-  const panel = document.getElementById("v2-panel");
-  try {
-    const response = await fetch("/api/v2");
-    if (!response.ok) return;
-    const report = await response.json();
-    if (!report.verified) return;
-    document.getElementById("v2-status").textContent = report.target + " · " + report.status;
-    document.getElementById("v2-summary").textContent = "證據等級 " + report.evidence_level + "，實板 " + report.board.passed +
-      "/" + report.board.total + " 通過，hardware " + report.hardware_commit.slice(0, 12);
-    const boardText = (name) => {
-      const cell = report.board.cases[name];
-      if (!cell) return "—";
-      return cell.boots.map((v) => v === true ? "符合" : v === false ? "不符" : String(v)).join(" / ") + "（" + cell.verdict + "）";
-    };
-    const body = document.getElementById("v2-cases");
-    const row = (cells) => {
-      const tr = document.createElement("tr");
-      const heading = document.createElement("th");
-      heading.scope = "row";
-      heading.textContent = cells[0];
-      tr.append(heading);
-      for (const value of cells.slice(1)) tr.insertCell().textContent = value;
-      body.append(tr);
-    };
-    row(["SDK 使用者 C", "—", report.sdk.boots.map((ok) => ok ? "符合" : "不符").join(" / "), boardText("sdk")]);
-    for (const item of report.nn.cases) {
-      row([item.case, item.variant, item.matching.join(" / ") + " of " + item.hops, boardText(item.case)]);
+  if (!(await studioSession())?.compiler_jobs) return;
+  const get = (id) => document.getElementById(id);
+  const target = get("v2-target");
+  const count = new Intl.NumberFormat("zh-TW").format;
+  const load = async (path) => {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error();
+    return response.json();
+  };
+  const show = async () => {
+    const wanted = target.value;
+    const current = () => target.value === wanted;
+    const suffix = wanted && "/" + wanted;
+    get("v2-cases").replaceChildren();
+    get("v2-summary").textContent = get("v2-notes").textContent = "";
+    get("v2-status").textContent = "正在核對收據";
+    try {
+      const [report, profile] = await Promise.all([load("/api/v2" + suffix), load("/api/v2-profile" + suffix)]);
+      if (!current()) return;
+      if (!wanted) {
+        target.replaceChildren(...report.targets.map((ident) => new Option(ident)));
+        target.value = report.target;
+      }
+      get("v2-status").textContent = report.target + " · " + report.status;
+      get("v2-summary").textContent = "證據等級 " + report.evidence_level + "，實板 " + report.board.passed + "/" + report.board.total +
+        " 通過，時脈 " + profile.clock_mhz.toFixed(1) + " MHz，hardware " + report.hardware_commit.slice(0, 12);
+      const boardText = (name) => {
+        const cell = report.board.cases[name];
+        if (!cell) return "—";
+        return cell.boots.map((v) => v === true ? "符合" : v === false ? "不符" : String(v)).join(" / ") + "（" + cell.verdict + "）";
+      };
+      const cycles = (name) => {
+        const { rtl_boot0: rtl, boots } = profile.cases[name];
+        return [rtl, boots[0]].map((boot) => count(boot.cycles_per_hop.median)).join(" / ");
+      };
+      setRows("v2-cases", [
+        ["SDK 使用者 C", "—", report.sdk.boots.map((ok) => ok ? "符合" : "不符").join(" / "), boardText("sdk"), "—"],
+        ...report.nn.cases.map((item) => [item.case, item.variant, item.matching.join(" / ") + " of " + item.hops,
+          boardText(item.case), cycles(item.case)]),
+        ...Object.entries(report.os.cases).map(([name, verdict]) => ["FaultOS " + name, "—", verdict, boardText(name), "—"]),
+      ]);
+      get("v2-notes").textContent = "RTL 突變 " + report.mutations.killed + "/" + report.mutations.total + " 被抓到。" +
+        report.os.job_hal + "。週期取第一次開機；實板的間隔含等候主機送資料，網路比主機快時會比 RTL 大。";
+    } catch {
+      if (current()) get("v2-status").textContent = "收據核對失敗";
     }
-    for (const [name, verdict] of Object.entries(report.os.cases)) row(["FaultOS " + name, "—", verdict, boardText(name)]);
-    document.getElementById("v2-notes").textContent = "RTL 突變 " + report.mutations.killed + "/" + report.mutations.total +
-      " 被抓到。" + report.os.job_hal + "。";
-    panel.hidden = false;
-  } catch {
-    panel.hidden = true;
-  }
+  };
+  target.addEventListener("change", show);
+  get("v2-panel").hidden = false;
+  await show();
 }
 
 async function initBuild() {
@@ -122,6 +137,7 @@ async function initBuild() {
       const runtime = result.verification_scope === "FAULTOS_SIM";
       const sdkOnly = result.verification_scope !== "FaultSim";
       const v2 = result.verification_scope?.startsWith("V2_");
+      const engine = result.verification_scope === "ENGINE_FAULTSIM";
       for (const node of result.graph ?? []) {
         const stage = document.createElement("li");
         const title = document.createElement("strong");
@@ -134,8 +150,10 @@ async function initBuild() {
       graph.hidden = sdkOnly;
       const sections = "ELF  " + Object.entries(result.sections ?? {}).map(([name, size]) => name + " " + size + " B").join(" / ");
       if (sdkOnly) status.textContent = runtime ? "FaultOS 韌體已建置並通過 FaultSim" : "SDK 套件已建置並核對";
+      if (engine) status.textContent = "完整模型已建置，FaultSim 的答案與週期數和 RTL 紀錄相同";
       if (v2) status.textContent = result.verification_scope === "V2_SDK_FAULTSIM"
         ? "2.0 韌體已建置，FaultSim 輸出與 RTL 驗證過的 oracle 相同" : "2.0 模型已編譯，與 RTL 驗證過的版本相同";
+      const count = new Intl.NumberFormat("zh-TW").format;
       const v2Summary = result.verification_scope === "V2_SDK_FAULTSIM" ? [
         "目標  " + result.target + "（" + result.target_status + "）",
         "ISA  " + result.march + "  ·  Zmmul 指令 " + result.zmmul_instructions,
@@ -150,11 +168,24 @@ async function initBuild() {
         "IMEM  " + result.imem_words + " words",
         "降階模型 SHA-256  " + result.lowered_sha256,
         "RTL 每 hop 比對  " + result.rtl_hops_matching.join(" / ") + " of " + result.rtl_hops + "  ·  " + result.rtl_receipt,
+        "對每一種輸入的證明  " + result.proof.result + "  ·  任何 " + result.proof.hops + " 個 hop（" + count(result.proof.samples) +
+          " 個樣本）的輸入，每個輸出字都與模型相同（FaultSim 的處理器與序列器模型）",
         "輸出格式  " + result.output_record,
         "實板 bundle  " + (result.board.bundle_matches_board_run ? "與實板執行的 bundle 相同" : "與實板 bundle 不同") + "  ·  " + result.board.run,
         "實板紀錄匯入  " + result.board.ingest_verdict + "  ·  兩次開機 " + result.board.boots.map((b) => b.matches_expected && b.counters_agree ? "相符" : "不符").join(" / ") + "（" + result.board.evidence_level + "）",
       ] : null;
-      const sdkSummary = v2 ? v2Summary : runtime ? [
+      const sdkSummary = v2 ? v2Summary : engine ? [
+        "答案  " + result.answer + "  ·  logits " + result.logits.join(" / "),
+        "週期  " + count(result.cycles) + "（網路 " + count(result.network_cycles) + "，讀入樣本 " + count(result.lab_input_cycles) +
+          "）  ·  25 MHz 下 " + (result.cycles / 25000).toFixed(1) + " ms",
+        ...Object.entries(result.functions).slice(0, 4).map(([name, cycles]) =>
+          "  " + name + "  " + (100 * cycles / result.cycles).toFixed(1) + "%"),
+        "RTL 紀錄  " + result.rtl_boots + " 次開機  ·  " + result.rtl_receipt,
+        "不用引擎時  " + count(result.cpu_cycles) + " 週期（" + result.cpu_backend + "，RTL）  ·  現在快 " +
+          (result.cpu_cycles / result.cycles).toFixed(1) + " 倍",
+        sections,
+        "套件 SHA-256  " + result.package_sha256,
+      ] : runtime ? [
         "排程策略  " + result.policy + "  ·  負載 " + result.mix,
         "每模型推論  語音 " + result.inputs_per_model.speech + " / 軸承 " + result.inputs_per_model.bearing,
         "模型 SHA-256  " + result.models_sha256,

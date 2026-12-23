@@ -83,13 +83,9 @@ def import_model(path):
             raise ValueError(f"unsupported ONNX operator: {node.domain}:{node.op_type}")
         if any(a.type != onnx.AttributeProto.INT for a in node.attribute):
             raise ValueError("only integer operator attributes are supported")
-    for item in graph.initializer:
-        if item.external_data or item.data_location != TensorProto.DEFAULT:
-            raise ValueError("external tensor data is forbidden")
-        if item.data_type not in {TensorProto.INT8, TensorProto.INT32, TensorProto.FLOAT}:
-            raise ValueError("unsupported initializer type")
-        if item.dims:
-            legal_shape(item.dims)
+    # Before the checker, which looks for the files that external data names.
+    arrays = [checked_initializer(item, {TensorProto.INT8, TensorProto.INT32, TensorProto.FLOAT}, 2)
+              for item in graph.initializer]
     try:
         onnx.checker.check_model(model)
     except onnx.checker.ValidationError as error:
@@ -101,11 +97,11 @@ def import_model(path):
     if dtype != "i8" or len(shape) != 2 or shape[0] != 1:
         raise ValueError("input must be a signed INT8 [1, features] tensor")
     tensors[source.name] = {"dtype": dtype, "shape": shape}
-    for item in graph.initializer:
+    for item, array in zip(graph.initializer, arrays, strict=True):
         if item.name in tensors:
             raise ValueError(f"initializer redefines {item.name}")
-        values = checked_initializer(item, {TensorProto.INT8, TensorProto.INT32, TensorProto.FLOAT}, 2).reshape(-1).tolist()
-        if item.data_type == TensorProto.FLOAT and not all(map(isfinite, values)):
+        values = array.reshape(-1).tolist()
+        if not all(map(isfinite, values)):
             raise ValueError("nonfinite FLOAT initializer")
         tensors[item.name] = {"dtype": formats[item.data_type], "shape": list(item.dims), "constant": values}
 

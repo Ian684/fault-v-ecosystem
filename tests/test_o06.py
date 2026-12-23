@@ -33,6 +33,8 @@ class StreamHeadTests(unittest.TestCase):
                 code, plan = self.cc.lower(ir, stream_head=True)
                 self.assertNotIn("@HEAD@", code)
                 self.assertNotIn("@INIT@", code)
+                self.assertIn("partial[k] = 0", code)
+                self.assertIn((ROOT / "packages/fault-cc/native_stream.c").read_text(encoding="ascii"), code)
                 # GCC turns "partial[...] = {0}" into a memset call, which freestanding firmware cannot link.
                 self.assertNotRegex(code, r"\bpartial\[[^\]]*\] = \{0\}")
                 self.assertEqual(plan["ring_offsets"], ir["lowering"]["ring_offsets"])

@@ -1,5 +1,6 @@
 """Serve the local demo with a bounded live FaultDebug waveform check."""
 import argparse
+from functools import partial
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -11,9 +12,9 @@ import re
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from refresh_demo import COMPILE, DIST, INTEGRATION_B, INTEGRATION_C, ROOT, RUNTIME, WAVE, read
-from compiler import (MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, V2_NETWORK_JOB, V2_SOURCE_JOB, WORKSPACE_JOB,
-                      BuildJobs, checked)
+from refresh_demo import DIST, INTEGRATION_B, INTEGRATION_C, PROOF, ROOT, RUNTIME, WAVE, read
+from compiler import (ENGINE_RUN, MODELS, NETWORKS, OS_JOB, SOURCE_JOB, TARGET, V2_NETWORK_JOB, V2_SOURCE_JOB, V2_TARGET,
+                      WORKSPACE_JOB, BuildJobs, checked)
 from workspace import workspace_snapshot, workspace_sources
 from sweep_report import verified_sweep
 
@@ -204,13 +205,6 @@ def physical_fifo_receipt(run, digest):
     return run_cli(cli_command("debug", "board-profile", str(source), "--receipt-sha256", digest))
 
 
-def v2_profile_report():
-    """Offline 2.0 board trace profile (DBG05): OUT_TS cycles per hop, per boot, beside the RTL bench."""
-    run, digest = V2_RECEIPTS["board"]
-    return run_cli(cli_command("debug", "board-profile-v2", str(ROOT / "evidence" / run / "receipt.json"),
-                               "--receipt-sha256", digest, "--rtl-evidence", str(ROOT / "evidence" / V2_RECEIPTS["nn"][0])))
-
-
 def physical_scenario_report():
     return physical_fifo_receipt("k8-k4-physical-a-20261207T061638Z-3625f0ff",
                                  "1ca195a9cadbd9d9aa188d8811d1c67b358d72b0c30e9f393411d99e7c91f02f")
@@ -253,54 +247,63 @@ def physical_model_reports():
     return {"evidence_level": "BOARD_MEASURED", "target": "PYNQ-Z2 K4_75", "models": reports}
 
 
-V2_RECEIPTS = {
-    "sdk": ("k7-v2-sdk-20261210T100039Z-d0888f1b", "90ba72336fdf2f4efec75695eeee0f06c17ed8c4ced382ceb732d09ab5267948"),
-    "nn": ("k7-v2-nn-20261210T102409Z-03684fef", "5160362a70f4c18b98ed9f084ebe1ac257391468c4b6d14469cd460de28c9581"),
-    "os": ("k7-v2-os-20261210T101504Z-d1e484bb", "c838644f2344e8ed5158189d5d5917b58eea87cc21a860ab93d50fdd0fc07c1b"),
-    "mutations": ("k7-v2-mutations-20261210T103218Z-09f35889",
-                  "820dad557f789f0108734c16e7a54453a67e64bae78fe7a2d3890070794102ed"),
-    "board": ("k7-v2-board-20261210T115444Z-447ef5c5", "7a904dbe56e57b828c6d4177b6ecc2646e353df2a3506de5b0b0fbdb88bbee14"),
-}
+def v2_activation(target):
+    """The lock entry of a 2.0 target and the receipts its activation rests on, by kind.
+
+    fv first checks every one of them against the lock, so the status shown is the one that the CLI accepts."""
+    sys.path.insert(0, str(ROOT))
+    from fv import verify_v2_targets
+    verify_v2_targets(None)
+    entry = next(item for item in v2_targets() if item["id"] == target)
+    receipts = {}
+    for run, digest in entry["activation"]["receipt_sha256"].items():
+        kind = "board" if run == entry["activation"]["board_receipt"] else re.split(r"-\d{8}T", run)[0].removeprefix("k7-v2-")
+        receipts[kind] = (run, digest, json.loads(checked(ROOT / "evidence" / run / "receipt.json", digest)))
+    return entry, receipts
+
+
+def v2_targets():
+    lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
+    return [item for item in lock["v2_targets"] if item["status"] == "ACTIVE"]
 
 
 def board_cell(case):
-    """One board case as shown in the panel: per-boot hop agreement (NN) or per-boot match, and the audit verdict."""
-    boots = [b.get("hops_matching_reference", b.get("matches_oracle", b.get("markers_match"))) for b in case["boots"]]
+    """One board case as shown in the panel: per boot the hops that agree (NN) or whether it passed, and the audit verdict."""
+    boots = [boot.get("hops_matching_reference", boot["verdict"] == "PASS") for boot in case["boots"]]
     return {"boots": boots, "verdict": case["verdict"]}
 
 
-def v2_report():
-    """Hash-checked summary of the 2.0 RTL and board evidence; the target is labelled with its lock status."""
-    lock = json.loads((ROOT / "contracts/target.lock.json").read_bytes())
-    entry = next(item for item in lock["v2_targets"] if item["id"] == "fv2-pynq-k4_75")
-    # The status shown is the one the CLI accepts: the lock and its activation evidence are re-verified first.
-    sys.path.insert(0, str(ROOT))
-    from fv import verify_v2_targets
-    if verify_v2_targets(None)[entry["id"]]["status"] != entry["status"]:
-        raise ValueError("2.0 lock status could not be verified")
-    loaded = {}
-    for key, (run, digest) in V2_RECEIPTS.items():
-        data = json.loads(checked(ROOT / "evidence" / run / "receipt.json", digest))
-        if (data["exit"] != 0 or data.get("contract_sha256") != entry["contract_sha256"]
-                or data.get("hardware_commit") != entry["hardware_commit"]):
-            raise ValueError(f"2.0 receipt {run} is not a passing receipt for the locked target")
-        loaded[key] = data
-    nn, os_, mut, board = loaded["nn"], loaded["os"], loaded["mutations"], loaded["board"]
-    if board["evidence_level"] != "BOARD_MEASURED" or board["target"] != entry["id"]:
-        raise ValueError("2.0 board receipt is not a board run on the locked target")
-    return {"verified": True, "target": entry["id"], "status": entry["status"], "evidence_level": "BOARD_MEASURED",
-            "hardware_commit": entry["hardware_commit"],
-            "board": {"run": V2_RECEIPTS["board"][0], "passed": sum(c["verdict"] == "PASS" for c in board["cases"].values()),
-                      "total": len(board["cases"]), "cases": {name: board_cell(c) for name, c in board["cases"].items()}},
-            "sdk": {"run": V2_RECEIPTS["sdk"][0], "boots": [b["matches_oracle"] for b in loaded["sdk"]["rtl_boots"]],
-                    "registers": loaded["sdk"]["registers"]},
-            "nn": {"run": V2_RECEIPTS["nn"][0],
+def v2_report(target):
+    """Hash-checked summary of the 2.0 RTL and board evidence of one target."""
+    entry, receipts = v2_activation(target)
+    data = {kind: receipt for kind, (_, _, receipt) in receipts.items()}
+    board, mutations = data["board"], data["mutations"]
+    runs = {run for run, _, _ in receipts.values()}
+    programs = {name: item["verdict"] for name, item in data["os"]["cases"].items()}
+    # Some FaultOS programs have an RTL run of their own. The board case names it; the runs in the lock have passed.
+    for name, case in board["cases"].items():
+        if name not in {"sdk", *data["nn"]["models"], *programs}:
+            programs[name] = "PASS" if case["rtl_receipt"] in runs else "—"
+    return {"verified": True, "target": target, "targets": [item["id"] for item in v2_targets()], "status": entry["status"],
+            "evidence_level": board["evidence_level"], "hardware_commit": entry["hardware_commit"],
+            "board": {"run": board["run_id"], "passed": sum(case["verdict"] == "PASS" for case in board["cases"].values()),
+                      "total": len(board["cases"]), "cases": {name: board_cell(case) for name, case in board["cases"].items()}},
+            "sdk": {"run": data["sdk"]["run_id"], "boots": [boot["matches_oracle"] for boot in data["sdk"]["rtl_boots"]],
+                    "registers": data["sdk"]["registers"]},
+            "nn": {"run": data["nn"]["run_id"],
                    "cases": [{"case": case, "variant": item["firmware_variant"], "hops": item["hops"],
-                              "matching": [b["hops_matching_reference"] for b in item["boots"]]}
-                             for case, item in nn["models"].items()]},
-            "os": {"run": V2_RECEIPTS["os"][0], "cases": {case: item["verdict"] for case, item in os_["cases"].items()},
-                   "job_hal": os_["job_hal"]["decision"]},
-            "mutations": {"run": V2_RECEIPTS["mutations"][0], "killed": mut["killed"], "total": len(mut["mutants"])}}
+                              "matching": [boot["hops_matching_reference"] for boot in item["boots"]]}
+                             for case, item in data["nn"]["models"].items()]},
+            "os": {"run": data["os"]["run_id"], "cases": programs, "job_hal": data["os"]["job_hal"]["decision"]},
+            "mutations": {"run": mutations["run_id"], "killed": mutations["killed"], "total": len(mutations["mutants"])}}
+
+
+def v2_profile_report(target):
+    """Offline 2.0 board trace profile (DBG05): OUT_TS cycles per hop, per boot, beside the RTL bench."""
+    _, receipts = v2_activation(target)
+    (run, digest, _), (rtl, _, _) = receipts["board"], receipts["nn"]
+    return run_cli(cli_command("debug", "board-profile-v2", str(ROOT / "evidence" / run / "receipt.json"),
+                               "--receipt-sha256", digest, "--rtl-evidence", str(ROOT / "evidence" / rtl)))
 
 
 def cli_command(*args):
@@ -624,13 +627,18 @@ def main():
             "/api/benchmark": benchmark_report,
             "/api/scheduler": lambda: scheduler_report(server.target),
             "/api/sweep": verified_sweep,
-            "/api/v2": v2_report,
-            "/api/v2-profile": v2_profile_report,
+            "/api/v2": lambda: v2_report(V2_TARGET),
+            "/api/v2-profile": lambda: v2_profile_report(V2_TARGET),
             "/api/scenario-d": scenario_d_report,
             "/api/release": lambda: release_report(server.specification),
         }
-        server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (rtl_id, RUNTIME, COMPILE, INTEGRATION_B, INTEGRATION_C, V2_RECEIPTS["board"][0], G8_RUN,
-                           G10_BOARD[0], G10B["board"][0], G10B["accuracy"][0])}
+        v2_boards = [item["activation"]["board_receipt"] for item in v2_targets()]
+        for item in v2_targets():
+            server.reports[f"/api/v2/{item['id']}"] = partial(v2_report, item["id"])
+            server.reports[f"/api/v2-profile/{item['id']}"] = partial(v2_profile_report, item["id"])
+        server.receipts = {f"/evidence/{run}/receipt.json": read(run)[1] for run in (
+            rtl_id, RUNTIME, ENGINE_RUN[0], PROOF, INTEGRATION_B, INTEGRATION_C, *v2_boards, G8_RUN, G10_BOARD[0],
+            G10B["board"][0], G10B["accuracy"][0])}
         print(f"http://127.0.0.1:{server.server_port}/", flush=True)
         server.serve_forever()
 

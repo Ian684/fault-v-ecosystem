@@ -37,7 +37,11 @@ async function expectedShowcase() {
   const g10b = await receiptOf("k8-g10b-board-audit-20261221T130748Z-0c4e47f1");
   const accuracy = await receiptOf("k5-g10b-accuracy-20261221T123512Z-29503649");
   const sim = JSON.parse(await fs.readFile(path.join(root, "evidence/k5-g10b-audit-20261221T111136Z-1d95988b/receipt.json"), "utf8"));
-  return { board, g8, g10, g10b, accuracy, sim };
+  const engine = (await receiptOf("v1-timed-rtl-20261222T222454Z-73c72555")).networks;
+  const { models } = await receiptOf("k8-scenario-b-audit-20261210T035958Z-8e1892f5");
+  const [before] = (await receiptOf(models.kws10_primary_flat.firmware_run)).kernel_cycles;
+  const proof = await receiptOf("prove-v2-20261222T172639Z-f405d3ec");
+  return { board, g8, g10, g10b, accuracy, sim, engine, before, proof };
 }
 
 async function main() {
@@ -84,8 +88,10 @@ async function main() {
       await page.close();
     }
 
-    const { board, g8, g10, g10b, accuracy, sim } = await expectedShowcase();
+    const { board, g8, g10, g10b, accuracy, sim, engine, before, proof } = await expectedShowcase();
     const format = (n) => new Intl.NumberFormat("zh-TW").format(n);
+    const [speech] = engine.kws10_primary_flat.windows;
+    const flips = proof.flips;
     const cases = Object.values(board.cases);
     const model = accuracy.models.ecg5_flat;
     const matrix = model.confusion_matrix;
@@ -101,8 +107,17 @@ async function main() {
       ecg_accuracy: (100 * matrix.reduce((a, row, i) => a + row[i], 0) / total).toFixed(1) + "%",
       ecg_hyp: `${matrix[hyp][hyp]}／${matrix[hyp].reduce((a, b) => a + b, 0)}`,
       ecg_joint: g10b.pair_B7_over_B10_board.median.toFixed(3),
+      speech_before: format(before), speech_cycles: format(speech), speech_faster: (before / speech).toFixed(1),
+      speech_seconds: (speech / 25e6).toFixed(3),
+      proof_records: String(proof.records.filter((r) => r.result === "PROVEN").length),
+      proof_flips: String(flips.DIFFERS + flips.NOT_PROVEN + flips.PROVEN), proof_differs: String(flips.DIFFERS),
+      proof_undecided: String(flips.NOT_PROVEN), proof_unaffected: String(flips.PROVEN),
     };
     receipt.showcase = wanted;
+    const front = await newPage();
+    await front.goto(services[0].url);
+    assert.equal(await front.locator('[data-value="bearing_cycles"]').textContent(), format(engine.pu3_gap.windows[0]));
+    await front.close();
     const raw = JSON.stringify([g10b, sim]);
     for (const [where, url] of [["service", services[0].url + "showcase.html"],
       ["disk", pathToFileURL(path.join(root, "packages/fault-studio/dist/showcase.html")).href]]) {

@@ -76,10 +76,12 @@ async function main() {
     assert.equal(profile.physical_single_step, false);
     assert.equal(profile.cpi, null);
     assert.equal(profile.mac_active_utilization, null);
+    const receiptOf = async (run) => JSON.parse(await fs.readFile(path.join(root, "evidence", run, "receipt.json"), "utf8"));
+    const jsonl = async (run, name) => (await fs.readFile(path.join(root, "evidence", run, name + ".jsonl"), "utf8"))
+      .split("\n").filter(Boolean).map((line) => JSON.parse(line));
     {
       // Recompute pu3_gap's per-hop cycle intervals from the raw board JSONL, independently of the profiler.
-      const raw = await fs.readFile(path.join(root, "evidence", report.board.run, "pu3_gap.jsonl"), "utf8");
-      const boots = raw.split("\n").filter(Boolean).map(JSON.parse).filter((e) => e.event === "boot");
+      const boots = (await jsonl(report.board.run, "pu3_gap")).filter((e) => e.event === "boot");
       boots.forEach((boot, index) => {
         const heads = boot.entries.filter((_, i) => i % 5 === 0).map((e) => e[0]);
         const gaps = heads.slice(1).map((t, i) => t - heads[i]).sort((a, b) => a - b);
@@ -91,19 +93,61 @@ async function main() {
     receipt.verified.push("2.0 board trace profile API: physical single-step disabled, CPI/MAC not claimed; pu3_gap per-hop OUT_TS intervals recomputed from the raw board JSONL in the test equal the API, and equal the RTL bench's");
     await page.locator("#v2-panel").waitFor({ state: "visible" });
     await page.getByText("fv2-pynq-k4_75 · ACTIVE").waitFor();
-    await page.getByText("實板 16/16 通過", { exact: false }).waitFor();
-    const rows = await page.locator("#v2-cases tr").count();
-    assert.equal(rows, 1 + report.nn.cases.length + Object.keys(report.os.cases).length);
-    for (const item of report.nn.cases) {
-      assert.deepEqual(item.matching, [item.hops, item.hops]);
-      assert.deepEqual(report.board.cases[item.case], { boots: [item.hops, item.hops], verdict: "PASS" });
-    }
-    const pu3 = page.locator("#v2-cases tr").filter({ has: page.locator(":first-child", { hasText: /^pu3_gap$/ }) });
-    assert.match(await pu3.innerText(), /40 \/ 40（PASS）/);
-    await page.getByText("RTL 突變 9/9 被抓到", { exact: false }).waitFor();
     await fs.writeFile(path.join(output, "v2-report.json"), JSON.stringify(report, null, 2) + "\n");
-    await page.locator("#v2-panel").screenshot({ path: path.join(output, "v2-panel.png") });
-    receipt.verified.push("2.0 panel shows the locked target as ACTIVE and, from hash-checked receipts, every RTL case and all 16 board cases at full agreement on both boots");
+    // Every cell of the panel is recomputed here from the receipts and raw records of the runs that the lock names.
+    const targets = JSON.parse(await fs.readFile(path.join(root, "contracts/target.lock.json"), "utf8")).v2_targets;
+    const select = page.getByLabel("2.0 目標", { exact: true });
+    assert.deepEqual(await select.locator("option").allTextContents(), targets.map((entry) => entry.id));
+    const median = (stamps, words) => {
+      const heads = stamps.filter((_, i) => i % words === 0);
+      const gaps = heads.slice(1).map((t, i) => t - heads[i]).sort((a, b) => a - b);
+      return gaps[Math.floor(gaps.length / 2)].toLocaleString("en-US");
+    };
+    const table = () => page.locator("#v2-cases tr").evaluateAll((list) => list.map((tr) => [...tr.children].map((c) => c.textContent)));
+    for (const [entry, cases] of [[targets[1], 20], [targets[0], 16]]) {
+      await select.selectOption(entry.id);
+      await page.getByText(entry.id + " · ACTIVE").waitFor();
+      const runs = await Promise.all(entry.activation.rtl_receipts.map(receiptOf));
+      const [sdk, nn, mutations] = ["sdk", "nn", "mutations"].map((kind) => runs.find((r) => r.run_id.startsWith("k7-v2-" + kind + "-2")));
+      const board = await receiptOf(entry.activation.board_receipt);
+      const onBoard = (name) => board.cases[name].boots.map((boot) => boot.hops_matching_reference ??
+        (boot.verdict === "PASS" ? "符合" : "不符")).join(" / ") + "（" + board.cases[name].verdict + "）";
+      const wanted = [["SDK 使用者 C", "—", sdk.rtl_boots.map((boot) => boot.matches_oracle ? "符合" : "不符").join(" / "), onBoard("sdk"), "—"]];
+      for (const [name, item] of Object.entries(nn.models)) {
+        const words = name.startsWith("pu3") ? 5 : 12;
+        const rtl = (await fs.readFile(path.join(root, "evidence", nn.run_id, name, "verilator-run.stdout"), "utf8")).split("\n")
+          .filter((line) => line.startsWith("V2_OUT 0 ")).map((line) => Number(line.split(" ")[3]));
+        const chip = (await jsonl(board.run_id, name)).find((e) => e.event === "boot").entries.map((pair) => pair[0]);
+        assert.deepEqual([rtl.length, chip.length], [item.hops * words, item.hops * words]);
+        wanted.push([name, item.firmware_variant, item.boots.map((boot) => boot.hops_matching_reference).join(" / ") + " of " + item.hops,
+          onBoard(name), median(rtl, words) + " / " + median(chip, words)]);
+      }
+      for (const name of Object.keys(board.cases)) {
+        if (name !== "sdk" && !(name in nn.models)) wanted.push(["FaultOS " + name, "—", "PASS", onBoard(name), "—"]);
+      }
+      assert.deepEqual(await table(), wanted);
+      assert.equal(wanted.length, cases);
+      assert.equal(await page.locator("#v2-summary").textContent(), "證據等級 BOARD_MEASURED，實板 " + cases + "/" + cases + " 通過，時脈 " +
+        (entry === targets[0] ? "76.9" : "62.5") + " MHz，hardware " + entry.hardware_commit.slice(0, 12));
+      await page.getByText("RTL 突變 " + mutations.killed + "/" + Object.keys(mutations.mutants).length + " 被抓到", { exact: false }).waitFor();
+      await page.locator("#v2-panel").screenshot({ path: path.join(output, "v2-panel-" + entry.id + ".png") });
+    }
+    receipt.verified.push("2.0 panel of both locked targets: every cell, 16 and 20 board cases and the median cycles per hop on the RTL and the board, recomputed in the test from receipts and raw records");
+    await page.route("**/api/v2/" + targets[1].id, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.fulfill({ status: 422, json: { verified: false } });
+    });
+    const kept = await table();
+    await select.selectOption(targets[1].id);
+    await select.selectOption(targets[0].id);
+    await page.getByText(targets[0].id + " · ACTIVE").waitFor();
+    await page.waitForTimeout(2000);
+    assert.deepEqual(await table(), kept);
+    await select.selectOption(targets[1].id);
+    await page.getByText("收據核對失敗").waitFor();
+    assert.deepEqual(await table(), []);
+    await page.unroute("**/api/v2/" + targets[1].id);
+    receipt.verified.push("a late answer for a target that is no longer selected changes nothing, and receipts that do not verify are reported with an empty table");
 
     const sourceText = await build(page, "v2-source", "FaultSim 輸出與 RTL 驗證過的 oracle 相同");
     const source = await lastJob(page, authorized, "v2-source");
@@ -132,6 +176,9 @@ async function main() {
     assert.deepEqual(network.job.board.boots.map((b) => b.matches_expected && b.counters_agree), [true, true]);
     assert.match(networkText, /實板紀錄匯入  PASS/);
     receipt.verified.push("from the browser job, the 2.0 board bundle made from this compile equals the bundle the board ran, and the archived board JSONL passes ingest against the RTL bench words (both boots)");
+    assert.match(networkText, /對每一種輸入的證明 +PROVEN +· +任何 35 個 hop（2,240 個樣本）/);
+    const proof = await (await page.request.get(network.prefix + "/proof.json")).body();
+    assert.equal(hash(proof), network.job.artifacts["proof.json"]);
     const loads = await (await page.request.get(network.prefix + "/load.hex")).body();
     assert.equal(hash(loads), network.job.artifacts["load.hex"]);
     const onnx = path.join(root, "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb/pu3_gap/model.onnx");
@@ -139,6 +186,10 @@ async function main() {
     execFileSync(compilerPython, ["-B", "fv.py", "v2", "compile", onnx, "--hop", "64", "--variant", "state",
       "--output-dir", cli, "--target", "fv2-pynq-k4_75"], { cwd: root, timeout: 300000 });
     assert.equal(hash(await fs.readFile(path.join(cli, "load.hex"))), network.job.artifacts["load.hex"]);
+    const proven = JSON.parse(execFileSync(compilerPython, ["-B", "fv.py", "v2", "prove", cli, onnx, "--target", "fv2-pynq-k4_75"],
+      { cwd: root, timeout: 300000, encoding: "utf8" }));
+    assert.deepEqual([JSON.parse(proof), proven.result, proven.load_sha256], [proven, "PROVEN", hash(loads)]);
+    receipt.verified.push("the browser job proves the compiled image for every input stream of 35 hops; its proof equals the CLI's proof of the CLI's compile");
     await fs.writeFile(path.join(output, "v2-network-job.json"), JSON.stringify(network.job, null, 2) + "\n");
     await page.locator("#build-panel").screenshot({ path: path.join(output, "v2-build.png") });
     receipt.verified.push("compiled the pu3_gap ONNX model for 2.0 from the browser; lowered model and IMEM equal the RTL-verified case and the load list equals an independent CLI compile");

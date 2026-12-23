@@ -8,8 +8,9 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-from fv import ROOT, load_profile, sha
+from fv import ROOT, load_profile, read_json, sha
 from o01_rtl import RUNS, archive
 from test_cli_malformed import V1, call
 
@@ -21,6 +22,7 @@ from v1_timed import TimedBus, run  # noqa: E402
 
 ARCHIVE = ROOT / "evidence/k3-cc-native-20261204T124202Z-0487f51e"
 RTL = ROOT / "evidence/v1-timed-rtl-20261222T222454Z-73c72555"         # the four packages, and what the RTL did with them
+APPLIED = ROOT / "evidence/k3-cc-applied-kernels-20261210T040055Z-01714da7"
 ONNX = ROOT / "evidence/k8-scenario-b-onnx-20261207T123622Z-da4c8ddb"
 PROFILE, LOCK = load_profile("fv1-asic-core")
 # (taps, stride, input channels, filters) of the convolutions, worked out by hand:
@@ -52,6 +54,16 @@ class EnginePlanTests(unittest.TestCase):
                 # The parameters travel in the same order as for the other backends.
                 self.assertEqual(payload, native.lower_external(network(name), 4096)[2])
 
+    def test_generated_programs_are_those_that_ran_on_the_rtl(self):
+        """The same C text and memory plan as in the engine packages of RTL and the CPU packages of APPLIED."""
+        for engine, record in ((True, RTL / "{}/deployment.json"), (False, APPLIED / "{}-deployment.json")):
+            for name in ("pu3_flat", "pu3_gap", "kws10_primary_flat", "kws10_gap"):
+                with self.subTest(model=name, engine=engine):
+                    archived = json.loads(Path(str(record).format(name)).read_bytes())
+                    code, plan, _ = native.lower_external(network(name), 4096, engine=engine)
+                    self.assertEqual(sha(code.encode("ascii")), archived["files_sha256"]["model.c"])
+                    self.assertEqual(plan, archived["lowering"])
+
     def test_shapes_the_engine_cannot_take_run_on_the_cpu(self):
         ir = network("pu3_flat")
         ir["convs"][0].update(stride=2)                         # 512 frames, every second window starts on a word
@@ -60,6 +72,11 @@ class EnginePlanTests(unittest.TestCase):
         use = native.engine_use(ir)
         self.assertEqual(use["conv0"], {"lanes": 8, "filters_summed": 8 * 512, "engine_jobs": 8 * 256})
         self.assertEqual(use["conv1"], {"lanes": 30, "filters_summed": 16 * 128, "engine_jobs": 0})
+        # One engine job has at most 1,024 words.
+        for frames, jobs in ((256, 16), (257, 0)):
+            wide = network("pu3_flat")
+            wide["fc1"]["weights"] = [[1] * (16 * frames)] * 16
+            self.assertEqual(native.engine_use(wide)["fc1"]["engine_jobs"], jobs)
 
     def test_blocks_start_on_a_word(self):
         ir = network("pu3_flat")
@@ -112,6 +129,7 @@ class ArchivedPackageTests(unittest.TestCase):
                                   "class": network(name)["classes"][want["class"]], "retirements": want["retired"]})
                 self.assertEqual((got["timing"]["model"], got["timing"]["gpio_1_to_2_cycles"]), ("accurate", want["windows"]))
                 self.assertEqual(got["network_cycles"] + got["lab_input_cycles"], want["windows"][0])
+                self.assertEqual(got["lab_input_cycles"], 451_328)         # ADR 0054: the same input for both
                 self.assertEqual(got["timing"]["engine_busy_cycles"]["accelerator"], want["busy"])
 
     def test_slow_silent_and_wrong_lab_input(self):
@@ -143,6 +161,99 @@ class ArchivedPackageTests(unittest.TestCase):
                 changed = bytearray(stream)
                 changed[position] ^= 1 << position % 8
                 self.assertEqual(self.finish(LabInput(bytes(changed))), (status, ""))
+
+
+class DeploymentTests(unittest.TestCase):
+    """compile_model, with the files that the cross compiler wrote for an archived package in place of the compiler."""
+    # The archived packages of the three backends; the two of FaultStudio ran on the RTL in 2026-12-10's audit.
+    PACKAGES = {"engine": ("pu3_gap", RTL / "pu3_gap"),
+                "scalar": ("pu3_gap", ROOT / "evidence/studio-native-6de9bfd816794e6bbdc0cddbd10b35dd"),
+                "packed": ("kws10_primary_flat", ROOT / "evidence/studio-native-dcae040a342e4ab9af3a410468017a08")}
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tmp = Path(folder.name)
+
+    def compile(self, backend, work="out", sample=None, change=lambda rom: rom, **options):
+        from deploy import compile_model
+        name, archive = self.PACKAGES[backend]
+        archived = json.loads((archive / "deployment.json").read_bytes())
+
+        def build(root, folder, *_, extra_sources, cflags, **__):
+            self.sources, self.cflags = {source.name for source in extra_sources}, set(cflags)
+            for item in ("firmware.elf", "firmware.map"):
+                shutil.copy(archive / item, folder)
+            return change(inspect((archive / "firmware.fvp").read_bytes(), PROFILE, LOCK)[1]), archived["symbols"]
+        window = (RTL / name / "gpio-input.bin").read_bytes()[-network(name)["input_window"]:]
+        path = self.tmp / "window.int8"
+        path.write_bytes(window if sample is None else sample)
+        with mock.patch("deploy.build", build):
+            result = compile_model(ROOT, ONNX / name / "model.onnx", path, self.tmp / work, options.get("profile", PROFILE), LOCK,
+                                   sha, backend)
+        return json.loads(json.dumps(result)), archived
+
+    def test_each_backend_gives_the_archived_deployment(self):
+        for backend in self.PACKAGES:
+            with self.subTest(backend=backend):
+                result, archived = self.compile(backend, backend)
+                files, built = archived.pop("files_sha256"), result.pop("files_sha256")
+                self.assertEqual(result, archived)
+                self.assertEqual({name: built[name] for name in ("model.c", "firmware.fvp", "uart.bin")},
+                                 {name: files[name] for name in ("model.c", "firmware.fvp", "uart.bin")})
+                self.assertEqual("-DFAULT_NN_V1_PACKED" in self.cflags, backend != "scalar")
+                self.assertEqual("-DFV_GPIO_FAST" in self.cflags, backend == "engine")
+                self.assertEqual("fault_nn_v1.c" in self.sources, backend == "engine")
+
+    def test_refusals(self):
+        with self.assertRaisesRegex(ValueError, "requires exactly 1024 signed INT8"):
+            self.compile("engine", sample=bytes(1023))
+        with self.assertRaisesRegex(ValueError, "requires the v1 ASIC target"):
+            self.compile("engine", profile={**PROFILE, "id": "other"})
+        with self.assertRaisesRegex(ValueError, "packaged IMEM differs"):
+            self.compile("engine", change=lambda rom: rom[:-1] + b"\0")
+        with self.assertRaisesRegex(ValueError, "output directory already exists"):
+            self.compile("engine")
+
+    def test_a_changed_deployment_is_refused(self):
+        from deploy import explain
+        folder = self.tmp / "package"
+        shutil.copytree(RTL / "pu3_gap", folder)
+        manifest = json.loads((folder / "deployment.json").read_bytes())
+        self.assertEqual(explain(folder / "firmware.fvp", PROFILE, LOCK, read_json, sha), manifest)
+        files = manifest["files_sha256"]
+        (self.tmp / "outside.bin").write_bytes(b"x")
+        shutil.copy(folder / "firmware.fvp", folder / "other.fvp")
+        artifact = "artifact identity differs"
+        cases = [("firmware.fvp", {key: "0"}, "differs from the locked target") for key in ("target", "contract_sha256", "hardware_commit")]
+        cases += [("firmware.fvp", {"files_sha256": {key: files[key] for key in files if key != name}}, "omits required artifacts")
+                  for name in ("firmware.fvp", "firmware.elf", "model.c", "uart.bin", "gpio-input.bin")]
+        cases += [("other.fvp", {}, "expected the deployment's firmware.fvp"),
+                  ("firmware.fvp", {"files_sha256": {**files, "model.c": "0"}}, artifact + ": model.c"),
+                  ("firmware.fvp", {"files_sha256": {**files, "../outside.bin": sha(b"x")}}, artifact),
+                  ("firmware.fvp", {"segments": manifest["segments"][:-1]}, "segments differ")]
+        for name, change, reason in cases:
+            with self.subTest(package=name, change=list(change), reason=reason):
+                (folder / "deployment.json").write_text(json.dumps({**manifest, **change}))
+                with self.assertRaisesRegex(ValueError, reason):
+                    explain(folder / name, PROFILE, LOCK, read_json, sha)
+
+    def test_only_a_finished_network_has_an_answer(self):
+        from deploy import run_model
+        manifest = json.loads((RTL / "pu3_gap/deployment.json").read_bytes())
+        good = bytes.fromhex(json.loads((RTL / "receipt.json").read_bytes())["networks"]["pu3_gap"]["uart"])
+
+        def result(status=1, cause=9, sent=good):
+            def finished(words, bus, **_):
+                bus.output["program_status"] = status
+                bus.uart.extend(sent)
+                return 7, [cause, 0, 0]
+            with mock.patch("v1_timed.run", finished):
+                return run_model(RTL / "pu3_gap/firmware.fvp", manifest, PROFILE, LOCK, sha)
+        self.assertEqual((result()["class"], result()["retirements"]), (manifest["ir"]["classes"][good[-2]], 7))
+        for wrong in ({"status": 2}, {"cause": 1}, {"sent": good[4:]}, {"sent": good[:-1] + b"X"}):
+            with self.subTest(**wrong), self.assertRaisesRegex(ValueError, "did not finish"):
+                result(**wrong)
 
 
 class CommandTests(unittest.TestCase):

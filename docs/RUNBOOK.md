@@ -187,7 +187,7 @@ python -X utf8 -B tests/audit_v1_timed.py
 
 ## After a change of a gate
 
-`tests/mutate_refusals.py` takes each condition out of a checking module in turn, without changing the file, and fails unless a unit test notices every one. Run the line of the module that changed (at most 40 s). Tests are given by module name, not by path. Every process has a memory limit (`--memory`, 1.5 GiB) and a time limit, because a changed program may never stop. `release_check.py` needs both systems: Windows accounts usually may not create the links that one test needs, and Linux does not read `\` as a path separator, so each system names the condition that only the other can test.
+`tests/mutate_refusals.py` takes each condition out of a checking module in turn, without changing the file, and fails unless a unit test notices every one. Run the line of the module that changed (at most 40 s; `native.py`, `native_onnx.py` and `studio/compiler.py` take one to three minutes). Tests are given by module name, not by path. Every process has a memory limit (`--memory`, 1.5 GiB) and a time limit, because a changed program may never stop. `release_check.py` needs both systems: Windows accounts usually may not create the links that one test needs, and Linux does not read `\` as a path separator, so each system names the condition that only the other can test.
 
 ```powershell
 python -B tests/mutate_refusals.py packages/fault-lab/release_check.py test_release_refusals test_release_check test_h2_identity test_board_attestation
@@ -196,7 +196,7 @@ python -B tests/mutate_refusals.py packages/fault-lab/evidence_index.py test_evi
 python -B tests/mutate_refusals.py packages/fault-lab/run_schema.py test_evidence_index
 ```
 
-The same tool keeps the simulator, the debugger and the firmware checks covered. A line that names a number leaves that many conditions unnoticed; each of them was read and only repeats another check or skips needless work.
+The same tool keeps the simulator, the debugger, the firmware checks, the compiler's readers and FaultStudio's build checks covered. A line that names a number leaves that many conditions unnoticed; each of them was read and only repeats another check or skips needless work.
 
 ```powershell
 python -B tests/mutate_refusals.py packages/fault-sdk/firmware.py test_firmware_refusals
@@ -217,6 +217,13 @@ python -B tests/mutate_refusals.py packages/fault-sim/seq_v2.py test_seq_v2
 python -B tests/mutate_refusals.py packages/fault-sim/h2t.py test_h2t_rules test_h2t_sim test_h2t_interrupt_sources   # 1
 python -B tests/mutate_refusals.py packages/fault-sim/v1_cycles.py test_o01_cycles
 python -B tests/mutate_refusals.py packages/fault-sim/v1_timed.py test_v1_timed   # 1
+python -B tests/mutate_refusals.py packages/fault-cc/importer.py test_cc_import   # 12
+python -B tests/mutate_refusals.py packages/fault-cc/lower_c.py test_cc_import   # 7
+python -B tests/mutate_refusals.py packages/fault-cc/native.py test_cc_import test_o06 test_cc_engine   # 4
+python -B tests/mutate_refusals.py packages/fault-cc/native_onnx.py test_cc_import test_cc_depthwise   # 8
+python -B tests/mutate_refusals.py packages/fault-cc/deploy.py test_cc_engine   # 6
+python -B tests/mutate_refusals.py packages/fault-studio/compiler.py test_studio_builds test_studio_jobs   # 7
+python -B tests/mutate_refusals.py packages/fault-lab/archive_source.py test_archive_source   # 1
 ```
 
 ## LAB04 and INT05

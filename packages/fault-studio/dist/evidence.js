@@ -125,7 +125,6 @@ window.FAULT_V_DEMO = {
     "dump_controls": []
   },
   "runtime_receipt": "k4-os-v1-20261204T100346Z-5c0809f7",
-  "compile_receipt": "k3-cc-native-v1-20261204T094743Z-c9345544",
   "runtime_tasks": 1024,
   "runtime_dots": 692,
   "model_integration_receipt": "k8-scenario-b-audit-20261207T033622Z-0be05637",
@@ -135,7 +134,22 @@ window.FAULT_V_DEMO = {
   "joint_inputs": 256,
   "non_ai_dispatches": 1024,
   "runtime_cycles": 8297196,
-  "compile_cycles": 9733378,
+  "compiler": {
+    "receipts": {
+      "engine": "v1-timed-rtl-20261222T222454Z-73c72555",
+      "proof": "prove-v2-20261222T172639Z-f405d3ec"
+    },
+    "bearing_cycles": 1102539,
+    "speech_cycles": 8118907,
+    "speech_before": 130766632,
+    "speech_faster": "16.1",
+    "speech_seconds": "0.325",
+    "proof_records": 12,
+    "proof_flips": 160,
+    "proof_differs": 126,
+    "proof_undecided": 22,
+    "proof_unaffected": 12
+  },
   "v2": {
     "receipts": {
       "v2_board": "k7-v2-board-20261210T115444Z-447ef5c5",

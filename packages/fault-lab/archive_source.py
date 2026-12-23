@@ -14,8 +14,19 @@ SCOPE = (".gitattributes", ".gitignore", "AGENTS.md", "ARCHITECTURE.md", "CHANGE
          "fv.py", "packages", "tests")
 
 
-def git(*args):
-    return subprocess.check_output(["git", "-C", str(ROOT), *args], stderr=subprocess.PIPE)
+def git(*args, stdin=b""):
+    return subprocess.run(["git", "-C", str(ROOT), *args], input=stdin, capture_output=True, check=True).stdout
+
+
+def contents(blobs):
+    """The bytes of each blob, all read through one Git process."""
+    stream = BytesIO(git("cat-file", "--batch", stdin="".join(blob + "\n" for blob in blobs).encode("ascii")))
+    for blob in blobs:
+        header = stream.readline().split()
+        if header[:2] != [blob.encode("ascii"), b"blob"]:
+            raise ValueError(f"Git did not return blob {blob}")
+        yield stream.read(int(header[2]))
+        stream.read(1)  # the line end after each object
 
 
 def digest(raw):
@@ -33,7 +44,6 @@ def verify(raw, expected):
         for name, wanted in expected.items():
             if digest(archive.read(name)) != wanted:
                 raise ValueError(f"source archive digest mismatch: {name}")
-        return manifest
 
 
 def build(commit):
@@ -43,15 +53,15 @@ def build(commit):
     expected = {}
     for entry in tree_paths:
         metadata, filename = entry.split(b"\t", 1)
-        mode, kind, blob = metadata.split()
-        if mode not in (b"100644", b"100755") or kind != b"blob":
+        mode, _, blob = metadata.split()
+        if mode not in (b"100644", b"100755"):
             raise ValueError(f"source entry is not a regular file: {filename!r}")
         expected[filename.decode("utf-8")] = blob.decode("ascii")
     absent = [name for name in SCOPE if name not in expected and not any(path.startswith(name + "/") for path in expected)]
     if absent:
         raise ValueError(f"commit lacks files of the archive scope: {', '.join(absent)}")
-    if "fv.py" not in expected or "contracts/target.lock.json" not in expected:
-        raise ValueError("commit lacks required ecosystem source files")
+    if "contracts/target.lock.json" not in expected:
+        raise ValueError("commit lacks the target lock")
 
     def add(archive, name, raw):
         entry = ZipInfo(name)
@@ -61,8 +71,7 @@ def build(commit):
     buffer = BytesIO()
     hashes = {}
     with ZipFile(buffer, "w") as archive:
-        for name, blob in expected.items():
-            raw = git("cat-file", "blob", blob)
+        for name, raw in zip(expected, contents(expected.values()), strict=True):
             hashes[name] = digest(raw)
             add(archive, name, raw)
         manifest = {"format": "fault-v-source-review/1", "source_commit": commit,
@@ -70,8 +79,7 @@ def build(commit):
                     "files_sha256": hashes}
         add(archive, "source-manifest.json", (json.dumps(manifest, indent=2) + "\n").encode())
     raw = buffer.getvalue()
-    if verify(raw, hashes) != manifest:
-        raise ValueError("source archive manifest disagrees with the generated manifest")
+    verify(raw, hashes)
     return raw, manifest
 
 
@@ -83,11 +91,10 @@ def main():
     payload, manifest = build(args.commit)
     with args.output.open("xb") as file:
         file.write(payload)
-    readback = args.output.read_bytes()
-    if verify(readback, manifest["files_sha256"]) != manifest or digest(readback) != digest(payload):
+    if args.output.read_bytes() != payload:
         raise ValueError("saved archive did not match the verified archive")
-    print(json.dumps({"archive_sha256": digest(readback), "source_commit": args.commit,
-                      "files_verified": len(manifest["files_sha256"]), "archive_bytes": len(readback)}, indent=2))
+    print(json.dumps({"archive_sha256": digest(payload), "source_commit": args.commit,
+                      "files_verified": len(manifest["files_sha256"]), "archive_bytes": len(payload)}, indent=2))
 
 
 if __name__ == "__main__":

@@ -117,7 +117,7 @@ class DepthwiseTests(unittest.TestCase):
             onnx.checker.check_model(graph)
             logits, _ = ReferenceEvaluator(graph).run(None, {"samples": sample[None, None]})
             np.testing.assert_array_equal(logits[0] - offsets, expected)
-            with tempfile.TemporaryDirectory(dir=ROOT) as d:
+            with tempfile.TemporaryDirectory() as d:
                 path = Path(d) / "m.onnx"
                 path.write_bytes(graph.SerializeToString())
                 ir = native_onnx.import_model(path)
@@ -127,7 +127,7 @@ class DepthwiseTests(unittest.TestCase):
 
     def test_reject_float_rewrite_and_bad_group_shape(self):
         for change in ("cast", "shape"):
-            with self.subTest(change=change), tempfile.TemporaryDirectory(dir=ROOT) as d:
+            with self.subTest(change=change), tempfile.TemporaryDirectory() as d:
                 graph = fixture(0)[0]
                 if change == "cast":
                     cast = next(n for n in graph.graph.node if n.name == "conv1_i32")
@@ -146,7 +146,7 @@ class DepthwiseTests(unittest.TestCase):
         from onnx import helper
         for attr, value in (("group", 3), ("pads", [0, 1]), ("strides", [0]),
                             ("dilations", [2]), ("auto_pad", "SAME_UPPER"), ("kernel_shape", [3])):
-            with self.subTest(attr=attr), tempfile.TemporaryDirectory(dir=ROOT) as d:
+            with self.subTest(attr=attr), tempfile.TemporaryDirectory() as d:
                 graph = fixture(0)[0]
                 node = next(n for n in graph.graph.node if n.name == "conv1")
                 replacement = helper.make_attribute(attr, value)

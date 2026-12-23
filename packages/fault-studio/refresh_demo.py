@@ -9,7 +9,7 @@ WAVE = "k5-debug-vcd-20261204T102105Z-27ed8677"
 RUNTIME = "k4-os-v1-20261204T100346Z-5c0809f7"
 INTEGRATION_B = "k8-scenario-b-audit-20261207T033622Z-0be05637"
 INTEGRATION_C = "k8-scenario-c-audit-20261204T125335Z-43cc6499"
-COMPILE = "k3-cc-native-v1-20261204T094743Z-c9345544"
+PROOF = "prove-v2-20261222T172639Z-f405d3ec"
 
 
 def read(run):
@@ -26,7 +26,7 @@ RECORDING = ("k6-studio-recording-20261222T065504Z-bf7b9d0e", "scenario-d.webp")
 def v2_results():
     """2.0 numbers for the showcase, through the same cross-checked readers as the Studio panels."""
     import serve
-    board, stress, research = serve.v2_report(), serve.archived_board_report(), serve.scenario_d_report()
+    board, stress, research = serve.v2_report(serve.V2_TARGET), serve.archived_board_report(), serve.scenario_d_report()
     speech, ecg = research["g10_board"], research["g10b"]
     verdict = {"SUPPORTED": "成立", "NOT_SUPPORTED": "不成立"}
     hyp = ecg["accuracy"]["classes"].index("HYP")
@@ -48,6 +48,23 @@ def v2_results():
     }
 
 
+def compiler_results():
+    """What the DOT4 engine and the proof (ADR 0054, 0051) add to FaultCC, with their receipts."""
+    from compiler import ENGINE_RUN, engine_cycles
+    speech, _, speech_before = engine_cycles("kws10_primary_flat")
+    cycles, = speech["windows"]
+    _, proof = read(PROOF)
+    return {
+        "receipts": {"engine": ENGINE_RUN[0], "proof": PROOF},
+        "bearing_cycles": engine_cycles("pu3_gap")[0]["windows"][0],
+        "speech_cycles": cycles, "speech_before": speech_before, "speech_faster": f"{speech_before / cycles:.1f}",
+        "speech_seconds": f"{cycles / 25e6:.3f}",
+        "proof_records": sum(record["result"] == "PROVEN" for record in proof["records"]),
+        "proof_flips": sum(proof["flips"].values()), "proof_differs": proof["flips"]["DIFFERS"],
+        "proof_undecided": proof["flips"]["NOT_PROVEN"], "proof_unaffected": proof["flips"]["PROVEN"],
+    }
+
+
 def main():
     folder, audit = read(WAVE)
     wrapped = (folder / "actual-rtl.stdout").read_bytes()
@@ -61,21 +78,19 @@ def main():
     if signal["omitted_changes"] or signal["last_time_fs"] <= 0 or rtl["hardware_commit"] is None:
         raise ValueError("incomplete waveform")
     _, runtime = read(RUNTIME)
-    _, compile_run = read(COMPILE)
     _, models = read(INTEGRATION_B)
     _, workload = read(INTEGRATION_C)
     data = {
         "wave": rtl_id, "target": rtl["target"], "hardware": rtl["hardware_commit"],
         "wave_hash": audit["actual_rtl"]["waveform_sha256"], "boots": len(rtl["rtl_observations"]),
-        "snapshot": signal, "runtime_receipt": RUNTIME, "compile_receipt": COMPILE,
+        "snapshot": signal, "runtime_receipt": RUNTIME,
         "runtime_tasks": runtime["checked_non_ai_dispatches"], "runtime_dots": runtime["independently_checked_dot_jobs"],
         "model_integration_receipt": INTEGRATION_B, "workload_integration_receipt": INTEGRATION_C,
         "full_models": len(models["models"]),
         "model_boots": sum(len(model["rtl_boots"]) for model in models["models"].values()),
         "joint_inputs": sum(task["joint_inputs"] for task in workload["tasks"]["classifier_tasks"]),
         "non_ai_dispatches": workload["tasks"]["non_ai_dispatches_per_boot"],
-        "runtime_cycles": runtime["kernel_cycles"][0], "compile_cycles": compile_run["kernel_cycles"][0],
-        "v2": v2_results(),
+        "runtime_cycles": runtime["kernel_cycles"][0], "compiler": compiler_results(), "v2": v2_results(),
     }
     payload = "window.FAULT_V_DEMO = " + json.dumps(data, ensure_ascii=True, indent=2) + ";\n"
     (DIST / "evidence.js").write_text(payload, encoding="ascii", newline="\n")

@@ -60,116 +60,85 @@ async function initWorkspace() {
   document.getElementById("workspace-panel").hidden = false;
 }
 
+// Binds the button "load-NAME" or "verify-NAME" to NAME-status and NAME-result. The result of an earlier check is hidden while
+// a new one runs and stays hidden if that one fails. show() fills the result; lines that it returns become its text.
+function bindCheck(id, { path, post, refused = {}, busy, done, failed, show }) {
+  const button = document.getElementById(id);
+  const name = id.replace(/^(load|verify)-/u, "");
+  const status = document.getElementById(name + "-status");
+  const result = document.getElementById(name + "-result");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    result.hidden = true;
+    status.textContent = busy;
+    try {
+      const response = await (post ? studioPost(path) : fetch(path));
+      if (response.ok) {
+        const data = await response.json();
+        const lines = show(data);
+        if (lines) result.textContent = lines.join("\n");
+        result.hidden = false;
+        status.textContent = typeof done === "function" ? done(data) : done;
+      } else {
+        status.textContent = refused[response.status] ?? failed;
+      }
+    } catch {
+      status.textContent = failed;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 async function initReport() {
   const response = await fetch("/api/target");
   if (!response.ok) return;
   const target = await response.json();
-  const targetText = document.getElementById("report-target");
-  const button = document.getElementById("load-report");
-  const status = document.getElementById("report-status");
-  const result = document.getElementById("report-result");
-  const ppa = document.getElementById("load-ppa");
-  const ppaStatus = document.getElementById("ppa-status");
-  const ppaResult = document.getElementById("ppa-result");
-  const sweep = document.getElementById("load-sweep");
-  const sweepStatus = document.getElementById("sweep-status");
-  const sweepResult = document.getElementById("sweep-result");
-  targetText.textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
+  document.getElementById("report-target").textContent = target.id + " · " + target.hardware_commit.slice(0, 8) +
     (target.capabilities.arbitrary_board_firmware ? "" : " · 此目標不支援任意韌體上板");
   document.getElementById("report-panel").hidden = false;
-  bindScenarioD();
-  const scheduler = document.getElementById("load-scheduler");
-  const schedulerResult = document.getElementById("scheduler-result");
-  const schedulerStatus = document.getElementById("scheduler-status");
-  scheduler.addEventListener("click", async () => {
-    scheduler.disabled = true;
-    schedulerResult.hidden = true;
-    schedulerStatus.textContent = "正在核對 RTL 排程紀錄";
-    try {
-      const request = await fetch("/api/scheduler");
-      if (!request.ok) throw new Error();
-      const capture = await request.json();
-      schedulerResult.textContent = [
-        capture.evidence_level + " · 已擷取的 RTL · 就緒期間其他任務的派發次數",
-        ...capture.rows.map((row) => [row.mix, row.policy, row.task, "派發 " + row.dispatches,
-          "P50 " + row.p50, "P95 " + row.p95, "最大 " + row.max].join(" · ")),
-        capture.source,
-      ].join("\n");
-      schedulerResult.hidden = false;
-      schedulerStatus.textContent = "任務等候紀錄核對通過";
-    } catch {
-      schedulerStatus.textContent = "無法核對任務等候紀錄";
-    } finally {
-      scheduler.disabled = false;
-    }
+  bindCheck("load-scheduler", {
+    path: "/api/scheduler",
+    busy: "正在核對 RTL 排程紀錄", done: "任務等候紀錄核對通過", failed: "無法核對任務等候紀錄",
+    show: (capture) => [
+      capture.evidence_level + " · 已擷取的 RTL · 就緒期間其他任務的派發次數",
+      ...capture.rows.map((row) => [row.mix, row.policy, row.task, "派發 " + row.dispatches,
+        "P50 " + row.p50, "P95 " + row.p95, "最大 " + row.max].join(" · ")),
+      capture.source,
+    ],
   });
-  const benchmark = document.getElementById("load-benchmark");
-  const benchmarkStatus = document.getElementById("benchmark-status");
-  const benchmarkResult = document.getElementById("benchmark-result");
-  benchmark.addEventListener("click", async () => {
-    benchmark.disabled = true;
-    benchmarkResult.hidden = true;
-    benchmarkStatus.textContent = "正在重算 FaultLab 配對紀錄";
-    try {
-      const response = await fetch("/api/benchmark");
-      if (!response.ok) throw new Error();
-      const data = await response.json();
+  bindCheck("load-benchmark", {
+    path: "/api/benchmark",
+    busy: "正在重算 FaultLab 配對紀錄", done: "排程比較重算完成", failed: "無法重算排程比較",
+    show: (data) => {
       const format = new Intl.NumberFormat("zh-TW");
       const row = (label, values) => label + "  " +
         ["median", "iqr", "p95"].map((key) => key + " " + format.format(values[key])).join(" · ");
-      benchmarkResult.textContent = [
+      return [
         data.evidence_level + " · " + data.boundary + " · " + data.unit + " · " + data.status,
         "有效配對 " + data.matched_passes + " / " + data.pairs + " · 兩側均為零次暖機",
         row("輪詢", data.matched_baseline),
         row("優先權老化", data.matched_candidate),
         "現有樣本供工程比較，正式效能驗收至少需要 30 個配對和三次暖機。",
         data.source,
-      ].join("\n");
-      benchmarkResult.hidden = false;
-      benchmarkStatus.textContent = "排程比較重算完成";
-    } catch {
-      benchmarkStatus.textContent = "無法重算排程比較";
-    } finally {
-      benchmark.disabled = false;
-    }
+      ];
+    },
   });
-  const transport = document.getElementById("verify-transport");
-  const transportStatus = document.getElementById("transport-status");
-  const transportResult = document.getElementById("transport-result");
-  transport.addEventListener("click", async () => {
-    transport.disabled = true;
-    transportResult.hidden = true;
-    transportStatus.textContent = "正在生成 UART 封包並核對原始 RTL 紀錄";
-    try {
-      const response = await studioPost("/api/rtl-transport");
-      if (!response.ok) throw new Error();
-      const receipt = await response.json();
-      transportResult.textContent = [
-        receipt.target + " · " + receipt.boots + " 次 RTL 開機",
-        "UART 封包 SHA-256  " + receipt.uart_sha256,
-        "實板部署狀態  " + receipt.board_status,
-      ].join("\n");
-      transportResult.hidden = false;
-      transportStatus.textContent = "RTL UART 封包與收據核對通過";
-    } catch {
-      transportStatus.textContent = "無法核對 RTL UART 封包與收據";
-    } finally {
-      transport.disabled = false;
-    }
+  bindCheck("verify-transport", {
+    path: "/api/rtl-transport", post: true,
+    busy: "正在生成 UART 封包並核對原始 RTL 紀錄", done: "RTL UART 封包與收據核對通過", failed: "無法核對 RTL UART 封包與收據",
+    show: (receipt) => [
+      receipt.target + " · " + receipt.boots + " 次 RTL 開機",
+      "UART 封包 SHA-256  " + receipt.uart_sha256,
+      "實板部署狀態  " + receipt.board_status,
+    ],
   });
-  const physical = document.getElementById("verify-physical-a");
-  const physicalStatus = document.getElementById("physical-a-status");
-  const physicalResult = document.getElementById("physical-a-result");
-  physical.addEventListener("click", async () => {
-    physical.disabled = true;
-    physicalResult.hidden = true;
-    physicalStatus.textContent = "正在核對情境 A 原始板端收據";
-    try {
-      const response = await fetch("/api/physical-scenario-a");
-      if (!response.ok) throw new Error();
-      const data = await response.json();
+  bindCheck("verify-physical-a", {
+    path: "/api/physical-scenario-a",
+    busy: "正在核對情境 A 原始板端收據", done: "情境 A 實板輸出核對通過", failed: "無法核對情境 A 實板收據",
+    show: (data) => {
       const hex = (word) => word.toString(16).padStart(8, "0");
-      physicalResult.textContent = [
+      return [
         "PYNQ-Z2 K4_75 · " + data.evidence_level + " · " + data.board.clock_mhz.toFixed(6) + " MHz",
         ...data.fifo.map((row) => "開機 " + (row.boot + 1) + "： " +
           row.entries.map(([tick, word]) => hex(word) + "@" + tick).join(" · ") + " · CRC " + hex(row.crc)),
@@ -177,55 +146,27 @@ async function initReport() {
         "每次開機首末 FIFO 時戳差 " + data.profile.map((row) => row.fifo_tick_span).join(" / ") + " ticks。",
         "此實板擷取無退休與 MAC 活動計數，實板單步停用。",
         data.run_id,
-      ].join("\n");
-      physicalResult.hidden = false;
-      physicalStatus.textContent = "情境 A 實板輸出核對通過";
-    } catch {
-      physicalStatus.textContent = "無法核對情境 A 實板收據";
-    } finally {
-      physical.disabled = false;
-    }
+      ];
+    },
   });
-  const physicalModels = document.getElementById("verify-physical-b");
-  const modelsStatus = document.getElementById("physical-b-status");
-  const modelsResult = document.getElementById("physical-b-result");
-  physicalModels.addEventListener("click", async () => {
-    physicalModels.disabled = true;
-    modelsResult.hidden = true;
-    modelsStatus.textContent = "正在核對兩份模型的實板收據";
-    try {
-      const response = await fetch("/api/physical-scenario-b");
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      modelsResult.textContent = [
-        data.target + " · " + data.evidence_level,
-        ...data.models.flatMap((model) => [model.model,
-          ...model.boots.map((boot, index) => "開機 " + (index + 1) + " · " + boot.words + " 個輸入字 · 分類 " +
-            boot.class + " · logits " + boot.logits.join(", ") + " · CRC " + boot.crc.toString(16).padStart(8, "0")),
-          model.run_id]),
-        "每個模型使用一筆 tune 輸入。",
-      ].join("\n");
-      modelsResult.hidden = false;
-      modelsStatus.textContent = "情境 B 實板模型核對通過";
-    } catch {
-      modelsStatus.textContent = "無法核對情境 B 實板收據";
-    } finally {
-      physicalModels.disabled = false;
-    }
+  bindCheck("verify-physical-b", {
+    path: "/api/physical-scenario-b",
+    busy: "正在核對兩份模型的實板收據", done: "情境 B 實板模型核對通過", failed: "無法核對情境 B 實板收據",
+    show: (data) => [
+      data.target + " · " + data.evidence_level,
+      ...data.models.flatMap((model) => [model.model,
+        ...model.boots.map((boot, index) => "開機 " + (index + 1) + " · " + boot.words + " 個輸入字 · 分類 " +
+          boot.class + " · logits " + boot.logits.join(", ") + " · CRC " + boot.crc.toString(16).padStart(8, "0")),
+        model.run_id]),
+      "每個模型使用一筆 tune 輸入。",
+    ],
   });
-  const runtime = document.getElementById("verify-physical-c");
-  const runtimeStatus = document.getElementById("physical-c-status");
-  const runtimeResult = document.getElementById("physical-c-result");
-  runtime.addEventListener("click", async () => {
-    runtime.disabled = true;
-    runtimeResult.hidden = true;
-    runtimeStatus.textContent = "正在核對排程與復原的實板收據";
-    try {
-      const response = await fetch("/api/physical-scenario-c");
-      if (!response.ok) throw new Error();
-      const data = await response.json();
+  bindCheck("verify-physical-c", {
+    path: "/api/physical-scenario-c",
+    busy: "正在核對排程與復原的實板收據", done: "情境 C 實板排程與復原核對通過", failed: "無法核對情境 C 實板收據",
+    show: (data) => {
       const crc = (row) => row.crc.toString(16).padStart(8, "0");
-      runtimeResult.textContent = [
+      return [
         data.target + " · " + data.evidence_level,
         ...data.workload.fifo.map((row, index) => {
           const [speech, bearing, jointSpeech, jointBearing, monitor] = row.entries.map(([, word]) => word);
@@ -238,145 +179,82 @@ async function initReport() {
         }),
         data.workload.run_id,
         data.recovery.run_id,
-      ].join("\n");
-      runtimeResult.hidden = false;
-      runtimeStatus.textContent = "情境 C 實板排程與復原核對通過";
-    } catch {
-      runtimeStatus.textContent = "無法核對情境 C 實板收據";
-    } finally {
-      runtime.disabled = false;
-    }
+      ];
+    },
   });
-  const board = document.getElementById("load-board-archive");
-  const boardStatus = document.getElementById("board-archive-status");
-  const boardResult = document.getElementById("board-archive-result");
-  board.addEventListener("click", async () => {
-    board.disabled = true;
-    boardResult.hidden = true;
-    boardStatus.textContent = "正在核對本機封存收據";
-    try {
-      const response = await fetch("/api/archived-board-report");
-      if (!response.ok) throw new Error();
-      const audit = await response.json();
+  bindCheck("load-board-archive", {
+    path: "/api/archived-board-report",
+    busy: "正在核對本機封存收據", done: "封存實板收據核對通過", failed: "無法核對封存實板收據",
+    show: (audit) => {
       const format = (value) => value.toLocaleString("zh-TW");
-      boardResult.textContent = [
+      return [
         audit.board + " · G8 研究韌體 · " + audit.upstream_commit.slice(0, 8),
         "不同的留出視窗  " + format(audit.normal.distinct_windows),
         "長跑  " + format(audit.sustained.wall_seconds) + " 秒 · " + format(audit.sustained.windows) + " 次推論",
         "重播  " + format(audit.replays) + " 次",
         "分類不一致  " + format(audit.class_mismatches) + " · logits 不一致  " + format(audit.logit_mismatches),
         "執行紀錄  " + audit.run_id,
-      ].join("\n");
-      boardResult.hidden = false;
-      boardStatus.textContent = "封存實板收據核對通過";
-    } catch {
-      boardStatus.textContent = "無法核對封存實板收據";
-    } finally {
-      board.disabled = false;
-    }
+      ];
+    },
   });
-  sweep.addEventListener("click", async () => {
-    sweep.disabled = true;
-    sweepResult.hidden = true;
-    sweepStatus.textContent = "正在核對合成收據";
-    try {
-      const response = await fetch("/api/sweep");
-      if (!response.ok) throw new Error();
-      const audit = await response.json();
-      sweepResult.textContent = [
-        "PicoRV32 核心合成 · " + audit.part + " · " + audit.period_ns + " ns 約束",
-        ...audit.rows.map((row) => row.id + "  " + row.lut_count.toLocaleString("en-US") + " LUT  ·  設定時間餘裕 " +
-          row.setup_slack_ns.toFixed(3) + " ns" + (row.pareto ? "  ·  Pareto" : "")),
-        "執行紀錄  " + audit.source,
-      ].join("\n");
-      sweepResult.hidden = false;
-      sweepStatus.textContent = "FPGA 合成紀錄核對通過";
-    } catch {
-      sweepStatus.textContent = "無法核對 FPGA 設計探索結果";
-    } finally {
-      sweep.disabled = false;
-    }
+  bindCheck("load-sweep", {
+    path: "/api/sweep",
+    busy: "正在核對合成收據", done: "FPGA 合成紀錄核對通過", failed: "無法核對 FPGA 設計探索結果",
+    show: (audit) => [
+      "PicoRV32 核心合成 · " + audit.part + " · " + audit.period_ns + " ns 約束",
+      ...audit.rows.map((row) => row.id + "  " + row.lut_count.toLocaleString("en-US") + " LUT  ·  設定時間餘裕 " +
+        row.setup_slack_ns.toFixed(3) + " ns" + (row.pareto ? "  ·  Pareto" : "")),
+      "執行紀錄  " + audit.source,
+    ],
   });
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    result.hidden = true;
-    status.textContent = "正在重算原始 RTL 紀錄";
-    try {
-      const response = await studioPost("/api/rtl-report");
-      if (!response.ok) throw new Error();
-      const { tasks, profile } = await response.json();
-      result.textContent = [
-        "排程  " + tasks.policy,
-        ...tasks.classifier_tasks.map((task) => task.task + "  單獨推論 " + task.standalone_inputs +
-          " 次  ·  交錯推論 " + task.joint_inputs + " 次"),
-        "每次開機的非 AI 任務派發  " + tasks.non_ai_dispatches_per_boot,
-        ...profile.boots.map((boot, index) => "開機 " + (index + 1) + "  " +
-          (boot.marker_interval_cycles ?? "未量測") + " cycles（GPIO 量測區間）  ·  DOT4 寫入 " +
-          boot.word_transactions_full_firmware.dot4_writes + " 筆（全韌體）"),
-        "CPI 與 MAC 活動率  " + (profile.boots.every((boot) => boot.cpi === null && boot.mac_active_utilization === null)
-          ? "未量測" : "見原始報表"),
-        "執行紀錄  " + profile.run_id,
-      ].join("\n");
-      result.hidden = false;
-      status.textContent = "RTL 報表核對通過";
-    } catch {
-      status.textContent = "無法重算 RTL 報表";
-    } finally {
-      button.disabled = false;
-    }
+  bindCheck("load-report", {
+    path: "/api/rtl-report", post: true,
+    busy: "正在重算原始 RTL 紀錄", done: "RTL 報表核對通過", failed: "無法重算 RTL 報表",
+    show: ({ tasks, profile }) => [
+      "排程  " + tasks.policy,
+      ...tasks.classifier_tasks.map((task) => task.task + "  單獨推論 " + task.standalone_inputs +
+        " 次  ·  交錯推論 " + task.joint_inputs + " 次"),
+      "每次開機的非 AI 任務派發  " + tasks.non_ai_dispatches_per_boot,
+      ...profile.boots.map((boot, index) => "開機 " + (index + 1) + "  " +
+        (boot.marker_interval_cycles ?? "未量測") + " cycles（GPIO 量測區間）  ·  DOT4 寫入 " +
+        boot.word_transactions_full_firmware.dot4_writes + " 筆（全韌體）"),
+      "CPI 與 MAC 活動率  " + (profile.boots.every((boot) => boot.cpi === null && boot.mac_active_utilization === null)
+        ? "未量測" : "見原始報表"),
+      "執行紀錄  " + profile.run_id,
+    ],
   });
-  ppa.addEventListener("click", async () => {
-    ppa.disabled = true;
-    ppaResult.hidden = true;
-    ppaStatus.textContent = "正在核對釘選報表";
-    try {
-      const response = await studioPost("/api/ppa");
-      if (response.status === 409) {
-        ppaStatus.textContent = "本機服務未指定硬體儲存庫";
-        return;
-      }
-      if (!response.ok) throw new Error();
-      const audit = await response.json();
-      ppaResult.textContent = [
-        "來源  歷史報告 · " + audit.rows + " 個欄位",
-        "Die 面積  H0 " + (audit.die_area_um2.H0 / 1e6).toFixed(3) +
-          " mm²  ·  H1 " + (audit.die_area_um2.H1 / 1e6).toFixed(3) + " mm²",
-        "比較條件  " + audit.clock_MHz + " MHz  ·  " + audit.sram_macros + " 顆 SRAM",
-      ].join("\n");
-      ppaResult.hidden = false;
-      ppaStatus.textContent = "歷史 PPA 核對通過";
-    } catch {
-      ppaStatus.textContent = "無法核對歷史 PPA";
-    } finally {
-      ppa.disabled = false;
-    }
+  bindCheck("load-ppa", {
+    path: "/api/ppa", post: true,
+    refused: { 409: "本機服務未指定硬體儲存庫" },
+    busy: "正在核對釘選報表", done: "歷史 PPA 核對通過", failed: "無法核對歷史 PPA",
+    show: (audit) => [
+      "來源  歷史報告 · " + audit.rows + " 個欄位",
+      "Die 面積  H0 " + (audit.die_area_um2.H0 / 1e6).toFixed(3) +
+        " mm²  ·  H1 " + (audit.die_area_um2.H1 / 1e6).toFixed(3) + " mm²",
+      "比較條件  " + audit.clock_MHz + " MHz  ·  " + audit.sram_macros + " 顆 SRAM",
+    ],
   });
+  bindScenarioD();
+  bindRelease();
+}
+
+function setRows(id, rows) {
+  const body = document.getElementById(id);
+  body.replaceChildren();
+  for (const [label, ...values] of rows) {
+    const row = body.insertRow();
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = label;
+    row.append(heading);
+    for (const value of values) row.insertCell().textContent = value;
+  }
 }
 
 function bindScenarioD() {
-  const button = document.getElementById("load-scenario-d");
-  const status = document.getElementById("scenario-d-status");
-  const result = document.getElementById("scenario-d-result");
-  const setRows = (id, rows) => {
-    const body = document.getElementById(id);
-    body.replaceChildren();
-    for (const [label, ...values] of rows) {
-      const row = body.insertRow();
-      const heading = document.createElement("th");
-      heading.scope = "row";
-      heading.textContent = label;
-      row.append(heading);
-      for (const value of values) row.insertCell().textContent = value;
-    }
-  };
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    result.hidden = true;
-    status.textContent = "正在核對情境 D 收據";
-    try {
-      const response = await fetch("/api/scenario-d");
-      if (!response.ok) throw new Error("Scenario D receipt check failed");
-      const { policy, fpga, g10, g10_board: board, g10b } = await response.json();
+  bindCheck("load-scenario-d", {
+    path: "/api/scenario-d", busy: "正在核對情境 D 收據", done: "情境 D 收據核對通過", failed: "無法核對情境 D 收據",
+    show: ({ policy, fpga, g10, g10_board: board, g10b }) => {
       setRows("scenario-d-policy", Object.entries(policy.schemes).map(([scheme, evidence]) => [
         scheme, evidence.head_cycles.ALWAYS_FULL, evidence.head_cycles.CERT_FULL,
         evidence.head_cycles.FIXED_CLASS, evidence.early_exits
@@ -457,47 +335,28 @@ function bindScenarioD() {
       document.getElementById("scenario-d-sources").textContent =
         `G6 收據 ${policy.run} · G7 收據 ${fpga.run} · G10 收據 ${g10.run} · G10 實板收據 ${board.run} · ` +
         `G10b 收據 ${g10b.runs.sim}、${g10b.runs.accuracy}、${g10b.runs.board}、${g10b.runs.overhead}`;
-      result.hidden = false;
-      status.textContent = "情境 D 收據核對通過";
-    } catch {
-      status.textContent = "無法核對情境 D 收據";
-    } finally {
-      button.disabled = false;
-    }
+    },
   });
+}
 
-  {
-    const button = document.getElementById("load-release");
-    const status = document.getElementById("release-status");
-    const result = document.getElementById("release-result");
-    const names = { board: "實板見證", target: "2.0 目標契約", h2: "核心 H2 身分", matrix: "驗收矩陣" };
-    const states = { PARTIAL: "部分完成", NOT_RUN: "未執行", BLOCKED: "受阻", STALE: "過期", FAIL: "失敗",
-      PHYSICAL_ATTESTATION_REQUIRED: "尚未回答", PHYSICAL_ATTESTATION_OUTDATED: "見證後又新增實板執行",
-      PHYSICAL_ATTESTATION_INVALID: "見證紀錄無效", SPECIFICATION_NOT_CHECKED: "未核對規格" };
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      result.hidden = true;
-      status.textContent = "核對驗收表與收據，第一次可能要一分鐘…";
-      try {
-        const response = await fetch("/api/release");
-        if (!response.ok) throw new Error("release report rejected");
-        const report = await response.json();
-        const { E, O } = report.status_counts;
-        const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
-        document.getElementById("release-counts").textContent =
-          `必驗 ${sum(E)} 項中 ${E.PASS ?? 0} 項通過 · 選配 ${sum(O)} 項中 ${O.PASS ?? 0} 項通過、${O.REJECTED_OPTIONAL ?? 0} 項不採用 · 核對 ${report.evidence_receipts_verified} 份收據`;
-        setRows("release-rows", Object.entries(report.explanation).map(([id, item]) => {
-          const [, who, what] = item.waiting_on.match(/^([^:]+): (.+)$/su) ?? [null, "未註明", item.waiting_on];
-          return [names[id] ?? id, states[item.blocker] ?? item.blocker, who, what];
-        }));
-        result.hidden = false;
-        status.textContent = report.status === "RELEASE_CANDIDATE" ? "可列為發行候選，等 owner 核准"
-          : `還不能發行，${Object.keys(report.explanation).length} 項未完成`;
-      } catch {
-        status.textContent = "無法核對發行進度";
-      } finally {
-        button.disabled = false;
-      }
-    });
-  }
+function bindRelease() {
+  const names = { board: "實板見證", target: "2.0 目標契約", h2: "核心 H2 身分", matrix: "驗收矩陣" };
+  const states = { PARTIAL: "部分完成", NOT_RUN: "未執行", BLOCKED: "受阻", STALE: "過期", FAIL: "失敗",
+    PHYSICAL_ATTESTATION_REQUIRED: "尚未回答", PHYSICAL_ATTESTATION_OUTDATED: "見證後又新增實板執行",
+    PHYSICAL_ATTESTATION_INVALID: "見證紀錄無效", SPECIFICATION_NOT_CHECKED: "未核對規格" };
+  bindCheck("load-release", {
+    path: "/api/release", busy: "核對驗收表與收據，第一次可能要一分鐘…", failed: "無法核對發行進度",
+    done: (report) => report.status === "RELEASE_CANDIDATE" ? "可列為發行候選，等 owner 核准"
+      : `還不能發行，${Object.keys(report.explanation).length} 項未完成`,
+    show: (report) => {
+      const { E, O } = report.status_counts;
+      const sum = (counts) => Object.values(counts).reduce((total, count) => total + count, 0);
+      document.getElementById("release-counts").textContent =
+        `必驗 ${sum(E)} 項中 ${E.PASS ?? 0} 項通過 · 選配 ${sum(O)} 項中 ${O.PASS ?? 0} 項通過、${O.REJECTED_OPTIONAL ?? 0} 項不採用 · 核對 ${report.evidence_receipts_verified} 份收據`;
+      setRows("release-rows", Object.entries(report.explanation).map(([id, item]) => {
+        const [, who, what] = item.waiting_on.match(/^([^:]+): (.+)$/su) ?? [null, "未註明", item.waiting_on];
+        return [names[id] ?? id, states[item.blocker] ?? item.blocker, who, what];
+      }));
+    },
+  });
 }

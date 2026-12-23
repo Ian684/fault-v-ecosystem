@@ -17,11 +17,15 @@ For compiler and PPA workflows, use `--compiler-python` with the interpreter tha
 
 The compiler panel can build the pinned complete speech and Paderborn GAP ONNX networks. It displays the memory plan and links to the verified deployment manifest, C, ELF, map, firmware package and UART boot frame. Full-network builds require the hash-matching tune windows from the [native compiler run](../../docs/acceptance/K3_REPORT.md). The panel reports SDK build verification for these networks. Its main breakpoint and FaultSim controls apply to classifier-head jobs.
 
+The two **DOT4 引擎** entries compile the same networks for the streaming DOT4 engine ([ADR 0054](../../docs/adr/0054-engine-backend-and-clocked-faultsim.md)) and run the package on FaultSim's clock. The job passes only if the package hash, all logits and the cycle count equal those of the two RTL boots. The panel shows the answer, the cycles with the time at 25 MHz, the share of each function and the RTL cycles of the earlier backend. No board has run these packages.
+
 Pass `--workspace FOLDER` (repeatable, up to 16) to allow C sources from your own folders. The workspace panel lists each folder's top-level `.c` files of at most 64 KiB; links, subfolders and other files are not offered. Pick a folder, choose its file in **建置項目** and build: the service reads the file once, builds that snapshot with `fv firmware build` and offers **執行這份韌體** to run it in FaultSim. If the C does not compile, the panel shows the compiler's message. A program that faults shows where and why it stopped, and one that is still running after 100,000 instructions is reported as such.
 
 Select **情境 C 的 FaultOS 多任務韌體** to build the two-classifier and non-AI FaultOS application with `fv os build` and run it in FaultSim; the summary shows the policy, mix, package hash, retirements and the UART completion marker. Start the service with `.tooling/fault-debug-env/Scripts/python.exe`, which carries the pinned pyvcd used by the waveform check.
 
-The two **2.0** entries build the Zmmul example and the Paderborn GAP network for `fv2-pynq-k4_75` and compare them with the versions that ran in RTL and on the board.
+The two **2.0** entries build the Zmmul example and the Paderborn GAP network for `fv2-pynq-k4_75` and compare them with the versions that ran in RTL and on the board. The network job also proves its image with `fv v2 prove` ([ADR 0051](../../docs/adr/0051-proof-for-every-input.md)): every input stream of 35 hops gives the words of the model. The proof rests on FaultSim's processor and sequencer models. It takes about six seconds and can be downloaded as `proof.json`.
+
+The 2.0 panel shows the RTL and board results of either locked target. **2.0 目標** switches between `fv2-pynq-k4_75` and `fv2-pynq-h2t-k4_62`. The last column has the median cycles per hop on the RTL and on the board. The board waits for its host to deliver input, so its intervals are longer wherever the network is faster than the host. `node tests/run_studio_v2.cjs SERVICE_PYTHON COMPILER_PYTHON BROWSER` recomputes every cell from the receipts and raw records.
 
 Select **情境 A 的 C 韌體** to build the pinned C example with the local SDK and download its source, ELF, map and firmware package. Select **執行這份韌體** to run the exact build in FaultSim and inspect its observed GPIO, UART and program status.
 

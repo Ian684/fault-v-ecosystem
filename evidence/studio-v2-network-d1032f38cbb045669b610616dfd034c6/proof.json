@@ -1,0 +1,72 @@
+{
+  "target": "fv2-pynq-k4_75",
+  "load_sha256": "d9c34120b4172eb5dbc50ddba875991164f18f4c27836faeac80664dd0f23e37",
+  "model_source_sha256": "863537438b3f8d2c8959e955238653373b7b2ccba621e1e4163698623d20f5d0",
+  "result": "PROVEN",
+  "hops": 35,
+  "samples": 2240,
+  "instructions": 349992,
+  "engine_jobs": 805,
+  "terms": 23125,
+  "decisions_joined": 2800,
+  "class_orders": 140,
+  "software_rounding": [
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 0,
+      "factor": 1,
+      "accumulators_checked": 195196
+    },
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 0,
+      "factor": 1,
+      "accumulators_checked": 195196
+    },
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 0,
+      "factor": 1,
+      "accumulators_checked": 195196
+    },
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 1,
+      "factor": 1,
+      "accumulators_checked": 195196
+    },
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 0,
+      "factor": 1,
+      "accumulators_checked": 813202
+    },
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 0,
+      "factor": 1,
+      "accumulators_checked": 813202
+    },
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 1,
+      "factor": 1,
+      "accumulators_checked": 813202
+    },
+    {
+      "multiplier": 21370,
+      "shift": 24,
+      "relu": 1,
+      "factor": 1,
+      "accumulators_checked": 3290931
+    }
+  ],
+  "claim": "For each of the 2^17920 input streams of 35 hops, every output word equals the reference (fault-nn/stream_v2.py), the sequencer reports no error and no weight or bias changes."
+}

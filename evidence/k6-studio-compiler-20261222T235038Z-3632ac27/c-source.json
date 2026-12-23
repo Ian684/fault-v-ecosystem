@@ -1,0 +1,69 @@
+{
+  "sourceJob": {
+    "id": "7ffb5ec22e6249469afadf468677851c",
+    "model": "scenario-a",
+    "status": "passed",
+    "verification_scope": "SDK_SOURCE",
+    "receipt": "studio-source-7ffb5ec22e6249469afadf468677851c",
+    "target": "fv1-asic-core",
+    "source_sha256": "d55c46bec07c1996d29296580db58fec11fda36cca6fa3a96e8faaa902e2ff96",
+    "package_sha256": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2",
+    "artifacts": {
+      "application.c": "d55c46bec07c1996d29296580db58fec11fda36cca6fa3a96e8faaa902e2ff96",
+      "firmware.elf": "4384cd55b527fabacd1115c311dfd6c75c0f8fce0d7556754c9a87082f8c092f",
+      "firmware.map": "923ea652426812bda21ad9f95cd59afaa57c72cfb19fb1e3a66cb159ba269983",
+      "firmware.fvp": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2",
+      "build.json": "49d733880bb564fb7b06d2deac69a7dea3cd7d702b8a2a17d47a72e4e9f2222c"
+    }
+  },
+  "execution": {
+    "source": "FaultSim",
+    "package_sha256": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2",
+    "result": {
+      "type": "halt",
+      "schema": "fault-v-trace/1",
+      "target": "fv1-asic-core",
+      "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+      "package_sha256": "c482d91f269ec0925d00281d39aaa473afd268eae9817dff95c2ddd9951c63e2",
+      "seq": 98,
+      "halt": [
+        9,
+        56,
+        0
+      ],
+      "output": {
+        "gpio_out": 14,
+        "uart_data": 65,
+        "program_status": 1
+      },
+      "retirements": 98,
+      "dma_transactions": [
+        [
+          "read",
+          268435456,
+          67305985
+        ],
+        [
+          "write",
+          268500992,
+          67305985
+        ],
+        [
+          "read",
+          268435460,
+          67370751
+        ],
+        [
+          "write",
+          268500996,
+          67370751
+        ]
+      ],
+      "accelerator_transactions": [],
+      "timing": {
+        "model": "functional",
+        "cycles": null
+      }
+    }
+  }
+}

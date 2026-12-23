@@ -137,6 +137,38 @@ async function main() {
       await page.screenshot({ path: path.join(output, model + ".png"), fullPage: true });
       receipt.verified.push(model + " full-model SDK build, manifest, firmware download, CLI parity and rejected private endpoints");
     }
+    // The timed run of the engine packages: every number on the page against the RTL receipts and a CLI run of the download.
+    const evidence = async (run) => JSON.parse(await fs.readFile(path.join(root, "evidence", run, "receipt.json"), "utf8"));
+    const engineRtl = (await evidence("v1-timed-rtl-20261222T222454Z-73c72555")).networks;
+    const cpuAudit = (await evidence("k8-scenario-b-audit-20261210T035958Z-8e1892f5")).models;
+    for (const [model, network, answer, milliseconds, faster] of [["speech-engine", "kws10_primary_flat", "yes", "324.8", "16.1"],
+      ["paderborn-engine", "pu3_gap", "healthy", "44.1", "65.8"]]) {
+      await page.locator("#build-model").selectOption(model);
+      const created = page.waitForResponse((reply) => reply.url().endsWith("/api/build/" + model));
+      await page.getByRole("button", { name: "編譯並驗證" }).click();
+      const prefix = new URL("api/builds/" + (await (await created).json()).id, service).href;
+      await page.getByText("完整模型已建置，FaultSim 的答案與週期數和 RTL 紀錄相同", { exact: true }).waitFor({ timeout: 120000 });
+      const job = await (await page.request.get(prefix)).json();
+      const rtl = engineRtl[network];
+      assert.equal(job.verification_scope, "ENGINE_FAULTSIM");
+      assert.deepEqual([job.package_sha256, job.logits, [job.cycles], job.rtl_boots], [rtl.package_sha256, rtl.logits, rtl.windows, 2]);
+      assert.equal(job.network_cycles + job.lab_input_cycles, job.cycles);
+      assert.equal(Object.values(job.functions).reduce((a, b) => a + b, 0), job.cycles);
+      assert.deepEqual([job.cpu_cycles], (await evidence(cpuAudit[network].firmware_run)).kernel_cycles);
+      const download = await page.request.get(prefix + "/firmware.fvp");
+      assert.equal(hash(await download.body()), rtl.package_sha256);
+      const cli = JSON.parse(execFileSync(path.join(root, ".tooling/fault-cc-env/Scripts/python.exe"), ["-B", "fv.py", "cc", "run",
+        path.join(root, ".tooling", job.receipt, "firmware.fvp"), "--target", "fv1-asic-core"], { cwd: root, encoding: "utf8" }));
+      assert.deepEqual(await (await page.request.get(prefix + "/faultsim.json")).json(), cli);
+      const shown = await page.locator("#build-result").textContent();
+      for (const part of ["答案  " + answer + "  ·  logits " + rtl.logits.join(" / "), "週期  " + rtl.windows[0].toLocaleString("en-US"),
+        "25 MHz 下 " + milliseconds + " ms", "現在快 " + faster + " 倍", "fv_nn_v1_run", rtl.package_sha256]) {
+        assert.ok(shown.includes(part), part);
+      }
+      await fs.writeFile(path.join(output, model + ".json"), JSON.stringify(job, null, 2) + "\n");
+      await page.screenshot({ path: path.join(output, model + ".png"), fullPage: true });
+      receipt.verified.push(model + " build, timed FaultSim run, RTL answer and cycles, CLI parity");
+    }
     await page.locator("#build-model").selectOption("scenario-a");
     const sourceCreated = page.waitForResponse((reply) => reply.url().endsWith("/api/build/scenario-a"));
     await page.getByRole("button", { name: "編譯並驗證" }).click();

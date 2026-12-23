@@ -51,6 +51,22 @@
         <a href="index.html">操作波形時間軸</a>
       </article>
     </section>
+    <section class="showcase-section" aria-labelledby="compiler-title">
+      <p class="eyebrow">FaultCC · FaultSim</p>
+      <h2 id="compiler-title">編譯器的兩項結果</h2>
+      <div class="story">
+        <article>
+          <h3>DOT4 引擎後端</h3>
+          <p>1.0 晶片的 DOT4 引擎會自己讀取記憶體。FaultCC 現在能讓完整的語音模型在引擎上執行，RTL 的測試視窗從 <span data-value="speech_before"></span> 個週期降到 <span data-value="speech_cycles"></span> 個，快 <span data-value="speech_faster"></span> 倍，答案不變。0.512 秒的語音連同讀入樣本，在 25 MHz 下要 <span data-value="speech_seconds"></span> 秒。這是 RTL 模擬的結果，還沒有上板。</p>
+          <a data-link="engine" href="#">查看引擎 RTL 收據</a>
+        </article>
+        <article>
+          <h3>對每一種輸入的證明</h3>
+          <p>測試只能檢查挑出來的輸入。FaultCC 另外證明編譯好的 2.0 映像對每一種輸入都算出模型的答案。<span data-value="proof_records"></span> 份跑過 RTL 的映像都證明成立。故意改掉一個位元的 <span data-value="proof_flips"></span> 份映像中，<span data-value="proof_differs"></span> 份找到會出錯的輸入，<span data-value="proof_undecided"></span> 份回報無法證明。其餘 <span data-value="proof_unaffected"></span> 份證明不受影響，用隨機輸入執行的結果也一致。證明的依據是 FaultSim 的處理器和序列器模型，不是 RTL 本身。</p>
+          <a data-link="proof" href="#">查看證明收據</a>
+        </article>
+      </div>
+    </section>
     <section class="showcase-section" aria-labelledby="v2-title">
       <p class="eyebrow">Fault‑V 2.0 · PYNQ‑Z2 實板</p>
       <h2 id="v2-title">真板上量到的結果</h2>
