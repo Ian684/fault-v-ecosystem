@@ -1,0 +1,32 @@
+{
+  "run_id": "owner-approval-20261223-rel05-pushed",
+  "exit": 0,
+  "evidence_level": "OWNER_RECORD",
+  "recorded_utc": "2026-12-23T12:25:50.314136+00:00",
+  "channel": "owner message in the agent session (Claude Code desktop), 2026-12-23",
+  "question": "最終報告裡有兩句「沒有 push」在推送後已經過時；報告有改動要 owner 再核准。（agent 沒有先傳改好的全文，只說明了要改哪兩句）",
+  "owner_messages": [
+    "核准阿，在掃一次完整專案看有沒有錯誤修掉"
+  ],
+  "repository_head_at_approval": "776adccd250277fb8590bdb2c6e43668a0d928ea",
+  "source_of_changes": "wording by Claude after the owner's message; only the two sentences that said nothing had been pushed",
+  "covers": [
+    "the two sentences on remote operations in FINAL_REPORT"
+  ],
+  "does_not_cover": [
+    "a further push",
+    "tag or release on a remote",
+    "any other change of the report"
+  ],
+  "rel05": {
+    "final_report_sha256_before": "5813af9faff5fd64288c3ffaed0edb33eb328089cb13d47418b1a1b05f74eb8e",
+    "final_report_sha256_approved": "6a8e10292edc4b18e754984cc1e240b01ffb6d36e49d490751ad588572f5850a",
+    "final_report_sha256_after_status_update": "254e9278b9add2b731bd06f87e438bed2c6ee6efb052b087a2e1dee7110aec70",
+    "note": "The owner approved the change of these two sentences and did not see the new wording first. After that the agent changed only the REL05 table cell to record the approval itself; all three versions are kept."
+  },
+  "files_sha256": {
+    "FINAL_REPORT.before.md": "5813af9faff5fd64288c3ffaed0edb33eb328089cb13d47418b1a1b05f74eb8e",
+    "FINAL_REPORT.approved.md": "6a8e10292edc4b18e754984cc1e240b01ffb6d36e49d490751ad588572f5850a",
+    "FINAL_REPORT.after-rel05.md": "254e9278b9add2b731bd06f87e438bed2c6ee6efb052b087a2e1dee7110aec70"
+  }
+}

@@ -1,38 +1,31 @@
 # Fault-V Ecosystem
 
-Local development repository for FaultSim, FaultSDK, FaultNN, FaultCC, FaultOS, FaultDebug, FaultLab and FaultStudio. The v1 snapshots are derived from hardware Git objects at the frozen commit. Inspect current acceptance and validation limits in STATUS.md and docs/acceptance/ACCEPTANCE.csv.
+Software for the Fault-V RISC-V processors: simulator, C SDK, neural-network compiler and kernels, small runtime, debugger, evidence tools and a local web workbench. The hardware is in [Ian684/fault-v](https://github.com/Ian684/fault-v).
 
-Run from the repository root with Python 3.11 or later.
+| Package | What it does |
+| --- | --- |
+| [FaultSim](packages/fault-sim/README.md) | runs Fault-V 1.0 and 2.0 programs and compares them with recorded RTL |
+| [FaultSDK](packages/fault-sdk/README.md) | builds C programs into packages, UART boot images and board bundles |
+| [FaultNN](packages/fault-nn/README.md) | INT8 kernels, scalar and with the custom instructions |
+| [FaultCC](packages/fault-cc/README.md) | compiles ONNX models and proves that a 2.0 image computes its model for every input stream |
+| [FaultOS](packages/fault-os/README.md) | cooperative runtime for several models on one core |
+| [FaultDebug](packages/fault-debug/README.md) | breakpoints, trace comparison, waveforms and profiles |
+| [FaultLab](packages/fault-lab/README.md) | benchmarks, evidence checks and the release check |
+| [FaultStudio](packages/fault-studio/README.md) | local web workbench for all of the above |
+
+The results are in the [final report](FINAL_REPORT.md) (Traditional Chinese) and the [acceptance table](docs/acceptance/ACCEPTANCE.csv). `evidence/` keeps the raw record of each run, failed runs included, so the repository is large: about 180 MB to download and 800 MB on disk. `git clone --depth 1` is enough to use it.
+
+## Requirements
+
+Python 3.11 or later, and a RISC-V GCC to build programs (`riscv64-unknown-elf-gcc`; on Windows the one in WSL: `Ubuntu-D`, or the distribution that `FAULT_V_WSL` names). ONNX models and waveforms also need:
 
 ```powershell
-python fv.py doctor --json
-python fv.py contract inspect --target fv1-asic-core
-python fv.py contract verify --hardware ../Fault_V2_Diamond/fault-v
-python tests/run_unit_tests.py
-python tests/run_rtl.py --hardware ../Fault_V2_Diamond/fault-v --vivado D:/Xilinx/Vivado/2022.2/bin
+python -m pip install -r packages/fault-cc/requirements.txt -r packages/fault-debug/requirements.txt
 ```
-
-The CPU differential uses the deployed project's pinned CPU RTL and a testbench instruction-memory interface. The run compares every observed commit and the termination record against a hand-calculated golden and the independent Python subset. Evidence is saved by run ID. The test scope is CPU RTL simulation.
-
-
-## Fault-V 1.0 SoC and benchmark checks
-
-```powershell
-$gcc = '/mnt/e/Codex/fault-v-ecosystem/.tooling/gnu-riscv/usr/bin/riscv64-unknown-elf'
-$hw = '../Fault_V2_Diamond/fault-v'
-$vivado = 'D:/Xilinx/Vivado/2022.2/bin'
-python -B tests/run_soc_dma.py --hardware $hw --vivado $vivado --gcc-prefix $gcc
-python -B tests/run_v1_cnn.py --hardware $hw --vivado $vivado
-python -B tests/run_external_cores.py --vivado $vivado
-```
-
-The external doctor reads pinned objects from the local .tooling/cores caches. Consult
-the K1 report for the revisions, scope and evidence. B0–B2 execute the original FPGA
-demo fixtures. The ASIC integration uses the ecosystem-built firmware via UART.
 
 ## Build a program, run it and replay the trace
 
-This needs only Python and a RISC-V GCC (`riscv64-unknown-elf-gcc`; on Windows the one in WSL: `Ubuntu-D`, or the distribution that `FAULT_V_WSL` names). No Vivado, board or hardware checkout.
+Run every command from the repository root. No Vivado, board or hardware checkout is needed here.
 
 ```powershell
 python -B fv.py firmware build --target fv1-asic-core --source examples/soc-dma/main.c --output-dir .tooling/demo
@@ -47,6 +40,36 @@ python -B fv.py firmware pack --target fv1-asic-core --elf firmware.elf --output
 python -B fv.py firmware inspect firmware.fvp --target fv1-asic-core
 ```
 
-Output folders and files must not exist yet. `tests/run_sdk_examples.py` builds the ISA tour in `examples/isa-tour` and compares it with RTL (needs Vivado). The directed differential and Spike commands are in the K2 report.
+Output folders and files must not exist yet. The web workbench opens at http://127.0.0.1:8766/ with `python -B packages/fault-studio/serve.py`.
 
-[Architecture](ARCHITECTURE.md) | [Local runbook](docs/RUNBOOK.md) | [Compatibility](COMPATIBILITY.md) | [Limitations](LIMITATIONS.md) | [Release notes](RELEASE_NOTES.md)
+## Tests
+
+```powershell
+python -B fv.py doctor --json
+python -B tests/run_unit_tests.py
+```
+
+`doctor` lists the tools it finds. Tests that need a missing package, tool or data set are skipped, and the last lines say how many.
+
+## Checks against the hardware
+
+These need a checkout of the hardware repository, and the RTL runs also need Vivado:
+
+```powershell
+$hw = '../fault-v'                          # your checkout
+$vivado = 'C:/Xilinx/Vivado/2022.2/bin'     # your installation
+$gcc = 'riscv64-unknown-elf'                # on Windows: the name or path of the one in WSL
+python -B fv.py contract verify --hardware $hw
+python -B tests/run_rtl.py --hardware $hw --vivado $vivado
+python -B tests/run_soc_dma.py --hardware $hw --vivado $vivado --gcc-prefix $gcc
+python -B tests/run_v1_cnn.py --hardware $hw --vivado $vivado
+python -B tests/run_external_cores.py --vivado $vivado
+```
+
+`run_rtl.py` compares every retired instruction of the CPU RTL with a hand-calculated result and with FaultSim. `run_external_cores.py` reads pinned copies of PicoRV32 and CV32E40P from `.tooling/cores`; the [K1 report](docs/acceptance/K1_REPORT.md) names the revisions. `tests/run_sdk_examples.py` builds the ISA tour in `examples/isa-tour` and compares it with RTL. Paths of the form `E:/Codex/...` in the runbook and in the audit scripts are those of the author's computer.
+
+## Limits and license
+
+What was measured on the board, what was simulated and what was not done is in [Limitations](LIMITATIONS.md). The code is under the [MIT license](LICENSE). Model weights, data excerpts and tool output in `evidence/` keep their own terms, and the bearing models are for non-commercial use only: [third-party notes](docs/THIRD_PARTY.md).
+
+[Architecture](ARCHITECTURE.md) | [Runbook](docs/RUNBOOK.md) | [Compatibility](COMPATIBILITY.md) | [Release notes](RELEASE_NOTES.md) | [Status](STATUS.md)

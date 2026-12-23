@@ -8,7 +8,6 @@ disjointness again from the blob lists, merges the images and renames each heade
 the configuration lists and blobs are the compiler's own, only at other addresses.
 """
 import importlib.util
-from pathlib import Path
 
 
 def load_compiler(path):

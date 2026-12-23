@@ -1,0 +1,67 @@
+{
+  "run_id": "k3-cc-pass-audit-20261223T122711Z-d90220ea",
+  "exit": 0,
+  "models": 26,
+  "oracle": "onnx.reference.ReferenceEvaluator",
+  "passes": {
+    "scale_folding": {
+      "models": 12,
+      "mutants": 12,
+      "mutants_caught": 12,
+      "removed": 0
+    },
+    "zero_bias": {
+      "models": 26,
+      "mutants": 24,
+      "mutants_caught": 24,
+      "removed": 33
+    },
+    "dead_node": {
+      "models": 26,
+      "mutants": 26,
+      "mutants_caught": 26,
+      "removed": 18
+    }
+  },
+  "vectors": {
+    "onnx_reference": 1240,
+    "saturating_specification": 398
+  },
+  "oracle_note": "onnx 1.20.1 ReferenceEvaluator wraps QLinearMatMul results outside INT8 instead of saturating as the operator specification requires; those inputs use a numpy specification formula, which is cross-checked against the evaluator on every in-range input.",
+  "scope": "Host-level per-pass audit on 24 generated graphs and both archived heads. Firmware and RTL agreement for the same passes is recorded in earlier k3-cc-v1 receipts.",
+  "software_sha256": {
+    "packages/fault-cc/importer.py": "3d3bf1ff1e2c223182b6482caef553b85c46de884a374a05145d03cb3538a826",
+    "packages/fault-cc/lower_c.py": "2cf2f7cc345b1e234b1cd22b070394fd6615338c9a50fdc5418759f4b62184f0",
+    "packages/fault-cc/workspace.py": "7da67a2c8ea6aba854e664948eeff5ca327bf85a3267e0e1ee0b305162c7c6e8",
+    "tests/run_cc_pass_audit.py": "7d4dea7f450de7ad379d31b23ae6c86fac1dad6e506c6107eb115dc054abc204"
+  },
+  "files_sha256": {
+    "generated_00.onnx": "aedb2917834b0e3d679176b202d69b92bc44bf671a1b2a2f96b9770e01ed5bc0",
+    "generated_01.onnx": "a504f51539b77ca183ca151e2debc645883a0301cc21e21bf65755ca6de56b8a",
+    "generated_02.onnx": "eedb9fdc91beada256e23045c11abb3cee00e50228931c431770f5fe9e297efc",
+    "generated_03.onnx": "4151405728f506b1b481f52c31bc13baccb68ef3631a2d1418d4f4b74fbcf25b",
+    "generated_04.onnx": "7c7947126ced3fed6cc540bb2373955ef86f34b280d4c46283fd8266a1bef3b1",
+    "generated_05.onnx": "59f24e99446a17445f81c032a9889000ec2d878bf621bd9c8449f69094ae3ca8",
+    "generated_06.onnx": "26e943a88e3b5c9f097118a7c5419bf67d9f4dc10e0995a848880f2f344198a4",
+    "generated_07.onnx": "7790e07517554b20fc8a74eff42ffde101ab5eb7cfa9e6c7188846545d873c4f",
+    "generated_08.onnx": "a07474d0cde7f00dbec3b7695a13b03099a64727fc923057d70dc1d0c85fcf24",
+    "generated_09.onnx": "d87538698249737efd8e63d2c7e0f7f290dbac1b743bf48e24ca604aaca598e0",
+    "generated_10.onnx": "e6a2aab932c847af60f4a80af9087781884cb7be9b7cb67ce83d99d44050158b",
+    "generated_11.onnx": "c354b0d83d80112350157a7b5ad65d1c4c30db4f640cba109e9d84a142f20ac4",
+    "generated_12.onnx": "15f25b445caba17c57e947a060d632ea8322d32f9cc1d508e04704fadecfb3ed",
+    "generated_13.onnx": "53fc6058f86da612eab2893b58f4c4d47bb7612a0b980885dfeb57aa1ba8035c",
+    "generated_14.onnx": "2c2f4b60cbe3e4ea1f0627e484f58d28d4a5dead954698efee4fa57cd67da6aa",
+    "generated_15.onnx": "5b675ae82ef9ebfa5f4758eb221658bcc5b1506f3baf1f1d2dc6f73feaea8029",
+    "generated_16.onnx": "3fd08c94e16ad927c8f0fc0bf618a3c30c1b58cc12b47eb53e277cf041d46d73",
+    "generated_17.onnx": "d6b27cbf2287032ed705896d14c725803c2dbd58f20b20c7aced457ea587f29a",
+    "generated_18.onnx": "ae0460d1bad45acdb0b6ee5a2114fd76ded674d1bea67e999a412043be366f85",
+    "generated_19.onnx": "ab80d9bbfcc5d1175c05ae97ac161cda80174637cb7027b2fd4904fc46c429da",
+    "generated_20.onnx": "8b016d3a5723702404add099a50dd5ae225c1ddb9d466f815e07bee1270839ff",
+    "generated_21.onnx": "176bde537a4bcca9cf336632f2abd84009847a82b864d933bd189a4c77ec343f",
+    "generated_22.onnx": "5683141dd5c603a9ebcabd8d770638076f5bd68461be6cfab5b1918fbc74171f",
+    "generated_23.onnx": "77b10e9068d981ff83f7b5efc14a8d887f6fe8d6ef26042742125f67e7679230",
+    "models.json": "24007e12ab882e576872e755565c11da812237fc7133820a6692fad3abed5f8e",
+    "paderborn_flat_head.onnx": "33779e60f308eb79b422be9436509881a703d9af67d37d0f8243f0391bb8d151",
+    "speech_flat_head.onnx": "10eb985c2814b3fd367270ccfc9f88afb0a53bb7ccd819aa62e45cf25b82d99c"
+  }
+}

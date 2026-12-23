@@ -22,7 +22,6 @@ from hashlib import sha256
 import importlib.util
 import json
 from pathlib import Path
-import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 HARDWARE = ROOT.parent / "Fault_V2_Diamond/fault-v"

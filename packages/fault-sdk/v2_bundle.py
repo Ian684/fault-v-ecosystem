@@ -8,7 +8,6 @@ run of the same image, which does not depend on the board).
 """
 from hashlib import sha256
 import json
-from pathlib import Path
 import zlib
 
 TARGET = "fv2-pynq-k4_75"

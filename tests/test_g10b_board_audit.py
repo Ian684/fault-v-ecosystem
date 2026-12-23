@@ -12,6 +12,11 @@ import tempfile
 import unittest
 from zlib import crc32
 
+try:
+    import numpy  # noqa: F401
+except ModuleNotFoundError:
+    raise unittest.SkipTest("numpy is not installed in this interpreter") from None
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit_g10b_board as audit  # noqa: E402
 

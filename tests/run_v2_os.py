@@ -16,7 +16,7 @@ import sys
 from uuid import uuid4
 
 from run_rtl import ROOT, execute, hardware_blob, sha
-from run_v2_sdk import RTL_ORDER, RTL_TAIL, bench
+from run_v2_sdk import bench
 import v2_target  # noqa: E402
 
 sys.path.insert(0, str(ROOT))

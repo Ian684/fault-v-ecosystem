@@ -6,7 +6,6 @@ the real CLI; rejection controls must fail closed. The debug target is FaultSim 
 """
 from datetime import datetime, timezone
 import json
-from pathlib import Path
 import subprocess
 import sys
 from uuid import uuid4

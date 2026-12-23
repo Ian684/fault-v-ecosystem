@@ -9,7 +9,6 @@ rejected by those same checks.
 from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
 import random
 import subprocess
 import sys

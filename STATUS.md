@@ -7,7 +7,7 @@
 - 必驗 80 項全部 PASS。選配 8 項：6 PASS、2 REJECTED_OPTIONAL（O03、O04）。
 - **`ECOSYSTEM_COMPLETE`**（2026-12-23）：80 項必驗全部通過，發行檢查是 `RELEASE_CANDIDATE`、沒有阻擋，沒有已知未解的 Critical 或 High 錯誤，owner 已核准最終報告（[核准紀錄](evidence/owner-approval-20261223-rel05-closing/receipt.json)）。
 - 2.0 兩個目標已換成修好計數錯誤的韌體（硬體 `adf656b`），模擬和上板全部重跑通過（[ADR 0058](docs/adr/0058-repin-fixed-firmware.md)）。
-- owner 核准後，`main` 在 2026-12-23 推到公開倉庫 [Ian684/fault-v-ecosystem](https://github.com/Ian684/fault-v-ecosystem)。沒有 tag 或 GitHub release。最終報告是推送前核准的，裡面「沒有 push」的描述指當時的狀態。
+- owner 核准後，`main` 在 2026-12-23 推到公開倉庫 [Ian684/fault-v-ecosystem](https://github.com/Ian684/fault-v-ecosystem)。沒有 tag 或 GitHub release。最終報告裡兩句過時的「沒有 push」已改正並由 owner 核准（[核准紀錄](evidence/owner-approval-20261223-rel05-pushed/receipt.json)）。
 - 生態系最近一次上板是 2026-12-23 晚上（新韌體：K4_75 17 個案例、h2t 20 個案例、控制測試，加上發行流程再跑一次 K4_75），做完已清除，沒有留下檔案、金鑰或權限。
 
 沒有未完成的必驗項目。tag 和 GitHub release 沒有做，要 owner 另外核准。整個 Fault-V 2.0 是否結案由硬體專案判定，目前是 `ENGINEERING_COMPLETE / RESEARCH_NOT_SUPPORTED`，這裡不主張 `FAULT_V_2_COMPLETE`。
@@ -41,6 +41,19 @@
 
 ## 最近的變更
 
+2026-12-23 深夜：又完整掃了一次專案，這次另外從 GitHub 下載一份，當成別人的電腦來測。找到的錯誤都已修正，不改任何驗收列的狀態。
+
+- 只有全新下載時才會出現的錯誤，修好後都加了測試：
+  - 輸出資料夾多一層就建不起來，例如說明文件裡的 `os build --output-dir build/faultos`。
+  - FaultStudio 的四個完整模型編譯會失敗，因為 `.tooling` 資料夾不存在。現在這個資料夾會跟著倉庫下載，裡面只有一份說明。
+  - 電腦上沒有 numpy、onnx 或本機封存資料時，單元測試會直接失敗。現在改成略過，並列出略過幾項。
+- 文件：README 重寫成公開倉庫的說明，拿掉只有本機才有的路徑。`LICENSE` 改成純 MIT 全文，原本結尾指向一個不存在的資料夾。
+- 授權：[第三方說明](docs/THIRD_PARTY.md)補上 `evidence/` 裡模型權重和資料片段的條款。軸承模型只能非商業使用；1.0 的執行紀錄含兩段很短的真實資料（約 1 秒語音、64 毫秒軸承振動）。
+- 最終報告裡兩句過時的「沒有 push」已改正（[核准紀錄](evidence/owner-approval-20261223-rel05-pushed/receipt.json)）。
+- 核心程式碼逐檔讀過一次，沒有找到會影響結果的錯誤。沒讀的是改了就要重新核准的檔案（實板執行程式、綁定的 2.0 編譯器、LAB04 鎖定檔）。
+- 修完後兩台主機各 648 項單元測試、Studio 七組瀏覽器檢查、新種子的編譯器與模擬器隨機測試都通過。清理沒用到的 import 時我多刪了兩個還在用的名稱，測試有抓到，已還原，兩份失敗紀錄保留。
+- 沒有再上板：韌體和上板程式都沒有改。
+
 2026-12-23 晚上：兩個 2.0 目標換成修好的韌體（[ADR 0058](docs/adr/0058-repin-fixed-firmware.md)），不改任何驗收列的狀態。
 
 - 舊韌體在同一個串流超過 2^32 個取樣（16 kHz 約 74 小時）後，部分網路會無聲地分類錯誤。硬體端修好後重新發出兩份目標檔，owner 決定換過去。
@@ -48,8 +61,8 @@
 - 上板：k4_75 17/17（[收據](evidence/k7-v2-board-20261223T105430Z-f9d0459b/receipt.json)）、h2t 20/20（[收據](evidence/k8-v2-h2t-board-20261223T105707Z-8e1f482d/receipt.json)），每案兩次開機；重置、鎖、逾時和改過的 bitstream 等控制測試也通過。紀錄已封存，板子已清乾淨。
 - 發行流程在新的 commit 重跑通過：兩台主機各 647 項單元測試，並再跑一次 K4_75 實板 17/17（[流程](evidence/k9-release-profile-20261223T111700Z-9ba7eb7e/receipt.json)）。第一次停在驗收表還寫著舊紀錄，更新後重跑，失敗紀錄保留。
 - 換韌體的變更由實作者自己驗證，沒有另外的獨立審查。
-- owner 為 15 次實板執行重新作見證（[見證](evidence/owner-board-attestation-20261223T113603Z-58fe25c8/receipt.json)），並核准最終報告。最後的發行包從含有這些紀錄的 commit `80065c25` 產生：547 個檔案，sha256 `d9020546…`，重建後雜湊相同（[收據](evidence/k9-local-packaging-20261223T113823Z-35689b5e/receipt.json)）。之後的提交只加了這份狀態說明和掃描紀錄。
-- 發行包產生後又完整掃了一次專案，沒有找到需要修改的錯誤：34,323 個證據檔案雜湊與 620 筆引用全部相符；兩台主機各 647 項單元測試、27 個竄改測試、新種子的編譯器與模擬器隨機測試、Studio 2.0 與發行頁面檢查、發行演練都通過；兩個 2.0 目標綁定的檔案和硬體端目前的版本相同。沒有做的：沒有逐行重讀所有程式，也沒有再上板。只看到 21 個沒用到的 import，不影響結果，沒有改。
+- owner 為 15 次實板執行重新作見證（[見證](evidence/owner-board-attestation-20261223T113603Z-58fe25c8/receipt.json)），並核准最終報告。當時的發行包從含有這些紀錄的 commit `80065c25` 產生：547 個檔案，sha256 `d9020546…`，重建後雜湊相同（[收據](evidence/k9-local-packaging-20261223T113823Z-35689b5e/receipt.json)）。
+- 發行包產生後又完整掃了一次專案，沒有找到需要修改的錯誤：34,323 個證據檔案雜湊與 620 筆引用全部相符；兩台主機各 647 項單元測試、27 個竄改測試、新種子的編譯器與模擬器隨機測試、Studio 2.0 與發行頁面檢查、發行演練都通過；兩個 2.0 目標綁定的檔案和硬體端目前的版本相同。沒有做的：沒有逐行重讀所有程式，也沒有再上板。只看到 21 個沒用到的 import，不影響結果，當時沒有改。
 
 2026-12-23 下午：最後四項 LAB04、INT05、REL03、REL04 改為 PASS。
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Test a fresh download of the public repository. Output folders may be nested, FaultStudio builds networks without an existing `.tooling`, and unit tests that need a missing package or the author's archives are skipped. New README, a plain MIT `LICENSE`, and the terms of the model weights and data excerpts in `docs/THIRD_PARTY.md` (2026-12-23).
 - Push `main` to the public GitHub repository, as the owner asked (2026-12-23).
 - Close the ecosystem: the owner attested the 15 board runs behind the ledger and approved the final report (`ECOSYSTEM_COMPLETE`, 2026-12-23).
 - Move both 2.0 targets to the firmware with the corrected sample counter and repeat all their evidence, in simulation and on the PYNQ-Z2 (ADR 0058, 2026-12-23).

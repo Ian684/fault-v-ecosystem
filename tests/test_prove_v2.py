@@ -2,6 +2,7 @@
 
 A rule is checked against the CPU model for many values of its symbols, not only for the stream that ran.
 """
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import random
@@ -11,7 +12,10 @@ from types import SimpleNamespace
 import unittest
 import unittest.mock
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError:
+    raise unittest.SkipTest("numpy is not installed in this interpreter") from None
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), *(str(ROOT / "packages" / name) for name in ("fault-cc", "fault-sim", "fault-nn"))]
@@ -132,6 +136,7 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(terms.limits(huge), (0, 127 << 40))
 
 
+@unittest.skipUnless(find_spec("onnx"), "FaultCC ONNX environment required")
 class ImageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -1,7 +1,6 @@
 """Repack and deterministically replay the ten validated SDK firmware images."""
 from datetime import datetime, timezone
 import json
-from pathlib import Path
 import subprocess
 import sys
 from uuid import uuid4

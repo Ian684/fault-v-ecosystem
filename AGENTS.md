@@ -6,7 +6,7 @@ Work in this local monorepo. Read the hardware repository and evidence independe
 
 Keep B0–B11, L0–L4 and model, dataset split and target identities aligned with the hardware project. Never use the implementation under test as its oracle. Update STATUS, acceptance, ADR, handoff and append-only evidence after a verified change.
 
-The named remote is Ian684/fault-v-ecosystem. The owner directed local-only work. Final presentation includes a real FaultStudio interface, local social showcase and operation animation or screen recording.
+The named remote is Ian684/fault-v-ecosystem. It is public. Every push, tag and release needs the owner's approval. Final presentation includes a real FaultStudio interface, local social showcase and operation animation or screen recording.
 
 Check Claude's shared worktree read-only before starting a shared task, periodically while its upstream job is active, and before adopting a run result or freeze. Compare the handoff checkpoint with the last receipt. Record HEAD and working changes separately. Adopt shared versions deliberately from their approved manifests and preserve the pins on existing evidence.
 

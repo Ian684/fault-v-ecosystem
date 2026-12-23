@@ -1,0 +1,32 @@
+{
+  "run_id": "k6-studio-a11y-20261223T123035Z-be42e16a",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "command": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "E:\\Codex\\fault-v-ecosystem\\tests\\run_studio_a11y.cjs",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\studio-browser\\node_modules\\playwright-core",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\browser-extracted\\chrome-win\\headless_shell.exe"
+  ],
+  "scope": "own rules on both Studio pages with Scenario D loaded; not a full WCAG audit, no screen reader run",
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "eeb7de0a5dcffb245b4872c3d76122cb8c6a118e2b2fde5f8f00cdd2e0894b74",
+    "packages/fault-studio/dist/index.html": "cea2f9145e09730aa35b085ebf2d1409f891ae5233add0d1dd4ee9cbd73c91fb",
+    "packages/fault-studio/dist/showcase.html": "74ec72bddd8646b2acbc164578d53cfebdb3e959c91dff5ace49eb4a6e0efa46",
+    "packages/fault-studio/dist/report.js": "3baf9b5471beee4d89feb59ad77762aa8b2cf8b7724bd4c97946a772474a671e",
+    "packages/fault-studio/dist/studio.js": "f5962384a3c8451704dd64f11e3d73c3073bd67ba733a7e7f4e45c926409d2b4",
+    "packages/fault-studio/dist/build.js": "cc3e983ea559dd1f28a61e7184ae81472159e4f567b07e84ecbf72bfbead41a5",
+    "packages/fault-studio/dist/style.css": "94aab1edfce4304e0f4ee013dc6994912846ca65069f17e3cdcee04fd8f16c92",
+    "tests/run_studio_a11y.cjs": "78a4f8cf217ba8c3d5e8cde45be562a81d4526eb1a273a48b7a55acd7ccb981d"
+  },
+  "files_sha256": {
+    "report.json": "dad9ac51820df23113c5338a86a87d42de82bf7a0a92224bbe7dd93ba03fca04"
+  },
+  "browser": "Playwright Chromium 134.0.6998.35",
+  "summary": {
+    "problems": 0,
+    "controls_caught": 15,
+    "controls": 15
+  }
+}

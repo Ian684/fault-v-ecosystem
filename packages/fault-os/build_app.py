@@ -73,7 +73,7 @@ def build_inference(root, models_receipt, work, profile, lock, sha, policy="roun
         raise ValueError("unknown scheduling policy or workload mix")
     work = Path(work).resolve()
     try:
-        work.mkdir()
+        work.mkdir(parents=True)
     except FileExistsError as exc:
         raise ValueError(f"output directory already exists: {work}") from exc
     models, models_sha256 = prepare_inference(Path(models_receipt), work, sha)

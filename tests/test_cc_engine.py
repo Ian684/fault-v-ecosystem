@@ -2,6 +2,7 @@
 
 tests/test_nn_v1.py checks the kernels, tests/fuzz_compiler.py random networks, tests/run_v1_timed.py the RTL."""
 from copy import deepcopy
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import shutil
@@ -31,6 +32,8 @@ PROFILE, LOCK = load_profile("fv1-asic-core")
 JOBS = {"pu3": {"conv0": (8, 8 * 256), "conv1": (32, 16 * 64), "conv2": (64, 16 * 32)},
         "kws10": {"conv0": (32, 16 * 1024), "conv1": (128, 24 * 256), "conv2": (192, 16 * 32)}}
 RINGS = {"pu3": [2 * 8, 4 * 8, 2 * 4 * 16, 32 * 16], "kws10": [2 * 32, 2 * 8 * 16, 8 * 24, 32 * 16]}
+
+needs_onnx = unittest.skipUnless(find_spec("onnx"), "FaultCC ONNX environment required")
 
 
 def network(name):
@@ -193,10 +196,11 @@ class DeploymentTests(unittest.TestCase):
                                    sha, backend)
         return json.loads(json.dumps(result)), archived
 
+    @needs_onnx
     def test_each_backend_gives_the_archived_deployment(self):
         for backend in self.PACKAGES:
             with self.subTest(backend=backend):
-                result, archived = self.compile(backend, backend)
+                result, archived = self.compile(backend, f"new/{backend}")
                 files, built = archived.pop("files_sha256"), result.pop("files_sha256")
                 self.assertEqual(result, archived)
                 self.assertEqual({name: built[name] for name in ("model.c", "firmware.fvp", "uart.bin")},
@@ -205,6 +209,7 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual("-DFV_GPIO_FAST" in self.cflags, backend == "engine")
                 self.assertEqual("fault_nn_v1.c" in self.sources, backend == "engine")
 
+    @needs_onnx
     def test_refusals(self):
         with self.assertRaisesRegex(ValueError, "requires exactly 1024 signed INT8"):
             self.compile("engine", sample=bytes(1023))
@@ -262,6 +267,7 @@ class CommandTests(unittest.TestCase):
         self.assertEqual((code, out), (1, ""), err)
         return err
 
+    @needs_onnx
     def test_lower_options(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "model.c"
@@ -275,6 +281,7 @@ class CommandTests(unittest.TestCase):
             self.assertIn("require native lowering", self.refused("cc", "lower", head, "--engine", "--output", out, *V1))
             self.assertFalse(out.exists())
 
+    @needs_onnx
     def test_the_target_must_have_the_instructions(self):
         from deploy import compile_model
         with tempfile.TemporaryDirectory() as tmp:

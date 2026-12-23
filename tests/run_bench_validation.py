@@ -1,6 +1,5 @@
 """Check the benchmark gate against a recorded RTL pair and negative fixtures."""
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys

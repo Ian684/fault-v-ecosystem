@@ -150,6 +150,7 @@ class BuildJobs:
             raise ValueError("unknown model")
         if (model == WORKSPACE_JOB) != (source is not None):
             raise ValueError("a workspace source must be given only for workspace builds")
+        (ROOT / ".tooling").mkdir(exist_ok=True)       # not in Git: a fresh clone has none
         with self.lock:
             if self.running is not None:
                 return None
@@ -261,7 +262,6 @@ class BuildJobs:
         """Build one C file with the v1 SDK."""
         checked(source, digest)
         work = ROOT / ".tooling" / run / "out"
-        work.parent.mkdir(parents=True, exist_ok=True)
         stdout = execute("SDK build", self.cli("firmware", "build", "--source", source, "--target", TARGET,
                                                "--output-dir", work))
         manifest = json.loads(stdout)
@@ -442,9 +442,7 @@ class BuildJobs:
                     {"op": "memory", "address": "0x10000000", "size": 16}, {"op": "step"},
                     {"op": "history"}]
         # Repeated reads use the same recipe and avoid mutating the build evidence.
-        work = ROOT / ".tooling"
-        work.mkdir(exist_ok=True)
-        with TemporaryDirectory(prefix="studio-debug-", dir=work) as temp:
+        with TemporaryDirectory(prefix="studio-debug-", dir=ROOT / ".tooling") as temp:
             script = Path(temp) / "commands.json"
             script.write_text(json.dumps(commands), encoding="ascii")
             result = subprocess.run(

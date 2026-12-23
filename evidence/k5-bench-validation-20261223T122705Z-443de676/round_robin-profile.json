@@ -1,0 +1,66 @@
+{
+  "source": "v1_rtl_simulation",
+  "run_id": "k4-os-v1-20261204T100346Z-5c0809f7",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "raw_log_sha256": "74d28a544c0d8a7947e8f2f85a48a04d5646511a29edbd15769199bd6f333fbd",
+  "scope": "Two trained INT8 classifiers run alone and jointly with a non-AI task.",
+  "boots": [
+    {
+      "retired_full_firmware": 1220437,
+      "marker_interval_cycles": 8297196,
+      "word_transactions_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 2768,
+        "dot4_writes": 692
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 11072,
+        "dot4_writes": 2768
+      },
+      "cpi": null,
+      "mac_active_utilization": null,
+      "fetch_stall_cycles": null,
+      "load_stall_cycles": null,
+      "custom_stall_cycles": null,
+      "state_hits": null,
+      "state_invalidations": null,
+      "bounds_fallbacks": null
+    },
+    {
+      "retired_full_firmware": 1220437,
+      "marker_interval_cycles": 8297196,
+      "word_transactions_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 2768,
+        "dot4_writes": 692
+      },
+      "transaction_bytes_full_firmware": {
+        "dma_reads": 0,
+        "dma_writes": 0,
+        "dot4_reads": 11072,
+        "dot4_writes": 2768
+      },
+      "cpi": null,
+      "mac_active_utilization": null,
+      "fetch_stall_cycles": null,
+      "load_stall_cycles": null,
+      "custom_stall_cycles": null,
+      "state_hits": null,
+      "state_invalidations": null,
+      "bounds_fallbacks": null
+    }
+  ],
+  "denominators": {
+    "retired": "full firmware",
+    "cycles": "GPIO 1 to 2 when present",
+    "measurement_boundary": "instrumented GPIO interval; no L0\u2013L4 classification inferred",
+    "traffic": "full firmware; excluded from the GPIO interval ratios",
+    "cpi": "retired count and cycles in the same GPIO interval when captured",
+    "dot4_pipeline_occupied_cycle_fraction": "at least one valid accelerator DOT4 pipeline stage in the same interval",
+    "mac_active_utilization": "unavailable without per-lane physical activity"
+  }
+}

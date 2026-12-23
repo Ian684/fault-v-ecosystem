@@ -1,0 +1,47 @@
+{
+  "run_id": "k6-studio-g10b-20261223T123045Z-266a53f3",
+  "exit": 0,
+  "evidence_level": "HOST_TESTS",
+  "audits": {
+    "sim": "k5-g10b-audit-20261221T111136Z-1d95988b",
+    "accuracy": "k5-g10b-accuracy-20261221T123512Z-29503649",
+    "board": "k8-g10b-board-audit-20261221T130748Z-0c4e47f1",
+    "overhead": "k8-lab11-overhead-audit-20261221T141803Z-cf7cb45b"
+  },
+  "command": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "E:\\Codex\\fault-v-ecosystem\\tests\\run_studio_g10b.cjs",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\fault-cc-env\\Scripts\\python.exe",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\studio-browser\\node_modules\\playwright-core",
+    "E:\\Codex\\fault-v-ecosystem\\.tooling\\browser-extracted\\chrome-win\\headless_shell.exe"
+  ],
+  "software_sha256": {
+    "packages/fault-studio/serve.py": "eeb7de0a5dcffb245b4872c3d76122cb8c6a118e2b2fde5f8f00cdd2e0894b74",
+    "packages/fault-studio/dist/index.html": "cea2f9145e09730aa35b085ebf2d1409f891ae5233add0d1dd4ee9cbd73c91fb",
+    "packages/fault-studio/dist/report.js": "3baf9b5471beee4d89feb59ad77762aa8b2cf8b7724bd4c97946a772474a671e",
+    "packages/fault-studio/dist/style.css": "94aab1edfce4304e0f4ee013dc6994912846ca65069f17e3cdcee04fd8f16c92",
+    "tests/run_studio_g10b.cjs": "80dec51fe35bfd7f7620315f2fb4e8752d8d3f87d67bf240f77e90647f58b09b"
+  },
+  "audit_receipts_sha256": {
+    "sim": "4742038eea8afbdb545254ad3b1dbb24f408aab1f454671ad1372db29c823ae8",
+    "accuracy": "5e9c65af2b7374fbf3216f719d99a624fdda9d88483b557d6225b7466c4061a3",
+    "board": "1e10f5d4b892c55e984609d039f9b61af1940380308d2e531d9f65562d4a96cb",
+    "overhead": "278daca547e09b196be3ede01f45e909c060f630d3dbf4bb16d2ba45b5243a3f"
+  },
+  "files_sha256": {
+    "g10b.png": "07856f415011a0ca223126082df969dffbf37d2109ce8e428f5a8fa6d0c1c7ba",
+    "rejections.json": "10b8bf8428b360931e97f99980a29e3e52c9225d095f8425d07535701ff4f9c8",
+    "scenario-d-g10b.json": "2ad789e4ec1f2b70f37927b780de33f5170e097c69c0ad2d30976d141d956291",
+    "service.log": "ec3cc69e23a76a7e7a39d6e8d346a4bb77a87e2c8879450055af69c747c1e928"
+  },
+  "browser": "Playwright Chromium 134.0.6998.35 (E:\\Codex\\fault-v-ecosystem\\.tooling\\browser-extracted\\chrome-win\\headless_shell.exe)",
+  "checked": [
+    "Rendered G10b identity, record and unit counts, G10b-R/J verdicts and statistics from the pinned SIM audit",
+    "Rendered fold-10 INT8 accuracy, CI and macro-F1 from the accuracy audit",
+    "Rendered both 5x5 confusion matrices; the shown counts sum to the windows and give the receipt's accuracy",
+    "Rendered the board pair, paired hops and G10b-X coverage and mismatch counts from the board audit",
+    "Rendered the LAB11 overhead coverage from the overhead audit",
+    "Service rejected each modified receipt, a modified SIM summary, and valid receipts that disagree",
+    "Rendered an indeterminate board verdict from a test response"
+  ]
+}

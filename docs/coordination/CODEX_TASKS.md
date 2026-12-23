@@ -23,7 +23,7 @@
 
 ```
 PY=.tooling/fault-cc-env/Scripts/python.exe
-$PY -B tests/run_unit_tests.py                      # 每個模組一個行程，647 項約 45 秒（E: 是外接 USB 硬碟，忙的時候會慢很多）
+$PY -B tests/run_unit_tests.py                      # 每個模組一個行程，648 項約 45 秒（E: 是外接 USB 硬碟，忙的時候會慢很多）
 $PY -I -B tests/test_g10b_board_audit.py            # 上面會跳過的 8 項 G10b 演練，約 1 分鐘
 $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.codex/codex-remote-attachments/01a23afa-ff95-7a93-805d-af736ba3cc3a/D8CCF077-C251-400C-80DC-34CD29200429/2-Fault-V_Ecosystem_Codex_Development_Spec.md"
 ../Fault_V2_Diamond/venv/Scripts/python.exe -B tests/audit_g10_board.py ...   # 需 scipy 的稽核用硬體 venv
@@ -63,6 +63,7 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 ## 最近完成
 
+- 2026-12-23：第二次完整掃描，另外從 GitHub 下載一份測試。修正只在全新下載時出現的錯誤（多層輸出資料夾、沒有 `.tooling`、缺套件時單元測試失敗），重寫 README，補上 `evidence/` 內容的授權說明。以後改 README 的指令或輸出資料夾，請在全新的 clone 裡跑一次。
 - 2026-12-23：兩個 2.0 目標換成修好的韌體 `adf656b`，模擬、證明、上板全部重跑（ADR 0058）。下次換釘選的順序：複製目標檔並設為 `APPROVED_STAGED`、重跑模擬、把新 run ID 寫進 `tests/run_v2_board.py`、`tests/dry_v2_board.py` 離線演練、上板、改成 ACTIVE、更新驗收表和 CLAIMS、提交後才跑 REL01 profile。大量 RTL 模擬請在 C: 的副本上跑。
 - 2026-12-23：owner 的實板見證、REL03、REL04 通過，發行檢查判定為候選。`tests/run_release_preflight.py`、`tests/rehearse_release.py` 和 Studio 的發行檢查現在也能處理沒有未完成項目的狀態。
 - 2026-12-23：LAB04 正式比較和 INT05 通過（ADR 0052），B0 到 B2 和六種基準的實板執行（ADR 0057）。報告是 `docs/acceptance/LAB04_REPORT.md`，重跑硬體端稽核的工具是 `tests/check_lab04_audit.py`。

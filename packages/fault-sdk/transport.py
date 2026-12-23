@@ -30,7 +30,7 @@ def write_bundle(path, firmware, profile, lock, sha):
             "boot_protocol": profile["boot_protocol"], "execution_scope": "RTL_ONLY"}
     encoded = (json.dumps(body, indent=2, sort_keys=True) + "\n").encode("ascii")
     try:
-        path.mkdir()
+        path.mkdir(parents=True)
     except FileExistsError:
         raise ValueError("bundle directory already exists") from None
     (path / "firmware.fvp").write_bytes(raw)

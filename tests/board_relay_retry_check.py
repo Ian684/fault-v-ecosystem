@@ -14,7 +14,6 @@ Writes a JSON receipt to the folder given by --out. Uses the relay only; no SSH.
 import argparse
 import hashlib
 import json
-import os
 import shlex
 import sys
 import threading

@@ -113,6 +113,25 @@ class MalformedInputTests(unittest.TestCase):
         self.write_image(self.identity)                                    # no entry: an image from v2 compile
         self.assertIn("needs firmware from v2 build", self.refused("v2", "debug", self.image, self.image / "none", *V2))
 
+    def test_an_output_folder_may_be_nested_but_not_reused(self):
+        sys.path[:0] = [str(fv.ROOT / "packages" / name) for name in ("fault-sdk", "fault-os")]
+        import build_local
+        import build_soc
+        main = fv.ROOT / "examples/soc-dma/main.c"
+        models = fv.ROOT / "evidence/k4-os-model-fit-20261204T100125Z-30784f6b/receipt.json"
+        out = self.dir / "new"
+        board = ("board", "prepare", "--firmware", APP / "firmware.fvp", *V1, "--bundle", out / "board/bundle")
+        self.assertEqual(call(*board)[0], 0)
+        self.assertIn("already exists", self.refused(*board))
+        stop = ValueError("no compiler in this test")
+        with mock.patch.object(build_local, "build", side_effect=stop), mock.patch.object(build_soc, "build", side_effect=stop):
+            for name, *command in (("sdk", "firmware", "build", "--source", main), ("os", "os", "build", "--models", models)):
+                command += ["--output-dir", out / name / "build", *V1]
+                with self.subTest(command=name):
+                    self.assertIn("no compiler in this test", self.refused(*command))
+                    self.assertTrue((out / name / "build").is_dir())
+                    self.assertIn("already exists", self.refused(*command))
+
     def test_contract_inspect_covers_every_target(self):
         for target in ("fv1-asic-core", "fv1-fpga-demo", "fv2-pynq-k4_75", "fv2-pynq-h2t-k4_62"):
             code, out, err = call("contract", "inspect", "--target", target)

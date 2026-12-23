@@ -1,6 +1,5 @@
 """Build one local C application using the pinned Fault-V ASIC SDK."""
 import json
-from pathlib import Path
 import subprocess
 
 from build_soc import build
@@ -33,7 +32,7 @@ def build_local(root, source, work, profile, lock, sha):
     raw = read_bounded(source, 256 * 1024)
     work = work.resolve()
     try:
-        work.mkdir()
+        work.mkdir(parents=True)
     except FileExistsError as exc:
         raise ValueError(f"output directory already exists: {work}") from exc
     # Snapshot the caller's source before starting the multi-pass toolchain.

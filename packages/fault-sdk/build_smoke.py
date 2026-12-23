@@ -1,7 +1,6 @@
 """Build the register-only C smoke with a real RV32I/ILP32 GNU toolchain."""
 
 import os
-from pathlib import Path
 import sys
 
 

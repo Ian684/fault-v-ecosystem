@@ -7,6 +7,11 @@ import tempfile
 import unittest
 from unittest import mock
 
+try:
+    import numpy  # noqa: F401
+except ModuleNotFoundError:
+    raise unittest.SkipTest("numpy is not installed in this interpreter") from None
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_g10b_audit as audit  # noqa: E402
 

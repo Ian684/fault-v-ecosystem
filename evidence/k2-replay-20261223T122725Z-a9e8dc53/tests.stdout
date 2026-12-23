@@ -1,0 +1,20 @@
+FAILED test_cc_engine.py
+...F..........
+======================================================================
+FAIL: test_lower_options (test_cc_engine.CommandTests.test_lower_options)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\Codex\fault-v-ecosystem\tests\test_cc_engine.py", line 276, in test_lower_options
+    self.assertEqual(call(*base, "--engine")[0], 0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.078s
+
+FAILED (failures=1)
+
+
+slowest: test_prove_v2.py 21 s, test_lab11_overhead_audit.py 11 s, test_h2t_hal.py 9 s
+skipped: test_cc_depthwise.py 2, test_g10b_board_audit.py 8, test_job_driver.py 2, test_release_refusals.py 1, test_studio_workspace.py 1, test_v2_board_runner.py 15
+Ran 648 tests in 75 modules, 34 s, skipped 29
+FAILED: test_cc_engine.py

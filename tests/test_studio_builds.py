@@ -251,6 +251,11 @@ class BuildTests(unittest.TestCase):
 
 class QueueTests(unittest.TestCase):
     def test_one_build_at_a_time_and_a_bounded_history(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        patch = mock.patch.object(compiler, "ROOT", Path(temporary.name))        # a fresh clone: no .tooling
+        patch.start()
+        self.addCleanup(patch.stop)
         jobs = compiler.BuildJobs("python", 30)
         for model, source in (("unknown", None), ("speech", {"name": "x"}), (compiler.WORKSPACE_JOB, None)):
             with self.assertRaises(ValueError):
@@ -261,6 +266,7 @@ class QueueTests(unittest.TestCase):
             first = jobs.start("speech-engine")
             self.assertTrue(re.fullmatch("[0-9a-f]{32}", first["id"]))
             self.assertIsNone(jobs.start("speech"))
+            self.assertTrue((compiler.ROOT / ".tooling").is_dir())
             for _ in range(16):
                 jobs.running = None
                 source = {"workspace": "w1", "name": "x.c"}

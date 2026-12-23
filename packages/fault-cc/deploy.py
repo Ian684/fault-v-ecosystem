@@ -102,7 +102,7 @@ def compile_model(root, model, input_path, work, profile, lock, sha, backend):
         cflags += ("-DFV_GPIO_FAST",)
     work = work.resolve()
     try:
-        work.mkdir()
+        work.mkdir(parents=True)
     except FileExistsError as exc:
         raise ValueError(f"output directory already exists: {work}") from exc
     generated = work / "model.c"

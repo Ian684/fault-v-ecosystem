@@ -1,0 +1,42 @@
+{
+  "schema_version": "fault-v-benchmark/1",
+  "source_run_id": "k4-os-v1-20261204T100611Z-7baf9000",
+  "hardware_commit": "78ac5dafed39086dcfbdd36641ed08dff7d4b1d8",
+  "contract_sha256": "50ddc3ee07b3e99aff88b7de6d41324b9010d60b5e332db4df433fdd5553ca79",
+  "firmware_sha256": "1839945bcacc044c4bdb643a6530f12fbbae0330d8d865f737dd1146a5ee6cc8",
+  "model_sha256": "5b5918daf035cbbe1531a851c533328cebb6873c851ed35528fc46fb45ed4285",
+  "input_manifest_sha256": "43787a75eccd3a34243b15c498b2de6b2af4eda1d4937e02338ee9e28422d2f7",
+  "preprocessing_sha256": "43787a75eccd3a34243b15c498b2de6b2af4eda1d4937e02338ee9e28422d2f7",
+  "initial_state_sha256": "bd06affda52f2b800075da6ffb41d0907b421309f304b526528c7b5387b6643e",
+  "build_config_sha256": "ebee44c9e362d8d718b58c0b00c6e10443e4721cee30865d4a68676704b61762",
+  "backend": "rtl",
+  "evidence_level": "SIM",
+  "boundary": "L2",
+  "metric": "latency",
+  "unit": "cycles",
+  "precision": "INT8",
+  "output_contract": "exact logits and argmax",
+  "memory_system": "pinned v1 ASIC SoC SRAM RTL",
+  "node": "not applicable to functional RTL",
+  "pvt": "not applied to functional RTL",
+  "clock_hz": 25000000,
+  "area_scope": "not measured",
+  "sram_accounting": "macro excluded",
+  "artifact": {
+    "path": "priority_aging-profile.json",
+    "sha256": "92518a8e71fd4b768cc3a3bdca449691f4e278d540b040bbab1e0b2633e52b8c"
+  },
+  "warmups": 0,
+  "measurements": [
+    {
+      "pair_id": "boot-0",
+      "status": "passed",
+      "value": 8331417
+    },
+    {
+      "pair_id": "boot-1",
+      "status": "passed",
+      "value": 8331417
+    }
+  ]
+}

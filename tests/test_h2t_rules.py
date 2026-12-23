@@ -5,7 +5,7 @@ halt mode, so those rules are only checked here."""
 import random
 import unittest
 
-from test_h2t_sim import (EBREAK, ECALL, MCAUSE, MCOUNTEREN, MIE, MRET, MSCRATCH, MSTATUS, MTVAL, WFI, BusAccessError, Ram, csr, csrr,
+from test_h2t_sim import (EBREAK, ECALL, MCAUSE, MCOUNTEREN, MIE, MRET, MSCRATCH, MTVAL, WFI, BusAccessError, Ram, csr, csrr,
                           csrw, h2t, imm, load_value, nop, reg)
 
 M, U, ALL = h2t.M, h2t.U, 0xFFFFFFFF

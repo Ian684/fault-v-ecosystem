@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit_lab11_overhead as a  # noqa: E402
 
 
+@unittest.skipUnless(a.HW.is_dir() and a.DATA.is_dir(), "needs the hardware checkout and the raw G10b records")
 class Lab11Audit(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

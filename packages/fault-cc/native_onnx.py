@@ -2,7 +2,7 @@
 from hashlib import sha256
 import json
 
-from native import check_target_memory, lower, parse
+from native import check_target_memory, lower, parse  # noqa: F401 (fv.py takes the first two from here)
 from importer import checked_initializer
 
 OPSET = 13

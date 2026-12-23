@@ -1,0 +1,89 @@
+{
+  "run_id": "k5-bench-validation-20261223T122705Z-443de676",
+  "exit": 0,
+  "source_runs": {
+    "round_robin": "k4-os-v1-20261204T100346Z-5c0809f7",
+    "priority_aging": "k4-os-v1-20261204T100611Z-7baf9000"
+  },
+  "real_pair": {
+    "status": "LIMITED",
+    "boundary": "L2",
+    "metric": "latency",
+    "unit": "cycles",
+    "pairs": 2,
+    "matched_passes": 2,
+    "limitations": [
+      "fewer than three warmups",
+      "fewer than thirty paired observations",
+      "matched analysis plan, order and bootstrap seed are absent",
+      "recording groups or paired execution order cannot be verified"
+    ],
+    "baseline_status_counts": {
+      "passed": 2
+    },
+    "candidate_status_counts": {
+      "passed": 2
+    },
+    "matched_baseline": {
+      "median": 8297196.0,
+      "iqr": 0.0,
+      "p95": 8297196.0
+    },
+    "matched_candidate": {
+      "median": 8331417.0,
+      "iqr": 0.0,
+      "p95": 8331417.0
+    }
+  },
+  "rejected_controls": [
+    "boundary",
+    "precision",
+    "output_contract",
+    "clock_hz",
+    "memory_system",
+    "node",
+    "pvt",
+    "area_scope",
+    "sram_accounting",
+    "model_sha256",
+    "evidence_level",
+    "contract_sha256",
+    "artifact",
+    "measurements"
+  ],
+  "files_sha256": {
+    "compare.stdout": "1ba3f19a875805c0f9e0a99179770b936daf0d8e67779a07bed40972f34cdeca",
+    "negative-area_scope.json": "2d52f4c74a546cf3ba84770359d172b79bd07d953a7662d5345220509c7acff4",
+    "negative-area_scope.log": "38934f88fd29a482bf29f3ac7cb959a69308ed85203797def60dec1e9e2e6ac2",
+    "negative-artifact.json": "3877da99f93477ac1a446da5b636c83f571e840f1c7c3f5e4f5cf21f50814fc3",
+    "negative-artifact.log": "26cfa7a2d2b69be90b68e4d4293f90d35e22179f616f9e02945b463437749a1c",
+    "negative-boundary.json": "062d9baf7f4dd8ebf40ae5fc942b6c4b442530510e87363a08d687ceea199812",
+    "negative-boundary.log": "c4a0889dfe335306bea8f8c320e442249e16da990da58eb1277d88fdf613f600",
+    "negative-clock_hz.json": "bf0e774091b7b8a9bfcb83089dd53a2cf2c875c1bae91e68cb4d584357b0bfbb",
+    "negative-clock_hz.log": "576a4ddcd346caf2e407db0725d54926c9d7a0aede06b8c42be2932538a345ee",
+    "negative-contract_sha256.json": "b8e911d06218e489c9afb6dfacf776a592e324253e0275cd8f5cd6d1e4c1e1eb",
+    "negative-contract_sha256.log": "d403f3ca646c49a00a7d73998d5c1ef1665703f68f32ad1f6308cd2eb817fc74",
+    "negative-evidence_level.json": "7fa13200c36c89106201ddd719e0b84c7a847f2829013083d06a740f29610dbb",
+    "negative-evidence_level.log": "9e3903aaa2661b72e7d91b05a0b5ca8d87235d1bdb9cc4cf285d6bf21098de84",
+    "negative-measurements.json": "91e4f835eee5aa195c372a8790a782311033a755211d6758dfc93f6884acc551",
+    "negative-measurements.log": "7bb7f78467141ed767be26b4204c59dc24cc2f696a3f156361d4ba386cf52f14",
+    "negative-memory_system.json": "6bf4220391052f2b7a56dea5180badfefb637ee56add38fd118cfb1e75865d17",
+    "negative-memory_system.log": "515af92a9960dd71d9c4f7a0288d0bc05133712cb7c0a30ba83decaa27304404",
+    "negative-model_sha256.json": "2f793087ce119eb648113db036e2b6ffd743f09e450c2e0104ce6ff2d980f8ec",
+    "negative-model_sha256.log": "89ed826afa42a4314ba0d2fc57491a157798aa219539cbfab75c13d47abe1121",
+    "negative-node.json": "811d890b5fb4b96bb3fb7f9c8736e5ce049fb700cd63ade7a477ce7bd376be39",
+    "negative-node.log": "6bc95f9b7ba373fe20932686c9ec53e74ea43658446b129f04d257ec103b9d4a",
+    "negative-output_contract.json": "bfed484ab9e62a284a296709dd752dc2d018f46aa6e9a1319cce62aa654eeda5",
+    "negative-output_contract.log": "db8d5fe31aa80717ddb898cdc0160f0a87bab38eb84274dba678214ebcc7a324",
+    "negative-precision.json": "2d6cb3def205d07d62eb2f738eaf0ddb765d880f0047d1ed8ec80e8e7d16bb6f",
+    "negative-precision.log": "3782ac2c4c603bb445bb55dafc2241812a7a404b641c072da33a90b68d48c13c",
+    "negative-pvt.json": "4913a36f2b8bba3de8852ca7d619067deb667c6baae78c3361927689d9508758",
+    "negative-pvt.log": "7656061b305a33c30e95e36744f3e7d8f33bcce66a880100a37ce4948a6208e6",
+    "negative-sram_accounting.json": "e2307931435ebac3c11c87d4fb202fc674316bd781d794b9d96e8defe59caa0b",
+    "negative-sram_accounting.log": "00053840366e3bc6196c869455018fe0954bafa89e8dee1f9f49190d395826e6",
+    "priority_aging-profile.json": "92518a8e71fd4b768cc3a3bdca449691f4e278d540b040bbab1e0b2633e52b8c",
+    "priority_aging.json": "e8334f5194886ee28f89e2e2628c3f41b12cce287caabe08612eff8aaa611c56",
+    "round_robin-profile.json": "8565210b9915c3513165b16401f7375e181b9611c9d4c2c5a6abf212a18b7329",
+    "round_robin.json": "1aa9bb4339361f49defe95bcb32eeac5af8ae781561f047787cb0556770229e0"
+  }
+}

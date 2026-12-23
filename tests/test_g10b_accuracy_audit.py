@@ -4,7 +4,10 @@ from pathlib import Path
 import sys
 import unittest
 
-import numpy as np
+try:
+    import numpy as np
+except ModuleNotFoundError:
+    raise unittest.SkipTest("numpy is not installed in this interpreter") from None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import run_g10b_accuracy_audit as audit  # noqa: E402
