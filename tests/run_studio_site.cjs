@@ -2,7 +2,8 @@
 // Chromium check of the online demo (packages/fault-studio/build_site.py): the browser alone runs the chip's program, the time bound
 // and the proof. Its answers must be those of the model reference and of the board record, computed here outside the browser.
 // The page loads Pyodide from its CDN, so this check needs the network.
-// Usage: node tests/run_studio_site.cjs PYTHON BROWSER
+// With PUBLIC_URL it checks the published site instead, whose files must be those of this checkout.
+// Usage: node tests/run_studio_site.cjs PYTHON BROWSER [PUBLIC_URL]
 
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
@@ -14,7 +15,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const { chromium } = require(path.join(root, ".tooling/studio-browser/node_modules/playwright-core"));
-const [python, executablePath] = process.argv.slice(2);
+const [python, executablePath, publicUrl] = process.argv.slice(2);
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".zip": "application/zip" };
 
@@ -27,6 +28,27 @@ report = json.load(open(folder + "report.json"))
 ir = native.parse(json.load(open(folder + "network.json")), report["import"]["onnx_sha256"])
 print(json.dumps([[best for _, best, *_ in stream_v2.stream(ir, samples, report["hop"])] for samples in asked]))
 `;
+
+const MEMBERS = "import sys, json, zipfile; z = zipfile.ZipFile(sys.argv[1]); print(json.dumps({n: z.read(n).hex() for n in z.namelist()}))";
+
+async function published(site, scratch) {                  // the packed bytes depend on the zlib of the host, so a zip is compared by its members
+  const members = (file) => JSON.parse(execFileSync(python, ["-I", "-B", "-c", MEMBERS, file], { encoding: "utf8", maxBuffer: 1 << 28 }));
+  const lines = (bytes) => bytes.toString("utf8").replaceAll("\r\n", "\n");
+  const hashes = {};
+  for (const name of await fs.readdir(site)) {
+    const reply = await fetch(new URL(name, publicUrl), { cache: "no-store" });
+    assert.equal(reply.status, 200, name);
+    const bytes = Buffer.from(await reply.arrayBuffer());
+    const wanted = path.join(site, name);
+    if (name.endsWith(".zip")) {
+      const file = path.join(scratch, name);
+      await fs.writeFile(file, bytes);
+      assert.deepEqual(members(file), members(wanted), name);
+    } else assert.equal(lines(bytes), lines(await fs.readFile(wanted)), name);
+    hashes[name] = hash(bytes);
+  }
+  return hashes;
+}
 
 async function main() {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
@@ -41,6 +63,11 @@ async function main() {
     execFileSync(python, ["-B", "packages/fault-studio/build_site.py", site], { cwd: root });
     for (const name of await fs.readdir(site)) receipt.site_sha256[name] = hash(await fs.readFile(path.join(site, name)));
     receipt.site_sha256["tests/run_studio_site.cjs"] = hash(await fs.readFile(__filename));
+    if (publicUrl) {
+      receipt.public_url = publicUrl;
+      receipt.public_sha256 = await published(site, scratch);
+      receipt.verified.push("the published files are those of this checkout");
+    }
     server = http.createServer(async (request, reply) => {
       const name = request.url === "/" ? "index.html" : request.url.slice(1);
       try {
@@ -60,7 +87,7 @@ async function main() {
     const errors = [];
     page.on("pageerror", (error) => errors.push(String(error)));
     const begin = Date.now();
-    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.goto(publicUrl ?? `http://127.0.0.1:${server.address().port}/`);
     const done = () => page.waitForFunction(() => !document.getElementById("run-machine").disabled);
     const ended = async () => {
       await page.waitForFunction(() => document.getElementById("run-machine").disabled || !document.getElementById("result").hidden ||
