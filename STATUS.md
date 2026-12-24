@@ -48,7 +48,7 @@
 - 放自己的模型：`fv cc import` 讀 PyTorch 匯出的 ONNX，轉成 INT8，並說明答案差多少（[ADR 0059](docs/adr/0059-import-trained-networks.md)）。
 - 最慢時間：`fv v2 time` 給出每一種輸入、不論跑多久的時間上限。FaultSim 的 2.0 週期和 RTL 逐指令相同；7,144 段隨機網路的執行都沒有超過上限（[ADR 0060](docs/adr/0060-time-bound.md)）。
 - 一條龍：FaultStudio 的「放上你的模型」頁，從模型檔到 PYNQ-Z2。軸承異常警報最慢 0.204 ms，期限 16 ms；實板兩次開機共 120 個答案，每個字都與模型相同（[ADR 0061](docs/adr/0061-one-stop-flow.md)、[收據](evidence/flow-board-20261223T144654Z-523e3cd7/receipt.json)）。訊號是合成的，不是真實軸承資料。
-- 線上展示：同一頁可以不經安裝在瀏覽器裡執行（[收據](evidence/k6-studio-site-20261223T150207Z-fa837258/receipt.json)）。網站還沒有公開，要 owner 同意。
+- 線上展示：同一頁可以不經安裝在瀏覽器裡執行（[收據](evidence/k6-studio-site-20261223T150207Z-fa837258/receipt.json)）。owner 已同意公開，2026-12-24 上線：<https://ian684.github.io/fault-v-ecosystem/>，`main` 每次通過測試後自動更新（[公開網址的檢查](evidence/k6-studio-site-20261224T005558Z-5bf55a12/receipt.json)）。
 
 2026-12-23 深夜：又完整掃了一次專案，這次另外從 GitHub 下載一份，當成別人的電腦來測。找到的錯誤都已修正，不改任何驗收列的狀態。
 

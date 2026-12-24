@@ -13,6 +13,8 @@ Software for the Fault-V RISC-V processors: simulator, C SDK, neural-network com
 | [FaultLab](packages/fault-lab/README.md) | benchmarks, evidence checks and the release check |
 | [FaultStudio](packages/fault-studio/README.md) | local web workbench for all of the above |
 
+Try it without installation: the [online demo](https://ian684.github.io/fault-v-ecosystem/) runs a bearing alarm on the simulated chip in your browser (in Chinese, synthetic vibration).
+
 The results are in the [final report](FINAL_REPORT.md) (Traditional Chinese) and the [acceptance table](docs/acceptance/ACCEPTANCE.csv). `evidence/` keeps the raw record of each run, failed runs included, so the repository is large: about 180 MB to download and 800 MB on disk. `git clone --depth 1` is enough to use it.
 
 ## Requirements

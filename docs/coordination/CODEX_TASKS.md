@@ -50,11 +50,12 @@ $PY -B fv.py lab release-check --target fv1-asic-core --spec "C:/Users/anton/.co
 
 生態系已結案（`ECOSYSTEM_COMPLETE`，2026-12-23）。下面只有之後才會用到的事：
 
-- 線上展示要不要公開（GitHub Pages）。網站用 `python packages/fault-studio/build_site.py <資料夾>` 產生，檢查用 `tests/run_studio_site.cjs`（ADR 0061）。
 - 之後的 push、tag、GitHub release：每次都要 owner 核准。
 - 之後若有新的實板執行寫進驗收表，見證會再次過期：用 `tests/make_board_attestation.py` 的 `draft`、`record` 重作。任何人都不可代 owner 填答案。
 - 之後若改 `FINAL_REPORT.md`，要重新核准，再用 `tests/run_local_release_snapshot.py --expect RELEASE_CANDIDATE` 重做發行包。
 - 下一次上板的同意。中繼 agent 用 `tests/board_relay.py --bootstrap` 印出的指令啟動。
+
+線上展示已公開（<https://ian684.github.io/fault-v-ecosystem/>，owner 2026-12-24 同意）。推送 `main` 並通過測試後，`test.yml` 的 `site` 會自動更新網站，所以核准推送時要知道網站也會跟著變。檢查用 `node tests/run_studio_site.cjs PYTHON BROWSER https://ian684.github.io/fault-v-ecosystem/`（ADR 0061）。
 
 ### C. ecosystem 可以自己做的小項目（非必要）
 
